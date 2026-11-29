@@ -293,10 +293,16 @@ elseif ($page === 'orders'):
         $tbl([['Date', 'التاريخ'], ['Booking', 'الحجز'], ['Course', 'الدورة'], ['Student', 'الطالب'], ['Amount', 'المبلغ'], ['Status', 'الحالة'], ['Paid', 'الدفع']], $rows,
             fn($r) => [owODate($r['at']), e((string) ($r['ref_no'] ?: '#' . $r['id'])), owBi((string) $r['title_en'], (string) ($r['title_ar'] ?: $r['title_en'])), e((string) $r['student_name']), owMoney($r['amount']), $stw((string) $r['status']), $r['paid_at'] ? owODate($r['paid_at']) : '—']);
     } elseif ($v === 'orders') {
-        $rows = owHasTable('orders') ? owQAll('SELECT order_no, kind, title, amount, commission_amount, status, created_at FROM orders ORDER BY id DESC LIMIT 50') : [];
+        require_once __DIR__ . '/address_lib.php';
+        $addrCol = owAddrReady() && owAddrAllowed() && owHasColumn('orders', 'address_id');   // the delivery address: the owner and the ticked sub-admins only (owner, 29 Nov 2026)
+        $rows = owHasTable('orders') ? owQAll('SELECT id, order_no, kind, title, amount, commission_amount, status, created_at' . ($addrCol ? ', address_id' : '') . ' FROM orders ORDER BY id DESC LIMIT 50') : [];
         echo '<p class="o-note">' . owBi('Online payments are switched off, so there are no orders yet', 'الدفع الإلكتروني مُطفأ، لذلك لا توجد طلبات بعد') . '</p>';
-        $tbl([['Date', 'التاريخ'], ['Order', 'الطلب'], ['Kind', 'النوع'], ['Title', 'العنوان'], ['Amount', 'المبلغ'], ['Commission', 'العمولة'], ['Status', 'الحالة']], $rows,
-            fn($r) => [owODate($r['created_at']), e((string) $r['order_no']), e((string) $r['kind']), e((string) $r['title']), owMoney($r['amount']), owMoney($r['commission_amount']), $stw((string) $r['status'])]);
+        $head = [['Date', 'التاريخ'], ['Order', 'الطلب'], ['Kind', 'النوع'], ['Title', 'العنوان'], ['Amount', 'المبلغ'], ['Commission', 'العمولة'], ['Status', 'الحالة']];
+        if ($addrCol) $head[] = ['Delivery address', 'عنوان التوصيل'];
+        $tbl($head, $rows, function ($r) use ($stw, $addrCol) {
+            $c = [owODate($r['created_at']), e((string) $r['order_no']), e((string) $r['kind']), e((string) $r['title']), owMoney($r['amount']), owMoney($r['commission_amount']), $stw((string) $r['status'])];
+            if ($addrCol) $c[] = $r['address_id'] ? '<a href="' . e(owAddrViewUrl('o', (int) $r['id'])) . '" target="_blank" rel="noopener">' . owBi('Open', 'افتح') . '</a>' : '—';
+            return $c; });
     } elseif ($v === 'tickets') {
         $rows = owHasTable('museum_tickets') ? owQAll('SELECT t.ref_no, t.visit_date, t.people, t.amount, t.status, t.created_at, p.name_en, p.name_ar FROM museum_tickets t LEFT JOIN art_places p ON p.id = t.place_id ORDER BY t.id DESC LIMIT 50') : [];
         $tbl([['Date', 'التاريخ'], ['Ticket', 'التذكرة'], ['Museum', 'المتحف'], ['Visit', 'الزيارة'], ['People', 'الأشخاص'], ['Amount', 'المبلغ'], ['Status', 'الحالة']], $rows,
@@ -560,15 +566,17 @@ elseif ($page === 'settings' && $isOwner):
       <p class="o-note"><?= owBi('Tick the menu groups for each sub-admin. Money, messages and people stay hidden unless you tick them. Settings and the classic admin pages are always yours only', 'حدّد مجموعات القائمة لكل مشرف. يبقى المال والرسائل والأشخاص مخفيا ما لم تحدده. الإعدادات وصفحات الإدارة السابقة لك وحدك دائما') ?>
         · <?= owBi('"Institute documents" lets that sub-admin open the institutes’ private registration and licence documents', '«مستندات المعاهد» يسمح لهذا المشرف بفتح مستندات التسجيل والترخيص الخاصة بالمعاهد') ?>
         · <?= owBi('"Identity documents" lets that sub-admin open artists’ identity documents and institutes’ National Address certificates and photos (every opening is recorded)', '«وثائق الهوية» يسمح لهذا المشرف بفتح وثائق هوية الفنانين وشهادات العنوان الوطني وصور المعاهد (ويُسجَّل كل اطلاع)') ?>
+        · <?= owBi('"Delivery addresses" lets that sub-admin open collectors’ delivery addresses (every opening is recorded). Artists never see them', '«عناوين التوصيل» يسمح لهذا المشرف بفتح عناوين توصيل المقتنين (ويُسجَّل كل اطلاع). ولا يراها الفنانون أبدا') ?>
         · <?= owBi('To make someone a sub-admin: Artists or Collectors list in the classic admin page → role "Sub admin"', 'لجعل شخص مشرفا: قائمة الفنانين أو المقتنين في صفحة الإدارة السابقة ← الدور «Sub admin»') ?></p>
       <?php if (!$subs): ?><?= $empty('No sub-admins yet', 'لا يوجد مشرفون بعد') ?><?php else: ?>
       <form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="act" value="subadmins">
-        <div class="o-tablewrap"><table class="o-table"><thead><tr><th><?= owBi('Sub-admin', 'المشرف') ?></th><?php foreach (OW_OWNER_GROUPS as $g => $w): ?><th><?= owBi($w[0], $w[1]) ?></th><?php endforeach; ?><th><?= owBi('Institute documents', 'مستندات المعاهد') ?></th><th><?= owBi('Identity documents', 'وثائق الهوية') ?></th></tr></thead>
+        <div class="o-tablewrap"><table class="o-table"><thead><tr><th><?= owBi('Sub-admin', 'المشرف') ?></th><?php foreach (OW_OWNER_GROUPS as $g => $w): ?><th><?= owBi($w[0], $w[1]) ?></th><?php endforeach; ?><th><?= owBi('Institute documents', 'مستندات المعاهد') ?></th><th><?= owBi('Identity documents', 'وثائق الهوية') ?></th><th><?= owBi('Delivery addresses', 'عناوين التوصيل') ?></th></tr></thead>
           <tbody><?php foreach ($subs as $s): $have = (array) ($SG[(string) $s['id']] ?? []); ?>
             <tr><th scope="row"><?= owBdi(owPersonName($s)) ?><span class="o-sm"><?= e((string) $s['email']) ?></span></th>
               <?php foreach (OW_OWNER_GROUPS as $g => $w): ?><td><input type="checkbox" name="g[<?= (int) $s['id'] ?>][]" value="<?= $g ?>"<?= in_array($g, $have, true) ? ' checked' : '' ?> aria-label="<?= e(owPersonName($s) . ' · ' . (owIsAr() ? $w[1] : $w[0])) ?>"></td><?php endforeach; ?>
               <td><?php require_once __DIR__ . '/inst_lib.php'; ?><input type="checkbox" name="instdocs[<?= (int) $s['id'] ?>]" value="1"<?= in_array((int) $s['id'], owInstDocsSubadmins(), true) ? ' checked' : '' ?> aria-label="<?= e(owPersonName($s) . ' · ' . (owIsAr() ? 'مستندات المعاهد' : 'Institute documents')) ?>"></td>
-              <td><?php require_once __DIR__ . '/identity_lib.php'; ?><input type="checkbox" name="iddocs[<?= (int) $s['id'] ?>]" value="1"<?= in_array((int) $s['id'], owIdSubadmins(), true) ? ' checked' : '' ?> aria-label="<?= e(owPersonName($s) . ' · ' . (owIsAr() ? 'وثائق الهوية' : 'Identity documents')) ?>"></td></tr>
+              <td><?php require_once __DIR__ . '/identity_lib.php'; ?><input type="checkbox" name="iddocs[<?= (int) $s['id'] ?>]" value="1"<?= in_array((int) $s['id'], owIdSubadmins(), true) ? ' checked' : '' ?> aria-label="<?= e(owPersonName($s) . ' · ' . (owIsAr() ? 'وثائق الهوية' : 'Identity documents')) ?>"></td>
+              <td><?php require_once __DIR__ . '/address_lib.php'; ?><input type="checkbox" name="addrs[<?= (int) $s['id'] ?>]" value="1"<?= in_array((int) $s['id'], owAddrSubadmins(), true) ? ' checked' : '' ?> aria-label="<?= e(owPersonName($s) . ' · ' . (owIsAr() ? 'عناوين التوصيل' : 'Delivery addresses')) ?>"></td></tr>
           <?php endforeach; ?></tbody></table></div>
         <button class="btn btn-primary" type="submit"><?= owBi('Save', 'حفظ') ?></button>
       </form><?php endif; ?>
@@ -579,6 +587,14 @@ elseif ($page === 'settings' && $isOwner):
       <p class="o-note"><?= owBi('Identity documents are kept after approval, and after the account closes (deleted, or the sign-up refused) for this many years. Then the files and the number are deleted automatically. The sign-up tick and the Privacy Policy say the same number', 'تُحفظ وثائق الهوية بعد الموافقة، وبعد إغلاق الحساب (حذفه أو رفض التسجيل) لهذا العدد من السنوات، ثم تُحذف الملفات والرقم تلقائيا. ويذكر خيار الموافقة عند التسجيل وسياسة الخصوصية الرقم نفسه') ?></p>
       <form method="post" class="o-form"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="act" value="id_keep">
         <label><span class="o-lbl"><?= owBi('Years after the account closes (1 to 20)', 'سنوات بعد إغلاق الحساب (1 إلى 20)') ?></span><input class="o-in" name="years" type="number" min="1" max="20" step="1" inputmode="numeric" dir="ltr" value="<?= owIdKeepYears() ?>" style="max-width:140px"></label>
+        <button class="btn btn-primary" type="submit"><?= owBi('Save', 'حفظ') ?></button></form>
+    </section>
+    <?php require_once __DIR__ . '/address_lib.php'; ?>
+    <section class="o-t" id="addrkeep">
+      <div class="o-th"><h2><?= owBi('Delivery addresses: how long they are kept', 'عناوين التوصيل: مدة الاحتفاظ') ?></h2></div>
+      <p class="o-note"><?= owBi('A collector’s delivery address is kept while they have an open order. Then it is deleted automatically this many years after their last delivery (an address never used for a delivery: this many years after it was last changed). The Privacy Policy and the address form say the same number', 'يُحفظ عنوان توصيل المقتني ما دام لديه طلب مفتوح، ثم يُحذف تلقائيا بعد هذا العدد من السنوات من آخر توصيل (والعنوان الذي لم يُستخدم في أي توصيل: بعد هذا العدد من السنوات من آخر تعديل). وتذكر سياسة الخصوصية ونموذج العنوان الرقم نفسه') ?></p>
+      <form method="post" class="o-form"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="act" value="addr_keep">
+        <label><span class="o-lbl"><?= owBi('Years after the last delivery (1 to 10)', 'سنوات بعد آخر توصيل (1 إلى 10)') ?></span><input class="o-in" name="years" type="number" min="1" max="10" step="1" inputmode="numeric" dir="ltr" value="<?= owAddrKeepYears() ?>" style="max-width:140px"></label>
         <button class="btn btn-primary" type="submit"><?= owBi('Save', 'حفظ') ?></button></form>
     </section>
     <section class="o-t">

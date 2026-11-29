@@ -255,11 +255,12 @@ function owAdminDeleteUser(int $uid): string {
             getDB()->prepare('DELETE FROM portfolio_images WHERE artist_id = :id')->execute([':id' => $uid]);
         }
     } catch (Throwable $e) {}
-    foreach (['DELETE FROM favorites WHERE user_id = :id', 'DELETE FROM sessions WHERE user_id = :id',
+    foreach (['DELETE FROM favorites WHERE user_id = :id', 'DELETE FROM sessions WHERE user_id = :id', 'DELETE FROM shipping_addresses WHERE user_id = :id',
               "UPDATE pending_changes SET status = 'replaced', decided_at = NOW() WHERE user_id = :id AND status = 'pending'",
               'UPDATE artwork_inquiries SET buyer_id = NULL WHERE buyer_id = :id'] as $q) {
         try { getDB()->prepare($q)->execute([':id' => $uid]); } catch (Throwable $e) {}
     }
+    try { require_once __DIR__ . '/bank_lib.php'; owBankDeleteUser($uid); } catch (Throwable $e) {}   // bank details go with the account (owner, 29 Nov 2026)
     $pic = (string) ($u['profile_picture'] ?? '');
     getDB()->prepare('DELETE FROM users WHERE id = :id AND role IN (\'artist\', \'collector\')')->execute([':id' => $uid]);
     if (strpos($pic, 'uploads/') === 0 && strpos($pic, 'uploads/consents/') !== 0 && is_file(__DIR__ . '/' . $pic)) @unlink(__DIR__ . '/' . $pic);

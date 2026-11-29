@@ -92,6 +92,8 @@ function owOrderCreate(string $kind, ?int $refId, array $buyer, float $amount, ?
                       ':t' => mb_substr($title, 0, 255), ':am' => round($amount, 2), ':v' => round($vat, 2), ':cr' => $split['rate'], ':ca' => $split['commission'],
                       ':aa' => $kind === 'course' || $kind === 'workshop' ? 0 : $split['artist'], ':g' => owGatewayName()]);
     $id = (int) getDB()->lastInsertId();
+    /* the order keeps its own frozen copy of the collector's delivery address (owner, 29 Nov 2026; address_lib.php); gifts go to the recipient's address on the gift request */
+    if (in_array($kind, ['artwork', 'commission'], true) && !empty($buyer['user_id'])) { require_once __DIR__ . '/address_lib.php'; owAddrAttachToOrder($id, (int) $buyer['user_id']); }
     owOrderEvent($id, '', 'created', null, 'order made');
     return $id;
 }

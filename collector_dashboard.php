@@ -48,10 +48,10 @@ $back = fn(string $t, string $msg) => 'collector_dashboard.php?tab=' . $t . '&do
  *  Changes (POST, then back to the page so a refresh never repeats them)
  * ------------------------------------------------------------------- */
 $err = ''; $errTab = '';
-$old = [];
+$old = []; $addrOld = null;
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $do = (string) ($_POST['do'] ?? '');
-    $errTab = ['profile' => 'profile', 'email' => 'account', 'password' => 'account', 'resend' => $tab, 'unfav' => 'favorites'][$do] ?? $tab;
+    $errTab = ['profile' => 'profile', 'address' => 'profile', 'email' => 'account', 'password' => 'account', 'resend' => $tab, 'unfav' => 'favorites'][$do] ?? $tab;
     if (!verifyCsrf($_POST['csrf_token'] ?? null)) {
         $err = 'csrf';
     } elseif ($do === 'profile') {
@@ -68,6 +68,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             owLog('profile_update', 'user', $uid, '', ['type' => 'buyer', 'id' => $uid]);
             header('Location: ' . $back('profile', 'profile') . '&lang=' . $old['lang']); exit;
         }
+    } elseif ($do === 'address') {   // the delivery address (owner, 29 Nov 2026; address_lib.php): only the Oweili team sees it, never the artist
+        require_once __DIR__ . '/address_lib.php';
+        [$addrOld, $err] = owAddrClean($_POST);
+        if ($err !== '') $err = 'addr_' . $err;
+        elseif (owAddrSave($uid, $addrOld)) { header('Location: ' . $back('profile', 'address') . '#address'); exit; }
+        else $err = 'addr_save';
     } elseif ($do === 'email') {
         $err = owChangeEmail($me, (string) ($_POST['new_email'] ?? ''), (string) ($_POST['current_password'] ?? ''));
         $old = ['new_email' => (string) ($_POST['new_email'] ?? '')];
@@ -151,6 +157,7 @@ $prefL  = $old['lang'] ?? ((string) ($me['preferred_lang'] ?? '') === 'ar' ? 'ar
 
 $DONE = [
     'profile'  => ['Your profile is saved', 'تم حفظ ملفك الشخصي'],
+    'address'  => ['Your delivery address is saved', 'تم حفظ عنوان التوصيل'],
     'email'    => ['Your new email is saved. Please open the link we sent to it to confirm it.' . ' ' . OW_JUNK_HINT[0], 'تم حفظ بريدك الجديد. افتح الرابط الذي أرسلناه إليه لتأكيده.' . ' ' . OW_JUNK_HINT[1]],
     'password' => ['Your password is changed. Other phones and computers were signed out.', 'تم تغيير كلمة المرور. وتم تسجيل الخروج من الأجهزة الأخرى.'],
     'resend'   => ['We sent the confirmation link again. Please check your inbox.' . ' ' . OW_JUNK_HINT[0], 'أرسلنا رابط التأكيد مرة أخرى. راجع بريدك.' . ' ' . OW_JUNK_HINT[1]],
@@ -309,7 +316,7 @@ $steps = function (array $o): string {
     <main class="o-content c-content" id="o-content">
 
   <?php if ($done): ?><div class="o-flash" role="status"><?= owBi($done[0], $done[1]) ?></div><?php endif; ?>
-  <?php if ($err !== ''): $m = OW_ACCOUNT_ERR[$err] ?? OW_ACCOUNT_ERR['server']; ?><div class="o-flash bad" role="alert"><?= owBi($m[0], $m[1]) ?></div><?php endif; ?>
+  <?php if ($err !== '' && strpos($err, 'addr_') !== 0): $m = OW_ACCOUNT_ERR[$err] ?? OW_ACCOUNT_ERR['server']; ?><div class="o-flash bad" role="alert"><?= owBi($m[0], $m[1]) ?></div><?php endif; ?>
 
 <?php if ($tab === 'home'): ?>
   <div class="o-bento c-bento">
@@ -632,6 +639,17 @@ $steps = function (array $o): string {
     <p class="hint"><?= owBi('Email: ', 'البريد: ') ?><span dir="ltr"><?= e($me['email']) ?></span> · <a href="<?= e($tabLink('account')) ?>"><?= owBi('Change it', 'غيّره') ?></a></p>
     <button class="btn btn-primary" type="submit"><?= owBi('Save', 'حفظ') ?></button>
   </form>
+
+  <?php require_once __DIR__ . '/address_lib.php'; if (owAddrReady()): $addrErr = strpos($err, 'addr_') === 0 ? substr($err, 5) : ''; ?>
+  <form class="o-t form-card" id="address" method="post" action="<?= e($tabLink('profile')) ?>#address" novalidate>
+    <?= csrfField() ?><input type="hidden" name="do" value="address">
+    <h2><?= owBi('Delivery address', 'عنوان التوصيل') ?></h2>
+    <p class="hint"><?= owBi('Where we send the artworks you buy. Saudi Arabia only for now', 'العنوان الذي نرسل إليه الأعمال التي تشتريها. داخل المملكة العربية السعودية فقط حاليا') ?></p>
+    <?php if ($addrErr !== ''): [$aen, $aar] = owAddrErrText($addrErr); ?><p class="err-box" role="alert"><?= owBi($aen, $aar) ?></p><?php endif; ?>
+    <?= owAddrFormHtml($addrOld ?? owAddrSaved($uid), $addrErr) ?>
+    <button class="btn btn-primary" type="submit"><?= owBi('Save the address', 'احفظ العنوان') ?></button>
+  </form>
+  <?php endif; ?>
 
 <?php else: /* account */ ?>
   <?php if (!$verified): ?>

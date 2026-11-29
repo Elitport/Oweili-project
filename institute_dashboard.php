@@ -73,6 +73,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $db->prepare('UPDATE courses SET is_active = :a WHERE id = :id AND institute_id = :i AND bookable = 1')->execute([':a' => !empty($_POST['show']) ? 1 : 0, ':id' => (int) ($_POST['id'] ?? 0), ':i' => $iid]);
         owLog('course_' . (!empty($_POST['show']) ? 'show' : 'hide'), 'course', (int) ($_POST['id'] ?? 0), '', $actor);
         header('Location: institute_dashboard.php?tab=courses'); exit;
+    } elseif (($_POST['do'] ?? '') === 'bank') {   // bank details for payouts (owner, 29 Nov 2026; bank_lib.php): encrypted, wait for the owner's approval
+        require_once __DIR__ . '/bank_lib.php';
+        $tab = 'money';
+        $bankErr = owBankSubmit((int) $me['id'], 'institute', $_POST, $bankOld);
+        if ($bankErr === '') { header('Location: institute_dashboard.php?tab=money&done=bank#bank'); exit; }
     } elseif (($_POST['do'] ?? '') === 'profile') {
         $tab = 'profile';
         $t = fn(string $k, int $m) => mb_substr(trim((string) ($_POST[$k] ?? '')), 0, $m);
@@ -250,6 +255,7 @@ owBookTop('My institute', 'معهدي', 'institute_dashboard.php', $preview, '
         <td><?= owPill(OW_PAYOUT_STATUS, (string) $po['status']) ?><?= $po['reference'] !== '' ? '<br><span class="mini" dir="ltr">' . e($po['reference']) . '</span>' : '' ?></td></tr>
     <?php endforeach; ?></tbody></table><?php endif; ?>
   </div>
+  <div class="card"><?php require_once __DIR__ . '/bank_lib.php'; echo owBankBoxHtml((int) $me['id'], 'institute', 'institute_dashboard.php?tab=money', $bankErr ?? '', $bankOld ?? null, $done === 'bank'); ?></div>
 
 <?php elseif ($tab === 'articles'): /* My articles (owner, 16 Nov 2026): written in my_articles.php, every one waits for the admin */
   $myArts = []; $artWait = [];

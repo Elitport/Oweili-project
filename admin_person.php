@@ -111,6 +111,7 @@ $inqTable = function (array $rows, bool $showBuyer) use ($d): void {
       <div><b><?= owBi('Language', 'اللغة') ?></b><?= e(['en' => 'English', 'ar' => 'العربية'][$p['preferred_lang'] ?? ''] ?? '—') ?></div>
       <div><b><?= owBi('Joined', 'انضم') ?></b><?= $d($p['created_at']) ?></div>
       <div><b><?= owBi('Last sign-in', 'آخر دخول') ?></b><?= $d($p['last_login_at'] ?? null) ?></div>
+      <?php if ($p['role'] === 'collector'): require_once __DIR__ . '/address_lib.php'; if (owAddrReady()): /* the delivery address opens on its own page, and the opening is recorded (owner, 29 Nov 2026) */ ?><div><b><?= owBi('Delivery address', 'عنوان التوصيل') ?></b><?= owAddrSaved((int) $p['id']) ? '<a href="' . e(owAddrViewUrl('u', (int) $p['id'])) . '" target="_blank" rel="noopener">' . owBi('Open (the opening is recorded)', 'افتح (يُسجَّل الاطلاع)') . '</a>' : owBi('Not given', 'لم يُضَف') ?></div><?php endif; endif; ?>
       <?php if ($p['role'] === 'artist'): ?><div><b><?= owBi('Public name', 'الاسم الظاهر') ?></b><a href="artist_dashboard.php?id=<?= (int) $p['id'] ?>" target="_blank" rel="noopener"><?= e($p['artist_en']) ?> ↗</a></div><?php endif; ?>
     </div>
     <div class="acts">

@@ -49,6 +49,9 @@ owAdminTop('Orders and payouts', 'الطلبات والمدفوعات', '.o-row{
     <dl class="kv"><dt><?= owBi('What', 'ماذا') ?></dt><dd><?= e((string) $one['title']) ?></dd>
       <dt><?= owBi('Amount', 'المبلغ') ?></dt><dd><?= number_format((float) $one['amount'], 2) ?> SAR · <?= owBi('Oweili', 'أويلي') ?> <?= number_format((float) $one['commission_amount'], 2) ?> (<?= e((string) $one['commission_rate']) ?>%) · <?= owBi('artist', 'الفنان') ?> <?= number_format((float) $one['artist_amount'], 2) ?></dd>
       <dt><?= owBi('Collector', 'المقتني') ?></dt><dd><?= e($one['buyer_name'] . ' · ' . $one['buyer_email'] . ' · ' . $one['buyer_phone']) ?></dd>
+      <?php require_once __DIR__ . '/address_lib.php'; if (owAddrReady() && in_array($one['kind'], ['artwork', 'commission'], true)): ?>
+      <dt><?= owBi('Delivery address', 'عنوان التوصيل') ?></dt><dd><?= owAddrForOrder((int) $one['id']) ? '<a href="' . e(owAddrViewUrl('o', (int) $one['id'])) . '" target="_blank" rel="noopener">' . owBi('Open the address (the opening is recorded)', 'افتح العنوان (يُسجَّل الاطلاع)') . '</a>' : owBi('Not given', 'لم يُضَف') ?></dd>
+      <?php endif; ?>
       <dt><?= owBi('Release due', 'موعد التحويل') ?></dt><dd><?= e((string) ($one['release_due_at'] ?: '—')) ?></dd></dl>
     <div class="acts"><?php foreach (OW_ORDER_FLOW[$one['status']] ?? [] as $to): if ($to === 'paid' || $to === 'complaint') continue; ?>
       <form method="post" action="admin_orders.php"><?= csrfField() ?><input type="hidden" name="do" value="<?= $to ?>"><input type="hidden" name="id" value="<?= (int) $one['id'] ?>"><input type="hidden" name="back" value="<?= (int) $one['id'] ?>">
@@ -71,7 +74,8 @@ owAdminTop('Orders and payouts', 'الطلبات والمدفوعات', '.o-row{
 
   <div class="card"><h2><?= owBi('Artist payouts', 'مستحقات الفنانين') ?></h2>
     <?php if (!$payouts): ?><p class="mini"><?= owBi('No payouts yet', 'لا مستحقات بعد') ?></p><?php endif; ?>
-    <?php foreach ($payouts as $p): ?><div class="o-row"><span><b><?= e($p['artist_en']) ?> · <?= number_format((float) $p['amount'], 2) ?> <?= e((string) $p['currency']) ?></b><span class="mini" style="display:block"><?= e((string) $p['note']) ?> · <?= e((string) $p['created_at']) ?><?= $p['reference'] ? ' · ' . e((string) $p['reference']) : '' ?></span></span>
+    <?php foreach ($payouts as $p): ?><div class="o-row"><span><b><?= e($p['artist_en']) ?> · <?= number_format((float) $p['amount'], 2) ?> <?= e((string) $p['currency']) ?></b><span class="mini" style="display:block"><?= e((string) $p['note']) ?> · <?= e((string) $p['created_at']) ?><?= $p['reference'] ? ' · ' . e((string) $p['reference']) : '' ?></span>
+      <?php require_once __DIR__ . '/bank_lib.php'; $bk = owBankApproved((int) $p['artist_id']); /* approved bank details, last 4 digits; the full IBAN opens for the owner only (29 Nov 2026) */ ?><span class="mini" style="display:block"><?= $bk ? owBi('Bank: ', 'البنك: ') . e((string) $bk['bank_name']) . ' · <span dir="ltr">' . owBankMasked($bk) . '</span> · <a href="' . e(owBankViewUrl((int) $bk['id'])) . '" target="_blank" rel="noopener">' . owBi('Full IBAN', 'الآيبان كاملا') . '</a>' : owBi('No approved bank details yet', 'لا بيانات بنكية معتمدة بعد') ?></span></span>
       <?php if ($p['status'] === 'pending'): ?><form method="post" action="admin_orders.php" class="acts"><?= csrfField() ?><input type="hidden" name="do" value="payout_paid"><input type="hidden" name="id" value="<?= (int) $p['id'] ?>">
         <input name="reference" required maxlength="120" placeholder="<?= e('Bank reference · مرجع التحويل') ?>" style="max-width:200px"><button class="btn btn-accent btn-sm"><?= owBi('Mark paid', 'سجّل الدفع') ?></button></form>
       <?php else: ?><span class="pillx on"><?= e((string) $p['status']) ?></span><?php endif; ?></div><?php endforeach; ?></div>

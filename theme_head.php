@@ -47,6 +47,7 @@ if (!function_exists('owCommAfterPage')) {
         if (!function_exists('getDB')) return;
         try { require_once __DIR__ . '/commission_lib.php'; owCommCleanupTick(); } catch (Throwable $e) { error_log('owCommAfterPage: ' . $e->getMessage()); }
         try { require_once __DIR__ . '/identity_lib.php'; owIdPurgeDue(); } catch (Throwable $e) { error_log('owIdPurgeDue: ' . $e->getMessage()); }   // identity documents past their keeping years (27 Nov 2026)
+        try { require_once __DIR__ . '/address_lib.php'; owAddrPurgeDue(); } catch (Throwable $e) { error_log('owAddrPurgeDue: ' . $e->getMessage()); }   // delivery addresses past their keeping years (29 Nov 2026)
         try { require_once __DIR__ . '/order_lib.php'; owOrderAutoRelease(); } catch (Throwable $e) { error_log('owOrderAutoRelease: ' . $e->getMessage()); }   // escrow: does nothing while payments are off
     }
     $owCommDay = __DIR__ . '/.logs/commission_cleanup_day';

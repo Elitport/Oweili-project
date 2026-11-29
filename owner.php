@@ -121,6 +121,13 @@ if ($V && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['act'
         owLog('setting_change', 'setting', null, 'id_keep_years ' . $y, $actor);
         $back('owner.php?p=settings', 'saved');
     }
+    if ($V['owner'] && $act === 'addr_keep') {   // how long delivery addresses are kept after the last delivery (owner, 29 Nov 2026; address_lib.php)
+        $y = (int) ($_POST['years'] ?? 0);
+        if ($y < 1 || $y > 10) $back('owner.php?p=settings#addrkeep', 'years_bad');
+        owSetSetting('addr_keep_years', (string) $y);
+        owLog('setting_change', 'setting', null, 'addr_keep_years ' . $y, $actor);
+        $back('owner.php?p=settings#addrkeep', 'saved');
+    }
     if ($V['owner'] && $act === 'subadmins') {
         $all = [];
         foreach (owQAll("SELECT id FROM users WHERE role = 'sub_admin'") as $s) {
@@ -138,6 +145,11 @@ if ($V && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['act'
         foreach (owQAll("SELECT id FROM users WHERE role = 'sub_admin'") as $s) if (!empty($_POST['iddocs'][$s['id']])) $ids[] = (int) $s['id'];
         owSetSetting('subadmin_id_docs', json_encode($ids));
         owLog('setting_change', 'setting', null, 'subadmin_id_docs', $actor);
+        /* which sub-admins may open collectors' delivery addresses (owner, 29 Nov 2026; address_lib.php) */
+        $ads = [];
+        foreach (owQAll("SELECT id FROM users WHERE role = 'sub_admin'") as $s) if (!empty($_POST['addrs'][$s['id']])) $ads[] = (int) $s['id'];
+        owSetSetting('subadmin_addresses', json_encode($ads));
+        owLog('setting_change', 'setting', null, 'subadmin_addresses', $actor);
         $back('owner.php?p=settings', 'saved');
     }
     $back('owner.php?p=' . $page);

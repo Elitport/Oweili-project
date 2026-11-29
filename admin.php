@@ -419,7 +419,10 @@ if ($isAdmin) { require_once __DIR__ . '/inst_lib.php'; $instWait = owInstWaitin
 /* Artist payouts waiting for the owner's approval (owner, 14 Nov 2026; order_lib.php owOrderPayoutWaiting). Empty while payments are off */
 $payWait = [];
 if ($isAdmin) { try { require_once __DIR__ . '/order_lib.php'; $payWait = owOrderPayoutWaiting(); } catch (Throwable $e) { $payWait = []; } }
-$waitTotal    = count($pendingArt) + count($waitChanges) + count($waitArtists) + count($teamDrafts) + $mapDrafts + $mapClaims + $bookWait + count($instWait) + count($payWait);
+/* Bank details for payouts waiting for the owner's approval (owner, 29 Nov 2026; bank_lib.php). Owner only: the full IBAN opens on its own page and the opening is recorded */
+$bankWait = [];
+if ($isAdmin) { try { require_once __DIR__ . '/bank_lib.php'; $bankWait = owBankWaiting(); } catch (Throwable $e) { $bankWait = []; } }
+$waitTotal    = count($pendingArt) + count($waitChanges) + count($waitArtists) + count($teamDrafts) + $mapDrafts + $mapClaims + $bookWait + count($instWait) + count($payWait) + count($bankWait);
 $SALE_WORDS   = ['available' => ['Available', 'متاح'], 'sold' => ['Sold', 'مباع'], 'auction' => ['Auction', 'مزاد']];
 /* one value, as the admin should read it */
 $showVal = function (string $field, $v) use ($SALE_WORDS): string {
@@ -510,6 +513,8 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
 .adm-brand{display:inline-flex;align-items:center;gap:8px;font-weight:700;letter-spacing:3px;color:var(--color-dark);text-decoration:none;font-size:16px;}
 .adm-brand-sub{letter-spacing:0;font-weight:600;font-size:var(--fs-caption);color:var(--color-body);padding-inline-start:8px;border-inline-start:1px solid var(--color-border-strong);}
 .adm-corner{display:flex;align-items:center;gap:var(--space-xs);}
+/* phones in English (owner, 29 Nov 2026): "Owner dashboard" and "Log out" may take two short lines, so the bar is never wider than the screen (it was 23 px wider). Arabic unchanged */
+@media(max-width:480px){html:not([dir="rtl"]) .adm-corner{gap:4px;min-width:0;}html:not([dir="rtl"]) .adm-corner .btn-sm{padding-inline:8px;white-space:normal;line-height:1.15;max-width:92px;text-align:center;}}
 .adm-sep{width:1px;height:24px;background:var(--color-border-strong);margin:0 4px;}
 .adm-tools{display:flex;flex-wrap:wrap;gap:var(--space-sm) var(--space-md);align-items:center;padding:var(--space-sm);margin:0 0 var(--space-md);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-card);}
 .adm-group{display:flex;flex-wrap:wrap;gap:var(--space-xs);align-items:center;}
@@ -980,6 +985,24 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
       <div><strong><?= owBi($mapClaims . ' waiting', $mapClaims . ' بانتظارك') ?></strong></div>
       <a class="btn btn-accent btn-sm" href="admin_art_map.php#claims"><?= owBi('Review them', 'راجعها') ?></a>
     </div></div>
+    <?php endif; ?>
+
+    <?php if ($bankWait): ?>
+    <h3 class="wc-h" id="bank"><?= owBi('Bank details for payouts waiting for your approval', 'بيانات بنكية للمستحقات بانتظار موافقتك') ?> <span class="pill count"><?= count($bankWait) ?></span></h3>
+    <p class="mini"><?= owBi('Payouts go only to approved details. The full IBAN opens on its own page for you only, and every opening is recorded. Check that the holder name matches the identity name', 'لا تُحوَّل المستحقات إلا إلى البيانات المعتمدة. يُفتح رقم الآيبان كاملا في صفحة خاصة لك وحدك، ويُسجَّل كل اطلاع. تأكد من أن اسم صاحب الحساب يطابق اسم الهوية') ?></p>
+    <div class="wc-list"><?php foreach ($bankWait as $bw): $was = owBankApproved((int) $bw['user_id']); $idNames = owBankIdentityNames((int) $bw['user_id'], (string) $bw['role']); ?>
+      <div class="wc-item" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
+        <div><strong dir="auto"><?= e((string) ($bw['full_name_en'] ?: $bw['full_name_ar'] ?: $bw['email'])) ?></strong> <span class="pill"><?= $bw['role'] === 'institute' ? owBi('Institute', 'معهد') : owBi('Artist', 'فنان') ?></span><br>
+          <span class="mini"><?= owBi('Holder: ', 'صاحب الحساب: ') ?><b dir="auto"><?= e((string) $bw['holder_name']) ?></b> · <?= owBi('Bank: ', 'البنك: ') ?><span dir="auto"><?= e((string) $bw['bank_name']) ?></span> · IBAN <span dir="ltr"><?= owBankMasked($bw) ?></span>
+            · <a href="<?= e(owBankViewUrl((int) $bw['id'])) ?>" target="_blank" rel="noopener"><?= owBi('Show the full IBAN', 'اعرض رقم الآيبان كاملا') ?></a></span><br>
+          <span class="mini"><?= owBi('Identity name: ', 'اسم الهوية: ') ?><span dir="auto"><?= e(implode(' · ', $idNames) ?: '—') ?></span><?= $was ? ' · ' . owBi('Replaces ', 'تحل محل ') . '<span dir="ltr">' . owBankMasked($was) . '</span>' : '' ?></span></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <form method="post" action="bank_admin.php"><?= csrfField() ?><input type="hidden" name="do" value="bank_approve"><input type="hidden" name="id" value="<?= (int) $bw['id'] ?>"><button class="btn btn-accent btn-sm"><?= owBi('Approve', 'موافقة') ?></button></form>
+          <form method="post" action="bank_admin.php" style="display:flex;gap:6px;flex-wrap:wrap"><?= csrfField() ?><input type="hidden" name="do" value="bank_refuse"><input type="hidden" name="id" value="<?= (int) $bw['id'] ?>">
+            <input name="reason" required maxlength="500" placeholder="<?= e(owIsAr() ? 'سبب الرفض' : 'Reason') ?>" aria-label="<?= e(owIsAr() ? 'سبب الرفض' : 'Reason') ?>" style="max-width:200px"><button class="btn btn-danger btn-sm"><?= owBi('Not approved', 'رفض') ?></button></form>
+        </div>
+      </div>
+    <?php endforeach; ?></div>
     <?php endif; ?>
 
     <?php if ($payWait): ?>

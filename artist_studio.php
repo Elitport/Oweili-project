@@ -91,11 +91,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $wid = owWsSave($uid, (int) ($_POST['ws_id'] ?? 0), $wsErrors);
         if ($wid > 0) { header('Location: ' . $tabLink('workshops') . '&done=ws_saved'); exit; }
         $tab = 'workshops'; $wsOld = $_POST;
+    } elseif ($do === 'bank') {   // bank details for payouts (owner, 29 Nov 2026; bank_lib.php): encrypted, wait for the owner's approval
+        require_once __DIR__ . '/bank_lib.php';
+        $bankErr = owBankSubmit($uid, 'artist', $_POST, $bankOld);
+        if ($bankErr === '') { header('Location: ' . $tabLink('earnings') . '&done=bank#bank'); exit; }
+        $tab = 'earnings';
     } elseif ($do === 'resend') {
         $err = owResendVerify($me);
         if ($err === '') { header('Location: ' . $tabLink($tab) . '&done=resend'); exit; }
     }
-    if ($err !== '' && !in_array($do, ['resend', 'ws_request', 'ws_save'], true)) $tab = 'account';
+    if ($err !== '' && !in_array($do, ['resend', 'ws_request', 'ws_save', 'bank'], true)) $tab = 'account';
 }
 
 /* ---------------------------------------------------------------------
@@ -707,6 +712,7 @@ $thumb = function (string $raw, string $alt, string $cls = 'c-thumb'): string {
     <?php endforeach; ?></tbody>
   </table></div>
   <?php endif; ?>
+  <?php require_once __DIR__ . '/bank_lib.php'; echo owBankBoxHtml($uid, 'artist', $tabLink('earnings'), $bankErr ?? '', $bankOld ?? null, ($_GET['done'] ?? '') === 'bank'); ?>
 <?php endif; ?>
     </main>
   </div>

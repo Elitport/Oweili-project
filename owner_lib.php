@@ -156,6 +156,7 @@ function owWaitingTotal(): int {
     if (owHasColumn('courses', 'bookable') && owHasColumn('institutes', 'via_signup'))
         $n += (int) owQ("SELECT (SELECT COUNT(*) FROM courses WHERE bookable = 1 AND status = 'pending') + (SELECT COUNT(*) FROM institutes i JOIN users u ON u.id = i.user_id WHERE i.via_signup = 1 AND u.is_approved = 0)");
     $n += count(owPayoutsWaiting());
+    if (owHasTable('bank_details')) $n += (int) owQ("SELECT COUNT(*) FROM bank_details WHERE status = 'pending'");   // bank details for payouts (29 Nov 2026)
     return $n;
 }
 function owPayoutsWaiting(): array {
@@ -167,6 +168,7 @@ function owOwnerAlerts(): array {
     $add = function (int $n, string $en, string $ar, string $href, string $tone = 'warn') use (&$a) { if ($n > 0) $a[] = compact('n', 'en', 'ar', 'href', 'tone'); };
     $add(owWaitingTotal(), 'Waiting for your approval', 'بانتظار موافقتك', 'admin.php#pending', 'hot');
     $add(count(owPayoutsWaiting()), 'Artist payouts to approve', 'دفعات فنانين بانتظار موافقتك', 'admin.php#pending', 'hot');
+    if (owHasTable('bank_details')) $add((int) owQ("SELECT COUNT(*) FROM bank_details WHERE status = 'pending'"), 'Bank details to approve', 'بيانات بنكية بانتظار موافقتك', 'admin.php#bank', 'hot');
     if (owHasTable('order_complaints')) $add((int) owQ("SELECT COUNT(*) FROM order_complaints WHERE status = 'open'"), 'Open complaints from collectors', 'شكاوى مفتوحة من المقتنين', 'admin_orders.php', 'hot');
     try { require_once __DIR__ . '/artmap_lib.php'; $add(owClaimsWaiting(), '"Is this your place?" messages', 'رسائل «هل هذا مكانك؟»', 'admin_art_map.php#claims'); } catch (Throwable $e) {}
     if (owHasTable('artwork_inquiries') && owHasColumn('artwork_inquiries', 'status')) $add((int) owQ("SELECT COUNT(*) FROM artwork_inquiries WHERE status = 'new'"), 'New "I’m Interested" requests', 'طلبات «أنا مهتم» جديدة', 'admin.php#inquiries');
