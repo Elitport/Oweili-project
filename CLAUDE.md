@@ -90,8 +90,8 @@
 - Selling sculptures, jewellery, pottery or textiles: Art Styles shows them (owner, 21 Nov 2026, a first step toward courses in these arts), but the Gallery and the artwork upload stay painting only
 - Any real payment provider, checkout or live money movement
 - The orders and escrow structure exists but stays switched off (see Payments and escrow) until Sprint 4
-- Delivery address (owner, 24 Nov 2026): BUILT on the test copy 29 Nov 2026, not live yet (see Features "Delivery address and bank details")
-- Artist bank details for payouts (owner, 25 Nov 2026): BUILT on the test copy 29 Nov 2026, not live yet (see Features "Delivery address and bank details"); payouts are still paid by hand
+- Delivery address (owner, 24 Nov 2026): BUILT and live 29 Nov 2026 (see Features "Delivery address and bank details"); it is used only once payments are on
+- Artist bank details for payouts (owner, 25 Nov 2026): BUILT and live 29 Nov 2026 (see Features "Delivery address and bank details"); payouts are still paid by hand
 
 ## Pages Built
 - index.php — Homepage in the calm style (19 Nov 2026): the painting video as the hero with the title, the two lines, the two buttons and the three trust points; under it Artist of the week and a row of links to Gallery, Art Styles, Art Map, Art Institutes, Art Events, Art Education (see Features)
@@ -157,7 +157,11 @@
 
 ## Features
 
-### Owner's decisions and fixes from the live UX and UI reports (29 Nov 2026, owner)
+### Go live of 29 Nov 2026 (owner)
+- Published together: the delivery address (encrypted), the bank details for payouts, the workshop privacy line, the admin bar on phones (English and Arabic), the institute Profile box removed, and the 11 fixes from the live UX and UI reports. Database step by a temporary locked page (removed straight after): address_update.sql and bank_update.sql (add-only, 10 lines). Full backups first: .backups/db-u405344949_contact-20261129-180735.sql.gz and .backups/files-20261129-180735.tar.gz, then again right before the database step: .backups/db-u405344949_contact-20261129-180822.sql.gz and .backups/files-20261129-180822.tar.gz (server time UTC). The live files were compared with git before and after publishing (all the same, nothing lost). Payments, VAT and the artist workshops switch stay OFF. Live tests: 1,381 browser checks (phone, iPad, laptop, Arabic and English, light and dark), no new server errors
+- Hero contrast after the stronger layer (measured on the test copy, 162 hero lines): 137 pass 4.5; 25 lines on Art Map, Art Education, Art Institutes, Help & Support and Terms are 3.9 to 4.4 at the brightest spots of their photos (the owner said nothing else in the hero may change)
+
+### Owner's decisions and fixes from the live UX and UI reports (29 Nov 2026, owner) — live 29 Nov 2026
 - Part A: the institute Profile box "Payment details for payouts" removed; the Arabic admin bar also fits 320 px phones (≤359 px: the two buttons may take two short lines, admin.php); the delivery address is encrypted (see the Delivery address entry)
 - Hero contrast: every page hero uses the home page's stronger warm dark layer .60 / .54 / .64 (--calm-veil in oweili.css; was .55 / .45 / .60)
 - Art Map (art_map.php): phones (≤640 px) keep ONE slim sticky row: the tabs in one row that scrolls sideways, a "Filter" / «تصفية» button (with the number of filters on) that opens a bottom sheet with Region, search, Free entry only and "Show results" (Escape, × or a tap outside closes it). The back-to-top button now sits in that bar (phones and iPads), so it never covers a card. Every device: 24 places, then "Show more places" / «اعرض أماكن أكثر» (24 more each time; without scripts all show). The card link is "Is this your place?" / «هل هذا مكانك؟» (owMapClaimLink(..., true)); the place page and the form keep the full text
@@ -170,7 +174,7 @@
 - About (about.php): no full stop at the end of the title; the art-supplies photo was cut on its left side (23.5%) so the painted face never shows on any device (sizes 640 / 1280 / 1530)
 - Files: institute_dashboard.php, admin.php, address_lib.php, address_update.sql, assets/css/oweili.css, art_map.php, artmap_lib.php, forgot.php, support.php, cert_verify.php, register_institute.php, booking_lib.php, institutes.php, explore.php, assets/js/explore.js, marketplace.php, art_place.php, about.php, studio_lib.php, assets/img/places/old-p31f134cc8c.*, assets/img/studio/art-supplies-*, CLAUDE.md. Tables: shipping_addresses (addr_enc)
 
-### Delivery address and bank details, workshop privacy line, admin bar on phones (29 Nov 2026, owner) — on the test copy only, NOT live
+### Delivery address and bank details, workshop privacy line, admin bar on phones (29 Nov 2026, owner) — live 29 Nov 2026
 - Delivery address (address_lib.php, address_view.php, checkout_address.php, address_update.sql): the collector types it in the collector dashboard → Profile → "Delivery address" (do=address) and at the address step of checkout (checkout_address.php?artwork=N; answers 404 while online payments are off, so nothing links to it yet; there is no buy button until Sprint 4). Fields: receiver's full name, mobile (Saudi 05…, stored +9665…), city (OW_SA_CITIES), district, street, building number (4 digits), additional number (4 digits), postal code (5 digits), optional short address (4 letters + 4 numbers), optional notes; Saudi Arabia only; Arabic digits work. One saved address per collector (shipping_addresses.order_id NULL); every artwork or commission order keeps its own frozen copy (owOrderCreate → owAddrAttachToOrder; orders.address_id), so a later Profile change never changes an open order. Gifts keep using the recipient address on the gift request
   - Encrypted (owner, 29 Nov 2026): the whole address is kept ENCRYPTED with the identity documents' key (shipping_addresses.addr_enc, owIdEncrypt; owAddrDecode reads it back); the other address columns stay empty (country "Saudi Arabia"). Staff access and the logging are unchanged
   - Who sees it: ONLY the owner and the sub-admins the owner ticks ("Delivery addresses" in Owner settings and team; site_settings subadmin_addresses). NEVER the artist (also not the artist of the order), never the collector on the staff page, visitors 404. Staff open it on address_view.php?o=ORDER or ?u=USER (links in Admin → Orders, the owner dashboard's Orders list and a collector's person page); never cached; every opening logged (address_open, with the sub-admin as the actor when it is one)
@@ -1379,8 +1383,8 @@
 
 ## SQL Migration Files
 Multiple .sql files exist for setup, roles, profiles, purchases, financial, phone, reset, styles, and discover_setup.sql
-- address_update.sql — the collector's delivery address (29 Nov 2026): shipping_addresses building_no, additional_no, short_code, notes, order_id; orders.address_id. Only adds; safe to run more than once. NOT run on the live database yet
-- bank_update.sql — bank details for payouts (29 Nov 2026): one new table bank_details. Only adds; safe to run more than once. NOT run on the live database yet
+- address_update.sql — the collector's delivery address (29 Nov 2026): shipping_addresses building_no, additional_no, short_code, notes, order_id, addr_enc; orders.address_id. Only adds; safe to run more than once. Run on the live database 29 Nov 2026 after a full backup
+- bank_update.sql — bank details for payouts (29 Nov 2026): one new table bank_details. Only adds; safe to run more than once. Run on the live database 29 Nov 2026 after a full backup
 - invoices_update.sql — invoices and invoice_counters (27 Nov 2026; seller_address added 28 Nov 2026). Only adds; safe to run more than once. Run on the live database 28 Nov 2026 after a full backup
 - vat_settings.sql — VAT number 314525767400003 and VAT start date 2026-12-01 (28 Nov 2026); never turns the VAT switch on. Safe to run more than once. Run on the live database 28 Nov 2026 after a full backup
 - identity_update.sql — identity_checks and identity_photos (27 Nov 2026). Only adds; safe to run more than once. Run on the live database 28 Nov 2026 after a full backup
