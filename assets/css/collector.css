@@ -154,5 +154,5 @@
   .fav-grid { grid-template-columns: repeat(4, 1fr); }
 }
 /* Delivery address (owner, 29 Nov 2026): building number, additional number and postal code side by side */
-.addr-form .addr-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.addr-form .addr-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
 .addr-form textarea { width: 100%; }
