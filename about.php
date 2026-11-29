@@ -56,7 +56,7 @@ $L = fn(string $en1, string $en2, string $ar1, string $ar2) => '<li><b>' . owBi(
 <main>
   <div class="d-wrap ab-wrap">
     <header class="d-head reveal">
-      <h1><?= owBi('Oweili, the home of real art.', 'أويلي بيت الفن الأصيل.') ?></h1>
+      <h1><?= owBi('Oweili, the home of real art', 'أويلي بيت الفن الأصيل') ?></h1>
       <p><?= owBi('A Saudi platform that brings together original artworks by real artists, and takes them to the people who value them, in Saudi Arabia and around the world.', 'منصة سعودية تجمع الأعمال الفنية الأصلية من فنانين حقيقيين، وتوصلها لمن يقدّرها، في السعودية وحول العالم.') ?></p>
     </header>
 

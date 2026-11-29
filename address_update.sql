@@ -31,5 +31,7 @@ ALTER TABLE `shipping_addresses` ADD COLUMN IF NOT EXISTS `notes`         VARCHA
 -- NULL = the collector's saved address (Profile); a number = the frozen copy kept with that order
 ALTER TABLE `shipping_addresses` ADD COLUMN IF NOT EXISTS `order_id`      BIGINT UNSIGNED NULL DEFAULT NULL AFTER `user_id`;
 ALTER TABLE `shipping_addresses` ADD INDEX IF NOT EXISTS `idx_ship_order` (`order_id`);
+-- the whole address, ENCRYPTED with the identity documents' key (owner, 29 Nov 2026); the other address columns stay empty
+ALTER TABLE `shipping_addresses` ADD COLUMN IF NOT EXISTS `addr_enc`      TEXT         NULL AFTER `notes`;
 
 ALTER TABLE `orders` ADD COLUMN IF NOT EXISTS `address_id` BIGINT UNSIGNED NULL DEFAULT NULL AFTER `buyer_phone`;

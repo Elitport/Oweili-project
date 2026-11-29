@@ -143,14 +143,14 @@ owBookTop('Join as an art institute', 'انضم كمعهد فني', 'register_in
 .ri-check input{margin-top:4px;}
 .ri-private{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--color-surface-2);font-size:14px;line-height:1.7;color:var(--color-dark);margin:0 0 var(--space-sm);}
 .has-error input,.has-error select,.has-error textarea{border-color:var(--color-primary-dark);border-width:2px;}
-', !owCoursesOn(), 'role-institute');
+', !owCoursesOn(), 'role-institute', 'pink-palette');
 ?>
-<div class="card">
+<div class="d-wrap"><header class="d-head">
   <h1><?= owBi('Join as an art institute', 'انضم كمعهد فني') ?></h1>
   <p><?= owBi('List your courses on Oweili. Students book here, and you follow everything from your own dashboard. Oweili keeps ' . rtrim(rtrim(number_format(owCourseCommission(), 2), '0'), '.') . '% of each registration, before VAT. You are paid once the course has started.',
               'اعرض دوراتك على أويلي. يحجز الطلاب هنا، وتتابع كل شيء من لوحتك الخاصة. يحتفظ أويلي بـ ' . rtrim(rtrim(number_format(owCourseCommission(), 2), '0'), '.') . '٪ من كل تسجيل، قبل الضريبة. وتُدفع مستحقاتك بعد بداية الدورة.') ?></p>
   <p class="mini"><?= owBi('Every institute is reviewed by the Oweili team before it shows', 'يراجع فريق أويلي كل معهد قبل ظهوره') ?></p>
-</div>
+</header></div>
 <?php if ($ok): ?>
   <div class="card"><div class="alert alert-ok" role="status"><?= owBi('Thank you! Please confirm your email. We will review your institute and its documents and let you know.' . ' ' . OW_JUNK_HINT[0], 'شكرا لك! يرجى تأكيد بريدك. سنراجع معهدك ومستنداته ونبلغك.' . ' ' . OW_JUNK_HINT[1]) ?></div></div>
 <?php else: ?>

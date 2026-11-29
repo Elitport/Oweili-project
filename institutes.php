@@ -211,7 +211,9 @@ $titleAr = $inst ? 'دورات ' . $inst['name_ar'] : 'المعاهد الفني
 .ci-form form{text-align:start;}
 .ci-form .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--space-sm);}
 .ci-back{text-align:center;margin-top:var(--space-md);}
-html.dark-mode .ci-priv{color:var(--color-body);}   /* the "Privacy Policy" link under Notify me: lighter in dark mode (owner, 16 Nov 2026) */
+html.dark-mode .ci-priv{color:var(--color-body);}
+.c-example{align-self:stretch;margin-top:auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;background:#ECEAE8;color:#3D3A38;font-size:14px;font-weight:700;}   /* a demo course: a plain grey label instead of a faded button (owner, 29 Nov 2026) */
+html.dark-mode .c-example{background:#33415C;color:#E8EDF3;}   /* the "Privacy Policy" link under Notify me: lighter in dark mode (owner, 16 Nov 2026) */
 .ci-trap{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 html.dark-mode .c-card,html.dark-mode .ci-none{background:var(--color-card);}
 @media (max-width:1024px){.c-grid > .c-card{flex-basis:calc((100% - var(--space-md)) / 2);}}
@@ -236,7 +238,7 @@ html.dark-mode .c-card,html.dark-mode .ci-none{background:var(--color-card);}
         <?php if ($instHasCourses): ?><p><?= owBi('Courses you can book on Oweili', 'دورات يمكنك حجزها عبر أويلي') ?></p><?php endif; ?>
       <?php else: ?>
         <h1><?= owBi('Art Institutes', 'المعاهد الفنية') ?></h1>
-        <p><?= owBi('Art courses from approved institutes. Book your seat on Oweili.', 'دورات فنية من معاهد معتمدة. احجز مقعدك عبر أويلي.') ?></p>
+        <p><?= owBi('Art courses from approved institutes. Book your seat on Oweili.', 'دورات فنية من معاهد معتمدة. احجز مقعدك عبر أويلي') ?></p>
       <?php endif; ?>
     </header>
 
@@ -306,7 +308,7 @@ html.dark-mode .c-card,html.dark-mode .ci-none{background:var(--color-card);}
           <p class="c-meta"><span><?= owBi($wEn, $wAr) ?></span>
             <span><?= $left > 0 ? owBi($left === 1 ? '1 seat left' : $left . ' seats left', $left === 1 ? 'بقي مقعد واحد' : 'متبق ' . $left . ' مقاعد') : owBi('Full', 'اكتمل العدد') ?></span></p>
           <div class="c-price"><?= $price > 0 ? owBi($pTxt . ' SAR', $pTxt . ' ر.س') . owVatTag() : owBi('Free', 'مجاني') ?></div>
-          <?php if ($isDemo): ?><button type="button" class="btn btn-primary" disabled aria-disabled="true"<?php if (owDemoNoteFor()): ?> title="<?= e(owIsAr() ? OW_DEMO_NOTE[1] : OW_DEMO_NOTE[0]) ?>"<?php endif; ?>><?= owBi('View the course', 'عرض الدورة') ?></button>
+          <?php if ($isDemo): ?><span class="c-example"<?php if (owDemoNoteFor()): ?> title="<?= e(owIsAr() ? OW_DEMO_NOTE[1] : OW_DEMO_NOTE[0]) ?>"<?php endif; ?>><?= owBi('Example course', 'دورة تجريبية') ?></span>
           <?php else: ?><a class="btn btn-primary" href="course.php?id=<?= (int) $c['id'] ?>"><?= owBi('View the course', 'عرض الدورة') ?></a><?php endif; ?>
         </article>
         <?php endforeach; ?>
@@ -316,7 +318,9 @@ html.dark-mode .c-card,html.dark-mode .ci-none{background:var(--color-card);}
         <?= owBi('No courses match these choices. Try another city, level or price.', 'لا توجد دورات تطابق هذه الاختيارات. جرّب مدينة أو مستوى أو سعرا آخر.') ?>
         <div><a class="btn btn-secondary" href="<?= e($q(['city' => '', 'art' => '', 'level' => '', 'price' => '', 'mode' => '', 'lang_c' => '', 'for' => '', 'att' => '', 'len' => ''])) ?>"><?= owBi('Show all courses', 'اعرض كل الدورات') ?></a></div>
       </div>
-    <?php else: ?>
+    <?php endif; ?>
+    <?php $onlyDemo = $courses && !array_filter($courses, fn($c) => empty($c['demo']));   // only demo courses: the "Notify me" form shows too (owner, 29 Nov 2026)
+    if ((!$courses && !$filtered) || $onlyDemo): ?>
       <div class="card ci-none reveal" id="notify">
         <h2><?= owBi('No courses right now', 'لا توجد دورات حاليا') ?></h2>
         <p><?= $inst ? owBi('Leave your details and we will tell you when ' . $inst['name_en'] . ' opens a course on Oweili.', 'اترك بياناتك ونخبرك عندما يفتح ' . $inst['name_ar'] . ' دورة عبر أويلي.')

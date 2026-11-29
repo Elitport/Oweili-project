@@ -9,6 +9,9 @@
  *  optional Saudi National Address short code, optional notes.
  *  Each order keeps its OWN frozen copy (shipping_addresses.order_id), so a
  *  later change in Profile never changes where an open order goes.
+ *  ENCRYPTED (owner, 29 Nov 2026): the whole address is kept in addr_enc,
+ *  encrypted like the identity documents (identity_lib.php owIdEncrypt, the
+ *  same key); the other address columns stay empty.
  *
  *  Who sees it: ONLY the Oweili team: the owner, and the sub-admins the owner
  *  ticks ("Delivery addresses" in Owner settings and team). NEVER the artist.
@@ -39,7 +42,18 @@ const OW_ADDR_ERR = [
     'short'    => ['The short address is 4 letters and 4 numbers, like RRRD2929', 'العنوان المختصر 4 أحرف و4 أرقام، مثل RRRD2929'],
 ];
 
-function owAddrReady(): bool { return owHasTable('shipping_addresses') && owHasColumn('shipping_addresses', 'building_no') && owHasColumn('shipping_addresses', 'order_id'); }
+function owAddrReady(): bool { return owHasTable('shipping_addresses') && owHasColumn('shipping_addresses', 'building_no') && owHasColumn('shipping_addresses', 'order_id') && owHasColumn('shipping_addresses', 'addr_enc'); }
+const OW_ADDR_FIELDS = ['full_name', 'phone', 'city', 'district', 'street', 'building_no', 'additional_no', 'postal_code', 'short_code', 'notes'];
+/* The row with its address decrypted in memory (null when it cannot be read) */
+function owAddrDecode($r): ?array {
+    if (!$r) return null;
+    require_once __DIR__ . '/identity_lib.php';
+    try { $j = $r['addr_enc'] ? owIdDecrypt((string) base64_decode((string) $r['addr_enc'])) : null; } catch (Throwable $e) { error_log('owAddrDecode: ' . $e->getMessage()); $j = null; }
+    $a = $j !== null ? json_decode($j, true) : null;
+    if (!is_array($a)) return null;
+    foreach (OW_ADDR_FIELDS as $f) $r[$f] = (string) ($a[$f] ?? '');
+    return $r;
+}
 function owAddrCities(): array { require_once __DIR__ . '/inst_lib.php'; return OW_SA_CITIES; }
 
 /* ---------------- settings and who may see ---------------- */
@@ -102,14 +116,19 @@ function owAddrSaved(int $uid): ?array {
     if (!owAddrReady()) return null;
     $st = getDB()->prepare('SELECT * FROM shipping_addresses WHERE user_id = :u AND order_id IS NULL ORDER BY id DESC LIMIT 1');
     $st->execute([':u' => $uid]);
-    return $st->fetch() ?: null;
+    return owAddrDecode($st->fetch());
 }
 /* The collector's own saved address (Profile, checkout). $data comes from owAddrClean */
 function owAddrSave(int $uid, array $a): bool {
     if (!owAddrReady()) return false;
-    $cols = ['full_name' => $a['full_name'], 'phone' => $a['phone'], 'country' => 'Saudi Arabia', 'city' => $a['city'], 'district' => $a['district'], 'street' => $a['street'],
-             'building_no' => $a['building_no'], 'additional_no' => $a['additional_no'], 'postal_code' => $a['postal_code'], 'short_code' => $a['short_code'], 'notes' => $a['notes']];
-    $old = owAddrSaved($uid);
+    require_once __DIR__ . '/identity_lib.php';
+    $plain = []; foreach (OW_ADDR_FIELDS as $f) $plain[$f] = (string) ($a[$f] ?? '');
+    try { $enc = base64_encode(owIdEncrypt(json_encode($plain, JSON_UNESCAPED_UNICODE))); } catch (Throwable $e) { error_log('owAddrSave: ' . $e->getMessage()); return false; }
+    /* only the encrypted copy is kept; the clear columns stay empty */
+    $cols = ['full_name' => '', 'phone' => '', 'country' => 'Saudi Arabia', 'city' => '', 'district' => '', 'street' => '',
+             'building_no' => '', 'additional_no' => '', 'postal_code' => '', 'short_code' => '', 'notes' => '', 'addr_enc' => $enc];
+    $st = getDB()->prepare('SELECT id FROM shipping_addresses WHERE user_id = :u AND order_id IS NULL ORDER BY id DESC LIMIT 1'); $st->execute([':u' => $uid]);
+    $old = ($oid = $st->fetchColumn()) ? ['id' => $oid] : null;
     if ($old) {
         $set = implode(', ', array_map(fn($k) => "$k = :$k", array_keys($cols)));
         getDB()->prepare("UPDATE shipping_addresses SET $set, updated_at = NOW() WHERE id = :id")->execute(array_merge(array_combine(array_map(fn($k) => ":$k", array_keys($cols)), array_values($cols)), [':id' => (int) $old['id']]));
@@ -125,8 +144,8 @@ function owAddrAttachToOrder(int $orderId, int $uid): ?int {
     $a = owAddrSaved($uid);
     if (!$a || !owHasColumn('orders', 'address_id')) return null;
     $db = getDB();
-    $db->prepare('INSERT INTO shipping_addresses (user_id, order_id, full_name, phone, country, city, district, street, building_no, additional_no, postal_code, short_code, notes, status)
-                  SELECT user_id, :o, full_name, phone, country, city, district, street, building_no, additional_no, postal_code, short_code, notes, \'archived\' FROM shipping_addresses WHERE id = :id')
+    $db->prepare('INSERT INTO shipping_addresses (user_id, order_id, full_name, phone, country, city, district, street, building_no, additional_no, postal_code, short_code, notes, addr_enc, status)
+                  SELECT user_id, :o, full_name, phone, country, city, district, street, building_no, additional_no, postal_code, short_code, notes, addr_enc, \'archived\' FROM shipping_addresses WHERE id = :id')
        ->execute([':o' => $orderId, ':id' => (int) $a['id']]);
     $new = (int) $db->lastInsertId();
     $db->prepare('UPDATE orders SET address_id = :a WHERE id = :o')->execute([':a' => $new, ':o' => $orderId]);
@@ -135,7 +154,7 @@ function owAddrAttachToOrder(int $orderId, int $uid): ?int {
 function owAddrForOrder(int $orderId): ?array {
     if (!owAddrReady()) return null;
     $st = getDB()->prepare('SELECT * FROM shipping_addresses WHERE order_id = :o ORDER BY id DESC LIMIT 1'); $st->execute([':o' => $orderId]);
-    return $st->fetch() ?: null;
+    return owAddrDecode($st->fetch());
 }
 
 /* ---------------- automatic deleting (once a day, theme_head.php) ---------------- */

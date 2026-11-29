@@ -94,7 +94,7 @@ if (!headers_sent()) header('Cache-Control: no-store');
 .ow-backdrop ~ * .vf-state.bad{background:linear-gradient(var(--color-tint-pink),var(--color-tint-pink)),var(--color-card);}   /* the same pink, on a solid card so the photo does not show through */
 </style>
 </head>
-<body>
+<body class="ow-short-hero">
 <?php require_once __DIR__ . '/studio_lib.php'; echo owStudioBackdrop('cert-ribbons');   /* the owner's photo of rolled certificates with red ribbons (15 Nov 2026) */ ?>
 <div class="bg-wrap"></div>
 <div class="overlay"></div>

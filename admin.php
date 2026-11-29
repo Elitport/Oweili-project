@@ -515,6 +515,8 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
 .adm-corner{display:flex;align-items:center;gap:var(--space-xs);}
 /* phones in English (owner, 29 Nov 2026): "Owner dashboard" and "Log out" may take two short lines, so the bar is never wider than the screen (it was 23 px wider). Arabic unchanged */
 @media(max-width:480px){html:not([dir="rtl"]) .adm-corner{gap:4px;min-width:0;}html:not([dir="rtl"]) .adm-corner .btn-sm{padding-inline:8px;white-space:normal;line-height:1.15;max-width:92px;text-align:center;}}
+/* the same in Arabic on the smallest phones (owner, 29 Nov 2026: the Arabic bar was 38 px too wide at 320 px; from 360 px it already fits) */
+@media(max-width:359px){html[dir="rtl"] .adm-corner{gap:4px;min-width:0;}html[dir="rtl"] .adm-corner .btn-sm{padding-inline:8px;white-space:normal;line-height:1.15;max-width:92px;text-align:center;}}
 .adm-sep{width:1px;height:24px;background:var(--color-border-strong);margin:0 4px;}
 .adm-tools{display:flex;flex-wrap:wrap;gap:var(--space-sm) var(--space-md);align-items:center;padding:var(--space-sm);margin:0 0 var(--space-md);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-card);}
 .adm-group{display:flex;flex-wrap:wrap;gap:var(--space-xs);align-items:center;}

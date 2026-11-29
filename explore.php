@@ -86,6 +86,13 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
 .pill-f.on { background: var(--color-dark); border-color: var(--color-dark); color: var(--color-on-dark); }
 .pill-n { display: inline-block; margin-inline-start: 6px; font-size: 12px; font-weight: 500; opacity: 0.75; }
 .pill-f:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+/* "Search a style" inside the filter card (owner, 29 Nov 2026) */
+.sc-search { position: relative; display: flex; align-items: center; flex: 1 1 220px; max-width: 320px; min-height: 40px; }
+.sc-search svg { position: absolute; inset-inline-start: 12px; width: 18px; height: 18px; fill: none; stroke: var(--color-body); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.sc-search input { width: 100%; min-height: 40px; padding-block: 0; padding-inline: 38px 12px; border-radius: var(--radius-pill); border: 1px solid var(--color-border-strong); background: var(--color-card); color: var(--color-dark); font: inherit; font-size: 15px; }
+.sc-search input:focus { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+.sc-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 640px) { .sc-search { flex-basis: 100%; max-width: none; } .sc-search input { font-size: 16px; } }
 .sc-count { text-align: center; font-size: var(--fs-caption); color: var(--color-body); margin: 0 0 var(--space-lg); }
 
 /* the grid: square cards, all the same size */

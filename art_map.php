@@ -143,7 +143,7 @@ $placeCard = function (array $p) use ($PIN): string {
     if ($isDemo) return $h . '</article>';   // the demo place: no buttons, no tickets, no "Is this your place?"
     $h .= owMapActs(owMapUrl((string) $p['website']), owMapsLink($nEn, $cEn, (string) $p['maps_url']), $nEn, owInstaUrl((string) $p['instagram']), $p['kind'] === 'institute' ? owInstCoursesUrl('p', (int) $p['id']) : '');
     if (is_file(__DIR__ . '/booking_lib.php')) { require_once __DIR__ . '/booking_lib.php'; $tb = owTicketButton($p); if ($tb !== '') $h .= '<div class="m-acts">' . $tb . '</div>'; }   // museums: Buy ticket / Official tickets, only once switched on (14 Nov 2026)
-    $h .= owMapClaimLink('p=' . (int) $p['id']);
+    $h .= owMapClaimLink('p=' . (int) $p['id'], true);
     return $h . '</article>';
 };
 ?>
@@ -269,6 +269,37 @@ details[open] .when-closed{display:none;}
 @media (max-width:640px){.m-grp > .i-card{flex-basis:100%;}}
 html.dark-mode .ow-backdrop ~ * .i-card{background:var(--color-card);}
 @media (max-width:1024px){.i-grid{grid-template-columns:repeat(2,1fr);}}
+/* phones: one slim row (the tabs scroll sideways) + Filter; the filters open in a sheet (owner, 29 Nov 2026) */
+.m-fbtn,.m-sh,.m-bar .filter .m-shgo{display:none;}
+.m-hide{display:none !important;}
+.m-morewrap{display:flex;justify-content:center;margin:var(--space-lg) 0 0;}
+.m-morewrap[hidden]{display:none;}
+.m-bar .m-top{position:static;width:44px;height:44px;flex:0 0 auto;box-shadow:none;}
+.m-bar .m-top[hidden]{display:none;}
+@media (max-width:640px){.m-bar .m-top{order:3;}}
+.m-scrim{position:fixed;inset:0;z-index:1500;background:rgba(var(--rgb-shadow),.38);}
+.m-scrim[hidden]{display:none;}
+html.m-lock{overflow:hidden;}
+@media (max-width:640px){
+  html body:not(.cert-page):not(.label-page) .d-wrap > .m-bar#results{flex-wrap:nowrap;justify-content:flex-start;gap:6px;padding:6px;}
+  html body:not(.cert-page):not(.label-page) .d-wrap > .m-bar .m-tabs{flex:1 1 auto;min-width:0;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0;gap:2px;}
+  .m-bar .m-tabs::-webkit-scrollbar{display:none;}
+  .m-bar .m-tab{flex:0 0 auto;white-space:nowrap;}
+  .m-fbtn{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:var(--radius-pill);border:1px solid var(--calm-line);background:var(--color-surface);color:var(--color-dark);font:inherit;font-size:14px;font-weight:700;cursor:pointer;}
+  .m-fbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
+  .m-fbtn:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px;}
+  .m-fn{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--color-dark);color:var(--color-on-dark);font-size:12px;}
+  html body:not(.cert-page):not(.label-page) .d-wrap > .m-bar .filter#m-filter{display:none;position:fixed;z-index:1501;left:0;right:0;bottom:0;top:auto;width:auto;max-width:none;max-height:88vh;max-height:88dvh;overflow-y:auto;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:14px;margin:0;padding:18px 18px calc(18px + env(safe-area-inset-bottom)) !important;border-radius:20px 20px 0 0;background:var(--color-menu,#fff) !important;box-shadow:0 -10px 40px rgba(var(--rgb-shadow),.25) !important;}
+  html body:not(.cert-page):not(.label-page) .d-wrap > .m-bar.m-open .filter#m-filter{display:flex;}
+  html body:not(.cert-page):not(.label-page) .d-wrap > .m-bar#results.m-open{z-index:1501 !important;}
+  .m-bar .filter .m-sh{display:flex;align-items:center;justify-content:space-between;font-size:18px;color:var(--color-dark);}
+  .m-shx{width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--color-dark);cursor:pointer;border-radius:50%;}
+  .m-shx svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
+  .m-shx:focus-visible{outline:2px solid var(--color-accent);}
+  .m-bar .filter#m-filter select,.m-bar .filter#m-filter .m-search,.m-bar .filter#m-filter .m-search input{width:100%;min-width:0;height:48px;min-height:48px;}
+  .m-bar .filter .m-free{min-height:44px;}
+  .m-bar .filter .m-shgo{display:inline-flex;justify-content:center;width:100%;}
+}
 @media (max-width:640px){.m-bar .filter{flex-wrap:wrap;justify-content:center;}.m-bar .filter .m-search{flex:1 1 100%;}.m-bar .filter .m-search input{width:100%;}.i-grid{grid-template-columns:1fr;}.filter select{min-width:0;flex:1 1 180px;}.m-tab{padding:0 14px;}.m-bar .filter select{min-width:0;flex:1 1 auto;}}
 </style>
 <style>
@@ -304,10 +335,15 @@ html.dark-mode .ow-backdrop ~ * .i-card{background:var(--color-card);}
       <a class="m-tab" href="<?= e($q('institutes', $city)) ?>"<?= $tab === 'institutes' ? ' aria-current="page"' : '' ?>><?= owBi('Institutes', 'المعاهد') ?></a>
     </nav>
 
-    <form class="filter" method="get" action="art_map.php#results">
+    <?php /* back to top, phones and iPads (owner, 20 Nov 2026); since 29 Nov 2026 it sits in this bar, so it never covers a card */ ?>
+    <button type="button" class="m-top" id="m-top" hidden aria-label="<?= e(owIsAr() ? 'إلى الأعلى' : 'Back to top') ?>" title="<?= e(owIsAr() ? 'إلى الأعلى' : 'Back to top') ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+    <?php $mfOn = ($city !== '' ? 1 : 0) + ($sq !== '' ? 1 : 0) + ($free ? 1 : 0); /* phones: one slim row, the filters in a sheet (owner, 29 Nov 2026) */ ?>
+    <button type="button" class="m-fbtn" id="m-fbtn" aria-controls="m-filter" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><?= owBi('Filter', 'تصفية') ?><?php if ($mfOn): ?><span class="m-fn"><?= $mfOn ?></span><?php endif; ?></button>
+    <form class="filter" id="m-filter" method="get" action="art_map.php#results">
+      <div class="m-sh"><strong><?= owBi('Filter', 'تصفية') ?></strong><button type="button" class="m-shx" id="m-shx" aria-label="<?= e(owIsAr() ? 'إغلاق' : 'Close') ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <?php if ($tab !== 'all'): ?><input type="hidden" name="tab" value="<?= e($tab) ?>"><?php endif; ?>
       <label for="region"><?= owBi('Region', 'المنطقة') ?></label>
-      <select class="input" id="region" name="region" onchange="this.form.submit()">
+      <select class="input" id="region" name="region" onchange="if(!window.owMapSheet)this.form.submit()">
         <option value="" class="nav-i18n" data-en="All regions" data-ar="كل المناطق">All regions</option>
         <?php foreach (OW_MAP_REGIONS as $k => $c): ?>
           <option value="<?= e($k) ?>" class="nav-i18n" data-en="<?= e($c[0]) ?>" data-ar="<?= e($c[1]) ?>"<?= $k === $city ? ' selected' : '' ?>><?= e($c[0]) ?></option>
@@ -320,9 +356,11 @@ html.dark-mode .ow-backdrop ~ * .i-card{background:var(--color-card);}
                placeholder="<?= e(owIsAr() ? 'مكان أو مدينة' : 'Place or city') ?>">
         <button type="submit" aria-label="<?= e(owIsAr() ? 'ابحث' : 'Search') ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
       </span>
-      <?php if ($tab !== 'institutes' && owEntryReady()): ?><label class="m-free"><input type="checkbox" name="free" value="1"<?= $free ? ' checked' : '' ?> onchange="this.form.submit()"> <?= owBi('Free entry only', 'الدخول المجاني فقط') ?></label><?php endif; ?>
+      <?php if ($tab !== 'institutes' && owEntryReady()): ?><label class="m-free"><input type="checkbox" name="free" value="1"<?= $free ? ' checked' : '' ?> onchange="if(!window.owMapSheet)this.form.submit()"> <?= owBi('Free entry only', 'الدخول المجاني فقط') ?></label><?php endif; ?>
+      <button class="btn btn-primary m-shgo" type="submit"><?= owBi('Show results', 'اعرض النتائج') ?></button>
     </form>
     </div>
+    <div class="m-scrim" id="m-scrim" hidden></div>
     <?php if ($mapPins): ?>
     <div class="card m-map" id="m-map" role="region" aria-label="<?= e(owIsAr() ? 'خريطة الأماكن' : 'Map of the places') ?>" data-pins="<?= e(json_encode($mapPins, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>"></div>
     <?php endif; ?>
@@ -475,7 +513,7 @@ html.dark-mode .ow-backdrop ~ * .i-card{background:var(--color-card);}
           <?php if ((int) $i['course_count'] > 0): /* only when there is an active course (owner, 12 Nov 2026) */ ?><span class="i-count"><?= owBi($nEn, $nAr) ?></span><?php endif; ?>
           <?php $cUrl = owInstCoursesUrl('i', $iid);   /* courses on: one "View courses" button instead of the website and the course list (owner, 15 Nov 2026) */ ?>
           <?= owMapActs(owMapUrl((string) $i['website_url']), owMapsLink((string) $nameEn, (string) $cEn), (string) $nameEn, '', $cUrl) ?>
-          <?= owMapClaimLink('i=' . $iid) ?>
+          <?= owMapClaimLink('i=' . $iid, true) ?>
 
           <?php if ($cUrl === ''): ?>
           <details class="i-courses">
@@ -563,14 +601,40 @@ html.dark-mode .ow-backdrop ~ * .i-card{background:var(--color-card);}
   </div>
 </main>
 
-<?php /* back to top, phones and iPads (owner, 20 Nov 2026) */ ?>
-<button type="button" class="m-top" id="m-top" hidden aria-label="<?= e(owIsAr() ? 'إلى الأعلى' : 'Back to top') ?>" title="<?= e(owIsAr() ? 'إلى الأعلى' : 'Back to top') ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
 <script>
 (function(){
-  var b = document.getElementById('m-top'); if (!b) return;
-  function upd(){ b.hidden = !(window.scrollY > window.innerHeight * 1.6 && window.innerWidth <= 1180); }
-  b.addEventListener('click', function(){ var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; window.scrollTo({ top: 0, behavior: rm ? 'auto' : 'smooth' }); });
-  window.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd); upd();
+  var b = document.getElementById('m-top');
+  if (b) {
+    var upd = function(){ b.hidden = !(window.scrollY > window.innerHeight * 1.6 && window.innerWidth <= 1180); };
+    b.addEventListener('click', function(){ var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; window.scrollTo({ top: 0, behavior: rm ? 'auto' : 'smooth' }); });
+    window.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd); upd();
+  }
+  /* phones: the filters open in a sheet (owner, 29 Nov 2026) */
+  var fb = document.getElementById('m-fbtn'), bar = document.getElementById('results'), sc = document.getElementById('m-scrim'), fx = document.getElementById('m-shx');
+  var phone = window.matchMedia('(max-width: 640px)');
+  function shut(){ if (!bar.classList.contains('m-open')) return; bar.classList.remove('m-open'); sc.hidden = true; window.owMapSheet = false; fb.setAttribute('aria-expanded', 'false'); document.documentElement.classList.remove('m-lock'); fb.focus(); }
+  if (fb && bar && sc) {
+    fb.addEventListener('click', function(){ bar.classList.add('m-open'); sc.hidden = false; window.owMapSheet = true; fb.setAttribute('aria-expanded', 'true'); document.documentElement.classList.add('m-lock'); var r = document.getElementById('region'); if (r) r.focus(); });
+    sc.addEventListener('click', shut); if (fx) fx.addEventListener('click', shut);
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape') shut(); });
+    phone.addEventListener && phone.addEventListener('change', function(){ if (!phone.matches) shut(); });
+  }
+  /* 24 places first, then "Show more places", on every device (owner, 29 Nov 2026) */
+  var STEP = 24, cards = Array.prototype.slice.call(document.querySelectorAll('.d-wrap .m-grp > .i-card'));
+  if (cards.length > STEP) {
+    var shown = STEP, grps = Array.prototype.slice.call(document.querySelectorAll('.d-wrap .m-grp'));
+    var wrap = document.createElement('div'); wrap.className = 'm-morewrap';
+    var more = document.createElement('button'); more.type = 'button'; more.className = 'btn btn-secondary m-more';
+    more.textContent = document.documentElement.dir === 'rtl' ? 'اعرض أماكن أكثر' : 'Show more places';
+    wrap.appendChild(more); grps[grps.length - 1].after(wrap);
+    var draw = function(){
+      cards.forEach(function(c, i){ c.classList.toggle('m-hide', i >= shown); });
+      grps.forEach(function(g){ g.classList.toggle('m-hide', !g.querySelector('.i-card:not(.m-hide)')); });
+      wrap.hidden = shown >= cards.length;
+    };
+    more.addEventListener('click', function(){ var first = cards[shown]; shown += STEP; draw(); if (first) { var a = first.querySelector('a'); if (a) a.focus({ preventScroll: true }); } });
+    draw();
+  }
 })();
 </script>
 <?php include __DIR__ . '/footer.php'; ?>

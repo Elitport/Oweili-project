@@ -104,7 +104,8 @@
   var grid, filterBar, curCat = 'all';
   function drawGrid() {
     grid.innerHTML = STYLES.map(function (s) {
-      return '<li class="sc-item" data-cat="' + esc(s.cat) + '"><button type="button" class="sc" data-id="' + esc(s.id) + '" aria-haspopup="dialog">' +
+      NAMES[s.id] = norm(s.en.name + ' ' + s.ar.name);
+      return '<li class="sc-item" data-cat="' + esc(s.cat) + '" data-id="' + esc(s.id) + '"><button type="button" class="sc" data-id="' + esc(s.id) + '" aria-haspopup="dialog">' +
         '<span class="sc-img">' + (photo(s) || cover(s)) + '</span>' +
         '<span class="sc-body"><span class="sc-name">' + bi(s.en.name, s.ar.name) + '</span>' +
         '<span class="sc-feel">' + bi(s.en.feel, s.ar.feel) + '</span></span></button></li>';
@@ -115,19 +116,30 @@
       var n = c[0] === 'all' ? STYLES.length : STYLES.filter(function (s) { return s.cat === c[0]; }).length;
       return '<button type="button" class="pill-f' + (c[0] === curCat ? ' on' : '') + '" data-cat="' + c[0] + '" aria-pressed="' + (c[0] === curCat) + '">' +
         bi(c[1], c[2]) + '<span class="pill-n">' + n + '</span></button>';
-    }).join('');
+    }).join('') +
+    /* "Search a style" (owner, 29 Nov 2026): English and Arabic names; Arabic letters forgiving like the Art Map search */
+    '<label class="sc-search"><span class="sc-vh">' + bi('Search a style', 'ابحث عن أسلوب') + '</span>' +
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
+    '<input type="search" id="sc-q" autocomplete="off" enterkeyhint="search" placeholder="' + (document.documentElement.dir === 'rtl' ? 'ابحث عن أسلوب' : 'Search a style') + '"></label>';
   }
+  var curQ = '';
+  function norm(t) {
+    return String(t || '').toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+      .replace(/[^a-z0-9\u0600-\u06FF]+/g, ' ').trim();
+  }
+  var NAMES = {};
   function setCat(cat) {
     curCat = cat;
     filterBar.querySelectorAll('.pill-f').forEach(function (b) {
       var on = b.dataset.cat === cat; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     var n = 0;
+    var q = norm(curQ);
     grid.querySelectorAll('.sc-item').forEach(function (li) {
-      var show = cat === 'all' || li.dataset.cat === cat; li.hidden = !show; if (show) n++;
+      var show = (cat === 'all' || li.dataset.cat === cat) && (!q || (NAMES[li.dataset.id] || '').indexOf(q) >= 0); li.hidden = !show; if (show) n++;
     });
     var cnt = document.getElementById('sc-count');
-    if (cnt) cnt.innerHTML = bi(n === 1 ? '1 style' : n + ' styles', n === 1 ? 'أسلوب واحد' : n + ' أساليب');
+    if (cnt) cnt.innerHTML = n === 0 && q ? bi('No style matches your search', 'لا يوجد أسلوب يطابق بحثك') : bi(n === 1 ? '1 style' : n + ' styles', n === 1 ? 'أسلوب واحد' : n + ' أساليب');
   }
 
   /* ---------- the style window ---------- */
@@ -232,6 +244,7 @@
     drawGrid(); drawFilters(); setCat('all');
 
     filterBar.addEventListener('click', function (e) { var b = e.target.closest('.pill-f'); if (b) setCat(b.dataset.cat); });
+    filterBar.addEventListener('input', function (e) { if (e.target.id === 'sc-q') { curQ = e.target.value; setCat(curCat); } });
     grid.addEventListener('click', function (e) { var b = e.target.closest('.sc'); if (b) openStyle(b.dataset.id); });
     if (dlg) {
       /* a technique explains itself in the line under the chips (tap on phones, hover or keyboard) */

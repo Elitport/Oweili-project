@@ -68,7 +68,7 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
 @media(max-width:768px){.contact-grid{grid-template-columns:1fr;}.legal-grid,.legal-grid.three{grid-template-columns:1fr;}.page{padding:calc(var(--nav-h) + var(--space-md)) var(--space-sm) var(--space-xl);}}
 </style>
 </head>
-<body>
+<body class="ow-short-hero">
 <?= owStudioBackdrop('studio-table') ?>
 <div class="bg-wrap">
   

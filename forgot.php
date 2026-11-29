@@ -119,7 +119,7 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
 .newlink-note{margin:0 0 12px;font-size:14px;color:var(--color-body);}
 </style>
 </head>
-<body>
+<body class="ow-short-hero">
 <?php require_once __DIR__ . '/studio_lib.php'; echo owStudioBackdrop('pink-palette');   /* the same photo as Sign in, one of our approved photos (owner, 13 Nov 2026) */ ?>
 <div class="bg-wrap"></div>
 <div class="overlay"></div>

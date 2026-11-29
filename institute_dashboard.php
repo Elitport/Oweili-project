@@ -81,13 +81,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     } elseif (($_POST['do'] ?? '') === 'profile') {
         $tab = 'profile';
         $t = fn(string $k, int $m) => mb_substr(trim((string) ($_POST[$k] ?? '')), 0, $m);
-        $p = ['description_en' => $t('description_en', 1500), 'description_ar' => $t('description_ar', 1500), 'contact_phone' => $t('contact_phone', 30), 'website_url' => $t('website_url', 200), 'payout_note' => $t('payout_note', 500)];
+        $p = ['description_en' => $t('description_en', 1500), 'description_ar' => $t('description_ar', 1500), 'contact_phone' => $t('contact_phone', 30), 'website_url' => $t('website_url', 200)];   // the old free-text payout box was removed (owner, 29 Nov 2026): bank details now live in Earnings and payouts (bank_lib.php)
         if ($p['contact_phone'] !== '' && !preg_match('/^[+0-9][0-9 \-()]{6,29}$/', $p['contact_phone'])) $err[] = ['Please check the phone number', 'يرجى مراجعة رقم الهاتف'];
         if ($p['website_url'] !== '') { [$l, $ok] = owSafeLink($p['website_url'], 'web'); if ($ok) $p['website_url'] = $l; else $err[] = ['Please check the website address', 'يرجى مراجعة عنوان الموقع']; }
         /* A shown institute: the description, phone and website wait for the admin; visitors keep the approved
-           version until then (owner, 16 Nov 2026). The payout details are private, so they save straight away */
+           version until then (owner, 16 Nov 2026) */
         if (!$err && (int) $me['is_approved'] === 1 && (int) $inst['is_active'] === 1 && owApprovalsReady()) {
-            $db->prepare('UPDATE institutes SET payout_note = :pn WHERE id = :id')->execute([':pn' => $p['payout_note'], ':id' => $iid]);
             $diff = [];
             foreach (OW_INSTITUTE_FIELDS as $f) if ($p[$f] !== (string) ($inst[$f] ?? '')) $diff[$f] = $p[$f];
             $sent = false;
@@ -97,8 +96,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             header('Location: institute_dashboard.php?tab=profile&done=' . ($sent ? 'profile_wait' : 'profile')); exit;
         }
         if (!$err) {
-            $db->prepare('UPDATE institutes SET description_en = :de, description_ar = :da, contact_phone = :ph, website_url = :w, payout_note = :pn WHERE id = :id')
-               ->execute([':de' => $p['description_en'], ':da' => $p['description_ar'], ':ph' => $p['contact_phone'], ':w' => $p['website_url'], ':pn' => $p['payout_note'], ':id' => $iid]);
+            $db->prepare('UPDATE institutes SET description_en = :de, description_ar = :da, contact_phone = :ph, website_url = :w WHERE id = :id')
+               ->execute([':de' => $p['description_en'], ':da' => $p['description_ar'], ':ph' => $p['contact_phone'], ':w' => $p['website_url'], ':id' => $iid]);
             owLog('institute_profile', 'institute', $iid, '', $actor);
             require_once __DIR__ . '/alert_lib.php';
             owAdminAlert('booking', 'Institute profile changed: ' . $inst['name_en'], 'تغيّر ملف المعهد: ' . $inst['name_ar'], 'admin_bookings.php#institutes');
@@ -296,7 +295,6 @@ owBookTop('My institute', 'معهدي', 'institute_dashboard.php', $preview, '
       <div class="field"><label for="p-ph"><?= owBi('Phone', 'الهاتف') ?></label><input id="p-ph" name="contact_phone" type="tel" maxlength="30" dir="ltr" value="<?= e($_POST['contact_phone'] ?? $inst['contact_phone']) ?>"></div>
       <div class="field"><label for="p-w"><?= owBi('Website', 'الموقع') ?></label><input id="p-w" name="website_url" maxlength="200" dir="ltr" value="<?= e($_POST['website_url'] ?? $inst['website_url']) ?>"></div>
     </div>
-    <div class="field"><label for="p-pn"><?= owBi('Payment details for payouts (bank name and account holder; we will ask for the IBAN by phone)', 'بيانات استلام المستحقات (اسم البنك وصاحب الحساب؛ نطلب رقم الآيبان هاتفيا)') ?></label><input id="p-pn" name="payout_note" maxlength="500" dir="auto" value="<?= e($_POST['payout_note'] ?? $inst['payout_note']) ?>"></div>
     <button class="btn btn-primary" type="submit"><?= owBi('Save', 'حفظ') ?></button>
   </form>
   <?php if (owInstDocsReady() && (int) $inst['via_signup'] === 1): $rt = OW_INST_REG_TYPES[$inst['reg_type'] ?? ''] ?? null; $lc = OW_INST_LICENCES[$inst['licence_from'] ?? ''] ?? null; ?>

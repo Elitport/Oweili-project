@@ -158,8 +158,10 @@ function owPlacePhotoBase(array $p): string {
 }
 /* <picture> of a place photo (webp first when it exists) */
 function owPlacePicture(string $base, string $alt, int $w = 480, int $h = 300, bool $lazy = true): string {
-    $webp = is_file(__DIR__ . '/' . $base . '.webp') ? '<source type="image/webp" srcset="' . e(owBase() . $base . '.webp') . '">' : '';
-    return '<picture>' . $webp . '<img' . ($lazy ? ' loading="lazy"' : '') . ' decoding="async" width="' . $w . '" height="' . $h . '" src="' . e(owBase() . $base . '.jpg') . '" alt="' . e($alt) . '"></picture>';
+    /* ?v= a short fingerprint of the file, so browsers load a changed photo at once (owner, 29 Nov 2026: the Al Muftaha photo was cropped) */
+    $v = fn(string $f) => '?v=' . hash('crc32b', (string) @file_get_contents(__DIR__ . '/' . $f));
+    $webp = is_file(__DIR__ . '/' . $base . '.webp') ? '<source type="image/webp" srcset="' . e(owBase() . $base . '.webp' . $v($base . '.webp')) . '">' : '';
+    return '<picture>' . $webp . '<img' . ($lazy ? ' loading="lazy"' : '') . ' decoding="async" width="' . $w . '" height="' . $h . '" src="' . e(owBase() . $base . '.jpg' . $v($base . '.jpg')) . '" alt="' . e($alt) . '"></picture>';
 }
 /* Save a photo the admin uploads for a place (owner, 13 Nov 2026): JPG / PNG / WebP up to 10 MB, turned upright,
    hidden data (GPS, camera) dropped by redrawing, at most 800 px wide, saved as JPG + WebP in uploads/places/ (kept by
@@ -308,6 +310,7 @@ function owMapActs(string $web, string $maps, string $nameEn, string $insta = ''
     return $h . '</div>';
 }
 /* "Is this your place?" link (owner, 13 Nov 2026) */
-function owMapClaimLink(string $q): string {
-    return '<a class="m-claim" href="' . e(owBase() . 'place_claim.php?' . $q) . '">' . owBi('Is this your place? Send us your photo and details', 'هل هذا مكانك؟ أرسل لنا صورتك وبياناتك') . '</a>';
+/* on the Art Map cards the short words (owner, 29 Nov 2026); the place page and the form keep the full text */
+function owMapClaimLink(string $q, bool $short = false): string {
+    return '<a class="m-claim" href="' . e(owBase() . 'place_claim.php?' . $q) . '">' . ($short ? owBi('Is this your place?', 'هل هذا مكانك؟') : owBi('Is this your place? Send us your photo and details', 'هل هذا مكانك؟ أرسل لنا صورتك وبياناتك')) . '</a>';
 }

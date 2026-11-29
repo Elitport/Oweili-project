@@ -828,7 +828,7 @@ function tgl(){ window.location.href = <?= json_encode(($u = mpUrl(['lang' => 'e
       <div class="m-price-row"><div class="m-price" id="m-price"></div>
         <?php if ($showFav): ?><button type="button" class="fav-btn fav-inline" id="m-fav" data-fav="" aria-pressed="false" aria-label="<?= e($favLbl['on']) ?>"><?= MP_HEART ?></button><?php endif; ?>
       </div>
-      <p class="m-next"><?= e(OW_BUY_NEXT[$ar ? 1 : 0]) ?></p>
+      <p class="m-next" id="m-next"><?= e(OW_BUY_NEXT[$ar ? 1 : 0]) ?></p>
       <div class="m-size" id="m-size" hidden><b><?= $ar ? 'المقاس' : 'Size' ?></b> <span id="m-size-v"></span></div>
       <div class="m-cert" id="m-cert" hidden></div>
       <a class="m-share" id="m-share" href="#" onclick="return shareArtwork(this)"><?= $ar ? 'شارك هذا العمل' : 'Share this artwork' ?></a>
@@ -916,6 +916,7 @@ function openModal(id){
   if (md) md.hidden = !isDemo;
   document.getElementById('mi-open').hidden = isDemo;
   document.getElementById('m-share').hidden = isDemo;
+  { const nx = document.getElementById('m-next'); if (nx) nx.hidden = isDemo; }   // no "we'll contact you" promise on demo artworks (owner, 29 Nov 2026)
   { const g = document.getElementById('m-gift'); if (g) g.hidden = isDemo; const f = document.getElementById('m-fav'); if (f) f.hidden = isDemo; }
   if (isDemo) { artist.removeAttribute('href'); document.getElementById('modalBg').classList.add('open'); return; }
   document.getElementById('m-share').dataset.id = id;
