@@ -29,7 +29,7 @@ function owTellArtist(int $artworkId, string $subject, string $en, string $ar): 
         $st->execute([':id' => $artworkId]);
         $r = $st->fetch();
         if (!$r || !filter_var($r['email'], FILTER_VALIDATE_EMAIL)) return;
-        $host = preg_replace('/[^a-z0-9.\-]/i', '', (string) ($_SERVER['HTTP_HOST'] ?? 'oweili.com')) ?: 'oweili.com';
+        $host = preg_replace('/[^a-z0-9.\-]/i', '', (string) ($_SERVER['HTTP_HOST'] ?? OW_SITE_HOST)) ?: OW_SITE_HOST;
         $body = str_replace('{t}', (string) $r['title_en'], $en) . "\r\nhttps://$host/artist_studio.php\r\n\r\n"
               . str_replace('{t}', (string) ($r['title_ar'] ?: $r['title_en']), $ar) . "\r\n";
         owSendMail((string) $r['email'], $subject, $body);
@@ -45,9 +45,9 @@ function owApproveArtwork(int $id): bool {
     $certNo = '';
     try { $certNo = owIssueCertificate($id, owStaffActor()['id']); } catch (Throwable $e) { error_log('owIssueCertificate: ' . $e->getMessage()); }
     owTellArtist($id, 'Your artwork is in the Gallery · عملك في المعرض',
-        'Lovely news: "{t}" is now in the Oweili Gallery for everyone to see.'
+        'Lovely news: "{t}" is now in the ERTSSAM Gallery for everyone to see.'
           . ($certNo !== '' ? ' Its Certificate of Authenticity (' . $certNo . ') is ready in My Studio.' : ''),
-        'خبر جميل: عملك «{t}» صار في معرض أويلي ليراه الجميع.'
+        'خبر جميل: عملك «{t}» صار في معرض ارتسام ليراه الجميع.'
           . ($certNo !== '' ? ' شهادة الأصالة الخاصة به (' . $certNo . ') جاهزة في مرسمي.' : ''));
     return true;
 }
@@ -124,7 +124,7 @@ function owAdminOverview(): array {
 function owPhotoChanged(array $aw, string $oldPath, string $newPath, int $artistId): void {
     owLog('photo_change', 'artwork', (int) $aw['id'], json_encode(['old' => $oldPath, 'new' => $newPath], JSON_UNESCAPED_SLASHES),
           ['type' => 'artist', 'id' => $artistId]);
-    $host = preg_replace('/[^a-z0-9.\-]/i', '', (string) ($_SERVER['HTTP_HOST'] ?? 'oweili.com')) ?: 'oweili.com';
+    $host = preg_replace('/[^a-z0-9.\-]/i', '', (string) ($_SERVER['HTTP_HOST'] ?? OW_SITE_HOST)) ?: OW_SITE_HOST;
     $h = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
     $img = function (string $p) use ($host, $h): string {
         $src = owImgSrc($p);
@@ -141,11 +141,11 @@ function owPhotoChanged(array $aw, string $oldPath, string $newPath, int $artist
           . 'يبقى العمل في المعرض. إن لم تكن الصورة الجديدة مقبولة، أخفِه من لوحة الإدارة وسيُبلَّغ الفنان بالسبب.</p>'
           . '<table cellpadding="6"><tr><td><b>Before · قبل</b><br>' . $img($oldPath) . '</td><td><b>Now · الآن</b><br>' . $img($newPath) . '</td></tr></table>'
           . '<p><a href="https://' . $host . '/admin.php#photos">Open the admin panel · افتح لوحة الإدارة</a></p></div>';
-    if (!owSendMail(OW_INQUIRY_TO_ADMIN, 'Oweili - Photo changed: ' . $aw['title_en'], $body, true)) {
+    if (!owSendMail(OW_INQUIRY_TO_ADMIN, 'ERTSSAM - Photo changed: ' . $aw['title_en'], $body, true)) {
         error_log('photo change: email to the team failed for artwork ' . (int) $aw['id']);   // still listed in admin
     }
 }
-define('OW_INQUIRY_TO_ADMIN', owContactEmail());   // Oweili's admin address (one setting: ow_paths.php)
+define('OW_INQUIRY_TO_ADMIN', owContactEmail());   // ERTSSAM's admin address (one setting: ow_paths.php)
 
 /* Live photo changes still waiting for a look (newest change per artwork) */
 function owPhotoChangesPending(): array {
@@ -235,7 +235,7 @@ function owAdminDeleteUser(int $uid): string {
     foreach ($aw->fetchAll() as $a) {
         $aid = (int) $a['id'];
         $stageFiles = array_map(fn($s) => (string) $s['photo_path'], owGetStages($aid));
-        if (function_exists('owCancelCertificatesOfArtwork')) owCancelCertificatesOfArtwork($aid, 'Account deleted by the Oweili team');
+        if (function_exists('owCancelCertificatesOfArtwork')) owCancelCertificatesOfArtwork($aid, 'Account deleted by the ERTSSAM team');
         getDB()->prepare('DELETE FROM artworks WHERE id = :id')->execute([':id' => $aid]);
         foreach ($stageFiles as $sf) owDeleteStageFile($sf);
         foreach (['DELETE FROM artwork_stages WHERE artwork_id = :id', 'DELETE FROM artwork_colors WHERE artwork_id = :id', 'DELETE FROM favorites WHERE artwork_id = :id',

@@ -1,6 +1,6 @@
 <?php
 /* =====================================================================
- *  unsubscribe.php — stop Oweili news emails (owner, 27 Nov 2026)
+ *  unsubscribe.php — stop ERTSSAM news emails (owner, 27 Nov 2026)
  *  unsubscribe.php?u=ID&t=TOKEN (the personal link in every news email):
  *    - opened in a browser: one button "Stop news emails" (a button, so link
  *      checkers in mail apps never unsubscribe anyone by opening the link)
@@ -39,7 +39,7 @@ if ($who && $isPost && ($_POST['do'] ?? '') === 'stop') {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title data-title-ar="إلغاء الاشتراك في أخبار أويلي">Unsubscribe from Oweili news</title>
+<title data-title-ar="إلغاء الاشتراك في أخبار ارتسام">Unsubscribe from ERTSSAM news</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
 <style>
@@ -55,7 +55,7 @@ if ($who && $isPost && ($_POST['do'] ?? '') === 'stop') {
 <main class="auth-wrap">
   <div class="auth-card un-card">
   <?php if ($state === 'ask'): ?>
-    <h1><?= owBi('Stop Oweili news?', 'إيقاف أخبار أويلي؟') ?></h1>
+    <h1><?= owBi('Stop ERTSSAM news?', 'إيقاف أخبار ارتسام؟') ?></h1>
     <p><?= owBi('You will no longer get news emails. Emails about your account, requests and orders still arrive', 'لن تصلك رسائل الأخبار بعد الآن. وتبقى رسائل حسابك وطلباتك تصلك كالمعتاد') ?></p>
     <p class="un-mail" dir="ltr"><?= e((string) $who['email']) ?></p>
     <form method="post" action="unsubscribe.php"><?= csrfField() ?>
@@ -64,8 +64,8 @@ if ($who && $isPost && ($_POST['do'] ?? '') === 'stop') {
     </form>
   <?php elseif ($state === 'done'): ?>
     <h1><?= owBi('You are unsubscribed', 'تم إلغاء اشتراكك') ?></h1>
-    <p><?= owBi('You will no longer get Oweili news. You can turn it on again any time in your account', 'لن تصلك أخبار أويلي بعد الآن. ويمكنك تفعيلها مرة أخرى متى شئت من حسابك') ?></p>
-    <a class="btn btn-secondary" href="index.php"><?= owBi('Back to Oweili', 'العودة إلى أويلي') ?></a>
+    <p><?= owBi('You will no longer get ERTSSAM news. You can turn it on again any time in your account', 'لن تصلك أخبار ارتسام بعد الآن. ويمكنك تفعيلها مرة أخرى متى شئت من حسابك') ?></p>
+    <a class="btn btn-secondary" href="index.php"><?= owBi('Back to ERTSSAM', 'العودة إلى ارتسام') ?></a>
   <?php elseif ($state === 'expired'): ?>
     <h1><?= owBi('Please try again', 'حاول مرة أخرى من فضلك') ?></h1>
     <p><?= owBi('This page was open for a long time, so nothing was changed. Open the link in the email again', 'بقيت هذه الصفحة مفتوحة طويلا، فلم يتغير شيء. افتح الرابط في الرسالة مرة أخرى') ?></p>

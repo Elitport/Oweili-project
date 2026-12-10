@@ -273,7 +273,7 @@ function cameraBlock(array $draft, int $stage, array $stages): string {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Start New Artwork · Oweili</title>
+<title>Start New Artwork · ERTSSAM</title>
 <meta name="robots" content="noindex">
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
@@ -536,7 +536,7 @@ function cameraBlock(array $draft, int $stage, array $stages): string {
             <b class="nav-i18n" data-en="SAR" data-ar="ر.س">SAR</b>
           </div>
         </div>
-        <p class="note"><?php $cKeep = owCommissionText(100 - owCommissionPct()); ?><?= t2('Oweili charges ' . owCommissionText() . ' commission on the sale price, which covers shipping and advertising. You receive ' . $cKeep . ' of your price.', 'تأخذ أويلي ' . owCommissionText() . ' عمولة من سعر البيع، تشمل الشحن والإعلانات. تستلم أنت ' . $cKeep . ' من سعرك.') ?></p>
+        <p class="note"><?php $cKeep = owCommissionText(100 - owCommissionPct()); ?><?= t2('ERTSSAM charges ' . owCommissionText() . ' commission on the sale price, which covers shipping and advertising. You receive ' . $cKeep . ' of your price.', 'تأخذ ارتسام ' . owCommissionText() . ' عمولة من سعر البيع، تشمل الشحن والإعلانات. تستلم أنت ' . $cKeep . ' من سعرك.') ?></p>
         <p class="note"><?= t2('Packaging is the artist\'s responsibility and must protect the work during shipping', 'التغليف على الفنان، ويجب أن يحمي العمل أثناء الشحن') ?></p>
         <?php if ($certOn): $cv = fn($k) => e((string) ($_POST[$k] ?? ($draft[$k] ?? ''))); $etype = (string) ($_POST['edition_type'] ?? ($draft['edition_type'] ?? '')); ?>
         <?php include __DIR__ . '/cert_fields.php'; ?>
@@ -581,7 +581,7 @@ function applyLang(l){
   h.setAttribute('lang', l);
   var m = NAV_T[l];
   for (var id in m) { var el = document.getElementById(id); if (el) el.textContent = m[id]; }
-  document.title = l === 'ar' ? 'ابدأ عملا فنيا جديدا · أويلي' : 'Start New Artwork · Oweili';
+  document.title = l === 'ar' ? 'ابدأ عملا فنيا جديدا · ارتسام' : 'Start New Artwork · ERTSSAM';
 }
 function tgl(){
   var l = document.documentElement.getAttribute('dir') === 'rtl' ? 'en' : 'ar';

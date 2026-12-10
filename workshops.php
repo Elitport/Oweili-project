@@ -20,7 +20,7 @@ owBookTop('Artist workshops', 'ورش الفنانين', 'workshops.php', $previ
    @media(min-width:641px){.ws-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}}@media(min-width:1025px){.ws-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}', !owWsOn(), 'role-artist');
 ?>
 <div class="card"><h1><?= owBi('Artist workshops', 'ورش الفنانين') ?></h1>
-  <p class="mini"><?= owBi('Learn by hand from Oweili artists. Every workshop is checked by the Oweili team', 'تعلّم بيدك من فناني أويلي. يراجع فريق أويلي كل ورشة') ?></p></div>
+  <p class="mini"><?= owBi('Learn by hand from ERTSSAM artists. Every workshop is checked by the ERTSSAM team', 'تعلّم بيدك من فناني ارتسام. يراجع فريق ارتسام كل ورشة') ?></p></div>
 <?php if (!$list): ?>
   <div class="card"><p><?= owBi('No workshops right now. New ones will appear here', 'لا ورش حاليا. ستظهر الورش الجديدة هنا') ?></p></div>
 <?php else: ?>

@@ -2,7 +2,7 @@
 /* =====================================================================
  *  course.php?id=N — one bookable course: everything about it, and the booking.
  *  Until a real payment provider is set up: "Book your seat" (name, email,
- *  phone, no account needed; the seat is held until Oweili collects the
+ *  phone, no account needed; the seat is held until ERTSSAM collects the
  *  payment). With one: "Pay now" (owner, 15 Nov 2026). HIDDEN until the
  *  courses switch is on (booking_lib.php).
  *  The meeting link of an online course shows only to registered students.
@@ -23,7 +23,7 @@ $myReg = null;
 if ($me) { $st = getDB()->prepare('SELECT * FROM course_registrations WHERE course_id = :c AND user_id = :u'); $st->execute([':c' => (int) $c['id'], ':u' => (int) $me['id']]); $myReg = $st->fetch() ?: null; }
 $err = null;
 $payOn = owCoursePayOn();
-$isFree = (float) $c['price'] <= 0;   // a free course: "Register for free" through Oweili, like a booking, with no payment and no commission (owner, 27 Nov 2026)
+$isFree = (float) $c['price'] <= 0;   // a free course: "Register for free" through ERTSSAM, like a booking, with no payment and no commission (owner, 27 Nov 2026)
 $useBook = !$payOn || $isFree;
 $booked = null;   // [ref, free] after a successful "Book your seat"
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && $useBook) {
@@ -87,7 +87,7 @@ owBookTop($tEn, $tAr, 'course.php?id=' . (int) $c['id'], $preview, '
 .c-tag{padding:2px 10px;border-radius:var(--radius-pill);font-size:var(--fs-min);font-weight:700;color:var(--color-accent-dark);background:rgba(var(--rgb-accent),0.08);border:1px solid rgba(var(--rgb-accent),0.2);}
 ', !owCoursesOn() || !owCoursePublic($c));
 ?>
-<?php if (!owCoursePublic($c)): ?><div class="alert alert-error" role="status"><?= owBi('Only you and the Oweili team see this page: the course is ' . strtolower(OW_COURSE_STATUS[$c['status']][0] ?? $c['status']) . '.', 'هذه الصفحة تظهر لك ولفريق أويلي فقط: الدورة ' . (OW_COURSE_STATUS[$c['status']][1] ?? $c['status']) . '.') ?></div><?php endif; ?>
+<?php if (!owCoursePublic($c)): ?><div class="alert alert-error" role="status"><?= owBi('Only you and the ERTSSAM team see this page: the course is ' . strtolower(OW_COURSE_STATUS[$c['status']][0] ?? $c['status']) . '.', 'هذه الصفحة تظهر لك ولفريق ارتسام فقط: الدورة ' . (OW_COURSE_STATUS[$c['status']][1] ?? $c['status']) . '.') ?></div><?php endif; ?>
 <div class="card">
   <div class="c-head">
     <?php if ($c['inst_logo'] !== '' && owSafeLogo((string) $c['inst_logo'])): ?><img src="<?= e($c['inst_logo']) ?>" alt="<?= e('Logo of ' . $c['inst_en'] . ' · شعار ' . $c['inst_ar']) ?>"><?php endif; ?>
@@ -123,12 +123,12 @@ owBookTop($tEn, $tAr, 'course.php?id=' . (int) $c['id'], $preview, '
 <div class="card" id="register">
   <?php require_once __DIR__ . '/vat_lib.php'; ?>
   <div class="c-price"><?= $price > 0 ? owSar(owGross($price)) . owVatTag() : owBi('Free', 'مجاني') ?></div>
-  <?php if ($price > 0 && $payOn): ?><p class="mini"><?= owBi('Paid on Oweili. You get a confirmation email with your booking number.', 'الدفع عبر أويلي. تصلك رسالة تأكيد برقم حجزك.') ?></p>
-  <?php elseif ($price > 0): ?><p class="mini"><?= owBi('Book your seat now. The Oweili team contacts you to arrange the payment, and your place is confirmed once it is paid.', 'احجز مقعدك الآن. يتواصل معك فريق أويلي لترتيب الدفع، ويتأكد مكانك بعد الدفع.') ?></p><?php endif; ?>
+  <?php if ($price > 0 && $payOn): ?><p class="mini"><?= owBi('Paid on ERTSSAM. You get a confirmation email with your booking number.', 'الدفع عبر ارتسام. تصلك رسالة تأكيد برقم حجزك.') ?></p>
+  <?php elseif ($price > 0): ?><p class="mini"><?= owBi('Book your seat now. The ERTSSAM team contacts you to arrange the payment, and your place is confirmed once it is paid.', 'احجز مقعدك الآن. يتواصل معك فريق ارتسام لترتيب الدفع، ويتأكد مكانك بعد الدفع.') ?></p><?php endif; ?>
   <?php if ($err): ?><div class="alert alert-error" role="alert"><?= owBi($err[0], $err[1]) ?></div><?php endif; ?>
   <?php if ($booked !== null): ?>
     <div class="alert alert-ok" role="status"><?= $booked !== '' ? ($price > 0
-        ? owBi('Your seat is booked. Booking number ' . $booked . '. We sent the details to your email, and the Oweili team will contact you to arrange the payment.', 'تم حجز مقعدك. رقم الحجز ' . $booked . '. أرسلنا التفاصيل إلى بريدك، وسيتواصل معك فريق أويلي لترتيب الدفع.')
+        ? owBi('Your seat is booked. Booking number ' . $booked . '. We sent the details to your email, and the ERTSSAM team will contact you to arrange the payment.', 'تم حجز مقعدك. رقم الحجز ' . $booked . '. أرسلنا التفاصيل إلى بريدك، وسيتواصل معك فريق ارتسام لترتيب الدفع.')
         : owBi('You are registered. Booking number ' . $booked . '. We sent the details to your email.', 'تم تسجيلك. رقم الحجز ' . $booked . '. أرسلنا التفاصيل إلى بريدك.'))
         : owBi('Thank you. We received your booking.', 'شكرا. وصلنا حجزك.') ?></div>
     <a class="btn btn-secondary" href="institutes.php"><?= owBi('See more courses', 'تصفّح دورات أخرى') ?></a>

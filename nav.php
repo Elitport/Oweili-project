@@ -37,7 +37,7 @@ function navAct(string $section, string $page = '', string $type = ''): string {
     return $navSection === $section ? ' class="active"' : '';
 }
 }
-/* The Oweili mark: a circle made of four quarters, in brand pink */
+/* The ERTSSAM mark: a circle made of four quarters, in brand pink */
 if (!function_exists('owLogoMark')) {
     function owLogoMark(int $size = 24): void {
         echo '<svg width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g style="fill:var(--color-primary)">'
@@ -51,7 +51,7 @@ if (!function_exists('owLogoMark')) {
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
 <nav class="topnav" id="topnav">
-  <a class="nav-logo" href="index.php" aria-label="Oweili · أويلي"><?php owLogoMark(); ?><span class="nav-word">OWEILI</span></a>
+  <a class="nav-logo" href="index.php" aria-label="ERTSSAM · ارتسام"><?php owLogoMark(); ?><span class="nav-word">ERTSSAM</span></a>
   <div class="nav-center" id="nav-center">
     <div class="nav-item"><a href="marketplace.php" id="nav-marketplace-link"<?= navAct('marketplace') ?>><span id="nav-marketplace-label">Gallery</span></a></div>
 <?php if ($owCollectUrl !== ''): ?>

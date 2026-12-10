@@ -34,8 +34,8 @@ require_once __DIR__ . '/platform_lib.php';
 const OW_ID_TYPES = ['national_id' => ['Saudi national ID', 'الهوية الوطنية السعودية'], 'iqama' => ['Iqama (resident ID)', 'الإقامة'], 'passport' => ['Passport (non-residents)', 'جواز السفر (لغير المقيمين)']];
 const OW_ID_FILE_MAX = 10 * 1024 * 1024;   // 10 MB each
 const OW_ID_KEEP_DEFAULT = 5;              // years after the account closes
-const OW_ID_CONSENT = ['Oweili keeps your identity document for 5 years after your account closes, for fraud prevention and legal claims',
-                       'تحتفظ أويلي بوثيقة هويتك لمدة 5 سنوات بعد إغلاق حسابك، لمنع الاحتيال وللمطالبات القانونية'];
+const OW_ID_CONSENT = ['ERTSSAM keeps your identity document for 5 years after your account closes, for fraud prevention and legal claims',
+                       'تحتفظ ارتسام بوثيقة هويتك لمدة 5 سنوات بعد إغلاق حسابك، لمنع الاحتيال وللمطالبات القانونية'];
 
 function owIdReady(): bool { return owHasTable('identity_checks') && owHasTable('identity_photos'); }
 

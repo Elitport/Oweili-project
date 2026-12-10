@@ -43,14 +43,14 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 getDB()->prepare('UPDATE users SET reset_token = :t, reset_expires = NOW() + INTERVAL 24 HOUR WHERE id = :id')
                        ->execute([':t' => $rtok, ':id' => $uid]);
 
-                $resetUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'oweili.com') . '/forgot.php?token=' . $rtok;
-                $subject  = 'Reset your Oweili password · إعادة تعيين كلمة المرور';
-                $body     = "Hello,\r\n\r\nSomeone asked to reset the password for your Oweili account.\r\n"
+                $resetUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? OW_SITE_HOST) . '/forgot.php?token=' . $rtok;
+                $subject  = 'Reset your ERTSSAM password · إعادة تعيين كلمة المرور';
+                $body     = "Hello,\r\n\r\nSomeone asked to reset the password for your ERTSSAM account.\r\n"
                           . "Open this link to choose a new one. It works for 24 hours:\r\n"
                           . $resetUrl . "\r\n\r\nIf this was not you, you can ignore this email.\r\n\r\n"
-                          . "مرحبا،\r\n\r\nطلب أحدهم إعادة تعيين كلمة المرور لحسابك في أويلي.\r\n"
+                          . "مرحبا،\r\n\r\nطلب أحدهم إعادة تعيين كلمة المرور لحسابك في ارتسام.\r\n"
                           . "افتح هذا الرابط لاختيار كلمة جديدة. يعمل لمدة 24 ساعة:\r\n"
-                          . $resetUrl . "\r\n\r\nإن لم تطلب ذلك، تجاهل هذه الرسالة.\r\n\r\nOweili · أويلي\r\n";
+                          . $resetUrl . "\r\n\r\nإن لم تطلب ذلك، تجاهل هذه الرسالة.\r\n\r\nERTSSAM · ارتسام\r\n";
 
                 // Mailbox SMTP first, with fallbacks (mail_lib.php)
                 if (!owSendMail($email, $subject, $body)) {

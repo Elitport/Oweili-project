@@ -1,6 +1,6 @@
 <?php
 /* =====================================================================
- *  auction_lib.php — "Oweili Auctions, Coming soon" (3 Nov 2026)
+ *  auction_lib.php — "ERTSSAM Auctions, Coming soon" (3 Nov 2026)
  *  The waiting list behind auctions.php: one row per email, the REAL count
  *  of people waiting (never a made-up number), the confirmation email with
  *  an unsubscribe link (every email to this list must use owAuctionUnsubUrl),
@@ -25,7 +25,7 @@ function owAuctionCount(): int {
     try { return (int) getDB()->query('SELECT COUNT(*) FROM auction_waitlist')->fetchColumn(); } catch (Throwable $e) { return 0; }
 }
 function owAuctionUnsubUrl(array $row): string {
-    return 'https://oweili.com/auctions.php?leave=' . (int) $row['id'] . '&t=' . rawurlencode((string) $row['unsub_token']);
+    return OW_SITE_URL . '/auctions.php?leave=' . (int) $row['id'] . '&t=' . rawurlencode((string) $row['unsub_token']);
 }
 /* Adds one email. Returns 'new' (added), 'already' (on the list already, nothing sent again) or 'error' */
 function owAuctionJoin(string $name, string $email, string $lang, ?int $userId): string {
@@ -47,8 +47,8 @@ function owAuctionJoin(string $name, string $email, string $lang, ?int $userId):
         try {   // Bashro Sales, as a lead (only when the door key is in config.php)
             require_once __DIR__ . '/bashro_send.php';
             $who = $name !== '' ? $name : (strstr($email, '@', true) ?: 'Auction waiting list');
-            owBashroQueue('quote', ['name' => $who, 'email' => $email, 'service' => 'Oweili Auctions waiting list', 'lang' => $row['lang'],
-                'message' => 'Joined the waiting list for the first Oweili auction' . ($name === '' ? ' (no name given)' : '') . '. Wants an email when the first auction opens.']);
+            owBashroQueue('quote', ['name' => $who, 'email' => $email, 'service' => 'ERTSSAM Auctions waiting list', 'lang' => $row['lang'],
+                'message' => 'Joined the waiting list for the first ERTSSAM auction' . ($name === '' ? ' (no name given)' : '') . '. Wants an email when the first auction opens.']);
         } catch (Throwable $e) { error_log('bashro auction: ' . $e->getMessage()); }
         return 'new';
     } catch (Throwable $e) { error_log('owAuctionJoin: ' . $e->getMessage()); return 'error'; }
@@ -59,14 +59,14 @@ function owAuctionTell(array $row): void {
         $hi = $row['name'] !== '' ? $row['name'] : '';
         $leave = owAuctionUnsubUrl($row);
         $body = ($hi !== '' ? 'Hello ' . $hi . ",\r\n\r\n" : "Hello,\r\n\r\n")
-              . "You are on the list for Oweili Auctions. Rare original artworks are coming to auction, and you will be among the first to know when the first one opens.\r\n"
-              . "We will only use this email to tell you about Oweili auctions.\r\n\r\n"
+              . "You are on the list for ERTSSAM Auctions. Rare original artworks are coming to auction, and you will be among the first to know when the first one opens.\r\n"
+              . "We will only use this email to tell you about ERTSSAM auctions.\r\n\r\n"
               . "Not for you any more? Unsubscribe here: $leave\r\n\r\n"
               . ($hi !== '' ? 'أهلا ' . $hi . "،\r\n\r\n" : "أهلا،\r\n\r\n")
-              . "أنت الآن في قائمة مزادات أويلي. أعمال فنية أصلية ونادرة في طريقها إلى المزاد، وستكون من أول من يعرف حين يُفتح أول مزاد.\r\n"
-              . "لن نستخدم هذا البريد إلا لإخبارك بمزادات أويلي.\r\n\r\n"
+              . "أنت الآن في قائمة مزادات ارتسام. أعمال فنية أصلية ونادرة في طريقها إلى المزاد، وستكون من أول من يعرف حين يُفتح أول مزاد.\r\n"
+              . "لن نستخدم هذا البريد إلا لإخبارك بمزادات ارتسام.\r\n\r\n"
               . "لم يعد يناسبك؟ ألغِ الاشتراك من هنا: $leave\r\n";
-        owSendMail((string) $row['email'], 'You are on the list for Oweili Auctions · أنت في قائمة مزادات أويلي', $body);
+        owSendMail((string) $row['email'], 'You are on the list for ERTSSAM Auctions · أنت في قائمة مزادات ارتسام', $body);
     } catch (Throwable $e) { error_log('owAuctionTell: ' . $e->getMessage()); }
 }
 /* The row behind an unsubscribe link, or null */

@@ -6,7 +6,7 @@
  *  visitor can fake, so rate limits could be dodged. On Hostinger the real
  *  visitor address is REMOTE_ADDR (checked on the live server, 3 Nov 2026:
  *  a faked X-Forwarded-For was ignored by REMOTE_ADDR, and X-Real-IP was
- *  equal to it). Every Oweili rate limit, log code and sign-in record uses
+ *  equal to it). Every ERTSSAM rate limit, log code and sign-in record uses
  *  owVisitorIp() from this file. Never call clientIp() in new code.
  *
  *    owVisitorIp()          the real visitor address (never a header)

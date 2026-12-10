@@ -16,7 +16,7 @@ $staff = owArticleStaff();
 if (!$staff) {
     http_response_code(403); ?>
 <!DOCTYPE html><html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?>><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><?php include __DIR__ . '/theme_head.php'; ?>
-<title>Staff only · Oweili</title><meta name="robots" content="noindex"><link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>"></head>
+<title>Staff only · ERTSSAM</title><meta name="robots" content="noindex"><link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>"></head>
 <body><div style="max-width:480px;margin:15vh auto;padding:24px" class="card"><h1><?= owBi('Staff only', 'للفريق فقط') ?></h1><p><a class="btn btn-primary" href="admin.php"><?= owBi('Sign in', 'تسجيل الدخول') ?></a></p></div></body></html>
 <?php exit; }
 $actor = $staff['user_id'] ? ['type' => 'admin', 'id' => $staff['user_id']] : ['type' => 'admin', 'id' => null];
@@ -168,7 +168,7 @@ $courseForm = function (int $iid, array $c) use ($val): void { ?>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>Institutes · Admin · Oweili</title>
+<title>Institutes · Admin · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
 <style>

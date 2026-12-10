@@ -15,7 +15,7 @@
  *    works     — every artwork with its status (draft, in review, approved,
  *                not approved + the reason, sold) and its numbers: views,
  *                favorites, "I'm Interested" requests. Never buyer names,
- *                phones or emails: Oweili is the middle party.
+ *                phones or emails: ERTSSAM is the middle party.
  *    articles  — the artist's own articles (written in my_articles.php,
  *                published only after the admin approves)
  *    commissions — private commissions the admin assigned to this artist
@@ -124,7 +124,7 @@ try {
 $tot = ['views' => 0, 'favs' => 0, 'inquiries' => 0];
 foreach ($works as $w) foreach ($tot as $k => $_) $tot[$k] += (int) $w[$k];
 
-/* The one summary (owner, 11 Nov 2026). Artworks = every piece sent to Oweili (drafts in progress are counted
+/* The one summary (owner, 11 Nov 2026). Artworks = every piece sent to ERTSSAM (drafts in progress are counted
    apart); sold = marked sold; share = each sale minus the commission in force on its sale date;
    waiting = pieces in review + changes waiting for approval (+ the account itself while it waits). */
 $soldOn = fn(array $w): string => (string) (($w['sold_at'] ?? '') ?: (($w['updated_at'] ?? '') ?: $w['created_at']));
@@ -175,7 +175,7 @@ $DONE = [
     'resend'   => ['We sent the confirmation link again. Please check your inbox.' . ' ' . OW_JUNK_HINT[0], 'أرسلنا رابط التأكيد مرة أخرى. راجع بريدك.' . ' ' . OW_JUNK_HINT[1]],
     'waiting'  => ['Saved. Your changes are waiting for the team’s approval. Visitors see the approved version until then.', 'تم الحفظ. تعديلاتك بانتظار موافقة الفريق. يرى الزوار النسخة المعتمدة حتى ذلك الحين.'],
     'saved'    => ['Your changes are saved', 'تم حفظ تعديلاتك'],
-    'ws_request' => ['Your request is sent. The Oweili team will email you the answer', 'تم إرسال طلبك. سيراسلك فريق أويلي بالرد'],
+    'ws_request' => ['Your request is sent. The ERTSSAM team will email you the answer', 'تم إرسال طلبك. سيراسلك فريق ارتسام بالرد'],
     'ws_saved'   => ['Your workshop is saved and waiting for the team’s approval. Visitors see it once it is approved', 'تم حفظ ورشتك وهي بانتظار موافقة الفريق. يراها الزوار بعد الموافقة'],
 ];
 $myChanges = owMyChanges($uid);
@@ -238,7 +238,7 @@ $ORDER_WORDS = [
     'paid'      => ['Sold, please pack it', 'بيع، يرجى تغليفه', 'warn'],
     'shipped'   => ['On its way to the collector', 'في الطريق إلى المقتني', ''],
     'delivered' => ['Delivered', 'تم التسليم', ''],
-    'complaint' => ['There is a problem with this order, Oweili is handling it', 'توجد مشكلة في هذا الطلب، وأويلي يتابعها', 'warn'],
+    'complaint' => ['There is a problem with this order, ERTSSAM is handling it', 'توجد مشكلة في هذا الطلب، وارتسام يتابعها', 'warn'],
     'released'  => ['Completed', 'مكتمل', 'on'],
     'refunded'  => ['Refunded to the collector', 'أعيد المبلغ إلى المقتني', 'off'],
 ];
@@ -249,7 +249,7 @@ $payWord = function (array $o) use ($payByOrder): array {
     $p = $payByOrder[(int) $o['id']] ?? '';
     if ($p === 'paid') return ['Paid to you', 'دُفعت لك', 'on'];
     if ($p === 'pending') return ['Payout on its way', 'الدفعة قيد التحويل', ''];
-    if (!empty($o['confirmed_at'])) return ['Waiting for Oweili’s approval', 'بانتظار موافقة أويلي', ''];
+    if (!empty($o['confirmed_at'])) return ['Waiting for ERTSSAM’s approval', 'بانتظار موافقة ارتسام', ''];
     return ['After the collector confirms receipt', 'بعد تأكيد المقتني للاستلام', 'off'];
 };
 /* the last 12 months of sales: count, total, the artist's share (each sale at its own rate) */
@@ -271,7 +271,7 @@ foreach ($works as $w) {
 foreach ($orders as $o) {
     $oEn = (string) ($o['title_en'] ?: $o['title']); $oAr = (string) ($o['title_ar'] ?: $o['title']);
     if ($o['status'] === 'paid') $needs[] = [$tabLink('packing'), ['Pack ' . $oEn . ': it is sold', 'غلّف ' . $oAr . ': لقد بيع'], true];
-    if ($o['status'] === 'complaint') $needs[] = [$tabLink('earnings'), [$oEn . ': there is a problem with this order, Oweili is handling it', $oAr . ': توجد مشكلة في هذا الطلب، وأويلي يتابعها'], false];
+    if ($o['status'] === 'complaint') $needs[] = [$tabLink('earnings'), [$oEn . ': there is a problem with this order, ERTSSAM is handling it', $oAr . ': توجد مشكلة في هذا الطلب، وارتسام يتابعها'], false];
     if (!empty($o['confirmed_at']) && strtotime((string) $o['confirmed_at']) > time() - 14 * 86400) $needs[] = [$tabLink('earnings'), ['The collector received ' . $oEn . '. See their photos', 'استلم المقتني ' . $oAr . '. شاهد صوره'], false];
 }
 if ($payoutWait > 0) $needs[] = [$tabLink('earnings'), ['A payout of ' . owArtistShareText($payoutWait) . ' SAR is on its way to you', 'دفعة بقيمة ' . owArtistShareText($payoutWait) . ' ر.س في طريقها إليك'], false];
@@ -338,8 +338,8 @@ $thumb = function (string $raw, string $alt, string $cls = 'c-thumb'): string {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title><?= e(owIsAr() ? $TITLE[$tab][1] . ' · أويلي' : $TITLE[$tab][0] . ' · Oweili') ?></title>
-<meta name="description" content="Your artworks, sales and account on Oweili. أعمالك ومبيعاتك وحسابك في أويلي">
+<title><?= e(owIsAr() ? $TITLE[$tab][1] . ' · ارتسام' : $TITLE[$tab][0] . ' · ERTSSAM') ?></title>
+<meta name="description" content="Your artworks, sales and account on ERTSSAM. أعمالك ومبيعاتك وحسابك في ارتسام">
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/owner.css') ?>">
@@ -351,7 +351,7 @@ $thumb = function (string $raw, string $alt, string $cls = 'c-thumb'): string {
 <div class="o-shell">
   <aside class="o-side" id="o-side" aria-label="<?= owIsAr() ? 'قائمة مرسمي' : 'My Studio menu' ?>">
     <div class="o-side-top">
-      <a class="o-brand" href="index.php"><span class="o-logo" aria-hidden="true"></span><b>OWEILI</b></a>
+      <a class="o-brand" href="index.php"><span class="o-logo" aria-hidden="true"></span><b>ERTSSAM</b></a>
       <button type="button" class="o-collapse" id="o-collapse" aria-label="<?= owIsAr() ? 'تصغير القائمة' : 'Collapse the menu' ?>" aria-pressed="false"><svg class="o-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
     </div>
     <nav class="o-nav">
@@ -453,7 +453,7 @@ $thumb = function (string $raw, string $alt, string $cls = 'c-thumb'): string {
   </div>
 
 <?php elseif ($tab === 'works'): ?>
-  <p class="o-note"><?= owBi('Oweili is the middle party: we talk to collectors for you and keep their details private. You see how many people are interested, never who they are.', 'أويلي هو الوسيط: نتواصل مع المقتنين نيابة عنك ونحفظ بياناتهم. ترى عدد المهتمين، لا هوياتهم.') ?></p>
+  <p class="o-note"><?= owBi('ERTSSAM is the middle party: we talk to collectors for you and keep their details private. You see how many people are interested, never who they are.', 'ارتسام هو الوسيط: نتواصل مع المقتنين نيابة عنك ونحفظ بياناتهم. ترى عدد المهتمين، لا هوياتهم.') ?></p>
   <p class="a-top-act"><a class="btn btn-primary" href="upload_artwork.php"><?= owBi('Add an artwork', 'أضف عملا') ?></a></p>
   <?php if (!$works): ?>
     <div class="o-t"><p class="o-empty"><?= owBi('Your studio is ready for its first piece', 'مرسمك جاهز لعملك الأول') ?></p></div>
@@ -509,7 +509,7 @@ $thumb = function (string $raw, string $alt, string $cls = 'c-thumb'): string {
   try { if (owHasTable('articles')) { $q = getDB()->prepare('SELECT id, type, slug, title_en, title_ar, status FROM articles WHERE author_user_id = :u ORDER BY updated_at DESC, id DESC LIMIT 50'); $q->execute([':u' => $uid]); $myArts = $q->fetchAll(); } } catch (Throwable $e) { $myArts = []; }
   $aState = ['draft' => ['Draft', 'مسودة'], 'pending' => ['Waiting for approval', 'بانتظار الموافقة'], 'rejected' => ['Not approved', 'لم تتم الموافقة'], 'published' => ['Published', 'منشور']];
   $aTypes = ['event' => ['Art Event', 'ملتقى فني'], 'artist_spotlight' => ['Artist Spotlight', 'أضواء على فنان'], 'art_education' => ['Art Education', 'تثقيف فني']]; ?>
-  <p class="note"><?= owBi('Write Art Events, Artist Spotlights and Art Education articles. The Oweili team reads each one first, and we email you the result.', 'اكتب عن الملتقيات الفنية وأضواء على الفنانين والتثقيف الفني. يقرأ فريق أويلي كل مقال أولا، ونراسلك بالنتيجة.') ?></p>
+  <p class="note"><?= owBi('Write Art Events, Artist Spotlights and Art Education articles. The ERTSSAM team reads each one first, and we email you the result.', 'اكتب عن الملتقيات الفنية وأضواء على الفنانين والتثقيف الفني. يقرأ فريق ارتسام كل مقال أولا، ونراسلك بالنتيجة.') ?></p>
   <div style="display:flex;gap:var(--space-xs);flex-wrap:wrap;margin-bottom:var(--space-md)">
     <a class="btn btn-primary" href="my_articles.php?new=event"><?= owBi('New Art Event', 'ملتقى فني جديد') ?></a>
     <a class="btn btn-secondary" href="my_articles.php?new=artist_spotlight"><?= owBi('New Artist Spotlight', 'أضواء جديدة على فنان') ?></a>
@@ -540,7 +540,7 @@ $thumb = function (string $raw, string $alt, string $cls = 'c-thumb'): string {
   try { if (owCommReady()) { $q = getDB()->prepare("SELECT c.id, c.ref_no, c.subject, c.status, c.assigned_at, (SELECT COUNT(*) FROM commission_nda n WHERE n.commission_id = c.id AND n.artist_id = c.artist_id) AS nda
                                                      FROM commissions c WHERE c.artist_id = :u AND c.status <> 'cancelled' ORDER BY c.id DESC LIMIT 100"); $q->execute([':u' => $uid]); $myC = $q->fetchAll(); } } catch (Throwable $e) { $myC = []; }
   $cS = owCommSubjects(); ?>
-  <p class="note"><?= owBi('Private commissions the Oweili team chose you for: portraits and personal memories, painted from the collector’s photos. Everything here is confidential.', 'أعمال خاصة اختارك لها فريق أويلي: بورتريهات وذكريات شخصية تُرسم من صور المقتني. كل ما هنا سرّي.') ?></p>
+  <p class="note"><?= owBi('Private commissions the ERTSSAM team chose you for: portraits and personal memories, painted from the collector’s photos. Everything here is confidential.', 'أعمال خاصة اختارك لها فريق ارتسام: بورتريهات وذكريات شخصية تُرسم من صور المقتني. كل ما هنا سرّي.') ?></p>
   <?php if (!$myC): ?>
     <div class="card empty"><p><?= owBi('No private commissions yet. When the team chooses you, you get an email.', 'لا أعمال خاصة بعد. عندما يختارك الفريق تصلك رسالة.') ?></p></div>
   <?php else: ?>
@@ -557,11 +557,11 @@ $thumb = function (string $raw, string $alt, string $cls = 'c-thumb'): string {
 <?php elseif ($tab === 'account'): ?>
   <form class="card form-card" method="post" action="<?= e($tabLink('account')) ?>" novalidate>
     <?= csrfField() ?><input type="hidden" name="do" value="notify">
-    <h2><?= owBi('Emails from Oweili', 'رسائل أويلي') ?></h2>
+    <h2><?= owBi('Emails from ERTSSAM', 'رسائل ارتسام') ?></h2>
     <label class="check"><input type="checkbox" name="notify_inquiries" value="1"<?= (int) ($me['notify_inquiries'] ?? 1) === 1 ? ' checked' : '' ?>>
       <span><?= owBi('Tell me when someone is interested in one of my works', 'أخبرني حين يهتم أحد بأحد أعمالي') ?></span></label>
     <label class="check"><input type="checkbox" name="notify_news" value="1"<?= (int) ($me['notify_news'] ?? 1) === 1 ? ' checked' : '' ?>>
-      <span><?= owBi('Send me Oweili news and tips for artists', 'أرسل لي أخبار أويلي ونصائح للفنانين') ?></span></label>
+      <span><?= owBi('Send me ERTSSAM news and tips for artists', 'أرسل لي أخبار ارتسام ونصائح للفنانين') ?></span></label>
     <p class="hint"><?= owBi('Important account emails (like password changes) always arrive', 'رسائل الحساب المهمة (مثل تغيير كلمة المرور) تصلك دائما') ?></p>
     <button class="btn btn-primary" type="submit"><?= owBi('Save', 'حفظ') ?></button>
   </form>
@@ -606,7 +606,7 @@ $thumb = function (string $raw, string $alt, string $cls = 'c-thumb'): string {
       <div>
         <p class="w-title"><?= owBi((string) ($cs['title_en'] ?? ''), (string) ($cs['title_ar'] ?? '')) ?></p>
         <div class="w-nums"><span dir="ltr"><b><?= e($c['cert_no']) ?></b></span><span><?= owBi('Issued ' . $ciE, 'صدرت ' . $ciA) ?></span></div>
-        <?php if (!$ok): ?><div class="w-reason"><?= owBi('Cancelled by Oweili. Reason: ', 'ألغتها أويلي. السبب: ') ?><?= e((string) $c['cancel_reason']) ?></div><?php endif; ?>
+        <?php if (!$ok): ?><div class="w-reason"><?= owBi('Cancelled by ERTSSAM. Reason: ', 'ألغتها ارتسام. السبب: ') ?><?= e((string) $c['cancel_reason']) ?></div><?php endif; ?>
       </div>
       <div class="w-side">
         <span class="st-pill <?= $ok ? 's-approved' : 's-rejected' ?>"><?= $ok ? owBi('Valid', 'سارية') : owBi('Cancelled', 'ملغاة') ?></span>
@@ -620,7 +620,7 @@ $thumb = function (string $raw, string $alt, string $cls = 'c-thumb'): string {
   <?php endif; ?>
 
 <?php elseif ($tab === 'packing'): /* Packing guide (owner, 11 Nov 2026): only here, for the signed-in artist */ ?>
-  <p class="note"><?= owBi('Oweili arranges the shipping. You only pack the artwork.', 'أويلي يتولى الشحن. عليك فقط تغليف العمل.') ?></p>
+  <p class="note"><?= owBi('ERTSSAM arranges the shipping. You only pack the artwork.', 'ارتسام يتولى الشحن. عليك فقط تغليف العمل.') ?></p>
   <ol class="pk-list">
       <li class="card pk-step"><span class="pk-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="12" width="40" height="40" rx="2"/><path d="M16 18h28v28H16z" stroke-dasharray="3 3"/><path d="M18 8h36v36l-8 8H18z"/><path d="M54 44h-8v8"/></svg></span><span class="pk-txt"><b class="pk-n">1</b><?= owBi('Cover the front of the painting with glassine paper (soft protective paper). Never put bubble wrap straight on the paint.', 'غطِّ وجه اللوحة بورق الجلاسين (ورق حماية ناعم). لا تضع الغلاف الفقاعي مباشرة على الطلاء أبدا.') ?></span></li>
       <li class="card pk-step"><span class="pk-ico"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="10" width="44" height="44" rx="2"/><path d="M10 22V10h12M42 10h12v12M54 42v12H42M22 54H10V42"/><path d="M10 22l12-12M42 10l12 12M54 42L42 54M22 54L10 42"/></svg></span><span class="pk-txt"><b class="pk-n">2</b><?= owBi('Add corner protectors', 'أضف واقيات الزوايا') ?></span></li>
@@ -645,7 +645,7 @@ $thumb = function (string $raw, string $alt, string $cls = 'c-thumb'): string {
 
 <?php elseif ($tab === 'workshops'): include __DIR__ . '/artist_ws_tab.php'; ?>
 <?php else: /* earnings: sales and payouts */ ?>
-  <p class="o-note"><?= owBi('When a work sells, Oweili keeps ' . owCommissionText() . ' (before VAT), which covers shipping and advertising. A work already sold keeps the rate it was sold at.', 'عند بيع عمل، يحتفظ أويلي بـ' . owCommissionText() . ' (قبل الضريبة) تغطي الشحن والإعلان. ويبقى العمل المباع سابقا على النسبة التي بيع بها.') ?></p>
+  <p class="o-note"><?= owBi('When a work sells, ERTSSAM keeps ' . owCommissionText() . ' (before VAT), which covers shipping and advertising. A work already sold keeps the rate it was sold at.', 'عند بيع عمل، يحتفظ ارتسام بـ' . owCommissionText() . ' (قبل الضريبة) تغطي الشحن والإعلان. ويبقى العمل المباع سابقا على النسبة التي بيع بها.') ?></p>
   <div class="o-kpis c-kpis" style="--k:4">
     <div class="o-t o-kpi"><span class="o-kl"><?= owBi('Works sold', 'أعمال مباعة') ?></span><span class="o-kv"><?= $sum['sold'] ?></span></div>
     <div class="o-t o-kpi"><span class="o-kl"><?= owBi('Sales total', 'إجمالي المبيعات') ?></span><span class="o-kv"><?= $money($sum['sales']) ?></span></div>
@@ -673,7 +673,7 @@ $thumb = function (string $raw, string $alt, string $cls = 'c-thumb'): string {
     <div class="o-t"><p class="o-empty"><?= owBi('No sales yet. Your sold works will appear here', 'لا مبيعات بعد. ستظهر أعمالك المباعة هنا') ?></p></div>
   <?php else: ?>
   <div class="o-t o-tablewrap"><table class="o-table">
-    <thead><tr><th><?= owBi('Artwork', 'العمل') ?></th><th><?= owBi('Sold on', 'تاريخ البيع') ?></th><th><?= owBi('Price', 'السعر') ?></th><th><?= owBi('Oweili commission', 'عمولة أويلي') ?></th><th><?= owBi('Your share', 'حصتك') ?></th></tr></thead>
+    <thead><tr><th><?= owBi('Artwork', 'العمل') ?></th><th><?= owBi('Sold on', 'تاريخ البيع') ?></th><th><?= owBi('Price', 'السعر') ?></th><th><?= owBi('ERTSSAM commission', 'عمولة ارتسام') ?></th><th><?= owBi('Your share', 'حصتك') ?></th></tr></thead>
     <tbody><?php foreach ($sales as $s): $sRate = owCommissionAt((string) $s['sold_on']); $sh = owArtistShare((float) $s['price'], (string) $s['sold_on']); ?>
       <tr><td><?= owBi((string) ($s['title_en'] ?: $s['title_ar']), (string) ($s['title_ar'] ?: $s['title_en'])) ?></td><td><?= $fmtDate($s['sold_on']) ?></td><td><?= $money($s['price']) ?></td>
         <td><?= $money((float) $s['price'] - $sh) ?> <span class="o-ks">(<?= e(owCommissionText($sRate)) ?>)</span></td><td><b><?= $money($sh) ?></b></td></tr>
@@ -694,7 +694,7 @@ $thumb = function (string $raw, string $alt, string $cls = 'c-thumb'): string {
     try { if ($payOn) { foreach ($orders as $ro) { if (empty($ro['confirmed_at'])) continue; $rc = owOrderReceipt((int) $ro['id']); if ($rc && $rc['photos']) $rcpts[] = [$ro, $rc]; } } } catch (Throwable $e) { $rcpts = []; }
     if ($rcpts): ?>
   <h2 class="c-sec"><?= owBi('Your artworks as the collectors received them', 'أعمالك كما استلمها المقتنون') ?></h2>
-  <p class="o-note"><?= owBi('Private photos: only you and the Oweili team see them', 'صور خاصة: لا يراها إلا أنت وفريق أويلي') ?></p>
+  <p class="o-note"><?= owBi('Private photos: only you and the ERTSSAM team see them', 'صور خاصة: لا يراها إلا أنت وفريق ارتسام') ?></p>
   <div class="c-list"><?php foreach ($rcpts as [$ro, $rc]): ?><div class="o-t"><b><?= owBi((string) ($ro['title_en'] ?: $ro['title']), (string) ($ro['title_ar'] ?: $ro['title'])) ?></b> <span class="o-sm" dir="ltr"><?= e($ro['order_no']) ?></span>
     <div class="c-rphotos"><?php foreach ($rc['photos'] as $ri => $_): ?><a href="<?= e(owReceiptPhotoUrl((int) $ro['id'], $ri)) ?>" target="_blank" rel="noopener"><img loading="lazy" src="<?= e(owReceiptPhotoUrl((int) $ro['id'], $ri)) ?>" alt="<?= e('Your artwork as received · عملك كما وصل') ?>"></a><?php endforeach; ?></div></div>
   <?php endforeach; ?></div>
@@ -704,7 +704,7 @@ $thumb = function (string $raw, string $alt, string $cls = 'c-thumb'): string {
   <?php if ($payouts): ?><p class="o-note"><?= owBi('Paid to you: ', 'دُفع لك: ') ?><b><?= $money($payoutPaid) ?></b><?php if ($payoutWait > 0): ?> · <?= owBi('on its way: ', 'قيد التحويل: ') ?><b><?= $money($payoutWait) ?></b><?php endif; ?></p><?php endif; ?>
   <?php if (!$payouts): ?>
     <div class="o-t"><p class="o-empty"><?= owBi('No payouts yet. Once payments open, every transfer to you will be listed here', 'لا مدفوعات بعد. حين تفتح المدفوعات، ستظهر هنا كل تحويلاتك') ?></p></div>
-  <?php else: $PST = ['pending' => ['On its way', 'قيد التحويل'], 'paid' => ['Paid', 'مدفوعة'], 'failed' => ['Not sent, Oweili will contact you', 'لم تُرسل، ستتواصل معك أويلي'], 'cancelled' => ['Cancelled', 'ملغاة']]; ?>
+  <?php else: $PST = ['pending' => ['On its way', 'قيد التحويل'], 'paid' => ['Paid', 'مدفوعة'], 'failed' => ['Not sent, ERTSSAM will contact you', 'لم تُرسل، ستتواصل معك ارتسام'], 'cancelled' => ['Cancelled', 'ملغاة']]; ?>
   <div class="o-t o-tablewrap"><table class="o-table">
     <thead><tr><th><?= owBi('Date', 'التاريخ') ?></th><th><?= owBi('Amount', 'المبلغ') ?></th><th><?= owBi('Status', 'الحالة') ?></th></tr></thead>
     <tbody><?php foreach ($payouts as $p): $pl = $PST[$p['status']] ?? [ucfirst((string) $p['status']), (string) $p['status']]; ?>

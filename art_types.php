@@ -54,7 +54,7 @@ if (!function_exists('owLoadArtTypes')) {
             foreach (is_array($list) ? $list : [] as $s) {
                 if (!isset($s['id'], $s['cat'], $s['en']['name'], $s['ar']['name'])) continue;
                 $types[(string) $s['id']] = ['en' => (string) $s['en']['name'], 'ar' => (string) $s['ar']['name'], 'cat' => (string) $s['cat']];
-                /* Oweili is handmade art only (owner, 6 Nov 2026): Digital and Photography styles are
+                /* ERTSSAM is handmade art only (owner, 6 Nov 2026): Digital and Photography styles are
                    hidden, not deleted. They keep their label for any artwork that has one */
                 if (in_array((string) $s['cat'], ['digital', 'photography'], true)) $types[(string) $s['id']]['legacy'] = true;
                 if (in_array((string) $s['id'], OW_MORE_STYLES, true) && !owMoreStylesOn()) $types[(string) $s['id']]['legacy'] = true;

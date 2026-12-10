@@ -170,7 +170,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                                ->execute([':a'=>$newId, ':u'=>'uploads/portfolio/'.$fn, ':s'=>$sort++] + ($piOld ? [':a2'=>$newId] : []));
                     }
                 }
-                $verifyUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'oweili.com') . '/verify.php?token=' . $token;
+                $verifyUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? OW_SITE_HOST) . '/verify.php?token=' . $token;
                 if (!owSendMail($old['email'], 'Confirm your email · تأكيد بريدك الإلكتروني', owVerifyEmailBody($verifyUrl, true))) {
                     error_log('register_artist: verification email failed to ' . $old['email']);
                 }
@@ -201,7 +201,7 @@ $ERR = [
     'id_expired'=>['en'=>'Your identity document has expired. Please use a valid one','ar'=>'وثيقة هويتك منتهية. يرجى استخدام وثيقة سارية'],
     'id_photo'=>['en'=>'Please add a clear photo of your identity document (JPG, PNG or WebP, up to 10MB)','ar'=>'يرجى إضافة صورة واضحة لوثيقة هويتك (JPG أو PNG أو WebP حتى 10 ميغابايت)'],
     'review_link'=>['en'=>'Please write a full web address (https://…) or your Instagram name','ar'=>'يرجى كتابة عنوان كامل (https://…) أو اسمك في إنستغرام'],
-    'id_consent'=>['en'=>'Please tick that Oweili may keep your identity document','ar'=>'يرجى الموافقة على احتفاظ أويلي بوثيقة هويتك'],
+    'id_consent'=>['en'=>'Please tick that ERTSSAM may keep your identity document','ar'=>'يرجى الموافقة على احتفاظ ارتسام بوثيقة هويتك'],
     'portfolio_max'=>['en'=>'You can upload up to 5 photos of your artworks','ar'=>'يمكنك رفع حتى 5 صور لأعمالك'],
     'portfolio'=>['en'=>'Portfolio images must be JPG/PNG under ' . $LIM['photo'] . 'MB each.','ar'=>'يجب أن تكون صور الأعمال JPG/PNG وأقل من ' . $LIM['photo'] . ' ميغابايت لكل صورة.'],
     'video'=>['en'=>'The video must be MP4 or MOV and under ' . $LIM['video'] . 'MB. You can also leave it out.','ar'=>'يجب أن يكون الفيديو بصيغة MP4 أو MOV وأقل من ' . $LIM['video'] . ' ميغابايت. ويمكنك تركه.'],
@@ -267,8 +267,8 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
       <h2 id="ja-get-h"><?= owBi('What you get', 'ما تحصل عليه') ?></h2>
       <ul>
         <li><?= owBi('Free to join', 'الانضمام مجاني') ?></li>
-        <li><?= owBi('Oweili takes ' . owCommissionText() . ' only when a work sells.', 'تأخذ أويلي ' . owCommissionText() . ' فقط عند بيع العمل.') ?></li>
-        <li><?= owBi('You are paid after the collector confirms receipt with a photo of your artwork (or 7 days after delivery with no complaint) and Oweili approves the payment', 'تحصل على المبلغ بعد أن يؤكد المقتني الاستلام مع صورة لعملك (أو بعد 7 أيام من التسليم دون شكوى) ويعتمد أويلي الدفعة') ?></li>
+        <li><?= owBi('ERTSSAM takes ' . owCommissionText() . ' only when a work sells.', 'تأخذ ارتسام ' . owCommissionText() . ' فقط عند بيع العمل.') ?></li>
+        <li><?= owBi('You are paid after the collector confirms receipt with a photo of your artwork (or 7 days after delivery with no complaint) and ERTSSAM approves the payment', 'تحصل على المبلغ بعد أن يؤكد المقتني الاستلام مع صورة لعملك (أو بعد 7 أيام من التسليم دون شكوى) ويعتمد ارتسام الدفعة') ?></li>
         <li><?= owBi('Every artist is reviewed by our team', 'يراجع فريقنا كل فنان') ?></li>
       </ul>
     </section>
@@ -304,7 +304,7 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
       <?php if (owIdReady()): $cT = owIdConsentText(); ?>
       <fieldset class="id-box">
         <legend><?= owBi('Your identity (private)', 'هويتك (خاصة)') ?></legend>
-        <p class="hint"><?= owBi('We check every artist is a real person. Only the Oweili owner can see your document. It is encrypted and never shown on the site', 'نتحقق أن كل فنان شخص حقيقي. لا يرى وثيقتك إلا مالك أويلي، وهي مشفّرة ولا تظهر في الموقع أبدا') ?></p>
+        <p class="hint"><?= owBi('We check every artist is a real person. Only the ERTSSAM owner can see your document. It is encrypted and never shown on the site', 'نتحقق أن كل فنان شخص حقيقي. لا يرى وثيقتك إلا مالك ارتسام، وهي مشفّرة ولا تظهر في الموقع أبدا') ?></p>
         <div class="grid2">
           <div class="field<?= owBadField($bad, 'id_type') ?>"><label for="f-idtype"><?= owBi('Identity document', 'وثيقة الهوية') ?></label>
             <select id="f-idtype" name="id_type"<?= owBadAttr($bad, 'id_type') ?> required><option value=""><?= owIsAr() ? 'اختر' : 'Choose' ?></option>

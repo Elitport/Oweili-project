@@ -72,7 +72,7 @@ $inqTable = function (array $rows, bool $showBuyer) use ($d): void {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title><?= $p ? e($p['full_name_en'] ?: $p['email']) . ' · ' : '' ?>Admin · Oweili</title>
+<title><?= $p ? e($p['full_name_en'] ?: $p['email']) . ' · ' : '' ?>Admin · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
 <style>

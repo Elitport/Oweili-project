@@ -17,7 +17,7 @@
  *  Owner settings is empty → "Purchase receipt / إيصال شراء" with the line
  *  "Not a tax invoice / ليست فاتورة ضريبية" and no VAT. Once the owner turns
  *  VAT on with a VAT number → "Tax invoice / فاتورة ضريبية" with VAT (15% by
- *  default) INCLUDED in the price and the VAT number. Oweili's commission is
+ *  default) INCLUDED in the price and the VAT number. ERTSSAM's commission is
  *  never shown to the customer.
  *  Full ZATCA e-invoicing (Fatoora: QR code, cryptographic stamp, reporting
  *  to ZATCA) is NOT built yet and will be needed later (see CLAUDE.md).
@@ -98,7 +98,7 @@ function owInvGet(string $kind, int $id): ?array {
     return $st->fetch() ?: null;
 }
 function owInvByNo(string $no): ?array {
-    if (!owInvReady() || !preg_match('/^OW-\d{4}-\d{5,}$/', $no)) return null;
+    if (!owInvReady() || !preg_match('/^(' . implode('|', array_map('preg_quote', array_unique([owDocPrefix(), 'OW']))) . ')-\d{4}-\d{5,}$/', $no)) return null;
     $st = getDB()->prepare('SELECT * FROM invoices WHERE invoice_no = :n'); $st->execute([':n' => $no]);
     return $st->fetch() ?: null;
 }
@@ -119,7 +119,7 @@ function owInvoiceIssue(string $kind, int $id): ?array {
         $db->beginTransaction();
         $db->prepare('INSERT INTO invoice_counters (year, last) VALUES (:y, LAST_INSERT_ID(1)) ON DUPLICATE KEY UPDATE last = LAST_INSERT_ID(last + 1)')->execute([':y' => $year]);
         $seq = (int) $db->query('SELECT LAST_INSERT_ID()')->fetchColumn();
-        $no = sprintf('OW-%d-%05d', $year, $seq);
+        $no = sprintf('%s-%d-%05d', owDocPrefix(), $year, $seq);
         $db->prepare('INSERT INTO invoices (invoice_no, year, seq, source_kind, source_id, ref_no, user_id, customer_name, customer_email, item_en, item_ar, amount, is_tax, vat_rate, vat_amount, vat_number, seller_address, currency, lang, issued_at)
                       VALUES (:no, :y, :s, :k, :id, :ref, :u, :n, :e, :ien, :iar, :a, :t, :vr, :va, :vn, :sa, \'SAR\', :l, NOW())')
            ->execute([':no' => $no, ':y' => $year, ':s' => $seq, ':k' => $kind, ':id' => $id, ':ref' => mb_substr($src['ref'], 0, 40), ':u' => $src['user'],
@@ -153,22 +153,22 @@ function owInvoicePdf(array $inv): string {
     $navy = '#23314A'; $muted = '#4A5568'; $line = '#E2E8F0';
 
     $pdf = new TCPDF('P', 'mm', 'A4', true, 'UTF-8', false);
-    $pdf->SetCreator('Oweili'); $pdf->SetAuthor('Oweili'); $pdf->SetTitle($tEn . ' ' . $inv['invoice_no']);
+    $pdf->SetCreator('ERTSSAM'); $pdf->SetAuthor('ERTSSAM'); $pdf->SetTitle($tEn . ' ' . $inv['invoice_no']);
     $pdf->setPrintHeader(false); $pdf->setPrintFooter(false);
     $pdf->SetMargins(16, 16, 16); $pdf->SetAutoPageBreak(true, 16);
     $pdf->SetFont('dejavusans', '', 10); $pdf->SetTextColor(35, 49, 74);
     $pdf->AddPage();
 
-    $sellerEn = $h(OW_INV_SELLER[0]) . '<br>Unified National Number ' . $h(defined('OW_COMPANY_UNN') ? OW_COMPANY_UNN : '7053193244') . '<br>Saudi Arabia<br>contact@oweili.com'
+    $sellerEn = $h(OW_INV_SELLER[0]) . '<br>Unified National Number ' . $h(defined('OW_COMPANY_UNN') ? OW_COMPANY_UNN : '7053193244') . '<br>Saudi Arabia<br>' . $h(owContactEmail())
               . ($tax ? '<br>VAT number ' . $h($inv['vat_number']) : '');
-    $sellerAr = $h(OW_INV_SELLER[1]) . '<br>الرقم الوطني الموحد ' . $h(defined('OW_COMPANY_UNN') ? OW_COMPANY_UNN : '7053193244') . '<br>المملكة العربية السعودية<br>contact@oweili.com'
+    $sellerAr = $h(OW_INV_SELLER[1]) . '<br>الرقم الوطني الموحد ' . $h(defined('OW_COMPANY_UNN') ? OW_COMPANY_UNN : '7053193244') . '<br>المملكة العربية السعودية<br>' . $h(owContactEmail())
               . ($tax ? '<br>الرقم الضريبي ' . $h($inv['vat_number']) : '');
     $addr = trim((string) ($inv['seller_address'] ?? ''));   // the invoice address from Owner settings, frozen in the row; shown ONLY here
     if ($addr !== '') { $sellerEn .= '<br>' . nl2br($h($addr)); $sellerAr .= '<br>' . nl2br($h($addr)); }
     $price = $amt > 0 ? owInvMoney($amt) . ' SAR' : 'Free · مجاني';
 
     $html = '<table cellpadding="0" cellspacing="0" width="100%"><tr>'
-        . '<td width="50%"><span style="font-size:20pt;font-weight:bold;color:' . $navy . ';letter-spacing:2px">OWEILI</span><br><span style="font-size:9pt;color:' . $muted . '">oweili.com</span></td>'
+        . '<td width="50%"><span style="font-size:20pt;font-weight:bold;color:' . $navy . ';letter-spacing:2px">ERTSSAM</span><br><span style="font-size:9pt;color:' . $muted . '">' . $h(OW_SITE_HOST) . '</span></td>'
         . '<td width="50%" align="right"><span style="font-size:16pt;font-weight:bold">' . $h($tEn) . '</span><br><span style="font-size:16pt;font-weight:bold">' . $h($tAr) . '</span></td>'
         . '</tr></table><br>'
         . ($tax ? '' : '<table cellpadding="6" width="100%"><tr><td style="background-color:#FBEFEF;border:1px solid #E8C4C1;font-size:10pt" align="center"><b>Not a tax invoice · ليست فاتورة ضريبية</b></td></tr></table><br>')
@@ -192,8 +192,8 @@ function owInvoicePdf(array $inv): string {
     }
     $html .= '<tr style="font-weight:bold"><td width="70%" align="right">' . ($tax ? 'Total including VAT · الإجمالي شامل الضريبة' : 'Total paid · الإجمالي المدفوع') . '</td>'
         . '<td width="30%" align="right" style="font-size:12pt">' . owInvMoney($amt) . ' SAR</td></tr></table>'
-        . '<br><br><span style="font-size:9pt;color:' . $muted . '">' . ($tax ? 'Prices include VAT.' : 'No VAT is charged on this purchase.') . ' Thank you for buying on Oweili.</span><br>'
-        . '<span dir="rtl" style="font-size:9pt;color:' . $muted . '">' . ($tax ? 'الأسعار شاملة ضريبة القيمة المضافة.' : 'لا تُحتسب ضريبة قيمة مضافة على هذا الشراء.') . ' شكرا لشرائك من أويلي.</span>';
+        . '<br><br><span style="font-size:9pt;color:' . $muted . '">' . ($tax ? 'Prices include VAT.' : 'No VAT is charged on this purchase.') . ' Thank you for buying on ERTSSAM.</span><br>'
+        . '<span dir="rtl" style="font-size:9pt;color:' . $muted . '">' . ($tax ? 'الأسعار شاملة ضريبة القيمة المضافة.' : 'لا تُحتسب ضريبة قيمة مضافة على هذا الشراء.') . ' شكرا لشرائك من ارتسام.</span>';
     $pdf->writeHTML($html, true, false, true, false, '');
     if ($tax) {   // ZATCA QR code, Phase 1 (TLV then Base64): seller, VAT number, date and time, total with VAT, VAT
         $qr = owInvZatcaQr($inv);
@@ -231,13 +231,13 @@ function owInvoiceSend(string $kind, int $id): ?array {
     require_once __DIR__ . '/mail_lib.php';
     $att = owInvAttachment($inv);
     [$tEn, $tAr] = owInvTitle($inv);
-    $link = 'https://oweili.com/collector_dashboard.php?tab=invoices';
+    $link = OW_SITE_URL . '/collector_dashboard.php?tab=invoices';
     $en = '<p>Thank you for your purchase.</p><p>Your ' . strtolower($tEn) . ' <b>' . htmlspecialchars($inv['invoice_no']) . '</b> is attached as a PDF.</p>'
         . '<p>' . htmlspecialchars($inv['item_en']) . '<br>Total: ' . owInvMoney($inv['amount']) . ' SAR</p>'
-        . '<p>If you have an Oweili account with this email, you also find it in My invoices: <a href="' . $link . '">' . $link . '</a></p>';
+        . '<p>If you have an ERTSSAM account with this email, you also find it in My invoices: <a href="' . $link . '">' . $link . '</a></p>';
     $ar = '<p>شكرا لشرائك.</p><p>' . $tAr . ' رقم <b>' . htmlspecialchars($inv['invoice_no']) . '</b> مرفق بصيغة PDF.</p>'
         . '<p>' . htmlspecialchars($inv['item_ar']) . '<br>الإجمالي: ' . owInvMoney($inv['amount']) . ' ر.س</p>'
-        . '<p>إن كان لديك حساب في أويلي بهذا البريد فستجده أيضا في «فواتيري»: <a href="' . $link . '&amp;lang=ar">' . $link . '</a></p>';
+        . '<p>إن كان لديك حساب في ارتسام بهذا البريد فستجده أيضا في «فواتيري»: <a href="' . $link . '&amp;lang=ar">' . $link . '</a></p>';
     $box = 'font-family:Tahoma,Arial,sans-serif;font-size:15px;line-height:1.7;color:#23314A;';
     $body = '<div style="' . $box . '">' . ($inv['lang'] === 'ar' ? '<div dir="rtl" style="text-align:right">' . $ar . '</div><hr style="border:0;border-top:1px solid #e5e7eb;margin:20px 0">' . $en
                                                                : $en . '<hr style="border:0;border-top:1px solid #e5e7eb;margin:20px 0"><div dir="rtl" style="text-align:right">' . $ar . '</div>') . '</div>';
@@ -310,7 +310,7 @@ function owCertificatePdf(array $cert): string {
     $owner = trim((string) ($cert['owner_name'] ?? ''));
 
     $pdf = new TCPDF('L', 'mm', 'A4', true, 'UTF-8', false);
-    $pdf->SetCreator('Oweili'); $pdf->SetAuthor('Oweili'); $pdf->SetTitle('Certificate of Authenticity ' . $no);
+    $pdf->SetCreator('ERTSSAM'); $pdf->SetAuthor('ERTSSAM'); $pdf->SetTitle('Certificate of Authenticity ' . $no);
     $pdf->setPrintHeader(false); $pdf->setPrintFooter(false);
     $pdf->SetMargins(14, 12, 14); $pdf->SetAutoPageBreak(false);
     $pdf->SetFont('dejavusans', '', 9.5); $pdf->SetTextColor(35, 49, 74);
@@ -324,7 +324,7 @@ function owCertificatePdf(array $cert): string {
         try { $pdf->Image($path, 16, 40, 92, 92, '', '', '', true, 150, '', false, false, 0, 'CM'); } catch (Throwable $e) {}
     }
     $pdf->SetXY(14, 14);
-    $pdf->writeHTMLCell(269, 0, 14, 14, '<table width="100%"><tr><td width="50%"><span style="font-size:18pt;font-weight:bold;letter-spacing:2px">OWEILI</span><br><span style="font-size:13pt;font-weight:bold">Certificate of Authenticity</span></td>'
+    $pdf->writeHTMLCell(269, 0, 14, 14, '<table width="100%"><tr><td width="50%"><span style="font-size:18pt;font-weight:bold;letter-spacing:2px">ERTSSAM</span><br><span style="font-size:13pt;font-weight:bold">Certificate of Authenticity</span></td>'
         . '<td width="50%" align="right"><span style="font-size:9pt;color:#4A5568">' . $h($no) . '</span><br><span style="font-size:13pt;font-weight:bold">شهادة أصالة</span></td></tr></table>', 0, 1);
     $row = fn($en, $ar, $vEn, $vAr = null) => '<tr><td width="24%" style="color:#4A5568">' . $h($en) . '</td><td width="52%"><b>' . $h($vEn) . '</b>'
         . (($vAr ?? $vEn) !== $vEn ? '<br><span dir="rtl">' . $h($vAr) . '</span>' : '') . '</td><td width="24%" align="right" dir="rtl" style="color:#4A5568">' . $h($ar) . '</td></tr>';
@@ -345,9 +345,9 @@ function owCertificatePdf(array $cert): string {
     $pdf->writeHTMLCell(165, 0, 118, 38, $tbl, 0, 1);
     $pdf->write2DBarcode($verify, 'QRCODE,M', 16, 150, 34, 34, ['border' => false, 'padding' => 0, 'fgcolor' => [35, 49, 74], 'bgcolor' => false], 'N');
     $pdf->writeHTMLCell(110, 0, 54, 156, '<span style="font-size:8.5pt"><b>Scan to verify</b> · امسح للتحقق<br>' . $h(preg_replace('#^https://#', '', $verify)) . '</span>', 0, 1);
-    $pdf->writeHTMLCell(120, 0, 163, 164, '<div style="font-size:9pt;text-align:right">Issued by <b>Oweili</b>, the home of real art, on <b>' . $h($issEn) . '</b></div>'
-        . '<div dir="rtl" style="font-size:9pt;text-align:right">صادرة عن أويلي، بيت الفن الأصيل، بتاريخ ' . $h($issAr) . '</div>', 0, 1);
-    return $pdf->Output('Oweili-Certificate-' . $no . '.pdf', 'S');
+    $pdf->writeHTMLCell(120, 0, 163, 164, '<div style="font-size:9pt;text-align:right">Issued by <b>ERTSSAM</b>, the home of real art, on <b>' . $h($issEn) . '</b></div>'
+        . '<div dir="rtl" style="font-size:9pt;text-align:right">صادرة عن ارتسام، بيت الفن الأصيل، بتاريخ ' . $h($issAr) . '</div>', 0, 1);
+    return $pdf->Output('ERTSSAM-Certificate-' . $no . '.pdf', 'S');
 }
 
 /* The artwork order is paid: invoice + certificate, linked to the account, one email with both PDFs */
@@ -364,10 +364,10 @@ function owArtworkPaidMail(int $orderId): void {
         if ($inv && $inv['emailed_at'] !== null) return;   // sent once
         $att = [];
         if ($inv && ($a = owInvAttachment($inv))) $att[] = $a;
-        if ($cert) { try { $att[] = ['name' => 'Oweili-Certificate-' . $cert['cert_no'] . '.pdf', 'data' => owCertificatePdf($cert), 'type' => 'application/pdf']; } catch (Throwable $e) { error_log('cert pdf: ' . $e->getMessage()); } }
+        if ($cert) { try { $att[] = ['name' => 'ERTSSAM-Certificate-' . $cert['cert_no'] . '.pdf', 'data' => owCertificatePdf($cert), 'type' => 'application/pdf']; } catch (Throwable $e) { error_log('cert pdf: ' . $e->getMessage()); } }
         $h = fn($x) => htmlspecialchars((string) $x, ENT_QUOTES, 'UTF-8');
         [$tEn, $tAr] = $inv ? owInvTitle($inv) : ['Receipt', 'الإيصال'];
-        $link = 'https://oweili.com/collector_dashboard.php?tab=collection';
+        $link = OW_SITE_URL . '/collector_dashboard.php?tab=collection';
         $en = '<p><b>Thank you, your artwork is paid.</b></p><p>' . $h($o['title']) . '<br>Order ' . $h($o['order_no']) . '<br>Total: ' . owInvMoney($o['amount']) . ' SAR</p>'
             . '<p>Attached: your ' . strtolower($tEn) . ($inv ? ' ' . $h($inv['invoice_no']) : '') . ($cert ? ' and the Certificate of Authenticity ' . $h($cert['cert_no']) : '') . '.</p>'
             . ($o['buyer_user_id'] ? '<p>You also find them in My collection: <a href="' . $link . '">' . $link . '</a></p>' : '')

@@ -89,7 +89,7 @@ function owPayGate(): bool {
     return owHiddenPageGate('courses');
 }
 function owBookingAccountGate(): bool { return owBookingGate(); }
-/* Real payments: a payment provider is set up (Oweili's own admin-only test payment does not count).
+/* Real payments: a payment provider is set up (ERTSSAM's own admin-only test payment does not count).
    Until then a course page offers "Book your seat"; with one it offers "Pay now" (owner, 15 Nov 2026) */
 function owCoursePayOn(): bool {
     require_once __DIR__ . '/pay_lib.php';
@@ -284,7 +284,7 @@ function owCourseHold(int $courseId, array $user, string $name, string $email, s
 
 /* ---------------- "Book your seat" before real payments (owner, 15 Nov 2026) ----------------
    Anyone books with name, email and phone (no account needed). One seat is held, with no time limit,
-   until the Oweili team marks it paid or it is cancelled. Saved as status 'pending' with hold_until empty.
+   until the ERTSSAM team marks it paid or it is cancelled. Saved as status 'pending' with hold_until empty.
    The institute and the admin see it in their dashboards; it goes to Bashro Sales to collect the payment. */
 function owCourseBook(int $courseId, ?array $user, string $name, string $email, string $phone, string $lang): array {
     $db = getDB();
@@ -347,19 +347,19 @@ function owCourseBookedMails(int $regId, string $lang): void {
         if (filter_var($r['student_email'], FILTER_VALIDATE_EMAIL)) {
             $en = '<p><b>We received your booking.</b></p><p>' . $h($c['title_en']) . '<br>' . $h($c['inst_en']) . '<br>' . $h($dEn) . '</p>'
                 . '<p>Booking number: <b>' . $h($r['ref_no']) . '</b><br>Price: ' . $amt . ' SAR</p>'
-                . '<p>Your seat is held. The Oweili team will contact you soon to arrange the payment. Your place is confirmed once it is paid.</p>';
+                . '<p>Your seat is held. The ERTSSAM team will contact you soon to arrange the payment. Your place is confirmed once it is paid.</p>';
             $ar = '<p><b>وصلنا حجزك.</b></p><p>' . $h($c['title_ar']) . '<br>' . $h($c['inst_ar']) . '<br>' . $h($dAr) . '</p>'
                 . '<p>رقم الحجز: <b>' . $h($r['ref_no']) . '</b><br>السعر: ' . $amt . ' ر.س</p>'
-                . '<p>مقعدك محجوز. سيتواصل معك فريق أويلي قريبا لترتيب الدفع، ويتأكد مكانك بعد الدفع.</p>';
+                . '<p>مقعدك محجوز. سيتواصل معك فريق ارتسام قريبا لترتيب الدفع، ويتأكد مكانك بعد الدفع.</p>';
             owSendMail((string) $r['student_email'], 'We received your booking · وصلنا حجزك: ' . $c['title_en'], $lang === 'ar' ? owBookMailHtml($ar, $en) : owBookMailHtml($en, $ar), true);
         }
         $inst = trim((string) $c['inst_email']);
         if ($inst !== '' && filter_var($inst, FILTER_VALIDATE_EMAIL))
-            owSendMail($inst, 'New booking · حجز جديد: ' . $c['title_en'], "A student booked a seat in {$c['title_en']} ({$r['ref_no']}). Oweili is arranging the payment. See your dashboard: " . owSiteBase() . "/institute_dashboard.php?tab=registrations\r\n\r\n"
-                . "حجز طالب مقعدا في {$c['title_ar']} ({$r['ref_no']}). يرتب أويلي الدفع. لوحتك: " . owSiteBase() . '/institute_dashboard.php?tab=registrations');
+            owSendMail($inst, 'New booking · حجز جديد: ' . $c['title_en'], "A student booked a seat in {$c['title_en']} ({$r['ref_no']}). ERTSSAM is arranging the payment. See your dashboard: " . owSiteBase() . "/institute_dashboard.php?tab=registrations\r\n\r\n"
+                . "حجز طالب مقعدا في {$c['title_ar']} ({$r['ref_no']}). يرتب ارتسام الدفع. لوحتك: " . owSiteBase() . '/institute_dashboard.php?tab=registrations');
     } catch (Throwable $e) { error_log('owCourseBookedMails: ' . $e->getMessage()); }
 }
-/* The Oweili team collected the payment by hand: confirm the seat, make the institute's payout row, send the confirmation */
+/* The ERTSSAM team collected the payment by hand: confirm the seat, make the institute's payout row, send the confirmation */
 function owCourseMarkPaid(int $regId, array $actor, string $note = ''): ?array {
     $db = getDB();
     try {
@@ -827,8 +827,8 @@ function owBookingRulesAll(): array {
     return [
         ['Courses: you can cancel and get the full amount back until the day before the course starts.',
          'الدورات: يمكنك الإلغاء واسترداد المبلغ كاملا حتى اليوم السابق لبداية الدورة.',
-         'E-Commerce Law, Article 13 (the right to cancel within 7 days if the service has not been used). Oweili gives more time than the law.',
-         'نظام التجارة الإلكترونية، المادة 13 (حق فسخ العقد خلال 7 أيام ما لم تُستخدم الخدمة). يمنحك أويلي مدة أطول من النظام.', OW_LAW_ECOMMERCE, 'c'],
+         'E-Commerce Law, Article 13 (the right to cancel within 7 days if the service has not been used). ERTSSAM gives more time than the law.',
+         'نظام التجارة الإلكترونية، المادة 13 (حق فسخ العقد خلال 7 أيام ما لم تُستخدم الخدمة). يمنحك ارتسام مدة أطول من النظام.', OW_LAW_ECOMMERCE, 'c'],
         ['Once a course has started, it is not refunded, because the service is being used.',
          'بعد بداية الدورة لا يُسترد المبلغ، لأن الخدمة بدأت تُستخدم.',
          'E-Commerce Law, Article 13 (the right to cancel applies only when the service has not been used).',
@@ -847,15 +847,15 @@ function owBookingRulesAll(): array {
          'إذا ألغى المعهد، أو غيّر الموعد، أو لم تبدأ الدورة خلال 15 يوما من الموعد المتفق عليه، يُعاد إليك المبلغ كاملا.'],
         ['Refunds go back to the same way you paid. We start them within 3 working days of the cancellation.',
          'يعود المبلغ إلى وسيلة الدفع نفسها. نبدأ إجراءه خلال 3 أيام عمل من الإلغاء.',
-         'Oweili’s own promise. The details of refunds are in the Implementing Regulations of the E-Commerce Law (Ministry of Commerce).',
-         'التزام من أويلي. تفاصيل الاسترداد في اللائحة التنفيذية لنظام التجارة الإلكترونية (وزارة التجارة).', OW_LAW_MC],
+         'ERTSSAM’s own promise. The details of refunds are in the Implementing Regulations of the E-Commerce Law (Ministry of Commerce).',
+         'التزام من ارتسام. تفاصيل الاسترداد في اللائحة التنفيذية لنظام التجارة الإلكترونية (وزارة التجارة).', OW_LAW_MC],
         ['Before you pay, we show the full price, what it includes, the date, and these rules. You get a confirmation email with your booking number.',
          'قبل الدفع نعرض لك السعر كاملا، وما يشمله، والموعد، وهذه القواعد. وتصلك رسالة تأكيد برقم حجزك.',
          'E-Commerce Law, Articles 7 and 8 (clear information before and after the contract).',
          'نظام التجارة الإلكترونية، المادتان 7 و8 (وضوح البيانات قبل التعاقد وبعده).', OW_LAW_ECOMMERCE],
         ['To cancel, write to us from the email you booked with, with your booking number.',
          'للإلغاء، راسلنا من البريد الذي حجزت به، مع رقم الحجز.',
-         'Oweili’s own process.', 'إجراء أويلي.', ''],
+         'ERTSSAM’s own process.', 'إجراء ارتسام.', ''],
     ];
 }
 /* The Terms section (terms.php shows it only while the switch is on) */

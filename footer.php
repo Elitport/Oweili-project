@@ -29,7 +29,7 @@ $owFt = fn(string $en, string $ar) => '<span class="bi-en" lang="en">' . htmlspe
            (Home logo, Terms, Contact, Gifts) are not repeated here. The company line, the email and the
            hidden badge place stay (required by law). */ ?>
   <div class="ow-footer-in">
-    <span class="ow-footer-brand" aria-label="Oweili · أويلي"><?php owLogoMark(16); ?>OWEILI</span>
+    <span class="ow-footer-brand" aria-label="ERTSSAM · ارتسام"><?php owLogoMark(16); ?>ERTSSAM</span>
     <nav aria-label="Footer · روابط الموقع">
       <ul class="ow-footer-links">
         <li><a href="about.php"><?= $owFt('About', 'من نحن') ?></a></li>
@@ -43,14 +43,14 @@ $owFt = fn(string $en, string $ar) => '<span class="bi-en" lang="en">' . htmlspe
     <?php $owSocialSet = array_filter($OW_SOCIAL, fn($u) => preg_match('#^https://#', $u)); if ($owSocialSet): ?>
       <div class="ow-footer-social">
         <?php foreach ($owSocialSet as $k => $url): ?>
-          <a href="<?= htmlspecialchars($url, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" aria-label="<?= $owSocialIcons[$k][0] ?> · Oweili"><svg viewBox="0 0 24 24" aria-hidden="true"><?= $owSocialIcons[$k][1] ?></svg></a>
+          <a href="<?= htmlspecialchars($url, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener" aria-label="<?= $owSocialIcons[$k][0] ?> · ERTSSAM"><svg viewBox="0 0 24 24" aria-hidden="true"><?= $owSocialIcons[$k][1] ?></svg></a>
         <?php endforeach; ?>
       </div>
     <?php endif; ?>
   </div>
   <?php $owUnn = defined('OW_COMPANY_UNN') ? OW_COMPANY_UNN : '7053193244'; /* legal company line (owner, 21 Nov 2026) */ ?>
-  <div class="ow-footer-copy"><span><?= $owFt('© ' . date('Y') . ' Oweili · The home of real art', '© ' . date('Y') . ' أويلي · بيت الفن الأصيل') ?></span>
-    <span class="ow-footer-legal"><?= $owFt('Oweili is a service of Elitport Company Ltd. · Unified National Number ' . $owUnn . ' · Saudi Arabia', 'أويلي إحدى خدمات شركة إيليتبورت المحدودة · الرقم الوطني الموحد ' . $owUnn . ' · المملكة العربية السعودية') ?></span></div>
+  <div class="ow-footer-copy"><span><?= $owFt('© ' . date('Y') . ' ERTSSAM · The home of real art', '© ' . date('Y') . ' ارتسام · بيت الفن الأصيل') ?></span>
+    <span class="ow-footer-legal"><?= $owFt('ERTSSAM is a service of Elitport Company Ltd. · Unified National Number ' . $owUnn . ' · Saudi Arabia', 'ارتسام إحدى خدمات شركة إيليتبورت المحدودة · الرقم الوطني الموحد ' . $owUnn . ' · المملكة العربية السعودية') ?></span></div>
   <?php /* E-commerce authentication badge and certificate number (Saudi Business Center / maroof): ready, HIDDEN until the owner has them.
            To show it: put the badge image path and the certificate number below; it appears only when both are filled in. */
   $owEcomBadge = ''; $owEcomNo = ''; ?>

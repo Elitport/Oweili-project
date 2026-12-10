@@ -1,8 +1,8 @@
 <?php
 /* =====================================================================
- *  about.php — About Oweili («من نحن») (owner, 14 Nov 2026; text from the owner, 15 Nov 2026)
+ *  about.php — About ERTSSAM («من نحن») (owner, 14 Nov 2026; text from the owner, 15 Nov 2026)
  *  The owner's own Arabic text, used exactly, with a matching English version: who we are,
- *  why Oweili, our standards, how collectors and artists are protected, more than a shop.
+ *  why ERTSSAM, our standards, how collectors and artists are protected, more than a shop.
  *  Linked only from the footer. Same look as the other photo pages (studio photo, frosted
  *  title card). Tables: none.
  * ===================================================================== */
@@ -14,11 +14,11 @@ $P = fn(string $en, string $ar) => '<p>' . owBi($en, $ar) . '</p>';
 $L = fn(string $en1, string $en2, string $ar1, string $ar2) => '<li><b>' . owBi($en1, $ar1) . '</b> ' . owBi($en2, $ar2) . '</li>';
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?> data-title-en="About Oweili" data-title-ar="من نحن · أويلي">
+<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?> data-title-en="About ERTSSAM" data-title-ar="من نحن · ارتسام">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'About Oweili', 'ar' => 'من نحن', 'desc_en' => 'Oweili, the home of real art. A Saudi platform for original artworks by real artists.', 'desc_ar' => 'أويلي بيت الفن الأصيل. منصة سعودية تجمع الأعمال الفنية الأصلية من فنانين حقيقيين.', 'path' => 'about.php']); ?>
+<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'About ERTSSAM', 'ar' => 'من نحن', 'desc_en' => 'ERTSSAM, the home of real art. A Saudi platform for original artworks by real artists.', 'desc_ar' => 'ارتسام بيت الفن الأصيل. منصة سعودية تجمع الأعمال الفنية الأصلية من فنانين حقيقيين.', 'path' => 'about.php']); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
@@ -56,29 +56,29 @@ $L = fn(string $en1, string $en2, string $ar1, string $ar2) => '<li><b>' . owBi(
 <main>
   <div class="d-wrap ab-wrap">
     <header class="d-head reveal">
-      <h1><?= owBi('Oweili, the home of real art', 'أويلي بيت الفن الأصيل') ?></h1>
+      <h1><?= owBi('ERTSSAM, the home of real art', 'ارتسام بيت الفن الأصيل') ?></h1>
       <p><?= owBi('A Saudi platform that brings together original artworks by real artists, and takes them to the people who value them, in Saudi Arabia and around the world.', 'منصة سعودية تجمع الأعمال الفنية الأصلية من فنانين حقيقيين، وتوصلها لمن يقدّرها، في السعودية وحول العالم.') ?></p>
     </header>
 
     <section class="card ab-card reveal">
-      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 3l3 3-9.5 9.5-4 1 1-4z"/><path d="M14.5 6.5l3 3"/><path d="M3 21c2-1 3-3 6-3"/></svg><?= owBi('Why Oweili?', 'لماذا أويلي؟') ?></h2>
-      <?= $P('At a time when making pictures has become easy, real art is worth more than ever. Oweili was born to protect the value of work made by an artist’s hand, and to give collectors full confidence in what they buy.', 'في زمن أصبح فيه إنتاج الصور سهلا، صار الفن الأصيل أثمن من أي وقت مضى. وُلدت أويلي لتحمي قيمة العمل الذي صنعته يد فنان، ولتمنح المقتني ثقة كاملة بما يشتريه.') ?>
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 3l3 3-9.5 9.5-4 1 1-4z"/><path d="M14.5 6.5l3 3"/><path d="M3 21c2-1 3-3 6-3"/></svg><?= owBi('Why ERTSSAM?', 'لماذا ارتسام؟') ?></h2>
+      <?= $P('At a time when making pictures has become easy, real art is worth more than ever. ERTSSAM was born to protect the value of work made by an artist’s hand, and to give collectors full confidence in what they buy.', 'في زمن أصبح فيه إنتاج الصور سهلا، صار الفن الأصيل أثمن من أي وقت مضى. وُلدت ارتسام لتحمي قيمة العمل الذي صنعته يد فنان، ولتمنح المقتني ثقة كاملة بما يشتريه.') ?>
     </section>
 
     <section class="card ab-card reveal">
       <h2><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg><?= owBi('Our standards', 'معاييرنا') ?></h2>
       <ul class="ab-list">
         <?= $L('Proof of process:', 'every artwork is documented with three photos from the stages of its making (25%, 50%, 100%).', 'إثبات مراحل العمل:', 'كل عمل يُوثّق بثلاث صور من مراحل صنعه (25٪، 50٪، 100٪).') ?>
-        <?= $L('Every artist and every artwork reviewed:', 'nothing is published until the Oweili team has checked and approved it.', 'مراجعة كل فنان وكل عمل:', 'لا يُنشر شيء قبل أن يمر على فريق أويلي ويُعتمد.') ?>
+        <?= $L('Every artist and every artwork reviewed:', 'nothing is published until the ERTSSAM team has checked and approved it.', 'مراجعة كل فنان وكل عمل:', 'لا يُنشر شيء قبل أن يمر على فريق ارتسام ويُعتمد.') ?>
         <?= $L('A certificate of authenticity with a number and a QR code:', 'every artwork has a certificate that anyone can verify at any time.', 'شهادة أصالة برقم ورمز QR:', 'لكل عمل شهادة يمكن لأي شخص التحقق منها في أي وقت.') ?>
-        <?= $L('A smart check for copied art:', 'we compare every new artwork with what is already on Oweili, and we review the details of the stage photos.', 'فحص ذكي للأعمال المنسوخة:', 'نقارن كل عمل جديد بما في المنصة، ونراجع بيانات صور المراحل.') ?>
+        <?= $L('A smart check for copied art:', 'we compare every new artwork with what is already on ERTSSAM, and we review the details of the stage photos.', 'فحص ذكي للأعمال المنسوخة:', 'نقارن كل عمل جديد بما في المنصة، ونراجع بيانات صور المراحل.') ?>
       </ul>
     </section>
 
     <div class="ab-two">
       <section class="card ab-card reveal">
         <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><?= owBi('How we protect the collector', 'كيف نحمي المقتني') ?></h2>
-        <?= $P('The artist is paid only after the collector receives the artwork and checks that it arrived safely, and Oweili approves it.', 'لا يصل المبلغ للفنان إلا بعد أن يستلم المقتني العمل ويتأكد من سلامته، وتعتمد أويلي ذلك.') ?>
+        <?= $P('The artist is paid only after the collector receives the artwork and checks that it arrived safely, and ERTSSAM approves it.', 'لا يصل المبلغ للفنان إلا بعد أن يستلم المقتني العمل ويتأكد من سلامته، وتعتمد ارتسام ذلك.') ?>
       </section>
       <section class="card ab-card reveal">
         <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-1a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v1"/><circle cx="12" cy="8" r="4"/></svg><?= owBi('How we protect the artist', 'كيف نحمي الفنان') ?></h2>
@@ -92,7 +92,7 @@ $L = fn(string $en1, string $en2, string $ar1, string $ar2) => '<li><b>' . owBi(
     </section>
 
     <section class="card ab-card ab-cta reveal">
-      <?= $P('Oweili is run by Elitport Limited, a registered Saudi company.', 'أويلي تديرها شركة إيليتبورت المحدودة، شركة سعودية مسجّلة.') ?>
+      <?= $P('ERTSSAM is run by Elitport Limited, a registered Saudi company.', 'ارتسام تديرها شركة إيليتبورت المحدودة، شركة سعودية مسجّلة.') ?>
       <div class="btns">
         <a class="btn btn-primary" href="marketplace.php"><?= owBi('Explore Gallery', 'استكشف المعرض') ?></a>
         <a class="btn btn-secondary" href="register_artist.php"><?= owBi('Join as Artist', 'انضم كفنان') ?></a>

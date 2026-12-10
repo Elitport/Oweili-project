@@ -1,6 +1,6 @@
 <?php
 /* =====================================================================
- *  gifts.php — Oweili Gifts: "Give a gift that lasts"
+ *  gifts.php — ERTSSAM Gifts: "Give a gift that lasts"
  *  («أهدِ ما يبقى»). For everyone (guests and buyers).
  *  The buyer picks an occasion (wedding, graduation, new baby, Eid,
  *  Ramadan, thank you, Teacher's Day), a ready artwork from the Gallery or
@@ -115,8 +115,8 @@ if ($ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 } catch (Throwable $e) { error_log('gift alert: ' . $e->getMessage()); }
                 if (is_file(__DIR__ . '/bashro_send.php')) { require_once __DIR__ . '/bashro_send.php'; owBashroGift($gid); }
                 owReqTellBuyer($f['buyer_email'], 'We received your gift request · وصلنا طلب هديتك',
-                    'Thank you, ' . $f['buyer_name'] . '. We received your ' . $oEn . ' gift request for ' . $f['recipient_name'] . '. The Oweili team will contact you soon to confirm the details. Nothing is charged yet.',
-                    'شكرا يا ' . $f['buyer_name'] . '. وصلنا طلب هدية ' . $oAr . ' إلى ' . $f['recipient_name'] . '. سيتواصل معك فريق أويلي قريبا لتأكيد التفاصيل. لا يُدفع أي مبلغ الآن.');
+                    'Thank you, ' . $f['buyer_name'] . '. We received your ' . $oEn . ' gift request for ' . $f['recipient_name'] . '. The ERTSSAM team will contact you soon to confirm the details. Nothing is charged yet.',
+                    'شكرا يا ' . $f['buyer_name'] . '. وصلنا طلب هدية ' . $oAr . ' إلى ' . $f['recipient_name'] . '. سيتواصل معك فريق ارتسام قريبا لتأكيد التفاصيل. لا يُدفع أي مبلغ الآن.');
                 header('Location: gifts.php?sent=1'); exit;
             } catch (Throwable $e) {
                 error_log('gifts save: ' . $e->getMessage());
@@ -144,18 +144,18 @@ if (!$choices && ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') $f['mode'] = 
 $v = fn(string $k) => e((string) $f[$k]);
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?> data-title-en="Oweili Gifts · Give a gift that lasts" data-title-ar="هدايا أويلي · أهدِ ما يبقى">
+<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?> data-title-en="ERTSSAM Gifts · Give a gift that lasts" data-title-ar="هدايا ارتسام · أهدِ ما يبقى">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'Oweili Gifts: give a gift that lasts', 'ar' => 'هدايا أويلي: أهدِ ما يبقى', 'desc_en' => 'A handmade artwork stays for years. Choose an original piece for a wedding, graduation, new baby or Eid, and we wrap and deliver it.', 'desc_ar' => 'عمل فني مصنوع باليد يبقى سنوات. اختر عملا أصليا لزواج أو تخرّج أو مولود أو عيد، ونحن نغلّفه ونوصله.', 'path' => 'gifts.php']); ?>
+<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'ERTSSAM Gifts: give a gift that lasts', 'ar' => 'هدايا ارتسام: أهدِ ما يبقى', 'desc_en' => 'A handmade artwork stays for years. Choose an original piece for a wedding, graduation, new baby or Eid, and we wrap and deliver it.', 'desc_ar' => 'عمل فني مصنوع باليد يبقى سنوات. اختر عملا أصليا لزواج أو تخرّج أو مولود أو عيد، ونحن نغلّفه ونوصله.', 'path' => 'gifts.php']); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/discover.css') ?>">
 <script>document.documentElement.classList.add('js')</script><script defer src="<?= owAsset('assets/js/discover.js') ?>"></script>
 <style>
-/* Oweili Gifts — layout only; colors, buttons, fields and cards come from oweili.css */
+/* ERTSSAM Gifts — layout only; colors, buttons, fields and cards come from oweili.css */
 .g-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-sm);margin:0 0 var(--space-xl);}
 .g-step{padding:var(--space-md);}
 .g-step b{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--color-tint-pink);color:var(--color-dark);margin-bottom:var(--space-xs);}
@@ -205,7 +205,7 @@ $v = fn(string $k) => e((string) $f[$k]);
 <main>
   <div class="d-wrap">
     <header class="d-head reveal">
-      <span class="d-badge"><i aria-hidden="true"></i><?= owBi('Oweili Gifts', 'هدايا أويلي') ?></span>
+      <span class="d-badge"><i aria-hidden="true"></i><?= owBi('ERTSSAM Gifts', 'هدايا ارتسام') ?></span>
       <h1><?= owBi('Give a gift that lasts', 'أهدِ ما يبقى') ?></h1>
       <p><?= owBi('A handmade artwork stays on the wall for years, and the memory stays with it. Choose a piece, and we wrap it and deliver it with your card.', 'عمل فني مصنوع باليد يبقى على الجدار سنوات، وتبقى معه الذكرى. اختر قطعة، ونحن نغلّفها ونوصلها مع بطاقتك.') ?></p>
     </header>
@@ -214,11 +214,11 @@ $v = fn(string $k) => e((string) $f[$k]);
     <div class="card g-done reveal" role="status">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s4 1 6 1zM12 8c2-4 6-4 6-1s-4 1-6 1z"/></svg>
       <h2><?= owBi('Thank you! Your gift request is with us.', 'شكرا! وصلنا طلب هديتك.') ?></h2>
-      <p><?= owBi('The Oweili team will contact you soon to confirm the details and the price. Nothing is charged yet. We also sent you an email.', 'سيتواصل معك فريق أويلي قريبا لتأكيد التفاصيل والسعر. لا يُدفع أي مبلغ الآن. وأرسلنا لك بريدا أيضا.') ?></p>
+      <p><?= owBi('The ERTSSAM team will contact you soon to confirm the details and the price. Nothing is charged yet. We also sent you an email.', 'سيتواصل معك فريق ارتسام قريبا لتأكيد التفاصيل والسعر. لا يُدفع أي مبلغ الآن. وأرسلنا لك بريدا أيضا.') ?></p>
       <div class="acts"><a class="btn btn-primary" href="marketplace.php"><?= owBi('Back to the Gallery', 'العودة إلى المعرض') ?></a><a class="btn btn-secondary" href="gifts.php"><?= owBi('Send another gift', 'أرسل هدية أخرى') ?></a></div>
     </div>
 <?php elseif (!$ready): ?>
-    <div class="card g-done reveal"><h2><?= owBi('Oweili Gifts open very soon', 'هدايا أويلي تفتح قريبا جدا') ?></h2>
+    <div class="card g-done reveal"><h2><?= owBi('ERTSSAM Gifts open very soon', 'هدايا ارتسام تفتح قريبا جدا') ?></h2>
       <p><?= owBi('Write to us and we will help you choose a gift by hand', 'راسلنا وسنساعدك في اختيار هديتك بأنفسنا') ?> <a href="mailto:<?= e(owContactEmail()) ?>" dir="ltr"><?= e(owContactEmail()) ?></a></p></div>
 <?php else: ?>
     <div class="g-steps">

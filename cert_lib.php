@@ -27,15 +27,16 @@ function owCertReady(): bool { return owHasTable('certificates') && owHasColumn(
 
 /* The public address of the verify page (also inside the QR code) */
 function owCertVerifyUrl(string $certNo = ''): string {
-    $host = preg_replace('/[^a-z0-9.:\-]/i', '', (string) ($_SERVER['HTTP_HOST'] ?? 'oweili.com')) ?: 'oweili.com';
+    $host = preg_replace('/[^a-z0-9.:\-]/i', '', (string) ($_SERVER['HTTP_HOST'] ?? OW_SITE_HOST)) ?: OW_SITE_HOST;
     return 'https://' . $host . owBase() . 'verify' . ($certNo !== '' ? '?no=' . rawurlencode($certNo) : '');
 }
 
 /* Tidy what someone typed into a certificate number: OW-2026-7KQ4-M9XD */
 function owCertNormalize(string $raw): string {
     $s = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $raw));
-    if (!preg_match('/^OW(\d{4})([A-Z0-9]{8})$/', $s, $m)) return '';
-    return 'OW-' . $m[1] . '-' . substr($m[2], 0, 4) . '-' . substr($m[2], 4, 4);
+    $pre = implode('|', array_map('preg_quote', array_unique([owDocPrefix(), 'OW'])));   // the number prefix (one setting) and the old "OW", always accepted
+    if (!preg_match('/^(' . $pre . ')(\d{4})([A-Z0-9]{8})$/', $s, $m)) return '';
+    return $m[1] . '-' . $m[2] . '-' . substr($m[3], 0, 4) . '-' . substr($m[3], 4, 4);
 }
 
 function owCertNewNumber(): string {
@@ -43,7 +44,7 @@ function owCertNewNumber(): string {
     for ($try = 0; $try < 20; $try++) {
         $r = '';
         for ($i = 0; $i < 8; $i++) $r .= $abc[random_int(0, 31)];
-        $no = 'OW-' . date('Y') . '-' . substr($r, 0, 4) . '-' . substr($r, 4);
+        $no = owDocPrefix() . '-' . date('Y') . '-' . substr($r, 0, 4) . '-' . substr($r, 4);
         $st = getDB()->prepare('SELECT 1 FROM certificates WHERE cert_no = :n');
         $st->execute([':n' => $no]);
         if (!$st->fetchColumn()) return $no;

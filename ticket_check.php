@@ -1,7 +1,7 @@
 <?php
 /* =====================================================================
  *  ticket_check.php?k=TOKEN — what the QR code opens. Museum staff (the
- *  museum's own account) and the Oweili admin see whether the ticket is
+ *  museum's own account) and the ERTSSAM admin see whether the ticket is
  *  valid and can mark it used, once. Anyone else is asked to show the code
  *  at the entrance; nothing about the buyer is shown to them.
  *  Tables: museum_tickets, art_places, activity_log
@@ -33,7 +33,7 @@ owBookTop('Ticket check', 'فحص التذكرة', 'ticket_check.php', $preview,
   <h1><?= owBi('Ticket not found', 'التذكرة غير موجودة') ?></h1>
   <p><?= owBi('Please check the code and try again', 'يرجى مراجعة الرمز والمحاولة مرة أخرى') ?></p>
 <?php elseif (!$canCheck): ?>
-  <h1><?= owBi('Oweili ticket', 'تذكرة أويلي') ?></h1>
+  <h1><?= owBi('ERTSSAM ticket', 'تذكرة ارتسام') ?></h1>
   <p><?= owBi('Please show this code at the museum entrance. The museum team will scan it.', 'يرجى عرض هذا الرمز عند مدخل المتحف. سيمسحه فريق المتحف.') ?></p>
   <?php if (!$me): ?><p class="mini"><?= owBi('Museum team?', 'فريق المتحف؟') ?> <a href="login.php?next=<?= e(rawurlencode('ticket_check.php?k=' . $k)) ?>"><?= owBi('Sign in to check tickets', 'سجّل الدخول لفحص التذاكر') ?></a></p><?php endif; ?>
 <?php else: $p = owMuseumGet((int) $t['place_id']); [$lEn, $lAr] = owTicketLinesBi($t); [$dEn, $dAr] = owDateRangeBi($t['visit_date'], null);

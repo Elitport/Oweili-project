@@ -47,8 +47,8 @@ $showFav = (!$viewer || $isBuyer) && owHasTable('favorites');
 $faved   = $isBuyer && in_array($id, owFavIds((int) $viewer['id']), true);
 require_once __DIR__ . '/vat_lib.php';
 $price   = number_format(owGross((float) $aw['price']));   // VAT included while VAT is active (owner, 28 Nov 2026)
-$descEn  = 'By ' . $aw['artist_en'] . ' · ' . $price . ' SAR' . ($type ? ' · ' . $type['en'] : '') . '. Made by hand, on Oweili.';
-$descAr  = 'بواسطة ' . $aw['artist_ar'] . ' · ' . $price . ' ر.س' . ($type ? ' · ' . $type['ar'] : '') . '. صُنع باليد، في أويلي.';
+$descEn  = 'By ' . $aw['artist_en'] . ' · ' . $price . ' SAR' . ($type ? ' · ' . $type['en'] : '') . '. Made by hand, on ERTSSAM.';
+$descAr  = 'بواسطة ' . $aw['artist_ar'] . ' · ' . $price . ' ر.س' . ($type ? ' · ' . $type['ar'] : '') . '. صُنع باليد، في ارتسام.';
 $share   = $img !== '' ? owImgSized($img, 800) : '';
 $cert = owCertForArtwork($id);
 $galleryLink = 'marketplace.php?show=' . $id . ($ar ? '&lang=ar' : '') . '#artwork-' . $id;

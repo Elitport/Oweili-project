@@ -29,8 +29,8 @@ if (!function_exists('owMailSetting')) {
 function owMailFrom(): string {
     $from = owMailSetting('SMTP_FROM', owMailSetting('SMTP_USER'));
     if (!filter_var($from, FILTER_VALIDATE_EMAIL)) {
-        $host = preg_replace('/^www\./', '', strtolower((string) ($_SERVER['HTTP_HOST'] ?? 'oweili.com')));
-        $from = 'no-reply@' . (preg_match('/^[a-z0-9.-]+$/', $host) ? $host : 'oweili.com');
+        $host = preg_replace('/^www\./', '', strtolower((string) ($_SERVER['HTTP_HOST'] ?? OW_SITE_HOST)));
+        $from = preg_match('/^[a-z0-9.-]+$/', $host) ? 'no-reply@' . $host : OW_NOREPLY_EMAIL;
     }
     return $from;
 }
@@ -44,35 +44,35 @@ function owSmtpReady(): bool {
 
 /* ---------------------------------------------------------------------
  *  Every email goes out the same, trusted way (owMailMessage):
- *   - From "Oweili · أويلي" <no-reply@oweili.com>, Reply-To contact@oweili.com
+ *   - From "ERTSSAM · ارتسام" <no-reply@ertssam.com>, Reply-To contact@ertssam.com
  *   - two versions in one email (multipart/alternative): plain text AND HTML,
  *     made from whichever one the page wrote
- *   - the same footer: Oweili, Elitport Limited, Saudi Arabia,
- *     contact@oweili.com, oweili.com (+ the commercial registration number
+ *   - the same footer: ERTSSAM, Elitport Limited, Saudi Arabia,
+ *     contact@ertssam.com, ertssam.com (+ the commercial registration number
  *     once it is set in ow_paths.php / config.php)
- *   - a correct Date and a unique Message-ID on oweili.com
+ *   - a correct Date and a unique Message-ID on ertssam.com (the address in config.php)
  * ------------------------------------------------------------------- */
-const OW_MAIL_FROM_NAME = 'Oweili';   // plain letters, like "ElitCV" on elitcv.com (the site whose emails reach the inbox)
+const OW_MAIL_FROM_NAME = 'ERTSSAM';   // plain letters, like "ElitCV" on elitcv.com (the site whose emails reach the inbox)
 
 /* The footer, as plain text and as HTML */
 function owMailFooter(string $unsub = ''): array {
-    $site = 'https://oweili.com';
+    $site = OW_SITE_URL;
     $cr = owCompanyCr();
-    $text = "--\r\nOweili · أويلي, the home of real art · بيت الفن الأصيل\r\n" . OW_COMPANY_NAME . ' · ' . OW_COMPANY_CITY . "\r\n"
+    $text = "--\r\nERTSSAM · ارتسام, the home of real art · بيت الفن الأصيل\r\n" . OW_COMPANY_NAME . ' · ' . OW_COMPANY_CITY . "\r\n"
           . owContactEmail() . ' · ' . $site . "\r\n" . ($cr !== '' ? 'Commercial Registration No. ' . $cr . "\r\n" : '')
-          . ($unsub === '' ? "This is a service email from Oweili. · هذه رسالة خدمة من أويلي."
-             : "You get this email because you chose to receive Oweili news. Unsubscribe: " . $unsub . "\r\n"
-             . "وصلتك هذه الرسالة لأنك اخترت استلام أخبار أويلي. لإلغاء الاشتراك: " . $unsub);
+          . ($unsub === '' ? "This is a service email from ERTSSAM. · هذه رسالة خدمة من ارتسام."
+             : "You get this email because you chose to receive ERTSSAM news. Unsubscribe: " . $unsub . "\r\n"
+             . "وصلتك هذه الرسالة لأنك اخترت استلام أخبار ارتسام. لإلغاء الاشتراك: " . $unsub);
     $h = fn($s) => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
     $html = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:16px auto 0;font-family:Arial,sans-serif">'
           . '<tr><td style="padding:16px 28px;border-top:1px solid #E2E8F0;font-size:12px;line-height:1.7;color:#4A5568;text-align:center">'
-          . '<strong style="color:#23314A">Oweili · أويلي</strong>, the home of real art · بيت الفن الأصيل<br>'
+          . '<strong style="color:#23314A">ERTSSAM · ارتسام</strong>, the home of real art · بيت الفن الأصيل<br>'
           . $h(OW_COMPANY_NAME) . ' · ' . $h(OW_COMPANY_CITY) . '<br>'
-          . '<a href="mailto:' . $h(owContactEmail()) . '" style="color:#23314A">' . $h(owContactEmail()) . '</a> · <a href="' . $site . '" style="color:#23314A">oweili.com</a>'
+          . '<a href="mailto:' . $h(owContactEmail()) . '" style="color:#23314A">' . $h(owContactEmail()) . '</a> · <a href="' . $site . '" style="color:#23314A">' . $h(OW_SITE_HOST) . '</a>'
           . ($cr !== '' ? '<br>Commercial Registration No. ' . $h($cr) : '')
-          . ($unsub === '' ? '<br>This is a service email from Oweili. · <span dir="rtl">هذه رسالة خدمة من أويلي.</span>'
-             : '<br>You get this email because you chose to receive Oweili news. <a href="' . $h($unsub) . '" style="color:#23314A">Unsubscribe</a>'
-             . '<br><span dir="rtl">وصلتك هذه الرسالة لأنك اخترت استلام أخبار أويلي. <a href="' . $h($unsub) . '" style="color:#23314A">إلغاء الاشتراك</a></span>')
+          . ($unsub === '' ? '<br>This is a service email from ERTSSAM. · <span dir="rtl">هذه رسالة خدمة من ارتسام.</span>'
+             : '<br>You get this email because you chose to receive ERTSSAM news. <a href="' . $h($unsub) . '" style="color:#23314A">Unsubscribe</a>'
+             . '<br><span dir="rtl">وصلتك هذه الرسالة لأنك اخترت استلام أخبار ارتسام. <a href="' . $h($unsub) . '" style="color:#23314A">إلغاء الاشتراك</a></span>')
           . '</td></tr></table>';
     return [$text, $html];
 }
@@ -92,7 +92,7 @@ function owMailTextToHtml(string $text): string {
     return '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"></head>'
          . '<body style="margin:0;padding:24px;background:#F4F6F8;font-family:Arial,sans-serif">'
          . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #E2E8F0;border-radius:16px">'
-         . '<tr><td style="padding:24px 28px 10px"><div style="font-size:15px;font-weight:700;letter-spacing:.24em;color:#23314A">OWEILI · أويلي</div></td></tr>'
+         . '<tr><td style="padding:24px 28px 10px"><div style="font-size:15px;font-weight:700;letter-spacing:.24em;color:#23314A">ERTSSAM · ارتسام</div></td></tr>'
          . '<tr><td style="padding:8px 28px 14px">' . $out . '</td></tr></table></body></html>';
 }
 
@@ -112,7 +112,7 @@ function owMailMessage(string $to, string $subject, string $body, bool $isHtml, 
     $unsub = (string) ($opt['unsub'] ?? '');
     $from     = owMailFrom();
     $fromName = defined('OWEILI_FROM_NAME') ? (string) OWEILI_FROM_NAME : OW_MAIL_FROM_NAME;
-    $domain   = substr(strrchr($from, '@'), 1) ?: 'oweili.com';
+    $domain   = substr(strrchr($from, '@'), 1) ?: OW_SITE_HOST;
     $enc = fn(string $s) => preg_match('/[^\x20-\x7E]/', $s) ? '=?UTF-8?B?' . base64_encode($s) . '?=' : $s;
     [$footText, $footHtml] = owMailFooter($unsub);
     if ($isHtml) { $html = $body; $text = owMailHtmlToText($body); }
@@ -127,7 +127,7 @@ function owMailMessage(string $to, string $subject, string $body, bool $isHtml, 
     $headers = [
         'Date: ' . date(DATE_RFC2822),
         'From: ' . $enc($fromName) . ' <' . $from . '>',
-        'Reply-To: Oweili <' . owContactEmail() . '>',          // replies reach Oweili's contact mailbox
+        'Reply-To: ERTSSAM <' . owContactEmail() . '>',          // replies reach ERTSSAM's contact mailbox
         'Message-ID: <' . bin2hex(random_bytes(16)) . '.' . time() . '@' . $domain . '>',
         'MIME-Version: 1.0',
         'Content-Type: multipart/alternative; boundary="' . $boundary . '"',
@@ -176,7 +176,7 @@ function owSmtpSend(string $to, array $msg, string $host, int $port, array &$log
         return true;
     };
 
-    $hello = preg_replace('/[^a-z0-9.-]/i', '', (string) ($_SERVER['SERVER_NAME'] ?? 'oweili.com')) ?: 'oweili.com';
+    $hello = preg_replace('/[^a-z0-9.-]/i', '', (string) ($_SERVER['SERVER_NAME'] ?? OW_SITE_HOST)) ?: OW_SITE_HOST;
     $greet = $read();
     $ok = (int) substr($greet, 0, 3) === 220;
     if (!$ok) $log[] = "$host:$port greeting → " . trim($greet ?: 'no answer');
@@ -215,10 +215,10 @@ function owSmtpSend(string $to, array $msg, string $host, int $port, array &$log
 /* Links in an email open the site in the reader's language: the account's saved
    language when the address belongs to an account, otherwise the language of the
    visitor who caused the email (a sign-up, a gift or a commission request).
-   Oweili's own address (admin alerts) is left as it is. Adds lang=ar only. */
+   ERTSSAM's own address (admin alerts) is left as it is. Adds lang=ar only. */
 function owMailReaderLang(string $to): string {
     require_once __DIR__ . '/lang_lib.php';
-    if (strcasecmp($to, function_exists('owContactEmail') ? owContactEmail() : '') === 0) return 'en';   // Oweili's own mailbox: English
+    if (strcasecmp($to, function_exists('owContactEmail') ? owContactEmail() : '') === 0) return 'en';   // ERTSSAM's own mailbox: English
     static $seen = [];
     $key = strtolower($to);
     $lang = $seen[$key] ?? null;
@@ -237,7 +237,8 @@ function owMailReaderLang(string $to): string {
 function owMailLangLinks(string $to, string $body): string {
     if (strcasecmp($to, function_exists('owContactEmail') ? owContactEmail() : '') === 0) return $body;
     if (owMailReaderLang($to) !== 'ar') return $body;
-    return preg_replace_callback('#https://(?:www\.)?oweili\.com(/[^\s"\'<>]*)?#', function ($m) {
+    $hosts = implode('|', array_map(fn($x) => preg_quote($x, '#'), array_unique([OW_SITE_HOST, 'oweili.com'])));   // our address, new and old
+    return preg_replace_callback('#https://(?:www\.)?(?:' . $hosts . ')(/[^\s"\'<>]*)?#', function ($m) {
         $u = $m[0];
         if (preg_match('#\.(jpe?g|png|webp|avif|gif|svg|css|js|pdf)(\?|$)#i', $u)) return $u;   // pictures and files stay as they are
         $tail = '';
@@ -290,7 +291,7 @@ function owSendMail(string $to, string $subject, string $body, bool $isHtml = fa
         return true;
     }
     $log[] = 'PHP mail() failed too';
-    error_log('Oweili mail to ' . $to . ' failed: ' . implode(' | ', $log));
+    error_log('ERTSSAM mail to ' . $to . ' failed: ' . implode(' | ', $log));
     return false;
 }
 
@@ -300,8 +301,8 @@ function owSendMail(string $to, string $subject, string $body, bool $isHtml = fa
  *  elitcv.com, copied from the EliteCV2 project; MIT-style licence in
  *  lib/PHPMailer/LICENSE). Same settings as elitcv.com's mailer.php:
  *  smtp.hostinger.com, SMTPAuth, SSL on port 465, UTF-8, HTML body.
- *  Oweili adds a plain-text version (AltBody), the company footer and
- *  the Reply-To contact@oweili.com.
+ *  ERTSSAM adds a plain-text version (AltBody), the company footer and
+ *  the Reply-To contact@ertssam.com.
  * ------------------------------------------------------------------- */
 function owSendWithPhpMailer(string $to, string $subject, array $msg, array &$log): bool {
     $dir = __DIR__ . '/lib/PHPMailer/';
@@ -322,7 +323,7 @@ function owSendWithPhpMailer(string $to, string $subject, array $msg, array &$lo
         $mail->CharSet    = 'UTF-8';
         $mail->Timeout    = 10;
         $mail->setFrom(owMailFrom(), defined('OWEILI_FROM_NAME') ? (string) OWEILI_FROM_NAME : OW_MAIL_FROM_NAME);
-        $mail->addReplyTo(owContactEmail(), 'Oweili');
+        $mail->addReplyTo(owContactEmail(), 'ERTSSAM');
         $mail->addAddress($to);
         $mail->isHTML(true);
         $mail->Subject = $subject;
@@ -335,7 +336,7 @@ function owSendWithPhpMailer(string $to, string $subject, array $msg, array &$lo
         return true;
     } catch (\Throwable $e) {
         $log[] = 'PHPMailer could not send: ' . $mail->ErrorInfo;
-        error_log('Oweili PHPMailer to ' . $to . ' failed: ' . $mail->ErrorInfo);
+        error_log('ERTSSAM PHPMailer to ' . $to . ' failed: ' . $mail->ErrorInfo);
         return false;
     }
 }

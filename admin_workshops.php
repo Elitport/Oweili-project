@@ -59,7 +59,7 @@ owAdminTop('Artist workshops', 'ورش الفنانين', '.ws-ch{list-style:non
   <h1><?= owBi('Artist workshops', 'ورش الفنانين') ?></h1>
   <p class="mini"><?= $sw ? owBi('The switch is ON: visitors can see approved workshops and book', 'المفتاح مُشغَّل: يرى الزوار الورش المعتمدة ويمكنهم الحجز')
       : owBi('The switch is OFF: artists, visitors and Google see nothing of this. Turn it on in Admin → Settings → Hidden for now', 'المفتاح مُطفأ: لا يرى الفنانون ولا الزوار ولا جوجل شيئا من هذا. شغّله من الإدارة ← الإعدادات ← مخفي حاليا') ?>
-    · <?= owBi('Oweili keeps ' . owCommissionText(owWsCommission()) . ' of each seat (the course commission setting)', 'يحتفظ أويلي بـ' . owCommissionText(owWsCommission()) . ' من كل مقعد (إعداد عمولة الدورات)') ?></p>
+    · <?= owBi('ERTSSAM keeps ' . owCommissionText(owWsCommission()) . ' of each seat (the course commission setting)', 'يحتفظ ارتسام بـ' . owCommissionText(owWsCommission()) . ' من كل مقعد (إعداد عمولة الدورات)') ?></p>
   <?php if (!$ready): ?><div class="card"><p><?= owBi('The workshop tables are not in the database yet (artist_workshops.sql)', 'جداول الورش ليست في قاعدة البيانات بعد (artist_workshops.sql)') ?></p></div><?php endif; ?>
   <?php if ($msg): ?><div class="alert <?= $msg[0] === 'bad' ? 'alert-error' : 'alert-ok' ?>" role="status"><?= owBi($msg[1], $msg[2]) ?></div><?php endif; ?>
   <p class="acts"><a class="btn btn-secondary btn-sm" href="#requests"><?= owBi('Requests', 'الطلبات') ?> (<?= $nReq ?>)</a> <a class="btn btn-secondary btn-sm" href="#workshops"><?= owBi('Workshops waiting', 'ورش بانتظار الموافقة') ?> (<?= $nWs ?>)</a> <a class="btn btn-secondary btn-sm" href="#bookings"><?= owBi('Bookings waiting for payment', 'حجوزات بانتظار الدفع') ?> (<?= $nBk ?>)</a></p>
@@ -113,7 +113,7 @@ owAdminTop('Artist workshops', 'ورش الفنانين', '.ws-ch{list-style:non
   <?php endforeach; ?>
 
   <h2 id="bookings"><?= owBi('Bookings', 'الحجوزات') ?></h2>
-  <p class="mini"><?= owBi('Only the Oweili team sees the full details. The artist sees only first names and the number of seats', 'لا يرى التفاصيل الكاملة إلا فريق أويلي. يرى الفنان الأسماء الأولى وعدد المقاعد فقط') ?></p>
+  <p class="mini"><?= owBi('Only the ERTSSAM team sees the full details. The artist sees only first names and the number of seats', 'لا يرى التفاصيل الكاملة إلا فريق ارتسام. يرى الفنان الأسماء الأولى وعدد المقاعد فقط') ?></p>
   <?php if (!$bks): ?><div class="card"><p class="mini"><?= owBi('No bookings yet', 'لا حجوزات بعد') ?></p></div><?php else: ?>
   <div class="table-wrap"><table class="table">
     <thead><tr><th><?= owBi('Booking', 'الحجز') ?></th><th><?= owBi('Workshop', 'الورشة') ?></th><th><?= owBi('Student', 'المتدرب') ?></th><th><?= owBi('Amount', 'المبلغ') ?></th><th><?= owBi('Status', 'الحالة') ?></th><th></th></tr></thead>
@@ -121,7 +121,7 @@ owAdminTop('Artist workshops', 'ورش الفنانين', '.ws-ch{list-style:non
       <tr><td dir="ltr"><?= e($b['ref_no']) ?><br><span class="mini"><?= $date($b['created_at']) ?></span></td>
         <td><?= owBi((string) $b['title_en'], (string) $b['title_ar']) ?></td>
         <td><bdi><?= e($b['name']) ?></bdi><br><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $b['phone'])) ?>" dir="ltr"><?= e($b['phone']) ?></a><br><a href="mailto:<?= e($b['email']) ?>" dir="ltr"><?= e($b['email']) ?></a></td>
-        <td><?= owSar((float) $b['amount']) ?><br><span class="mini"><?= owBi('artist ', 'الفنان ') ?><?= owSar((float) $b['artist_amount']) ?> · <?= owBi('Oweili ', 'أويلي ') ?><?= owSar((float) $b['commission_amount']) ?></span></td>
+        <td><?= owSar((float) $b['amount']) ?><br><span class="mini"><?= owBi('artist ', 'الفنان ') ?><?= owSar((float) $b['artist_amount']) ?> · <?= owBi('ERTSSAM ', 'ارتسام ') ?><?= owSar((float) $b['commission_amount']) ?></span></td>
         <td><span class="pillx <?= $b['status'] === 'paid' ? 'on' : ($b['status'] === 'booked' ? 'warn' : '') ?>"><?= owBi($bs[0], $bs[1]) ?></span><?= $b['pay_ref'] !== '' ? '<br><span class="mini" dir="ltr">' . e($b['pay_ref']) . '</span>' : '' ?></td>
         <td><?php if ($b['status'] === 'booked'): ?><div class="acts">
           <form method="post" action="admin_workshops.php#bookings" class="acts"><?= csrfField() ?><input type="hidden" name="do" value="bk_paid"><input type="hidden" name="id" value="<?= (int) $b['id'] ?>">

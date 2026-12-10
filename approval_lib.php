@@ -191,7 +191,7 @@ function owTellUser(int $userId, string $subject, string $en, string $ar, string
         $st = getDB()->prepare('SELECT email FROM users WHERE id = :id'); $st->execute([':id' => $userId]);
         $email = (string) $st->fetchColumn();
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) return;
-        $url = $link !== '' ? "\r\nhttps://oweili.com/$link\r\n" : "\r\n";   // always the real site
+        $url = $link !== '' ? "\r\n" . OW_SITE_URL . "/$link\r\n" : "\r\n";   // always the real site
         owSendMail($email, $subject, $en . $url . "\r\n" . $ar . $url);
     } catch (Throwable $e) { error_log('owTellUser: ' . $e->getMessage()); }
 }
@@ -274,15 +274,15 @@ function owApproveChange(int $id, array $actor): bool {
     owLog('change_approve', $p['target_type'], $tid, '', $actor);
     if ($p['target_type'] === 'article' && ($art = owArticleOfArtist($tid, (int) $p['user_id']))) {
         owTellUser((int) $p['user_id'], 'Your article is published · تم نشر مقالك',
-            'Good news: your article "' . $art['title_en'] . '" is approved and now published on Oweili. Thank you for sharing it.',
-            'خبر جميل: تمت الموافقة على مقالك «' . $art['title_ar'] . '» وهو منشور الآن في أويلي. شكرا لمشاركتك.',
+            'Good news: your article "' . $art['title_en'] . '" is approved and now published on ERTSSAM. Thank you for sharing it.',
+            'خبر جميل: تمت الموافقة على مقالك «' . $art['title_ar'] . '» وهو منشور الآن في ارتسام. شكرا لمشاركتك.',
             'article.php?slug=' . rawurlencode((string) $art['slug']));
         return true;
     }
     [$what, $whatAr] = array_keys($d) === ['signature'] ? ['signature', 'توقيعك'] : (!empty($GLOBALS['OW_APPROVE_MUSEUM']) ? ['ticket types and dates', 'أنواع التذاكر والتواريخ'] : owChangeWords($p['target_type']));
     owTellUser((int) $p['user_id'], 'Approved · تمت الموافقة',
-        "Good news: the changes to your $what are approved and now visible on Oweili.",
-        "خبر جميل: تمت الموافقة على التعديلات على {$whatAr}، وهي ظاهرة الآن في أويلي.",
+        "Good news: the changes to your $what are approved and now visible on ERTSSAM.",
+        "خبر جميل: تمت الموافقة على التعديلات على {$whatAr}، وهي ظاهرة الآن في ارتسام.",
         array_keys($d) === ['signature'] ? 'signature.php' : (!empty($GLOBALS['OW_APPROVE_MUSEUM']) ? 'museum_dashboard.php?tab=setup' : (!empty($GLOBALS['OW_APPROVE_INST']) ? 'institute_dashboard.php?tab=profile' : ($p['target_type'] === 'profile' ? 'artist_dashboard.php?id=' . $tid : ($p['target_type'] === 'artwork' ? 'artwork.php?id=' . $tid : 'admin_articles.php')))));
     return true;
 }
@@ -341,9 +341,9 @@ function owRejectArtistAccount(int $userId, string $reason, array $actor): bool 
     if (!$st->fetchColumn()) return false;
     owLog('user_reject', 'user', $userId, $reason, $actor);
     require_once __DIR__ . '/identity_lib.php'; owIdDecide($userId, 'refused', $reason);   // a refused sign-up: the keeping clock starts (27 Nov 2026)
-    owTellUser($userId, 'About your Oweili artist account · بخصوص حسابك',
-        "Thank you for joining Oweili. Your artist account was not approved yet. The reason: $reason\r\nReply to this email if you have questions.",
-        "شكرا لانضمامك إلى أويلي. لم تتم الموافقة على حسابك كفنان بعد. السبب: $reason\r\nرد على هذه الرسالة إن كان لديك سؤال.");
+    owTellUser($userId, 'About your ERTSSAM artist account · بخصوص حسابك',
+        "Thank you for joining ERTSSAM. Your artist account was not approved yet. The reason: $reason\r\nReply to this email if you have questions.",
+        "شكرا لانضمامك إلى ارتسام. لم تتم الموافقة على حسابك كفنان بعد. السبب: $reason\r\nرد على هذه الرسالة إن كان لديك سؤال.");
     return true;
 }
 
@@ -354,7 +354,7 @@ function owApproveArtistAccount(int $userId, array $actor): bool {
     if ($st->rowCount() < 1) return false;
     owLog('user_approve', 'user', $userId, '', $actor);
     require_once __DIR__ . '/identity_lib.php'; owIdDecide($userId, 'approved');
-    owTellUser($userId, 'Welcome to Oweili · أهلا بك في أويلي',
+    owTellUser($userId, 'Welcome to ERTSSAM · أهلا بك في ارتسام',
         'Your artist account is approved. Your profile is now visible, and you can start your first artwork.',
         'تمت الموافقة على حسابك كفنان. ملفك ظاهر الآن، ويمكنك البدء بعملك الأول.', 'artist_studio.php');
     return true;

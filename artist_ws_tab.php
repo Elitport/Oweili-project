@@ -25,8 +25,8 @@ $wsNew = $wsApproved && (isset($_GET['new']) || ($wsOld && ($wsOld['do'] ?? '') 
 $v = function (string $k, string $def = '') use ($wsOld, $wsEdit) { if ($wsOld && array_key_exists($k, $wsOld)) return (string) $wsOld[$k]; return $wsEdit ? (string) ($wsEdit[$k] ?? $def) : $def; };
 $wsAction = e($tabLink('workshops'));
 ?>
-  <p class="o-note"><?= owBi('Teach your art on Oweili. You ask once to offer workshops, and the Oweili team checks your request and every workshop before visitors see it. Oweili keeps ' . owCommissionText($wsRate) . ' of each seat and handles the bookings, contact and payment.',
-      'علّم فنك في أويلي. تطلب مرة واحدة تقديم ورش العمل، ويراجع فريق أويلي طلبك وكل ورشة قبل أن يراها الزوار. يحتفظ أويلي بـ' . owCommissionText($wsRate) . ' من كل مقعد ويتولى الحجوزات والتواصل والدفع.') ?></p>
+  <p class="o-note"><?= owBi('Teach your art on ERTSSAM. You ask once to offer workshops, and the ERTSSAM team checks your request and every workshop before visitors see it. ERTSSAM keeps ' . owCommissionText($wsRate) . ' of each seat and handles the bookings, contact and payment.',
+      'علّم فنك في ارتسام. تطلب مرة واحدة تقديم ورش العمل، ويراجع فريق ارتسام طلبك وكل ورشة قبل أن يراها الزوار. يحتفظ ارتسام بـ' . owCommissionText($wsRate) . ' من كل مقعد ويتولى الحجوزات والتواصل والدفع.') ?></p>
   <?php foreach ($wsErrors as $er): ?><div class="o-flash bad" role="alert"><?= owBi($er[0], $er[1]) ?></div><?php endforeach; ?>
 
 <?php if (!$wsApproved): ?>
@@ -42,7 +42,7 @@ $wsAction = e($tabLink('workshops'));
   </section>
 
   <?php if ($wsReq && $wsReq['status'] === 'pending'): ?>
-    <div class="o-t"><p class="o-empty"><?= owBi('Your request is waiting for the Oweili team. We will email you the answer', 'طلبك بانتظار فريق أويلي. سنراسلك بالرد') ?></p></div>
+    <div class="o-t"><p class="o-empty"><?= owBi('Your request is waiting for the ERTSSAM team. We will email you the answer', 'طلبك بانتظار فريق ارتسام. سنراسلك بالرد') ?></p></div>
   <?php else: ?>
     <?php if ($wsReq && $wsReq['status'] === 'refused'): ?>
       <div class="o-flash bad" role="status"><?= owBi('Your last request was not approved. Reason: ', 'لم تتم الموافقة على طلبك الأخير. السبب: ') ?><?= e((string) $wsReq['reason']) ?></div>
@@ -66,7 +66,7 @@ $wsAction = e($tabLink('workshops'));
         <textarea id="ws-exp" name="ws_experience" maxlength="3000" required placeholder="<?= e(owIsAr() ? 'أين درّست، ولمن، ولكم من الوقت' : 'Where you taught, who, and for how long') ?>"><?= e((string) ($wsOld['ws_experience'] ?? '')) ?></textarea></div>
       <div class="field"><label for="ws-plan"><?= owBi('Your first workshop plan', 'خطة ورشتك الأولى') ?></label>
         <textarea id="ws-plan" name="ws_plan" maxlength="3000" required placeholder="<?= e(owIsAr() ? 'العنوان، المستوى، عدد الساعات، الأدوات، عدد المقاعد، السعر' : 'Title, level, hours, materials, number of seats, price') ?>"><?= e((string) ($wsOld['ws_plan'] ?? '')) ?></textarea></div>
-      <p class="o-sm"><?= owBi('The Oweili team reads every request and emails you the answer', 'يقرأ فريق أويلي كل طلب ويراسلك بالرد') ?></p>
+      <p class="o-sm"><?= owBi('The ERTSSAM team reads every request and emails you the answer', 'يقرأ فريق ارتسام كل طلب ويراسلك بالرد') ?></p>
       <p><button class="btn btn-primary" type="submit"><?= owBi('Send my request', 'أرسل طلبي') ?></button></p>
     </form>
     <?php endif; ?>
@@ -79,7 +79,7 @@ $wsAction = e($tabLink('workshops'));
   <form class="o-t ws-form" method="post" action="<?= $wsAction ?>" novalidate>
     <?= csrfField() ?><input type="hidden" name="do" value="ws_save"><input type="hidden" name="ws_id" value="<?= $isEdit ? (int) $wsEdit['id'] : 0 ?>">
     <h2 class="c-sec"><?= $isEdit ? owBi('Change the workshop', 'عدّل الورشة') : owBi('Add a workshop', 'أضف ورشة') ?></h2>
-    <p class="o-sm"><?= owBi('It waits for the Oweili team’s approval before visitors see it' . ($isEdit ? '. Until then it is not shown' : ''), 'تنتظر موافقة فريق أويلي قبل أن يراها الزوار' . ($isEdit ? '. ولا تظهر حتى ذلك الحين' : '')) ?></p>
+    <p class="o-sm"><?= owBi('It waits for the ERTSSAM team’s approval before visitors see it' . ($isEdit ? '. Until then it is not shown' : ''), 'تنتظر موافقة فريق ارتسام قبل أن يراها الزوار' . ($isEdit ? '. ولا تظهر حتى ذلك الحين' : '')) ?></p>
     <div class="ws-g2">
       <div class="field"><label for="w-ten"><?= owBi('Title in English', 'العنوان بالإنجليزية') ?></label><input id="w-ten" name="title_en" maxlength="200" dir="ltr" value="<?= e($v('title_en')) ?>"></div>
       <div class="field"><label for="w-tar"><?= owBi('Title in Arabic', 'العنوان بالعربية') ?></label><input id="w-tar" name="title_ar" maxlength="200" dir="rtl" value="<?= e($v('title_ar')) ?>"></div>
@@ -104,7 +104,7 @@ $wsAction = e($tabLink('workshops'));
       <div class="field"><label for="w-se"><?= owBi('Number of seats', 'عدد المقاعد') ?></label><input id="w-se" name="seats" inputmode="numeric" dir="ltr" value="<?= e($v('seats') !== '0' ? $v('seats') : '') ?>"></div>
     </div>
     <label class="check"><input type="checkbox" name="materials" value="1"<?= $v('materials') === '1' ? ' checked' : '' ?>> <span><?= owBi('Materials are included in the price', 'الأدوات مشمولة في السعر') ?></span></label>
-    <p class="o-sm"><?= owBi('Your share per seat is the price minus Oweili’s ' . owCommissionText($wsRate), 'حصتك من كل مقعد هي السعر بعد خصم ' . owCommissionText($wsRate) . ' لأويلي') ?></p>
+    <p class="o-sm"><?= owBi('Your share per seat is the price minus ERTSSAM’s ' . owCommissionText($wsRate), 'حصتك من كل مقعد هي السعر بعد خصم ' . owCommissionText($wsRate) . ' لارتسام') ?></p>
     <p class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" type="submit"><?= owBi('Send for approval', 'أرسل للموافقة') ?></button>
       <a class="btn btn-ghost" href="<?= $wsAction ?>"><?= owBi('Back', 'رجوع') ?></a></p>
   </form>
@@ -123,7 +123,7 @@ $wsAction = e($tabLink('workshops'));
       <span class="o-sm"><?= owBi('Starts ' . $sEn, 'تبدأ ' . $sAr) ?> · <?= $w['mode'] === 'online' ? owBi('Online', 'عن بعد') : e((string) $w['city']) ?> · <?= (float) $w['price'] > 0 ? $money($w['price']) : owBi('Free', 'مجانية') ?></span>
       <span class="o-sm"><b><?= (int) $w['booked'] ?></b> <?= owBi('of ' . (int) $w['seats'] . ' seats booked', 'من ' . (int) $w['seats'] . ' مقاعد محجوزة') ?></span>
       <?php if ($names): ?><div class="ws-names" aria-label="<?= owIsAr() ? 'الأسماء الأولى للمحجوزين' : 'First names of the people booked' ?>"><?php foreach ($names as $nm): ?><span><?= e($nm['first']) ?></span><?php endforeach; ?></div>
-        <span class="o-sm"><?= owBi('Oweili handles contact with the students', 'أويلي يتولى التواصل مع المتدربين') ?></span><?php endif; ?>
+        <span class="o-sm"><?= owBi('ERTSSAM handles contact with the students', 'ارتسام يتولى التواصل مع المتدربين') ?></span><?php endif; ?>
       <?php if ($w['status'] === 'refused'): ?><div class="w-reason"><?= owBi('Why: ', 'السبب: ') ?><?= e((string) $w['reason']) ?></div><?php endif; ?>
       <?php if ((int) $w['booked'] === 0): ?><a class="o-more" href="<?= $wsAction ?>&amp;edit=<?= (int) $w['id'] ?>"><?= owBi('Change it', 'عدّلها') ?></a><?php endif; ?>
       <?php if ($w['status'] === 'approved'): ?><a class="o-more" href="workshop.php?id=<?= (int) $w['id'] ?>"><?= owBi('See its page', 'شاهد صفحتها') ?></a><?php endif; ?>

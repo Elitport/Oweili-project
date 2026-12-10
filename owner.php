@@ -163,11 +163,11 @@ if ($V && $page === 'money' && isset($_GET['csv'])) {
     $rows = owMonthReport(12); $vat = owVat();
     owLog('money_export', null, null, '12 months', owOwnerActor($V));
     header('Content-Type: text/csv; charset=UTF-8');
-    header('Content-Disposition: attachment; filename="oweili-monthly-report-' . gmdate('Y-m-d') . '.csv"');
+    header('Content-Disposition: attachment; filename="ertssam-monthly-report-' . gmdate('Y-m-d') . '.csv"');
     $out = fopen('php://output', 'w'); fwrite($out, "\xEF\xBB\xBF");
-    fputcsv($out, ['Month', 'Artworks sold', 'Artwork sales (SAR)', 'Oweili commission on artworks', 'Artists share', 'Course bookings paid',
-                   'Course and ticket sales', 'Oweili commission on courses and tickets', 'Institutes and museums share', 'Oweili commission (total)',
-                   $vat['on'] ? 'VAT on Oweili commission (' . $vat['rate'] . '%)' : 'VAT (off)', 'Refunds', 'Payouts paid']);
+    fputcsv($out, ['Month', 'Artworks sold', 'Artwork sales (SAR)', 'ERTSSAM commission on artworks', 'Artists share', 'Course bookings paid',
+                   'Course and ticket sales', 'ERTSSAM commission on courses and tickets', 'Institutes and museums share', 'ERTSSAM commission (total)',
+                   $vat['on'] ? 'VAT on ERTSSAM commission (' . $vat['rate'] . '%)' : 'VAT (off)', 'Refunds', 'Payouts paid']);
     foreach ($rows as $r) fputcsv($out, [$r['month'], $r['sold'], $r['sales'], $r['art_com'], $r['artist_share'], $r['bookings'], $r['partner_sales'],
                                          $r['partner_com'], $r['partner_share'], $r['commission'], $r['vat'], $r['refunds'], $r['paid_out']]);
     fclose($out); exit;
@@ -262,7 +262,7 @@ $qs = function (array $set) { $q = array_merge($_GET, $set); foreach ($q as $k =
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title><?= e(owIsAr() ? ($TITLES[$page][1] ?? 'لوحة التحكم') . ' · أويلي' : ($TITLES[$page][0] ?? 'Dashboard') . ' · Oweili') ?></title>
+<title><?= e(owIsAr() ? ($TITLES[$page][1] ?? 'لوحة التحكم') . ' · ارتسام' : ($TITLES[$page][0] ?? 'Dashboard') . ' · ERTSSAM') ?></title>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/owner.css') ?>">
@@ -272,7 +272,7 @@ $qs = function (array $set) { $q = array_merge($_GET, $set); foreach ($q as $k =
 <?php if (!$V): ?>
   <main class="o-login">
     <div class="o-card o-login-card">
-      <div class="o-brand"><span class="o-logo" aria-hidden="true"></span><b>OWEILI</b></div>
+      <div class="o-brand"><span class="o-logo" aria-hidden="true"></span><b>ERTSSAM</b></div>
       <h1><?= owBi('Owner dashboard', 'لوحة المالك') ?></h1>
       <?php if ($loginError !== ''): ?><p class="o-err" role="alert"><?= ['setup' => owBi('The admin password is not set up yet', 'كلمة مرور الإدارة غير مُعدّة بعد'), 'wait' => owBi('Too many attempts. Please wait 10 minutes', 'محاولات كثيرة جدا. يرجى الانتظار 10 دقائق'), 'wrong' => owBi('Incorrect password', 'كلمة مرور غير صحيحة')][$loginError] ?></p><?php endif; ?>
       <form method="post" action="owner.php">
@@ -289,7 +289,7 @@ $qs = function (array $set) { $q = array_merge($_GET, $set); foreach ($q as $k =
 <div class="o-shell">
   <aside class="o-side" id="o-side" aria-label="<?= owIsAr() ? 'قائمة لوحة المالك' : 'Owner menu' ?>">
     <div class="o-side-top">
-      <a class="o-brand" href="owner.php"><span class="o-logo" aria-hidden="true"></span><b>OWEILI</b></a>
+      <a class="o-brand" href="owner.php"><span class="o-logo" aria-hidden="true"></span><b>ERTSSAM</b></a>
       <button type="button" class="o-collapse" id="o-collapse" aria-label="<?= owIsAr() ? 'تصغير القائمة' : 'Collapse the menu' ?>" aria-pressed="false"><svg class="o-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
     </div>
     <nav class="o-nav">

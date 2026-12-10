@@ -6,7 +6,7 @@
  *  - Checks: POST only, security token, a hidden trap field for robots,
  *    at most 3 messages per visitor per hour (also counted by the real
  *    visitor address) and 30 an hour for the whole site.
- *  - Sends: the message to Oweili (contact@oweili.com), the same message
+ *  - Sends: the message to ERTSSAM (contact@ertssam.com), the same message
  *    to Bashro Customer Service (kind "contact", after the page is sent),
  *    and a short "We received your message" email to the visitor.
  *  - Nothing is saved in a table; the activity log keeps only that a
@@ -48,12 +48,12 @@ try {
     owLog('support_message', 'support', null, $lang, ['type' => isLoggedIn() ? 'user' : 'guest', 'id' => isLoggedIn() ? (int) (currentUser()['id'] ?? 0) : null]);
     owReqCounted('support_message');
 
-    /* 1. to Oweili */
+    /* 1. to ERTSSAM */
     $body = "A new message from the Support page.\r\n\r\n"
           . "Name: $name\r\nEmail: $email\r\n" . ($phone !== '' ? "Phone: $phone\r\n" : '') . "Language: " . ($lang === 'ar' ? 'Arabic' : 'English') . "\r\n\r\n"
           . "Message:\r\n$msg\r\n\r\n"
           . "Reply to the visitor at $email.\r\n";
-    if (!owSendMail(owContactEmail(), 'Oweili - Support message from ' . $name, $body)) error_log('support_send: email to Oweili failed');
+    if (!owSendMail(owContactEmail(), 'ERTSSAM - Support message from ' . $name, $body)) error_log('support_send: email to ERTSSAM failed');
 
     /* 2. to Bashro Customer Service (sent after the page, never waits) */
     if (is_file(__DIR__ . '/bashro_send.php')) { require_once __DIR__ . '/bashro_send.php'; owBashroContact($name, $email, $phone, $msg, $lang); }

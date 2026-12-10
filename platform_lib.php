@@ -290,10 +290,10 @@ function owSignupCounted(int $newUserId, string $role): void {
 
 /* The "please confirm your email" message, in English and Arabic */
 function owVerifyEmailBody(string $verifyUrl, bool $artist = false): string {
-    return "Welcome to Oweili!\r\n\r\nPlease confirm your email address with this link:\r\n" . $verifyUrl . "\r\n\r\n"
+    return "Welcome to ERTSSAM!\r\n\r\nPlease confirm your email address with this link:\r\n" . $verifyUrl . "\r\n\r\n"
          . "The link works for 48 hours." . ($artist ? " After that, our team reviews your portfolio before your profile goes live" : '') . "\r\n\r\n"
          . "—\r\n\r\n"
-         . "أهلا بك في أويلي!\r\n\r\nيرجى تأكيد بريدك الإلكتروني عبر هذا الرابط:\r\n" . $verifyUrl . "\r\n\r\n"
+         . "أهلا بك في ارتسام!\r\n\r\nيرجى تأكيد بريدك الإلكتروني عبر هذا الرابط:\r\n" . $verifyUrl . "\r\n\r\n"
          . "يعمل الرابط لمدة 48 ساعة." . ($artist ? " بعدها يراجع فريقنا أعمالك قبل ظهور ملفك" : '') . "\r\n";
 }
 
@@ -328,7 +328,7 @@ function owRealName(?string $name): string {
     return ($name !== '' && preg_match('/\p{L}/u', $name) && strpos($name, '@') === false) ? $name : '';
 }
 /* '' when fine; otherwise an error code for a name a person typed */
-/* ---------------- Oweili's commission: one number (Admin → Settings), owner 11 Nov 2026 ----------------
+/* ---------------- ERTSSAM's commission: one number (Admin → Settings), owner 11 Nov 2026 ----------------
    site_settings 'commission_rate' = the rate now (15 by default, before VAT).
    site_settings 'commission_history' = JSON [["Y-m-d H:i:s", rate], ...]: each change with its date, so an
    artwork keeps the rate in force on the day it was sold. No history yet = every sale used today's rate. */

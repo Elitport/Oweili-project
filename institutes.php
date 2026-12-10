@@ -4,7 +4,7 @@ require_once __DIR__ . '/studio_lib.php';   // the studio photo behind the page
  *  institutes.php: Art Institutes («المعاهد الفنية»), back in the top menu
  *  after Art Map (owner, 15 Nov 2026; it was a redirect to the Art Map from
  *  12 to 15 Nov 2026). Same background photo as before (easels-class).
- *  Shows the courses visitors can book on Oweili, from approved institutes:
+ *  Shows the courses visitors can book on ERTSSAM, from approved institutes:
  *  approved, active, not started yet. Filters: city (or Online), level, price.
  *  Each course opens its page (course.php?id=N): "Book your seat" until real
  *  payments are on, then "Pay now" (booking_lib.php owCoursePayOn).
@@ -154,11 +154,11 @@ $titleEn = $inst ? $inst['name_en'] . ': courses' : 'Art Institutes';
 $titleAr = $inst ? 'دورات ' . $inst['name_ar'] : 'المعاهد الفنية';
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?> data-title-en="<?= e($titleEn) ?> · Oweili" data-title-ar="<?= e($titleAr) ?> · أويلي">
+<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?> data-title-en="<?= e($titleEn) ?> · ERTSSAM" data-title-ar="<?= e($titleAr) ?> · ارتسام">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => $titleEn, 'ar' => $titleAr, 'desc_en' => 'Art courses from approved institutes. Book your seat on Oweili.', 'desc_ar' => 'دورات فنية من معاهد معتمدة. احجز مقعدك عبر أويلي.', 'path' => $inst ? $selfUrl : 'institutes.php', 'noindex' => $preview || $filtered]); ?>
+<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => $titleEn, 'ar' => $titleAr, 'desc_en' => 'Art courses from approved institutes. Book your seat on ERTSSAM.', 'desc_ar' => 'دورات فنية من معاهد معتمدة. احجز مقعدك عبر ارتسام.', 'path' => $inst ? $selfUrl : 'institutes.php', 'noindex' => $preview || $filtered]); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
@@ -235,10 +235,10 @@ html.dark-mode .c-card,html.dark-mode .ci-none{background:var(--color-card);}
         <div class="ci-head"><?php if ($inst['logo'] !== '' && owSafeLogo($inst['logo'])): ?><img src="<?= e($inst['logo']) ?>" alt="<?= e('Logo of ' . $inst['name_en'] . ' · شعار ' . $inst['name_ar']) ?>"><?php endif; ?>
           <h1><?= owBi($inst['name_en'], $inst['name_ar']) ?></h1></div>
         <?php if ($inst['city_en'] !== ''): ?><div class="ci-city"><?= $PIN ?><?= owBi($inst['city_en'], $inst['city_ar']) ?></div><?php endif; ?>
-        <?php if ($instHasCourses): ?><p><?= owBi('Courses you can book on Oweili', 'دورات يمكنك حجزها عبر أويلي') ?></p><?php endif; ?>
+        <?php if ($instHasCourses): ?><p><?= owBi('Courses you can book on ERTSSAM', 'دورات يمكنك حجزها عبر ارتسام') ?></p><?php endif; ?>
       <?php else: ?>
         <h1><?= owBi('Art Institutes', 'المعاهد الفنية') ?></h1>
-        <p><?= owBi('Art courses from approved institutes. Book your seat on Oweili.', 'دورات فنية من معاهد معتمدة. احجز مقعدك عبر أويلي') ?></p>
+        <p><?= owBi('Art courses from approved institutes. Book your seat on ERTSSAM.', 'دورات فنية من معاهد معتمدة. احجز مقعدك عبر ارتسام') ?></p>
       <?php endif; ?>
     </header>
 
@@ -323,7 +323,7 @@ html.dark-mode .c-card,html.dark-mode .ci-none{background:var(--color-card);}
     if ((!$courses && !$filtered) || $onlyDemo): ?>
       <div class="card ci-none reveal" id="notify">
         <h2><?= owBi('No courses right now', 'لا توجد دورات حاليا') ?></h2>
-        <p><?= $inst ? owBi('Leave your details and we will tell you when ' . $inst['name_en'] . ' opens a course on Oweili.', 'اترك بياناتك ونخبرك عندما يفتح ' . $inst['name_ar'] . ' دورة عبر أويلي.')
+        <p><?= $inst ? owBi('Leave your details and we will tell you when ' . $inst['name_en'] . ' opens a course on ERTSSAM.', 'اترك بياناتك ونخبرك عندما يفتح ' . $inst['name_ar'] . ' دورة عبر ارتسام.')
                      : owBi('Leave your details and we will tell you when a new course opens', 'اترك بياناتك ونخبرك عند توفر دورة جديدة') ?></p>
         <?php if ($notified): ?>
           <div class="alert alert-ok" role="status"><?= owBi('Thank you. We will tell you when a course opens.', 'شكرا. سنخبرك عند توفر دورة.') ?></div>

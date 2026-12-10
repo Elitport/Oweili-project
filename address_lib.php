@@ -13,7 +13,7 @@
  *  encrypted like the identity documents (identity_lib.php owIdEncrypt, the
  *  same key); the other address columns stay empty.
  *
- *  Who sees it: ONLY the Oweili team: the owner, and the sub-admins the owner
+ *  Who sees it: ONLY the ERTSSAM team: the owner, and the sub-admins the owner
  *  ticks ("Delivery addresses" in Owner settings and team). NEVER the artist.
  *  Staff open it through address_view.php; every opening is logged
  *  (address_open); never cached.
@@ -208,8 +208,8 @@ function owAddrFormHtml(?array $a, string $err = ''): string {
     $o .= $f('ad-short', 'addr_short', 'Short address (optional)', 'العنوان المختصر (اختياري)', 'type="text" maxlength="9" dir="ltr" placeholder="RRRD2929" autocapitalize="characters"', 'short', $v('short_code'),
              '<p class="hint">' . owBi('From your Saudi National Address, 4 letters and 4 numbers', 'من عنوانك الوطني السعودي، 4 أحرف و4 أرقام') . '</p>');
     $o .= '<div class="field"><label for="ad-notes">' . owBi('Notes for delivery (optional)', 'ملاحظات للتوصيل (اختياري)') . '</label><textarea id="ad-notes" name="addr_notes" maxlength="300" rows="2" dir="auto">' . $v('notes') . '</textarea></div>';
-    $o .= '<p class="hint">' . owBi('Only the Oweili team sees your address, never the artist. We keep it while an order is open, and delete it ' . owAddrKeepYears() . ' years after your last delivery',
-                                 'لا يرى عنوانك إلا فريق أويلي، ولا يراه الفنان أبدا. نحتفظ به ما دام لديك طلب مفتوح، ونحذفه بعد ' . owAddrYearsAr(owAddrKeepYears()) . ' من آخر توصيل') . '</p>';
+    $o .= '<p class="hint">' . owBi('Only the ERTSSAM team sees your address, never the artist. We keep it while an order is open, and delete it ' . owAddrKeepYears() . ' years after your last delivery',
+                                 'لا يرى عنوانك إلا فريق ارتسام، ولا يراه الفنان أبدا. نحتفظ به ما دام لديك طلب مفتوح، ونحذفه بعد ' . owAddrYearsAr(owAddrKeepYears()) . ' من آخر توصيل') . '</p>';
     return $o . '</div>';
 }
 function owAddrYearsAr(int $y): string { return $y === 1 ? 'سنة' : ($y === 2 ? 'سنتين' : ($y <= 10 ? $y . ' سنوات' : $y . ' سنة')); }

@@ -12,9 +12,9 @@
  *     plan. The owner approves or refuses with a reason (admin_workshops.php).
  *  2. An approved artist adds workshops. Every new or changed workshop waits
  *     for the owner's approval. A workshop with bookings cannot be changed
- *     by the artist (they write to Oweili).
+ *     by the artist (they write to ERTSSAM).
  *  3. Visitors "Book your seat" (workshop.php): name, mobile, email, the
- *     rules tick. Oweili handles contact and payment; the admin marks a
+ *     rules tick. ERTSSAM handles contact and payment; the admin marks a
  *     booking paid, which makes the artist's payout row (price minus the
  *     course commission setting, 10% by default).
  *  Privacy: the artist sees only first names and the number of seats, never
@@ -152,9 +152,9 @@ function owWsDecideRequest(int $id, bool $approve, string $reason): bool {
            ->execute([':s' => $approve ? 'approved' : 'refused', ':r' => $reason, ':id' => $id]);
     owLog($approve ? 'workshop_request_approve' : 'workshop_request_refuse', 'workshop_request', $id, $reason, ['type' => 'admin', 'id' => null]);
     require_once __DIR__ . '/approval_lib.php';
-    if ($approve) owTellUser((int) $r['artist_id'], 'You can offer workshops on Oweili · يمكنك تقديم ورش عمل في أويلي',
-        'Your request to offer workshops is approved. You can now add your first workshop. Each workshop is checked by the Oweili team before visitors see it.',
-        'تمت الموافقة على طلبك لتقديم ورش العمل. يمكنك الآن إضافة ورشتك الأولى. يراجع فريق أويلي كل ورشة قبل أن يراها الزوار.', 'artist_workshops.php');
+    if ($approve) owTellUser((int) $r['artist_id'], 'You can offer workshops on ERTSSAM · يمكنك تقديم ورش عمل في ارتسام',
+        'Your request to offer workshops is approved. You can now add your first workshop. Each workshop is checked by the ERTSSAM team before visitors see it.',
+        'تمت الموافقة على طلبك لتقديم ورش العمل. يمكنك الآن إضافة ورشتك الأولى. يراجع فريق ارتسام كل ورشة قبل أن يراها الزوار.', 'artist_workshops.php');
     else owTellUser((int) $r['artist_id'], 'Your workshop request · طلب ورش العمل',
         'Your request to offer workshops was not approved this time. Reason: ' . $reason,
         'لم تتم الموافقة على طلبك لتقديم ورش العمل هذه المرة. السبب: ' . $reason, 'artist_workshops.php');
@@ -317,8 +317,8 @@ function owWsBook(array $w, array &$errors): string {
     owReqCounted('workshop_book');
     owLog('workshop_book', 'workshop', (int) $w['id'], $ref);
     owReqTellBuyer($b['email'], 'We received your booking · وصلنا حجزك',
-        'Thank you. Your seat in "' . $w['title_en'] . '" is ' . ($free ? 'confirmed' : 'booked') . '. Booking number: ' . $ref . '.' . ($free ? '' : ' The Oweili team will contact you to arrange the payment.'),
-        'شكرا لك. مقعدك في «' . $w['title_ar'] . '» ' . ($free ? 'مؤكد' : 'محجوز') . '. رقم الحجز: ' . $ref . '.' . ($free ? '' : ' سيتواصل معك فريق أويلي لترتيب الدفع.'),
+        'Thank you. Your seat in "' . $w['title_en'] . '" is ' . ($free ? 'confirmed' : 'booked') . '. Booking number: ' . $ref . '.' . ($free ? '' : ' The ERTSSAM team will contact you to arrange the payment.'),
+        'شكرا لك. مقعدك في «' . $w['title_ar'] . '» ' . ($free ? 'مؤكد' : 'محجوز') . '. رقم الحجز: ' . $ref . '.' . ($free ? '' : ' سيتواصل معك فريق ارتسام لترتيب الدفع.'),
         'workshop.php?id=' . (int) $w['id']);
     require_once __DIR__ . '/alert_lib.php';
     owAdminAlert('workshop', 'New workshop booking: ' . $w['title_en'], 'حجز جديد في ورشة: ' . $w['title_ar'], 'admin_workshops.php#bookings');

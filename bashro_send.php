@@ -1,8 +1,8 @@
 <?php
 /* =====================================================================
- *  bashro_send.php — Oweili sends to Bashro's receive-only door
+ *  bashro_send.php — ERTSSAM sends to Bashro's receive-only door
  *  (https://bashro.com/in/), following docs/website-door-guide.md in the
- *  Bashro project. Oweili is project 3 in Bashro.
+ *  Bashro project. ERTSSAM is project 3 in Bashro.
  *
  *  Needs, in config.php on the server only (never in GitHub):
  *    define('BASHRO_DOOR_SITE', '3');
@@ -135,17 +135,17 @@ function owBashroRetryDue(): void {
 /* The admin's "Send a test to Bashro" (Settings): one clearly marked test lead, sent now, its answer returned */
 function owBashroTest(): int {
     if (!owBashroReady()) return 0;
-    $body = json_encode(owBashroClean('quote', ['name' => 'Oweili test (please ignore)', 'email' => owContactEmail(), 'service' => 'TEST: I am interested', 'lang' => 'en',
-        'message' => 'TEST from oweili.com Settings: one test "I am Interested" to check the connection. Please ignore or delete it.']), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    $body = json_encode(owBashroClean('quote', ['name' => 'ERTSSAM test (please ignore)', 'email' => owContactEmail(), 'service' => 'TEST: I am interested', 'lang' => 'en',
+        'message' => 'TEST from ' . OW_SITE_HOST . ' Settings: one test "I am Interested" to check the connection. Please ignore or delete it.']), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     $status = 0;
     try { $status = owBashroPost($body); } catch (Throwable $e) { error_log('owBashroTest: ' . $e->getMessage()); }
     owLog('bashro_send', 'bashro', null, 'quote ' . ($status ?: 'no answer') . ' (test from Settings)', ['type' => 'admin', 'id' => null]);
     return $status;
 }
 
-/* ---------------- What Oweili sends ---------------- */
+/* ---------------- What ERTSSAM sends ---------------- */
 /* Links in the messages always point to the real site (never to whatever host a visitor sent) */
-function owBashroHost(): string { return defined('BASHRO_DOOR_LINK_BASE') ? rtrim((string) BASHRO_DOOR_LINK_BASE, '/') : 'https://oweili.com'; }
+function owBashroHost(): string { return defined('BASHRO_DOOR_LINK_BASE') ? rtrim((string) BASHRO_DOOR_LINK_BASE, '/') : OW_SITE_URL; }
 
 /* The standard size for Sales and pricing (size_lib.php): ". Size: 50 × 70 cm, Medium (m), portrait" */
 function owBashroSizeText(array $row): string {
@@ -163,7 +163,7 @@ function owBashroInquiry(array $aw, array $buyer, string $lang = 'en'): void {
         'message' => 'Interested in: ' . $aw['title_en'] . ' by ' . ($aw['artist_en'] ?? '') . ', ' . number_format((float) $aw['price']) . ' SAR' . owBashroSizeText($aw) . ', '
                    . owBashroHost() . '/artwork.php?id=' . (int) $aw['id']]);
 }
-/* Oweili Gifts request → Sales (the recipient's city only, never their address or phone) */
+/* ERTSSAM Gifts request → Sales (the recipient's city only, never their address or phone) */
 function owBashroGift(int $giftId): void {
     if (!owBashroKindOn('quote')) return;
     try {
@@ -174,7 +174,7 @@ function owBashroGift(int $giftId): void {
         $occ = owGiftOccasions()[$g['occasion']]['en'] ?? $g['occasion'];
         $what = $g['mode'] === 'ready' ? 'ready artwork "' . $g['title_en'] . '" (' . number_format((float) $g['price']) . ' SAR)' : 'custom artwork' . ($g['budget_sar'] !== null ? ', budget ' . number_format((float) $g['budget_sar']) . ' SAR' : '') . ': ' . rtrim(mb_substr((string) $g['custom_brief'], 0, 1500), '. ');
         $what .= $g['mode'] === 'ready' ? owBashroSizeText(['size_code' => $g['aw_size_code'] ?? '', 'orientation' => $g['aw_orientation'] ?? '']) : owBashroSizeText($g);
-        owBashroQueue('quote', ['name' => $g['buyer_name'], 'email' => $g['buyer_email'], 'phone' => $g['buyer_phone'], 'service' => 'Oweili Gift: ' . $occ, 'city' => $g['recipient_city'], 'lang' => $g['lang'],
+        owBashroQueue('quote', ['name' => $g['buyer_name'], 'email' => $g['buyer_email'], 'phone' => $g['buyer_phone'], 'service' => 'ERTSSAM Gift: ' . $occ, 'city' => $g['recipient_city'], 'lang' => $g['lang'],
             'message' => 'Gift request #' . (int) $g['id'] . ' (' . $occ . '): ' . $what . '. Delivery ' . $g['delivery_date'] . ' to ' . $g['recipient_city']
                        . '. Wrapping: ' . ((int) $g['wrapping'] ? 'yes' : 'no') . '. Surprise (hide the price): ' . ((int) $g['surprise'] ? 'yes' : 'no')
                        . '. Details for the team: ' . owBashroHost() . '/admin_gifts.php?id=' . (int) $g['id']]);
@@ -190,7 +190,7 @@ function owBashroCommission(int $cid): void {
         owBashroQueue('quote', ['name' => $c['buyer_name'], 'email' => $c['buyer_email'], 'phone' => $c['buyer_phone'], 'service' => 'Private commission: ' . $subj, 'lang' => $c['lang'],
             'message' => 'Private commission ' . $c['ref_no'] . ' (' . $subj . '): ' . rtrim(mb_substr((string) $c['brief'], 0, 2500), '. ')
                        . owBashroSizeText($c) . ($c['budget_sar'] !== null ? '. Budget ' . number_format((float) $c['budget_sar']) . ' SAR' : '') . ($c['wanted_by'] ? '. Needed by ' . $c['wanted_by'] : '')
-                       . '. Photos stay on Oweili (private). Details for the team: ' . owBashroHost() . '/admin_commissions.php?id=' . (int) $c['id']]);
+                       . '. Photos stay on ERTSSAM (private). Details for the team: ' . owBashroHost() . '/admin_commissions.php?id=' . (int) $c['id']]);
     } catch (Throwable $e) { error_log('owBashroCommission: ' . $e->getMessage()); }
 }
 /* A course seat booked before online payment → Sales, to collect the payment (owner, 15 Nov 2026) */
@@ -222,7 +222,7 @@ function owBashroCourseLead(string $name, string $email, string $phone, string $
     if (!owBashroKindOn('quote')) return;
     $artWord = ['any' => 'Any', 'painting' => 'Painting', 'sculpture' => 'Sculpture', 'jewellery' => 'Handmade jewellery', 'pottery' => 'Pottery & ceramics', 'textiles' => 'Textiles'][$art] ?? '';   // "Which art?" (21 Nov 2026)
     owBashroQueue('quote', ['name' => $name, 'email' => $email, 'phone' => $phone, 'company' => $instEn, 'service' => 'Course: notify me', 'lang' => $lang,
-        'message' => 'Wants to hear when a course opens' . ($instEn !== '' ? ' at ' . $instEn : '') . '.' . ($city !== '' ? ' City or Online: ' . ($city === 'online' ? 'Online' : $city) . '.' : '') . ($artWord !== '' ? ' Which art: ' . $artWord . '.' : '') . ' Saved on Oweili: ' . owBashroHost() . '/admin_bookings.php#leads']);
+        'message' => 'Wants to hear when a course opens' . ($instEn !== '' ? ' at ' . $instEn : '') . '.' . ($city !== '' ? ' City or Online: ' . ($city === 'online' ? 'Online' : $city) . '.' : '') . ($artWord !== '' ? ' Which art: ' . $artWord . '.' : '') . ' Saved on ERTSSAM: ' . owBashroHost() . '/admin_bookings.php#leads']);
 }
 /* New artist or buyer account → signup (OFF until Bashro accepts the kind) */
 function owBashroSignup(int $userId, string $role): void {
@@ -253,5 +253,5 @@ function owBashroAccountDeleted(string $email): void {
 /* The Support page form "Write to Us" (support_send.php, owner 9 Nov 2026) → Bashro Customer Service ticket */
 function owBashroContact(string $name, string $email, string $phone, string $message, string $lang = 'en'): void {
     if (!owBashroKindOn('contact')) return;
-    owBashroQueue('contact', ['name' => $name, 'email' => $email, 'phone' => $phone, 'subject' => 'Oweili Support page', 'message' => $message, 'lang' => $lang === 'ar' ? 'ar' : 'en']);
+    owBashroQueue('contact', ['name' => $name, 'email' => $email, 'phone' => $phone, 'subject' => 'ERTSSAM Support page', 'message' => $message, 'lang' => $lang === 'ar' ? 'ar' : 'en']);
 }

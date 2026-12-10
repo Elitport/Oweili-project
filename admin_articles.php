@@ -1,6 +1,6 @@
 <?php
 /* =====================================================================
- *  admin_articles.php — Oweili team tool for articles
+ *  admin_articles.php — ERTSSAM team tool for articles
  *  Tabs: Art Events · Artist Spotlights · Art Education
  *  Only sub-admins and admins (see owArticleStaff in article_lib.php).
  *  Photos → uploads/articles/ · consent proofs → uploads/consents/ (private)
@@ -28,11 +28,11 @@ if (!$staff) {
     http_response_code(403);
     ?><!DOCTYPE html><html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?>><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php include __DIR__ . '/theme_head.php'; ?>
-    <title>Staff only · Oweili</title><meta name="robots" content="noindex"><link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+    <title>Staff only · ERTSSAM</title><meta name="robots" content="noindex"><link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
     <script>try{if(localStorage.getItem('lang')==='ar'){document.documentElement.dir='rtl';document.documentElement.lang='ar';}}catch(e){}</script>
     <style>body.ow{background:var(--color-surface-2);display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px;}.box{max-width:420px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:16px;padding:32px;text-align:center;}.box h1{font-size:22px;font-weight:700;margin:0 0 8px;}.box a{display:inline-block;margin:8px 6px 0;font-weight:700;color:var(--color-accent);}</style></head>
     <body class="ow"><div class="box"><h1><?= owBi('Staff only', 'للفريق فقط') ?></h1>
-    <p><?= owBi('This page is for the Oweili team. Please sign in with a team account.', 'هذه الصفحة لفريق أويلي. يرجى تسجيل الدخول بحساب الفريق.') ?></p>
+    <p><?= owBi('This page is for the ERTSSAM team. Please sign in with a team account.', 'هذه الصفحة لفريق ارتسام. يرجى تسجيل الدخول بحساب الفريق.') ?></p>
     <a href="login.php"><?= owBi('Sign in', 'تسجيل الدخول') ?></a><a href="admin.php"><?= owBi('Admin login', 'دخول الإدارة') ?></a><a href="index.php"><?= owBi('Homepage', 'الصفحة الرئيسية') ?></a></div></body></html><?php
     exit;
 }
@@ -370,7 +370,7 @@ $v = fn(string $k) => e((string) ($form[$k] ?? ''));
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Articles · Oweili Team</title>
+<title>Articles · ERTSSAM Team</title>
 <meta name="robots" content="noindex">
 <script>try{if(localStorage.getItem('lang')==='ar'){document.documentElement.dir='rtl';document.documentElement.lang='ar';}}catch(e){}</script>
 <?php include __DIR__ . '/theme_head.php'; ?>
@@ -436,7 +436,7 @@ legend{font-size:var(--fs-subtitle);font-weight:700;color:var(--color-dark);marg
   <div class="top">
     <div>
       <h1><?= owBi('Articles', 'المقالات') ?></h1>
-      <p class="sub"><?= owBi('Events, artist spotlights and art education — written by the Oweili team', 'الملتقيات وأضواء الفنانين والتثقيف الفني — بقلم فريق أويلي') ?></p>
+      <p class="sub"><?= owBi('Events, artist spotlights and art education — written by the ERTSSAM team', 'الملتقيات وأضواء الفنانين والتثقيف الفني — بقلم فريق ارتسام') ?></p>
     </div>
     <div class="top-links">
       <?php owCornerControls('tgl()'); ?>

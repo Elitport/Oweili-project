@@ -141,7 +141,7 @@ if (!$c && $ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST
                               VALUES (:r, :h, :u, :bn, :be, :bp, :l, :s, :br, :st, :sz, :bg, :wb, :ms, :mt, :ma)')
                    ->execute([':r' => $refNo, ':h' => hash('sha256', $k), ':u' => $buyer ? (int) $buyer['id'] : null, ':bn' => $f['buyer_name'], ':be' => $f['buyer_email'], ':bp' => $f['buyer_phone'],
                               ':l' => ($_POST['lang'] ?? '') === 'ar' ? 'ar' : 'en', ':s' => $f['subject'], ':br' => $f['brief'], ':st' => $f['art_style'], ':sz' => $f['size_note'], ':bg' => $budget, ':wb' => $wanted,
-                              ':ms' => $f['may_show'] ? 1 : 0, ':mt' => $f['may_show'] ? 'I agree that Oweili and the artist may show the finished artwork in public. Signed: ' . $f['may_show_name'] : '', ':ma' => $f['may_show'] ? date('Y-m-d H:i:s') : null]);
+                              ':ms' => $f['may_show'] ? 1 : 0, ':mt' => $f['may_show'] ? 'I agree that ERTSSAM and the artist may show the finished artwork in public. Signed: ' . $f['may_show_name'] : '', ':ma' => $f['may_show'] ? date('Y-m-d H:i:s') : null]);
                 $cid = (int) $db->lastInsertId();
                 if ($sz && owHasColumn('commissions', 'size_code')) {
                     $db->prepare('UPDATE commissions SET size_code = :c, size_category = :g, orientation = :o WHERE id = :id')
@@ -159,8 +159,8 @@ if (!$c && $ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST
                 owCommAlert($nc, 'New private commission request: ' . $SUBJ[$f['subject']][0], 'طلب عمل خاص جديد: ' . $SUBJ[$f['subject']][1]);
                 if (is_file(__DIR__ . '/bashro_send.php')) { require_once __DIR__ . '/bashro_send.php'; owBashroCommission($cid); }
                 owCommTellBuyer($nc, 'Your private commission request · طلب عملك الخاص',
-                    'Thank you, ' . $f['buyer_name'] . '. We received your request and your photos. They are kept private: only the Oweili team and the one artist we choose (after they sign our confidentiality agreement) can see them. Keep this private link to follow every step:',
-                    'شكرا يا ' . $f['buyer_name'] . '. وصلنا طلبك وصورك. صورك محفوظة بسرّية: لا يراها إلا فريق أويلي والفنان الذي نختاره (بعد توقيعه اتفاقية السرّية). احتفظ بهذا الرابط الخاص لتتابع كل خطوة:', $newLink);
+                    'Thank you, ' . $f['buyer_name'] . '. We received your request and your photos. They are kept private: only the ERTSSAM team and the one artist we choose (after they sign our confidentiality agreement) can see them. Keep this private link to follow every step:',
+                    'شكرا يا ' . $f['buyer_name'] . '. وصلنا طلبك وصورك. صورك محفوظة بسرّية: لا يراها إلا فريق ارتسام والفنان الذي نختاره (بعد توقيعه اتفاقية السرّية). احتفظ بهذا الرابط الخاص لتتابع كل خطوة:', $newLink);
                 $_SESSION['ow_comm_new'] = $newLink;
                 header('Location: commission.php?sent=1'); exit;
             } catch (Throwable $e) {
@@ -180,11 +180,11 @@ $DONE = ['quote' => ['Thank you. The artist is starting your piece.', 'شكرا 
 if (!$flash && $c && isset($DONE[$_GET['done'] ?? ''])) $flash = $DONE[$_GET['done']] + [2 => false];
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?> data-title-en="Private commissions · Oweili" data-title-ar="الأعمال الخاصة · أويلي">
+<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?> data-title-en="Private commissions · ERTSSAM" data-title-ar="الأعمال الخاصة · ارتسام">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'Private commissions', 'ar' => 'الأعمال الخاصة', 'desc_en' => 'A portrait or a memory, painted by an Oweili artist from your own photos. Your photos stay confidential.', 'desc_ar' => 'بورتريه أو ذكرى، يرسمها فنان من أويلي من صورك. تبقى صورك سرّية.', 'path' => 'commission.php'] + ($ref !== '' ? ['noindex' => true] : [])); ?>
+<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'Private commissions', 'ar' => 'الأعمال الخاصة', 'desc_en' => 'A portrait or a memory, painted by an ERTSSAM artist from your own photos. Your photos stay confidential.', 'desc_ar' => 'بورتريه أو ذكرى، يرسمها فنان من ارتسام من صورك. تبقى صورك سرّية.', 'path' => 'commission.php'] + ($ref !== '' ? ['noindex' => true] : [])); ?>
 <meta name="referrer" content="no-referrer">
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
@@ -239,8 +239,8 @@ if (!$flash && $c && isset($DONE[$_GET['done'] ?? ''])) $flash = $DONE[$_GET['do
     <header class="d-head reveal">
       <span class="d-badge"><i aria-hidden="true"></i><?= owBi('Private commissions', 'الأعمال الخاصة') ?></span>
       <h1><?= $c ? owBi('Your private commission', 'عملك الخاص') : owBi('Your photo, painted for you', 'صورتك، مرسومة لك') ?></h1>
-      <p><?= $c ? owBi('Number ' . $c['ref_no'] . '. Only you, the Oweili team and your artist can see this page.', 'الرقم ' . $c['ref_no'] . '. لا يرى هذه الصفحة إلا أنت وفريق أويلي وفنانك.')
-                : owBi('A portrait of someone you love, a family moment, a pet, a place you miss. An Oweili artist paints it from your photos, and your photos stay private.', 'بورتريه لمن تحب، لحظة عائلية، حيوان أليف، مكان تشتاق إليه. يرسمه فنان من أويلي من صورك، وتبقى صورك خاصة.') ?></p>
+      <p><?= $c ? owBi('Number ' . $c['ref_no'] . '. Only you, the ERTSSAM team and your artist can see this page.', 'الرقم ' . $c['ref_no'] . '. لا يرى هذه الصفحة إلا أنت وفريق ارتسام وفنانك.')
+                : owBi('A portrait of someone you love, a family moment, a pet, a place you miss. An ERTSSAM artist paints it from your photos, and your photos stay private.', 'بورتريه لمن تحب، لحظة عائلية، حيوان أليف، مكان تشتاق إليه. يرسمه فنان من ارتسام من صورك، وتبقى صورك خاصة.') ?></p>
     </header>
 
 <?php if ($sentLink !== '' || isset($_GET['sent'])): ?>
@@ -269,7 +269,7 @@ if (!$flash && $c && isset($DONE[$_GET['done'] ?? ''])) $flash = $DONE[$_GET['do
       if (!$cPaid && in_array($c['status'], ['quote_accepted', 'draft_sent', 'draft_approved', 'final_sent'], true)): ?>
         <div class="c-box">
           <h2 style="margin-top:0"><?= owBi('Next: the payment', 'الخطوة التالية: الدفع') ?></h2>
-          <p style="margin:0"><?= owBi('The Oweili team will contact you about paying. Your artist sees your photos and starts only after the payment is confirmed.', 'سيتواصل معك فريق أويلي بخصوص الدفع. لا يرى فنانك صورك ولا يبدأ إلا بعد تأكيد الدفع.') ?></p>
+          <p style="margin:0"><?= owBi('The ERTSSAM team will contact you about paying. Your artist sees your photos and starts only after the payment is confirmed.', 'سيتواصل معك فريق ارتسام بخصوص الدفع. لا يرى فنانك صورك ولا يبدأ إلا بعد تأكيد الدفع.') ?></p>
           <?php if ($cLeft !== null): ?><p class="c-note" style="margin:var(--space-xs) 0 0"><?= owBi('If it is not paid within ' . $cLeft . ' days, we delete your reference photos to protect your privacy. Your request stays.', 'إن لم يُدفع خلال ' . $cLeft . ' يوما نحذف صورك المرجعية حفاظا على خصوصيتك. ويبقى طلبك.') ?></p><?php endif; ?>
         </div>
       <?php elseif ($cPaid && $c['status'] === 'quote_accepted'): ?>
@@ -281,7 +281,7 @@ if (!$flash && $c && isset($DONE[$_GET['done'] ?? ''])) $flash = $DONE[$_GET['do
           <p style="font-size:var(--fs-card);font-weight:700;color:var(--color-dark);margin:0"><?= number_format((float) $c['quote_sar']) ?> <?= owBi('SAR', 'ر.س') ?></p>
           <?php if ($c['quote_days']): ?><p class="c-note"><?= owBi('Ready in about ' . (int) $c['quote_days'] . ' days.', 'جاهزة خلال ' . (int) $c['quote_days'] . ' يوما تقريبا.') ?></p><?php endif; ?>
           <?php if ($c['quote_note'] !== ''): ?><p dir="auto"><?= nl2br(e((string) $c['quote_note'])) ?></p><?php endif; ?>
-          <p class="c-note"><?= owBi('No payment on the site yet: the Oweili team will contact you about paying', 'لا دفع في الموقع بعد: سيتواصل معك فريق أويلي بخصوص الدفع') ?></p>
+          <p class="c-note"><?= owBi('No payment on the site yet: the ERTSSAM team will contact you about paying', 'لا دفع في الموقع بعد: سيتواصل معك فريق ارتسام بخصوص الدفع') ?></p>
           <div class="c-acts">
             <form method="post" action="<?= e($selfLink) ?>"><?= csrfField() ?><input type="hidden" name="do" value="accept_quote"><button class="btn btn-primary"><?= owBi('Accept the price', 'أوافق على السعر') ?></button></form>
             <details><summary class="btn btn-secondary"><?= owBi('Ask for another price', 'اطلب سعرا آخر') ?></summary>
@@ -310,7 +310,7 @@ if (!$flash && $c && isset($DONE[$_GET['done'] ?? ''])) $flash = $DONE[$_GET['do
         <h2><?= owBi('Your finished piece', 'قطعتك المكتملة') ?></h2>
         <div class="c-big"><img src="<?= e($fileUrl($fl)) ?>" alt="<?= e('Finished artwork · العمل المكتمل') ?>"></div>
         <?php if ($c['status'] === 'final_sent'): ?>
-          <p class="c-note"><?= owBi('The Oweili team will arrange the delivery with you. When it arrives, please tell us here.', 'سيرتب فريق أويلي التسليم معك. عند وصوله أخبرنا هنا.') ?></p>
+          <p class="c-note"><?= owBi('The ERTSSAM team will arrange the delivery with you. When it arrives, please tell us here.', 'سيرتب فريق ارتسام التسليم معك. عند وصوله أخبرنا هنا.') ?></p>
           <form method="post" action="<?= e($selfLink) ?>"><?= csrfField() ?><input type="hidden" name="do" value="received"><button class="btn btn-primary"><?= owBi('I received it', 'استلمته') ?></button></form>
         <?php endif; ?>
       <?php endif; ?>
@@ -368,7 +368,7 @@ if (!$flash && $c && isset($DONE[$_GET['done'] ?? ''])) $flash = $DONE[$_GET['do
       <h2><?= owBi('3. Showing the finished piece', '3. عرض القطعة المكتملة') ?></h2>
       <div class="c-box">
         <p style="margin-top:0"><?= owBi('By default, your commission is never shown: not in the Gallery, not on the artist’s profile, nowhere', 'بشكل افتراضي لا يُعرض عملك الخاص أبدا: لا في المعرض، ولا في ملف الفنان، ولا في أي مكان') ?></p>
-        <label class="c-check"><input type="checkbox" name="may_show" value="1"<?= $f['may_show'] ? ' checked' : '' ?> id="c-show"><span><?= owBi('I agree that Oweili and the artist may show the finished artwork in public', 'أوافق على أن يعرض أويلي والفنان العمل المكتمل علنا') ?><small><?= owBi('Optional. To agree, type your full name below as your written signature.', 'اختياري. للموافقة اكتب اسمك الكامل أدناه توقيعا كتابيا.') ?></small></span></label>
+        <label class="c-check"><input type="checkbox" name="may_show" value="1"<?= $f['may_show'] ? ' checked' : '' ?> id="c-show"><span><?= owBi('I agree that ERTSSAM and the artist may show the finished artwork in public', 'أوافق على أن يعرض ارتسام والفنان العمل المكتمل علنا') ?><small><?= owBi('Optional. To agree, type your full name below as your written signature.', 'اختياري. للموافقة اكتب اسمك الكامل أدناه توقيعا كتابيا.') ?></small></span></label>
         <div class="field" style="margin:0"><label for="c-sign"><?= owBi('Your full name (signature)', 'اسمك الكامل (توقيع)') ?></label><input id="c-sign" name="may_show_name" maxlength="150" dir="auto" value="<?= $v('may_show_name') ?>"></div>
       </div>
 
@@ -378,7 +378,7 @@ if (!$flash && $c && isset($DONE[$_GET['done'] ?? ''])) $flash = $DONE[$_GET['do
         <div class="field"><label for="c-bp"><?= owBi('Your phone', 'هاتفك') ?></label><input id="c-bp" name="buyer_phone" type="tel" maxlength="30" required autocomplete="tel" dir="ltr" value="<?= $v('buyer_phone') ?>"></div>
         <div class="field"><label for="c-be"><?= owBi('Your email', 'بريدك الإلكتروني') ?></label><input id="c-be" name="buyer_email" type="email" maxlength="190" required autocomplete="email" dir="ltr" value="<?= $v('buyer_email') ?>"></div>
       </div>
-      <p class="c-note"><?= owBi('The artist never sees your name, phone or email: Oweili is the middle party', 'لا يرى الفنان اسمك أو هاتفك أو بريدك: أويلي هو الوسيط') ?> <a href="privacy.php" target="_blank" rel="noopener"><?= owBi('Privacy Policy', 'سياسة الخصوصية') ?></a></p>
+      <p class="c-note"><?= owBi('The artist never sees your name, phone or email: ERTSSAM is the middle party', 'لا يرى الفنان اسمك أو هاتفك أو بريدك: ارتسام هو الوسيط') ?> <a href="privacy.php" target="_blank" rel="noopener"><?= owBi('Privacy Policy', 'سياسة الخصوصية') ?></a></p>
       <div class="c-foot"><p class="c-note" style="margin:0"><?= owBi('No payment now. You approve the price first.', 'لا دفع الآن. توافق على السعر أولا.') ?></p>
         <button class="btn btn-primary" type="submit"><?= owBi('Send my private request', 'أرسل طلبي الخاص') ?></button></div>
     </form>

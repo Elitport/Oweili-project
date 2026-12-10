@@ -54,8 +54,8 @@ owBookTop('My museum', 'متحفي', 'museum_dashboard.php', $preview, '
 <div class="card">
   <p class="mini" style="margin:0"><?= owBi('My museum', 'متحفي') ?></p>
   <h1><?= owBi($p['name_en'], $p['name_ar']) ?></h1>
-  <?php if (!(int) $p['partner']): ?><div class="alert alert-error" role="status"><?= owBi('Ticket sales are not switched on for your museum yet. The Oweili team will let you know.', 'لم يُفعّل بيع التذاكر لمتحفك بعد. سيبلغك فريق أويلي.') ?></div><?php endif; ?>
-  <?php if ($done === 'wait'): ?><div class="alert alert-ok" role="status"><?= owBi('Sent. Your change waits for the Oweili team’s approval. Visitors see it once it is approved.', 'تم الإرسال. ينتظر تعديلك موافقة فريق أويلي. يراه الزوار بعد الموافقة.') ?></div>
+  <?php if (!(int) $p['partner']): ?><div class="alert alert-error" role="status"><?= owBi('Ticket sales are not switched on for your museum yet. The ERTSSAM team will let you know.', 'لم يُفعّل بيع التذاكر لمتحفك بعد. سيبلغك فريق ارتسام.') ?></div><?php endif; ?>
+  <?php if ($done === 'wait'): ?><div class="alert alert-ok" role="status"><?= owBi('Sent. Your change waits for the ERTSSAM team’s approval. Visitors see it once it is approved.', 'تم الإرسال. ينتظر تعديلك موافقة فريق ارتسام. يراه الزوار بعد الموافقة.') ?></div>
   <?php elseif ($done): ?><div class="alert alert-ok" role="status"><?= owBi('Saved', 'تم الحفظ') ?></div><?php endif; ?>
   <?php if ($err): ?><div class="alert alert-error" role="alert"><?= owBi($err[0], $err[1]) ?></div><?php endif; ?>
 </div>
@@ -113,7 +113,7 @@ owBookTop('My museum', 'متحفي', 'museum_dashboard.php', $preview, '
 
 <?php elseif ($tab === 'setup'): $msWait = owPendingChange('profile', (int) $me['id']); $msOps = (array) ($msWait['data']['museum_setup'] ?? []); ?>
   <div class="card">
-    <p class="mini" style="margin:0"><?= owBi('Every change to your ticket types and dates waits for the Oweili team’s approval. Visitors see the approved ones until then.', 'كل تعديل على أنواع التذاكر والتواريخ ينتظر موافقة فريق أويلي. يرى الزوار المعتمد منها حتى ذلك الحين.') ?></p>
+    <p class="mini" style="margin:0"><?= owBi('Every change to your ticket types and dates waits for the ERTSSAM team’s approval. Visitors see the approved ones until then.', 'كل تعديل على أنواع التذاكر والتواريخ ينتظر موافقة فريق ارتسام. يرى الزوار المعتمد منها حتى ذلك الحين.') ?></p>
     <?php if ($msOps): ?>
     <h2 style="margin-top:var(--space-sm)"><?= owBi('Waiting for approval', 'بانتظار الموافقة') ?></h2>
     <ol class="mini"><?php foreach ($msOps as $mop): [$me1, $ma1] = owMuseumSetupWords((array) $mop, $pid); ?><li><?= owBi($me1, $ma1) ?></li><?php endforeach; ?></ol>
@@ -124,7 +124,7 @@ owBookTop('My museum', 'متحفي', 'museum_dashboard.php', $preview, '
 <?php else: ?>
   <div class="card">
     <h2><?= owBi('How you are paid', 'كيف تُدفع مستحقاتك') ?></h2>
-    <p><?= owBi('For each ticket Oweili keeps ' . rtrim(rtrim(number_format((float) $p['ticket_commission'], 2), '0'), '.') . '% (before VAT). ' . $rEn, 'يحتفظ أويلي بـ ' . rtrim(rtrim(number_format((float) $p['ticket_commission'], 2), '0'), '.') . '٪ من كل تذكرة (قبل الضريبة). ' . $rAr) ?></p>
+    <p><?= owBi('For each ticket ERTSSAM keeps ' . rtrim(rtrim(number_format((float) $p['ticket_commission'], 2), '0'), '.') . '% (before VAT). ' . $rEn, 'يحتفظ ارتسام بـ ' . rtrim(rtrim(number_format((float) $p['ticket_commission'], 2), '0'), '.') . '٪ من كل تذكرة (قبل الضريبة). ' . $rAr) ?></p>
     <div class="stat-row">
       <div class="card"><span class="mini"><?= owBi('Earned', 'المكتسب') ?></span><b><?= owSar($tot['earned']) ?></b></div>
       <div class="card"><span class="mini"><?= owBi('Due now', 'مستحق الآن') ?></span><b><?= owSar($tot['due']) ?></b></div>

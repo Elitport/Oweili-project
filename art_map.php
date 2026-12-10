@@ -55,7 +55,7 @@ if ($tab === 'institutes' || $tab === 'all') {
 function instContact(array $i, string $courseTitle): string {
     $mail = trim((string) $i['contact_email']);
     if ($mail !== '' && filter_var($mail, FILTER_VALIDATE_EMAIL)) {
-        return 'mailto:' . $mail . '?subject=' . rawurlencode('Course interest via Oweili: ' . $courseTitle);
+        return 'mailto:' . $mail . '?subject=' . rawurlencode('Course interest via ERTSSAM: ' . $courseTitle);
     }
     $tel = preg_replace('/[^0-9+]/', '', (string) $i['contact_phone']);
     if (strlen($tel) >= 7) return 'tel:' . $tel;
@@ -148,12 +148,12 @@ $placeCard = function (array $p) use ($PIN): string {
 };
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?> data-title-en="Art Map · Oweili" data-title-ar="وجهات الفن · أويلي">
+<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?> data-title-en="Art Map · ERTSSAM" data-title-ar="وجهات الفن · ارتسام">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'Art Map', 'ar' => 'وجهات الفن', 'desc_en' => 'Museums, art galleries and art institutes across Saudi Arabia, in one place', 'desc_ar' => 'المتاحف والمعارض الفنية والمعاهد الفنية في السعودية، في مكان واحد', 'path' => 'art_map.php']); ?>
-<meta property="og:title" content="Art Map · وجهات الفن · Oweili">
+<meta property="og:title" content="Art Map · وجهات الفن · ERTSSAM">
 <meta property="og:type" content="website">
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
@@ -547,7 +547,7 @@ html.m-lock{overflow:hidden;}
                       else                 echo owBi($left . ' of ' . $total . ' seats left', 'متبق ' . $left . ' من ' . $total . ' مقعدا');
                     ?></span>
                   </div>
-                  <?php if ((int) ($c['bookable'] ?? 0) === 1): /* a course booked on Oweili (14 Nov 2026; shown only once switched on) */ ?>
+                  <?php if ((int) ($c['bookable'] ?? 0) === 1): /* a course booked on ERTSSAM (14 Nov 2026; shown only once switched on) */ ?>
                     <a class="btn btn-primary btn-sm c-btn" href="course.php?id=<?= (int) $c['id'] ?>"><?= owBi('See the course and register', 'تفاصيل الدورة والتسجيل') ?></a>
                   <?php elseif ($link !== ''): ?>
                     <a class="btn btn-primary btn-sm c-btn" href="<?= e($link) ?>"<?= strpos($link, 'http') === 0 ? ' target="_blank" rel="noopener"' : '' ?>><?= owBi('Register Interest', 'سجّل اهتمامك') ?></a>

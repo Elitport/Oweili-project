@@ -26,7 +26,7 @@ if ($name === '' || !is_file($path)) $no();
 $mime = ['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'][pathinfo($path, PATHINFO_EXTENSION)] ?? 'application/octet-stream';
 header('Content-Type: ' . $mime);
 header('Content-Length: ' . filesize($path));
-header('Content-Disposition: inline; filename="oweili-receipt-' . (int) $o['id'] . '-' . (int) $_GET['n'] . '.' . pathinfo($path, PATHINFO_EXTENSION) . '"');
+header('Content-Disposition: inline; filename="ertssam-receipt-' . (int) $o['id'] . '-' . (int) $_GET['n'] . '.' . pathinfo($path, PATHINFO_EXTENSION) . '"');
 header('X-Content-Type-Options: nosniff');
 header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: private, no-store, max-age=0');

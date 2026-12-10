@@ -25,7 +25,7 @@ function owAdminGate(string $back = 'admin.php'): void {
     if (owIsAdmin()) return;
     http_response_code(403); ?>
 <!DOCTYPE html><html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?>><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><?php include __DIR__ . '/theme_head.php'; ?>
-<title>Admin only · Oweili</title><meta name="robots" content="noindex"><link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<title>Admin only · ERTSSAM</title><meta name="robots" content="noindex"><link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
 <script>try{if(localStorage.getItem('lang')==='ar'){document.documentElement.dir='rtl';document.documentElement.lang='ar';}}catch(e){}</script></head>
 <body><div style="max-width:480px;margin:15vh auto;padding:24px" class="card"><h1><?= owBi('Admin only', 'للإدارة فقط') ?></h1>
 <p><?= owBi('Please sign in on the admin page first', 'يرجى تسجيل الدخول في صفحة الإدارة أولا') ?></p><p><a class="btn btn-primary" href="<?= htmlspecialchars($back, ENT_QUOTES, 'UTF-8') ?>"><?= owBi('Admin sign-in', 'دخول الإدارة') ?></a></p></div></body></html>
@@ -38,7 +38,7 @@ function owAdminTop(string $titleEn, string $titleAr, string $css = '', string $
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title><?= htmlspecialchars($titleEn . ' · ' . $titleAr . ' · Oweili Admin', ENT_QUOTES, 'UTF-8') ?></title>
+<title><?= htmlspecialchars($titleEn . ' · ' . $titleAr . ' · ERTSSAM Admin', ENT_QUOTES, 'UTF-8') ?></title>
 <script>try{if(localStorage.getItem('lang')==='ar'){document.documentElement.dir='rtl';document.documentElement.lang='ar';}}catch(e){}</script>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">

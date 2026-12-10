@@ -21,7 +21,7 @@
  *      The collector gets one reminder after OW_PAYOUT_REMIND_DAYS (1) day.
  *      (owOrderPayoutChecks, once a day; owner, 14 Nov 2026: no fixed 7-day wait)
  *    → released ONLY when the admin approves (owOrderMove refuses anyone else)
- *    → a payout row for the artist: amount minus Oweili's commission
+ *    → a payout row for the artist: amount minus ERTSSAM's commission
  *      (site_settings 'commission_rate', 15 by default, before VAT)
  *    delivered → complaint (the buyer's complaint button, before release)
  *      → the admin decides: released (pay the artist) or refunded
@@ -35,7 +35,7 @@ require_once __DIR__ . '/gallery_lib.php';   // owSetting
 
 const OW_ORDER_KINDS = ['artwork' => ['Artwork', 'عمل فني'], 'gift' => ['Gift', 'هدية'], 'commission' => ['Private commission', 'عمل خاص'],
                         'course' => ['Course ticket', 'تذكرة دورة'], 'workshop' => ['Workshop ticket', 'تذكرة ورشة']];
-const OW_ORDER_STATUS = ['created' => ['Waiting for payment', 'بانتظار الدفع'], 'paid' => ['Paid, held by Oweili', 'مدفوع، محفوظ لدى أويلي'],
+const OW_ORDER_STATUS = ['created' => ['Waiting for payment', 'بانتظار الدفع'], 'paid' => ['Paid, held by ERTSSAM', 'مدفوع، محفوظ لدى ارتسام'],
                          'shipped' => ['On its way', 'في الطريق'], 'delivered' => ['Delivered', 'تم التسليم'], 'complaint' => ['Complaint open', 'شكوى مفتوحة'],
                          'released' => ['Completed, artist paid', 'مكتمل، دُفع للفنان'], 'refunded' => ['Refunded', 'مُسترد'], 'cancelled' => ['Cancelled', 'ملغى']];
 /* Which status may follow which (anything else is refused) */
@@ -61,7 +61,7 @@ function owPaymentsMissing(): array {
 }
 function owPaymentsOn(): bool { return owPaymentsMissing() === []; }
 function owCommissionRate(): float { return owCommissionPct(); }   // one number, Admin → Settings (platform_lib.php)
-/* Oweili's share and the artist's share of an amount (before VAT), in SAR with 2 decimals */
+/* ERTSSAM's share and the artist's share of an amount (before VAT), in SAR with 2 decimals */
 function owSplitAmount(float $amount, ?float $rate = null): array {
     $rate = $rate ?? owCommissionRate();
     $fee = round($amount * $rate / 100, 2);

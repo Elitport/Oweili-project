@@ -1,7 +1,7 @@
 <?php
 /* =====================================================================
  *  request_lib.php — shared pieces for the buyer request forms
- *  (gifts.php = Oweili Gifts, commission.php = private commissions):
+ *  (gifts.php = ERTSSAM Gifts, commission.php = private commissions):
  *    owReqClean       one clean line / text from the form
  *    owReqLimited     at most N requests per visitor per hour
  *    owReqBuyer       name, email, phone checks (both languages)
@@ -35,7 +35,7 @@ function owReqLimited(string $action, int $max): bool {
 }
 
 /* The real site address for links in emails (never the Host header a visitor sent) */
-function owSiteBase(): string { return 'https://oweili.com'; }
+function owSiteBase(): string { return OW_SITE_URL; }
 function owReqCounted(string $action): void {
     $key = 'ow_req_' . $action;
     $sent = array_values(array_filter((array) ($_SESSION[$key] ?? []), fn($t) => is_int($t) && $t > time() - 3600));

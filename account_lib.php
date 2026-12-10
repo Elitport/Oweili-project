@@ -54,9 +54,9 @@ function owChangePassword(array $user, string $current, string $new, string $con
     getDB()->prepare('DELETE FROM sessions WHERE user_id = :u AND session_token <> :t')
            ->execute([':u' => $uid, ':t' => (string) ($_SESSION['session_token'] ?? '')]);
     owLog('password_change', 'user', $uid, '', ['type' => owActorType($user['role'] ?? ''), 'id' => $uid]);
-    owSendMail((string) $user['email'], 'Your Oweili password was changed · تم تغيير كلمة المرور',
-        "Your Oweili password was just changed. If this was not you, reset it now: https://" . owHost() . "/forgot.php\r\n\r\n"
-      . "تم تغيير كلمة مرورك في أويلي الآن. إن لم تكن أنت، أعد تعيينها فورا: https://" . owHost() . "/forgot.php\r\n");
+    owSendMail((string) $user['email'], 'Your ERTSSAM password was changed · تم تغيير كلمة المرور',
+        "Your ERTSSAM password was just changed. If this was not you, reset it now: https://" . owHost() . "/forgot.php\r\n\r\n"
+      . "تم تغيير كلمة مرورك في ارتسام الآن. إن لم تكن أنت، أعد تعيينها فورا: https://" . owHost() . "/forgot.php\r\n");
     return '';
 }
 
@@ -81,9 +81,9 @@ function owChangeEmail(array $user, string $newEmail, string $current): string {
            ->execute([':e' => $newEmail, ':t' => $token, ':id' => $uid]);
     owLog('email_change', 'user', $uid, '', ['type' => owActorType($user['role'] ?? ''), 'id' => $uid]);
     owSendMail($newEmail, 'Confirm your email · تأكيد بريدك الإلكتروني', owVerifyEmailBody('https://' . owHost() . '/verify.php?token=' . $token));
-    owSendMail($old, 'Your Oweili email was changed · تم تغيير بريدك',
-        "The email address of your Oweili account was just changed. If this was not you, write to us at " . owContactEmail() . ".\r\n\r\n"
-      . "تم تغيير البريد الإلكتروني لحسابك في أويلي الآن. إن لم تكن أنت، راسلنا على " . owContactEmail() . ".\r\n");
+    owSendMail($old, 'Your ERTSSAM email was changed · تم تغيير بريدك',
+        "The email address of your ERTSSAM account was just changed. If this was not you, write to us at " . owContactEmail() . ".\r\n\r\n"
+      . "تم تغيير البريد الإلكتروني لحسابك في ارتسام الآن. إن لم تكن أنت، راسلنا على " . owContactEmail() . ".\r\n");
     return '';
 }
 
@@ -105,5 +105,5 @@ function owResendVerify(array $user): string {
 
 /* Our own web address for links in emails */
 function owHost(): string {
-    return preg_replace('/[^a-z0-9.\-]/i', '', (string) ($_SERVER['HTTP_HOST'] ?? 'oweili.com')) ?: 'oweili.com';
+    return preg_replace('/[^a-z0-9.\-]/i', '', (string) ($_SERVER['HTTP_HOST'] ?? OW_SITE_HOST)) ?: OW_SITE_HOST;
 }

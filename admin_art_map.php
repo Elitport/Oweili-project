@@ -134,9 +134,9 @@ if ($ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                         $uid = (int) $db->lastInsertId();
                         owLog('museum_account_new', 'user', $uid, (string) $pl['name_en'], $actor);
                         require_once __DIR__ . '/request_lib.php';
-                        owReqTellBuyer($mail, 'Your Oweili museum account · حساب متحفك في أويلي',
-                            'Your museum account on Oweili is ready (' . $pl['name_en'] . '). To choose your password, open the page below and type this email.',
-                            'حساب متحفك في أويلي جاهز (' . $pl['name_ar'] . '). لاختيار كلمة المرور، افتح الصفحة أدناه واكتب هذا البريد.', 'forgot.php');
+                        owReqTellBuyer($mail, 'Your ERTSSAM museum account · حساب متحفك في ارتسام',
+                            'Your museum account on ERTSSAM is ready (' . $pl['name_en'] . '). To choose your password, open the page below and type this email.',
+                            'حساب متحفك في ارتسام جاهز (' . $pl['name_ar'] . '). لاختيار كلمة المرور، افتح الصفحة أدناه واكتب هذا البريد.', 'forgot.php');
                     }
                 }
             }
@@ -409,10 +409,10 @@ owAdminTop('Art Map', 'خريطة الفن', '.pl{display:grid;grid-template-col
           $mine = $photoErr === -(int) $p['id']; $tv = fn(string $k, string $d) => (string) ($mine ? ($_POST[$k] ?? $d) : $d); ?>
         <details<?= $mine ? ' open' : '' ?>><summary><?= owBi('Tickets', 'التذاكر') ?> <?= (int) $p['partner'] ? '<span class="pillx on">' . owBi('Partner', 'شريك') . '</span>' : '' ?></summary>
           <form method="post" action="admin_art_map.php?<?= e(ltrim($keep(), '&')) ?>"><?= csrfField() ?><input type="hidden" name="do" value="tickets"><input type="hidden" name="id" value="<?= (int) $p['id'] ?>">
-            <p class="mini"><?= owBi('Hidden from visitors until "Course booking and museum tickets" is switched on (Settings). Partner: a "Buy ticket" button sold on Oweili. Not a partner: an "Official tickets" button to the link below (or the website).', 'مخفي عن الزوار حتى يُفعّل «حجز الدورات وتذاكر المتاحف» (الإعدادات). الشريك: زر «اشترِ تذكرتك» والبيع عبر أويلي. غير الشريك: زر «التذاكر الرسمية» إلى الرابط أدناه (أو الموقع).') ?></p>
-            <label class="chk"><input type="checkbox" name="partner" value="1"<?= (int) ($mine ? !empty($_POST['partner']) : $p['partner']) ? ' checked' : '' ?>> <?= owBi('Partner museum: sell tickets on Oweili', 'متحف شريك: بيع التذاكر عبر أويلي') ?></label>
+            <p class="mini"><?= owBi('Hidden from visitors until "Course booking and museum tickets" is switched on (Settings). Partner: a "Buy ticket" button sold on ERTSSAM. Not a partner: an "Official tickets" button to the link below (or the website).', 'مخفي عن الزوار حتى يُفعّل «حجز الدورات وتذاكر المتاحف» (الإعدادات). الشريك: زر «اشترِ تذكرتك» والبيع عبر ارتسام. غير الشريك: زر «التذاكر الرسمية» إلى الرابط أدناه (أو الموقع).') ?></p>
+            <label class="chk"><input type="checkbox" name="partner" value="1"<?= (int) ($mine ? !empty($_POST['partner']) : $p['partner']) ? ' checked' : '' ?>> <?= owBi('Partner museum: sell tickets on ERTSSAM', 'متحف شريك: بيع التذاكر عبر ارتسام') ?></label>
             <div class="g3">
-              <?= $field('ticket_commission', 'Oweili’s commission (%)', 'عمولة أويلي (٪)', $tv('ticket_commission', rtrim(rtrim((string) $p['ticket_commission'], '0'), '.')), ' inputmode="decimal" dir="ltr" maxlength="5"', false, 'tk' . $p['id']) ?>
+              <?= $field('ticket_commission', 'ERTSSAM’s commission (%)', 'عمولة ارتسام (٪)', $tv('ticket_commission', rtrim(rtrim((string) $p['ticket_commission'], '0'), '.')), ' inputmode="decimal" dir="ltr" maxlength="5"', false, 'tk' . $p['id']) ?>
               <div class="field"><label for="tk-r<?= (int) $p['id'] ?>"><?= owBi('Payout rule (by agreement)', 'قاعدة المستحقات (حسب الاتفاقية)') ?></label><select id="tk-r<?= (int) $p['id'] ?>" name="payout_rule"><?php foreach (OW_PAYOUT_RULES as $rk => $rw): ?><option value="<?= $rk ?>"<?= ($mine ? ($_POST['payout_rule'] ?? '') : $p['payout_rule']) === $rk ? ' selected' : '' ?>><?= e(owIsAr() ? $rw[1] : $rw[0]) ?></option><?php endforeach; ?></select></div>
               <?= $field('payout_days', 'Days after the visit (for that rule)', 'أيام بعد الزيارة (لتلك القاعدة)', $tv('payout_days', (string) $p['payout_days']), ' inputmode="numeric" dir="ltr" maxlength="3"', false, 'tk' . $p['id']) ?>
             </div>

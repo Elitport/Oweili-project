@@ -78,7 +78,7 @@ $errAr = $errCode ? $ERR[$errCode]['ar'] : '';
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'Sign In', 'ar' => 'تسجيل الدخول', 'desc_en' => 'Welcome back to Oweili', 'desc_ar' => 'أهلا بعودتك إلى أويلي', 'path' => 'login.php']); ?>
+<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'Sign In', 'ar' => 'تسجيل الدخول', 'desc_en' => 'Welcome back to ERTSSAM', 'desc_ar' => 'أهلا بعودتك إلى ارتسام', 'path' => 'login.php']); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
 <style>
@@ -108,7 +108,7 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
   <div class="auth-card">
     <div class="auth-head">
       <h1 id="t-title">Sign In</h1>
-      <p id="t-sub">Welcome back to Oweili</p>
+      <p id="t-sub">Welcome back to ERTSSAM</p>
     </div>
 
     <div class="err-box" id="err"
@@ -150,12 +150,12 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
 
 <script>
 const T={
-  en:{dir:'ltr',lb:'العربية',title:'Sign In',sub:'Welcome back to Oweili',
+  en:{dir:'ltr',lb:'العربية',title:'Sign In',sub:'Welcome back to ERTSSAM',
     email:'Email',pass:'Password',remember:'Remember me',forgot:'Forgot password?',
     submit:'Sign In',noacc:"Don't have an account?",joinlink:'Join Free',show:'SHOW',hide:'HIDE',
     nav:{community:'Community',marketplace:'Gallery',explore:'Art Styles',support:'Support',
       sp1:'Contact Us',sp2:'How It Works',sp3:'Terms of Use',login:'Sign In',reg:'Join Free'}},
-  ar:{dir:'rtl',lb:'English',title:'تسجيل الدخول',sub:'مرحبا بعودتك إلى أويلي',
+  ar:{dir:'rtl',lb:'English',title:'تسجيل الدخول',sub:'مرحبا بعودتك إلى ارتسام',
     email:'البريد الإلكتروني',pass:'كلمة المرور',remember:'تذكرني',forgot:'نسيت كلمة المرور؟',
     submit:'تسجيل الدخول',noacc:'ليس لديك حساب؟',joinlink:'انضم مجانا',show:'إظهار',hide:'إخفاء',
     nav:{community:'المجتمع',marketplace:'المعرض',explore:'الأساليب الفنية',support:'الدعم',

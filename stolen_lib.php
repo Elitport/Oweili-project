@@ -7,7 +7,7 @@
  *  1. Duplicate check: a small picture fingerprint (difference hash, 64 bits) of
  *     the artwork's main photo, of its whole picture and of two centre crops, so a
  *     resized or cropped copy still matches. Compared with the main photo of every
- *     other artwork on Oweili (drafts left out). Fingerprints are kept in
+ *     other artwork on ERTSSAM (drafts left out). Fingerprints are kept in
  *     .logs/img_hash.json (private) so each photo is read only once.
  *  2. Photo time check: when a stage photo (25%, 50%, 100%) is uploaded, its camera
  *     make, model and whether it carries the camera's own date are read BEFORE the

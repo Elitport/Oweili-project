@@ -1,6 +1,6 @@
 <?php
 /* =====================================================================
- *  unsub_lib.php — one-click "stop Oweili news" (owner, 27 Nov 2026)
+ *  unsub_lib.php — one-click "stop ERTSSAM news" (owner, 27 Nov 2026)
  *  Every news email carries a personal link (unsubscribe.php?u=ID&t=TOKEN)
  *  and the hidden List-Unsubscribe / List-Unsubscribe-Post headers. The
  *  token is a signature of that person's id and email with a secret kept in
@@ -21,7 +21,7 @@ function owNewsUnsubToken(int $uid, string $email): string {
     return substr(hash_hmac('sha256', 'news-unsub|' . $uid . '|' . strtolower(trim($email)), owNewsUnsubSecret()), 0, 40);
 }
 function owNewsUnsubUrl(int $uid, string $email): string {
-    return 'https://oweili.com/unsubscribe.php?u=' . $uid . '&t=' . owNewsUnsubToken($uid, $email);
+    return OW_SITE_URL . '/unsubscribe.php?u=' . $uid . '&t=' . owNewsUnsubToken($uid, $email);
 }
 /* The person behind a link, or null when the link is wrong */
 function owNewsUnsubUser(int $uid, string $token): ?array {

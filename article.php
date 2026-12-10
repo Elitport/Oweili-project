@@ -47,8 +47,8 @@ if (!$a) http_response_code(404);
 
 $type    = $a['type'] ?? 'event';
 $cover   = $a && ($isDemoArt || owSafeArticlePath((string) $a['cover_image_path'])) ? $a['cover_image_path'] : '';
-$titleEn = $a ? $a['title_en'] . ' · Oweili' : 'Article not found · Oweili';
-$titleAr = $a ? $a['title_ar'] . ' · أويلي' : 'المقال غير موجود · أويلي';
+$titleEn = $a ? $a['title_en'] . ' · ERTSSAM' : 'Article not found · ERTSSAM';
+$titleAr = $a ? $a['title_ar'] . ' · ارتسام' : 'المقال غير موجود · ارتسام';
 ?>
 <!DOCTYPE html>
 <html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?> data-title-en="<?= e($titleEn) ?>" data-title-ar="<?= e($titleAr) ?>">
@@ -146,7 +146,7 @@ html.dark-mode .article-body p{color:var(--color-light);}   /* dark mode: a litt
           <?php if ($a['event_location_en'] !== '' || $a['event_location_ar'] !== ''): ?>
             <div class="event-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><?= owBi($a['event_location_en'] ?: $a['event_location_ar'], $a['event_location_ar'] ?: $a['event_location_en']) ?></div>
           <?php endif; ?>
-          <div class="event-note"><?= $byArtist ? ($byArtist['kind'] === 'institute' ? owBi('Shared by an art institute, checked by the Oweili team', 'شاركه معهد فني، وراجعه فريق أويلي') : owBi('Shared by an Oweili artist, checked by the Oweili team', 'شاركه فنان من أويلي، وراجعه فريق أويلي')) : owBi('Added by the Oweili team', 'أضافه فريق أويلي') ?></div>
+          <div class="event-note"><?= $byArtist ? ($byArtist['kind'] === 'institute' ? owBi('Shared by an art institute, checked by the ERTSSAM team', 'شاركه معهد فني، وراجعه فريق ارتسام') : owBi('Shared by an ERTSSAM artist, checked by the ERTSSAM team', 'شاركه فنان من ارتسام، وراجعه فريق ارتسام')) : owBi('Added by the ERTSSAM team', 'أضافه فريق ارتسام') ?></div>
         </div>
       <?php endif; ?>
 

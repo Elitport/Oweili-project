@@ -2,7 +2,7 @@
 /* =====================================================================
  *  sig_lib.php — signatures on the Certificate of Authenticity (owner, 9 Nov 2026)
  *  - The artist draws a signature once (signature.php, from Edit Profile).
- *  - Oweili has no signature, only its seal (owner, 9 Nov 2026).
+ *  - ERTSSAM has no signature, only its seal (owner, 9 Nov 2026).
  *  - Signatures are kept in the PRIVATE folder .private/signatures/ (blocked for
  *    visitors, kept by deploys through .gitignore) and are only ever placed
  *    INSIDE the certificate page as an embedded picture, never at a public

@@ -1,4 +1,4 @@
-# Oweili · oweili.com — the home of real art
+# ERTSSAM · ertssam.com — the home of real art
 User-agent: *
 Allow: /
 # private areas and tools (they need a sign-in anyway)
@@ -27,4 +27,4 @@ Disallow: /view.php
 Disallow: /bashro_api.php
 Disallow: /uploads/consents/
 
-Sitemap: https://oweili.com/sitemap.xml
+Sitemap: https://ertssam.com/sitemap.xml

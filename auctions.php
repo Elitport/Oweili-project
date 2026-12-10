@@ -1,7 +1,7 @@
 <?php
 /* =====================================================================
- *  auctions.php — "Oweili Auctions, Coming soon" («مزادات أويلي، قريبا»)
- *  Also at oweili.com/auctions (.htaccess). A teaser before real auctions:
+ *  auctions.php — "ERTSSAM Auctions, Coming soon" («مزادات ارتسام، قريبا»)
+ *  Also at ertssam.com/auctions (.htaccess). A teaser before real auctions:
  *    - the REAL number of people waiting (auction_waitlist), counted live
  *      (auctions.php?count=1 answers {"n": …}; the page asks every 30 s)
  *    - "Notify me": name (optional) + email, one row per email, thank-you
@@ -81,12 +81,12 @@ $count = owAuctionCount();
 $v = fn(string $k) => e((string) $f[$k]);
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?> data-title-en="Oweili Auctions, Coming soon" data-title-ar="مزادات أويلي، قريبا">
+<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?> data-title-en="ERTSSAM Auctions, Coming soon" data-title-ar="مزادات ارتسام، قريبا">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'Oweili Auctions, Coming soon', 'ar' => 'مزادات أويلي، قريبا',
-  'desc_en' => 'Rare original artworks are coming to auction on Oweili. Join the list and be the first to know.', 'desc_ar' => 'أعمال فنية أصلية ونادرة في طريقها إلى المزاد في أويلي. انضم إلى القائمة وكن أول من يعرف.',
+<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'ERTSSAM Auctions, Coming soon', 'ar' => 'مزادات ارتسام، قريبا',
+  'desc_en' => 'Rare original artworks are coming to auction on ERTSSAM. Join the list and be the first to know.', 'desc_ar' => 'أعمال فنية أصلية ونادرة في طريقها إلى المزاد في ارتسام. انضم إلى القائمة وكن أول من يعرف.',
   'path' => 'auctions'] + ($leaveRow || $left ? ['noindex' => true] : [])); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
@@ -94,7 +94,7 @@ $v = fn(string $k) => e((string) $f[$k]);
 <link rel="stylesheet" href="<?= owAsset('assets/css/discover.css') ?>">
 <script>document.documentElement.classList.add('js')</script><script defer src="<?= owAsset('assets/js/discover.js') ?>"></script>
 <style>
-/* Oweili Auctions (teaser) — layout only; every colour comes from oweili.css */
+/* ERTSSAM Auctions (teaser) — layout only; every colour comes from oweili.css */
 .au-band{position:relative;z-index:2;margin-top:var(--nav-h);overflow:hidden;background:var(--color-accent);color:var(--color-on-dark);}
 html.dark-mode .au-band{background:var(--color-surface-2);color:var(--color-dark);border-bottom:1px solid var(--color-border);}
 .au-band::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 85% 10%,rgba(var(--rgb-primary),.35),transparent 60%),radial-gradient(50% 70% at 10% 100%,rgba(var(--rgb-primary),.18),transparent 60%);pointer-events:none;}
@@ -154,7 +154,7 @@ html.dark-mode .au-band{background:var(--color-surface-2);color:var(--color-dark
   <div class="au-inner">
     <div>
       <span class="au-kicker reveal"><i aria-hidden="true"></i><?= owBi('Coming soon', 'قريبا') ?></span>
-      <h1 id="au-h" class="reveal"><?= owBi('Oweili Auctions,', 'مزادات أويلي،') ?><b><?= owBi('Coming soon', 'قريبا') ?></b></h1>
+      <h1 id="au-h" class="reveal"><?= owBi('ERTSSAM Auctions,', 'مزادات ارتسام،') ?><b><?= owBi('Coming soon', 'قريبا') ?></b></h1>
       <p class="au-sub reveal"><?= owBi('Rare original artworks, each one of a kind, are going to auction. Every lot comes with its story and its certificate.', 'أعمال فنية أصلية ونادرة، كل واحد منها فريد، في طريقها إلى المزاد. ولكل عمل حكايته وشهادته.') ?></p>
       <div class="au-count reveal" aria-live="polite">
         <span class="au-num" id="au-num" data-n="<?= $count ?>"><?= number_format($count) ?></span>
@@ -177,12 +177,12 @@ html.dark-mode .au-band{background:var(--color-surface-2);color:var(--color-dark
     <div>
       <h2><?= owBi('Be the first to know', 'كن أول من يعرف') ?></h2>
       <p><?= owBi('Leave your email and we will tell you the moment the first auction opens. One short email, no noise.', 'اترك بريدك وسنخبرك لحظة افتتاح أول مزاد. رسالة واحدة قصيرة، بلا إزعاج.') ?></p>
-      <p class="au-note"><?= owBi('We use your email only to tell you about Oweili auctions. Every email has a link to unsubscribe.', 'نستخدم بريدك فقط لإخبارك بمزادات أويلي. وفي كل رسالة رابط لإلغاء الاشتراك.') ?> <a href="privacy.php"><?= owBi('Privacy Policy', 'سياسة الخصوصية') ?></a></p>
+      <p class="au-note"><?= owBi('We use your email only to tell you about ERTSSAM auctions. Every email has a link to unsubscribe.', 'نستخدم بريدك فقط لإخبارك بمزادات ارتسام. وفي كل رسالة رابط لإلغاء الاشتراك.') ?> <a href="privacy.php"><?= owBi('Privacy Policy', 'سياسة الخصوصية') ?></a></p>
     </div>
     <div>
     <?php if ($leaveRow): ?>
       <form class="au-form" method="post" action="auctions.php"><?= csrfField() ?><input type="hidden" name="leave" value="<?= (int) $leaveRow['id'] ?>"><input type="hidden" name="t" value="<?= e((string) $leaveRow['unsub_token']) ?>">
-        <p><b><?= owBi('Unsubscribe from Oweili Auctions?', 'إلغاء الاشتراك في مزادات أويلي؟') ?></b></p>
+        <p><b><?= owBi('Unsubscribe from ERTSSAM Auctions?', 'إلغاء الاشتراك في مزادات ارتسام؟') ?></b></p>
         <p class="au-note" dir="ltr"><?= e((string) $leaveRow['email']) ?></p>
         <p class="au-note"><?= owBi('Your email will be deleted from the list', 'سيُحذف بريدك من القائمة') ?></p>
         <button class="btn btn-secondary" type="submit"><?= owBi('Yes, unsubscribe me', 'نعم، ألغِ اشتراكي') ?></button></form>
@@ -213,11 +213,11 @@ html.dark-mode .au-band{background:var(--color-surface-2);color:var(--color-dark
 
   <div class="au-why">
     <div class="card reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.6 6.3L21 9l-5 4.3L17.5 20 12 16.6 6.5 20 8 13.3 3 9l6.4-.7z"/></svg>
-      <h3><?= owBi('Rare originals', 'أعمال أصلية نادرة') ?></h3><p><?= owBi('One-of-a-kind pieces, chosen by the Oweili team. Never prints.', 'قطع فريدة يختارها فريق أويلي. لا نسخ مطبوعة أبدا.') ?></p></div>
+      <h3><?= owBi('Rare originals', 'أعمال أصلية نادرة') ?></h3><p><?= owBi('One-of-a-kind pieces, chosen by the ERTSSAM team. Never prints.', 'قطع فريدة يختارها فريق ارتسام. لا نسخ مطبوعة أبدا.') ?></p></div>
     <div class="card reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="6" height="14" rx="1"/><rect x="9" y="5" width="6" height="14" rx="1"/><rect x="15" y="5" width="6" height="14" rx="1"/></svg>
       <h3><?= owBi('See how each was made', 'شاهد كيف صُنع كل عمل') ?></h3><p><?= owBi('Every lot shows its creation journey: the 25%, 50% and 100% photos', 'يعرض كل عمل رحلة إبداعه: صور 25% و50% و100%') ?></p></div>
     <div class="card reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14l2 2 4-4"/></svg>
-      <h3><?= owBi('Certified authentic', 'أصالة موثّقة') ?></h3><p><?= owBi('Each piece has its Certificate of Authenticity, checkable at oweili.com/verify', 'لكل قطعة شهادة أصالة يمكن التحقق منها في oweili.com/verify') ?></p></div>
+      <h3><?= owBi('Certified authentic', 'أصالة موثّقة') ?></h3><p><?= owBi('Each piece has its Certificate of Authenticity, checkable at ' . OW_SITE_HOST . '/verify', 'لكل قطعة شهادة أصالة يمكن التحقق منها في ' . OW_SITE_HOST . '/verify') ?></p></div>
   </div>
 
   <ol class="au-steps">

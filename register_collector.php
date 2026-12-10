@@ -59,7 +59,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             owAdminAlert('buyer', 'New collector sign-up: ' . $fullName, 'مقتن جديد: ' . $fullName, 'admin.php?person=' . $newBuyer);
             if (is_file(__DIR__ . '/bashro_send.php')) { require_once __DIR__ . '/bashro_send.php'; owBashroSignup($newBuyer, 'buyer'); }   // off until Bashro accepts sign-ups
 
-            $verifyUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? 'oweili.com') . '/verify.php?token=' . $token;
+            $verifyUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? OW_SITE_HOST) . '/verify.php?token=' . $token;
             if (!owSendMail($old['email'], 'Confirm your email · تأكيد بريدك الإلكتروني', owVerifyEmailBody($verifyUrl))) {
                 error_log('register_collector: verification email failed to ' . $old['email']);
             }

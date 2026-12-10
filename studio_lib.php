@@ -4,7 +4,7 @@
  *
  *  Photos of an artist's studio that give the site its atmosphere. They
  *  are MOOD photos only: never shown as artworks for sale, never as the
- *  work of an Oweili artist, never in the Gallery, the sitemap or as an
+ *  work of an ERTSSAM artist, never in the Gallery, the sitemap or as an
  *  artwork's share picture.
  *
  *  FULL-SCREEN photos (owner, 6 Nov 2026, second version): every photo fills

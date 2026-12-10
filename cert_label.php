@@ -5,7 +5,7 @@
  *  title, the artist and the QR code that opens the public verify page.
  *  10 × 7 cm, ready to print (or save as PDF) and stick on the back.
  *  Who can open it: the same people as the certificate (its artist and
- *  the Oweili team). Linked from My Studio → Certificates.
+ *  the ERTSSAM team). Linked from My Studio → Certificates.
  *  Tables: certificates (read)
  * ===================================================================== */
 require_once 'config.php';
@@ -29,7 +29,7 @@ $mark = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><pat
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Oweili-Label-<?= e($no) ?></title>
+<title>ERTSSAM-Label-<?= e($no) ?></title>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
 <style>
@@ -74,7 +74,7 @@ body.label-page{background:var(--color-surface-2);margin:0;min-height:100vh;}
 <div class="lb-stage">
   <article class="lb" dir="ltr" aria-label="Back label · ملصق الظهر">
     <div>
-      <div class="lb-brand"><?= $mark ?><span>OWEILI</span><span class="ar" lang="ar">أويلي</span></div>
+      <div class="lb-brand"><?= $mark ?><span>ERTSSAM</span><span class="ar" lang="ar">ارتسام</span></div>
       <p class="lb-kind">Certificate of Authenticity · <span lang="ar">شهادة أصالة</span></p>
       <p class="lb-title"><?= e((string) ($s['title_en'] ?? '')) ?><?php if (($s['title_ar'] ?? '') !== '' && $s['title_ar'] !== $s['title_en']): ?><span class="ar" lang="ar" dir="rtl"><?= e((string) $s['title_ar']) ?></span><?php endif; ?></p>
       <p class="lb-by">by <?= e((string) ($s['artist_en'] ?? '')) ?> · <span lang="ar" dir="rtl"><?= e((string) ($s['artist_ar'] ?? '')) ?></span></p>

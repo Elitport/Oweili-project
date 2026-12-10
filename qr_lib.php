@@ -1,6 +1,6 @@
 <?php
 /* =====================================================================
- *  qr_lib.php — a small QR code maker, written for Oweili (no outside
+ *  qr_lib.php — a small QR code maker, written for ERTSSAM (no outside
  *  service, no library). Used for the QR code on each Certificate of
  *  Authenticity, which opens the public verification page.
  *    owQrMatrix($text)  → square grid of true (dark) / false (light)

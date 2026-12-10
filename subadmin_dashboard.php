@@ -4,7 +4,7 @@ require_once __DIR__ . '/artwork_lib.php';
 require_once __DIR__ . '/admin_lib.php';
 
 /* =====================================================================
- *  Oweili · subadmin_dashboard.php
+ *  ERTSSAM · subadmin_dashboard.php
  *  Sub-admins (and full admins) can approve/reject pending artworks ONLY.
  *  No financial data, no user bans, no other management.
  * ===================================================================== */
@@ -70,7 +70,7 @@ $firstName = trim((string) ($me['full_name_en'] ?: $me['email']));
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sub-admin · Oweili</title>
+<title>Sub-admin · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
 <style>

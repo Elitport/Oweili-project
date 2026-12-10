@@ -1,6 +1,6 @@
 <?php
 /* =====================================================================
- *  admin_gifts.php — Oweili Gifts requests (gifts.php), admin only.
+ *  admin_gifts.php — ERTSSAM Gifts requests (gifts.php), admin only.
  *  Every request with the occasion, the artwork (or the custom brief),
  *  wrapping, card message, delivery date, Surprise, the recipient and the
  *  buyer. The admin follows up by hand: status (New / Contacted / In

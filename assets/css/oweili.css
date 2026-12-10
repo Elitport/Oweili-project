@@ -1,5 +1,5 @@
 /* =====================================================================
- *  oweili.css — the Oweili design system (one theme for every page)
+ *  oweili.css — the ERTSSAM design system (one theme for every page)
  *
  *  1. Fonts          5. Buttons          9.  Stage photos (25/50/100%)
  *  2. Tokens         6. Forms            10. Dashboards (stat cards, tables)
@@ -583,8 +583,8 @@ button.ow-ctl.ow-ctl:active { transform: translateY(1px); }
       (780 px on laptops and PCs, about 70% of the screen on iPads, about 680 px on phones), under a warm soft dark layer.
       The page's title part sits straight on it, centred, in white: a big title in Amiri, a short paragraph, its buttons.
    2. The top menu is see-through over the hero, white links, and turns solid once the page scrolls (nav.php sets ow-scrolled).
-   3. Under the hero: pure white (#FFFFFF since 20 Nov 2026, was warm off-white #F6F1EB; Oweili navy in dark mode), clean simple cards with space between them,
-      IBM Plex Sans Arabic for the text, the main button in Oweili pink #E2A29C with dark text #2B1F1C.
+   3. Under the hero: pure white (#FFFFFF since 20 Nov 2026, was warm off-white #F6F1EB; ERTSSAM navy in dark mode), clean simple cards with space between them,
+      IBM Plex Sans Arabic for the text, the main button in ERTSSAM pink #E2A29C with dark text #2B1F1C.
    4. Search and filter rows: one slim white rounded bar overlapping the bottom of the hero. Empty states calm and centred.
    5. Dashboards and admin pages: no photo, a small calm header, clean cards. Terms, Privacy, About: a narrow reading column.
    Visual only: every text, link, button, form, filter, card, photo and piece of data stays. Artwork pictures and the map

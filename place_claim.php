@@ -7,7 +7,7 @@ require_once __DIR__ . '/studio_lib.php';   // the studio photo behind the page
  *  Name, email, phone (optional), photo (optional), photo credit (optional)
  *  and the corrections. Nothing shows publicly: the message waits in
  *  Admin → Waiting for approval (admin_art_map.php#claims) and an email
- *  goes to contact@oweili.com. The photo waits in the private folder
+ *  goes to contact@ertssam.com. The photo waits in the private folder
  *  .private/place-claims/ until the admin approves it.
  *  Spam protection: security token, a hidden trap field, the "I represent
  *  this place" tick, at most 3 messages per visitor per hour and 30 an hour
@@ -79,7 +79,7 @@ if ($ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                       . 'Photo: ' . ($file !== '' ? 'yes' . ($v['photo_credit'] !== '' ? " (credit: {$v['photo_credit']})" : '') : 'no') . "\r\n\r\n"
                       . "Corrections:\r\n" . ($v['message'] !== '' ? $v['message'] : '(none)') . "\r\n\r\n"
                       . "Nothing shows on the site until you approve it:\r\n" . owSiteBase() . "/admin_art_map.php#claims\r\n";
-                if (!owSendMail(owContactEmail(), 'Oweili - Art Map: message from ' . $nEn, $body)) error_log('place_claim: email to Oweili failed');
+                if (!owSendMail(owContactEmail(), 'ERTSSAM - Art Map: message from ' . $nEn, $body)) error_log('place_claim: email to ERTSSAM failed');
             } catch (Throwable $e) {
                 error_log('place_claim.php: ' . $e->getMessage());
                 $errors[] = ['Something went wrong on our side. Please try again in a moment.', 'حدث خطأ من جهتنا. يرجى المحاولة بعد قليل.'];
@@ -92,11 +92,11 @@ $sent = isset($_GET['sent']);
 $badA = fn(string $k) => in_array($k, $bad, true) ? ' aria-invalid="true" class="is-bad"' : '';
 ?>
 <!DOCTYPE html>
-<html <?php owHtmlAttrs(); ?> data-title-en="Is this your place? · Oweili" data-title-ar="هل هذا مكانك؟ · أويلي">
+<html <?php owHtmlAttrs(); ?> data-title-en="Is this your place? · ERTSSAM" data-title-ar="هل هذا مكانك؟ · ارتسام">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title><?= owLang() === 'ar' ? 'هل هذا مكانك؟ · أويلي' : 'Is this your place? · Oweili' ?></title>
+<title><?= owLang() === 'ar' ? 'هل هذا مكانك؟ · ارتسام' : 'Is this your place? · ERTSSAM' ?></title>
 <meta name="robots" content="noindex">
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
@@ -146,7 +146,7 @@ html.dark-mode .ow-backdrop ~ * .pc.card{background:var(--color-card);}
         <div class="field"><label for="pc-photo"><?= owBi('A photo of your place', 'صورة لمكانك') ?> <span class="opt"><?= owBi('(optional; JPG, PNG or WebP, up to 10 MB)', '(اختياري؛ JPG أو PNG أو WebP، حتى 10 ميغابايت)') ?></span></label><input id="pc-photo" type="file" name="photo" accept="image/jpeg,image/png,image/webp"<?= $badA('photo') ?>></div>
         <div class="field"><label for="pc-credit"><?= owBi('Photo credit', 'مصدر الصورة') ?> <span class="opt"><?= owBi('(optional, e.g. the photographer)', '(اختياري، مثل اسم المصوّر)') ?></span></label><input id="pc-credit" type="text" name="photo_credit" maxlength="200" value="<?= e($v['photo_credit']) ?>"></div>
         <div class="field"><label for="pc-msg"><?= owBi('Corrections or details', 'التصحيحات أو التفاصيل') ?></label><textarea id="pc-msg" name="message" rows="5" maxlength="3000"<?= $badA('message') ?>><?= e($v['message']) ?></textarea></div>
-        <label class="tick"><input type="checkbox" name="confirm" value="1"<?= !empty($_POST['confirm']) ? ' checked' : '' ?><?= $badA('confirm') ?>><span><?= owBi('I represent this place, and I have the right to share this photo with Oweili', 'أنا أمثّل هذا المكان، ويحق لي مشاركة هذه الصورة مع أويلي') ?></span></label>
+        <label class="tick"><input type="checkbox" name="confirm" value="1"<?= !empty($_POST['confirm']) ? ' checked' : '' ?><?= $badA('confirm') ?>><span><?= owBi('I represent this place, and I have the right to share this photo with ERTSSAM', 'أنا أمثّل هذا المكان، ويحق لي مشاركة هذه الصورة مع ارتسام') ?></span></label>
         <div class="acts"><button class="btn btn-primary" type="submit"><?= owBi('Send', 'أرسل') ?></button><a class="btn btn-secondary" href="art_map.php"><?= owBi('Back to the Art Map', 'العودة إلى وجهات الفن') ?></a></div>
       </form>
     <?php endif; ?>

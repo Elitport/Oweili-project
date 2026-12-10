@@ -38,7 +38,7 @@ function owFriendlyError(int $code = 500): void {
         header('Retry-After: 120');
     }
     echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-       . '<meta name="robots" content="noindex"><title>One moment · Oweili</title>'
+       . '<meta name="robots" content="noindex"><title>One moment · ERTSSAM</title>'
        . '<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#fff;color:#4A5568;'
        . 'font-family:"DM Sans","Tajawal",system-ui,sans-serif;padding:24px;box-sizing:border-box}'
        . '.c{max-width:480px;text-align:center;border:1px solid #E2E8F0;border-radius:16px;padding:32px 24px}'
@@ -48,7 +48,7 @@ function owFriendlyError(int $code = 500): void {
        . 'padding:14px 24px;border-radius:8px}a:hover{background:#C96A6E}hr{border:0;border-top:1px solid #E2E8F0;margin:20px 0}</style></head>'
        . '<body><div class="c"><h1>We will be right back</h1><p>Something went wrong on our side. Please try again in a moment.</p>'
        . '<hr><div class="ar" lang="ar"><h1>سنعود حالا</h1><p>حدث خطأ من جهتنا. يرجى المحاولة بعد قليل.</p></div>'
-       . '<a href="/">Back to Oweili · العودة إلى أويلي</a></div></body></html>';
+       . '<a href="/">Back to ERTSSAM · العودة إلى ارتسام</a></div></body></html>';
     exit;
 }
 
