@@ -42,7 +42,7 @@ if (!defined('OW_BRAND_AR'))      define('OW_BRAND_AR', 'ارتسام');
 if (!defined('OW_SITE_HOST'))     define('OW_SITE_HOST', 'ertssam.com');
 if (!defined('OW_OLD_HOST'))      define('OW_OLD_HOST', 'oweili.com');   // the old address, kept forever as a permanent redirect
 if (!defined('OW_SITE_URL'))      define('OW_SITE_URL', 'https://' . OW_SITE_HOST);
-if (!defined('OW_NOREPLY_EMAIL')) define('OW_NOREPLY_EMAIL', 'no-reply@' . OW_SITE_HOST);   // the real sender is the mailbox in config.php (SMTP_USER)
+if (!defined('OW_NOREPLY_EMAIL')) define('OW_NOREPLY_EMAIL', 'noreply@' . OW_SITE_HOST);   // the real sender is the mailbox in config.php (SMTP_USER)
 if (!defined('OW_DOC_PREFIX'))    define('OW_DOC_PREFIX', 'OW');
 if (!function_exists('owDocPrefix')) {
     function owDocPrefix(): string { $p = strtoupper(preg_replace('/[^A-Za-z]/', '', (string) OW_DOC_PREFIX)); return $p !== '' ? $p : 'OW'; }
@@ -54,7 +54,7 @@ if (!function_exists('owDocPrefix')) {
  *  as the reply address, and visitors see it (footer, Support, Privacy,
  *  Terms). To change it: edit OW_CONTACT_EMAIL below, or (without a code
  *  change) add define('OWEILI_CONTACT_EMAIL', 'new@address') to config.php.
- *  Emails are sent from the mailbox in config.php (SMTP_USER, no-reply@ertssam.com).
+ *  Emails are sent from the mailbox in config.php (SMTP_USER, noreply@ertssam.com).
  * ------------------------------------------------------------------- */
 if (!defined('OW_CONTACT_EMAIL')) define('OW_CONTACT_EMAIL', 'contact@' . OW_SITE_HOST);
 if (!function_exists('owContactEmail')) {
