@@ -71,6 +71,11 @@ $tarDir = function (string $src, string $tarFile, string $prefixName) {
         fclose($fh); if ($size % 512) gzwrite($g, str_repeat("\0", 512 - $size % 512)); $n++; $bytes += $size; }
     gzwrite($g, str_repeat("\0", 1024)); gzclose($g); @chmod($tarFile, 0600); return [$n, $bytes]; };
 $up = dirname($root);
+if ($a === 'cfg') {
+    foreach (preg_split('/\R/', (string) @file_get_contents($root . '/config.php')) as $i => $line) { if (stripos($line, 'oweili') === false) continue;
+        $safe = preg_replace_callback('/(\'(?:[^\'\\\\]|\\\\.)*\'|"(?:[^"\\\\]|\\\\.)*")/', fn($q) => (stripos($q[1], 'oweili') !== false && !preg_match('/\s/', $q[1]) && strlen($q[1]) < 60) ? $q[1] : "'***'", $line);
+        echo 'line ', $i + 1, ': ', substr(trim($safe), 0, 200), "\n"; }
+    exit; }
 if ($a === 'scan') {
     echo "== folders\n";
     echo 'website folder: ', $root, "\n", 'folder above it: ', $up, "\n";
