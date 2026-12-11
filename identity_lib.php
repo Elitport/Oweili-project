@@ -188,16 +188,17 @@ function owIdSaveArtist(int $userId, string $name, string $email, array $v, arra
     } catch (Throwable $e) { owIdDeleteFile($r['name']); error_log('owIdSaveArtist: ' . $e->getMessage()); return 'id_save'; }
 }
 /* Save an institute's check: the National Address certificate, 2 to 5 photos, the official link */
-function owIdSaveInstitute(int $userId, string $name, string $email, string $addressName, array $photoNames, string $link): void {
+function owIdSaveInstitute(int $userId, string $name, string $email, string $addressName, array $photoNames, string $link, string $role = 'institute'): void {
     if (!owIdReady()) return;
+    $role = in_array($role, ['institute', 'museum'], true) ? $role : 'institute';   // museums sign up the same way (owner, 11 Dec 2026)
     try {
         $db = getDB();
-        $db->prepare('INSERT INTO identity_checks (user_id, role, person_name, person_email, address_file, review_link, consent_at) VALUES (:u, \'institute\', :n, :e, :a, :lk, NOW())')
-           ->execute([':u' => $userId, ':n' => mb_substr($name, 0, 150), ':e' => mb_substr($email, 0, 190), ':a' => $addressName, ':lk' => mb_substr(owIdLinkClean($link), 0, 255)]);
+        $db->prepare('INSERT INTO identity_checks (user_id, role, person_name, person_email, address_file, review_link, consent_at) VALUES (:u, :ro, :n, :e, :a, :lk, NOW())')
+           ->execute([':u' => $userId, ':ro' => $role, ':n' => mb_substr($name, 0, 150), ':e' => mb_substr($email, 0, 190), ':a' => $addressName, ':lk' => mb_substr(owIdLinkClean($link), 0, 255)]);
         $cid = (int) $db->lastInsertId();
         $ins = $db->prepare('INSERT INTO identity_photos (check_id, file_name) VALUES (:c, :f)');
         foreach ($photoNames as $p) $ins->execute([':c' => $cid, ':f' => $p]);
-        owLog('identity_saved', 'user', $userId, 'institute', ['type' => 'institute', 'id' => $userId]);
+        owLog('identity_saved', 'user', $userId, $role, ['type' => $role, 'id' => $userId]);
     } catch (Throwable $e) { error_log('owIdSaveInstitute: ' . $e->getMessage()); }
 }
 /* A list of uploaded files from one multiple <input> */
@@ -269,7 +270,7 @@ function owIdHtml(?array $c): string {
             . ($allowed && $c['id_file'] !== '' ? ' · <a href="' . e(owIdUrl((int) $c['id'], 'id')) . '" target="_blank" rel="noopener" data-no-prefetch>' . owBi('Open the document', 'افتح الوثيقة') . '</a> · <a href="' . e(owIdUrl((int) $c['id'], 'num')) . '" target="_blank" rel="noopener" data-no-prefetch>' . owBi('Show the full number', 'اعرض الرقم كاملا') . '</a>' : '') . '</dd>';
     } else {
         $o .= '<dt>' . owBi('National Address', 'العنوان الوطني') . '</dt><dd>' . ($c['address_file'] !== '' ? ($allowed ? '<a href="' . e(owIdUrl((int) $c['id'], 'address')) . '" target="_blank" rel="noopener" data-no-prefetch>' . owBi('Open the certificate', 'افتح الشهادة') . '</a>' : owBi('Uploaded', 'مرفوعة')) : owBi('Not given', 'لم تُرفع')) . '</dd>';
-        $o .= '<dt>' . owBi('Premises or students’ work', 'المقر أو أعمال الطلاب') . '</dt><dd>' . owBi(count($c['photos']) . ' photos', count($c['photos']) . ' صور');
+        $o .= '<dt>' . ($c['role'] === 'museum' ? owBi('Photos of the museum', 'صور المتحف') : owBi('Premises or students’ work', 'المقر أو أعمال الطلاب')) . '</dt><dd>' . owBi(count($c['photos']) . ' photos', count($c['photos']) . ' صور');
         if ($allowed) foreach ($c['photos'] as $i => $p) $o .= ' · <a href="' . e(owIdUrl((int) $c['id'], 'p' . (int) $p['id'])) . '" target="_blank" rel="noopener" data-no-prefetch>' . owBi('Photo ' . ($i + 1), 'صورة ' . ($i + 1)) . '</a>';
         $o .= '</dd>';
     }

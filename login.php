@@ -55,7 +55,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             owLog('login', 'user', (int) $u['id'], '', ['type' => owActorType($role), 'id' => (int) $u['id']]);
             /* back to the page that sent them here (e.g. the heart on an artwork), never another site */
             $next = owSafeNext($_POST['next'] ?? '');
-            header('Location: ' . ($next !== '' && !in_array($role, ['admin', 'sub_admin'], true) ? $next : dashboardUrl($role)));
+            /* every account goes to its own dashboard by itself; institutes and museums always do (their pages are not collector pages) */
+            header('Location: ' . ($next !== '' && in_array($role, ['artist', 'collector'], true) ? $next : owDashFor($role)));
             exit;
         } else {
             owLoginRecord($email, false);

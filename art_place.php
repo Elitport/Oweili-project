@@ -161,6 +161,8 @@ html.dark-mode .ow-backdrop ~ * .card{background:var(--color-card);}
       <?php $info = '';
         if (trim((string) $place['address']) !== '') $info .= '<li><b>' . owBi('Address', 'العنوان') . '</b> <bdi>' . owBi((string) $place['address'], owPlaceAddressAr($place)) . '</bdi></li>';
         if (($tel = owTelHref((string) $place['phone'])) !== '') $info .= '<li><b>' . owBi('Phone', 'الهاتف') . '</b> <a href="' . e($tel) . '" dir="ltr">' . e((string) $place['phone']) . '</a></li>';
+        $hE = trim((string) ($place['hours_en'] ?? '')); $hA = trim((string) ($place['hours_ar'] ?? ''));   // opening hours a museum keeps up to date, approved by the owner (11 Dec 2026)
+        if ($hE !== '' || $hA !== '') $info .= '<li><b>' . owBi('Opening hours', 'أوقات الزيارة') . '</b> ' . owBi(nl2br(e($hE !== '' ? $hE : $hA)), nl2br(e($hA !== '' ? $hA : $hE))) . '</li>';
         $info .= owPlaceEntryHtml($place);   // Entry, its official source and when it was last checked (owner, 27 Nov 2026); nothing when not set
         if ($info !== '') echo '<ul class="ap-info">' . $info . '</ul>'; ?>
       <?= owMapActs($web, $maps, $nEn, $insta, ($place['src'] === 'i' || ($place['kind'] ?? '') === 'institute') ? owInstCoursesUrl((string) $place['src'], (int) $place['id']) : '') ?>

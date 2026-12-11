@@ -150,6 +150,11 @@ if ($V && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['act'
         foreach (owQAll("SELECT id FROM users WHERE role = 'sub_admin'") as $s) if (!empty($_POST['addrs'][$s['id']])) $ads[] = (int) $s['id'];
         owSetSetting('subadmin_addresses', json_encode($ads));
         owLog('setting_change', 'setting', null, 'subadmin_addresses', $actor);
+        /* which sub-admins may open museums' private sign-up documents (owner, 11 Dec 2026; museum_lib.php) */
+        $mds = [];
+        foreach (owQAll("SELECT id FROM users WHERE role = 'sub_admin'") as $s) if (!empty($_POST['musdocs'][$s['id']])) $mds[] = (int) $s['id'];
+        owSetSetting('subadmin_museum_docs', json_encode($mds));
+        owLog('setting_change', 'setting', null, 'subadmin_museum_docs', $actor);
         $back('owner.php?p=settings', 'saved');
     }
     $back('owner.php?p=' . $page);

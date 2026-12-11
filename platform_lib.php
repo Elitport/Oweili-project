@@ -81,6 +81,14 @@ function owIpHash(): string {
 }
 
 /* The account role as an activity-log actor type */
+/* Where each account lands after signing in (owner, 11 Dec 2026: one sign-in page for everyone, it never asks "who are you").
+   Kept here, not only in config.php, so a museum or institute account always reaches its own dashboard. */
+function owDashFor(?string $role): string {
+    return match ((string) $role) {
+        'artist' => 'artist_studio.php', 'institute' => 'institute_dashboard.php', 'museum' => 'museum_dashboard.php',
+        'admin' => 'admin.php', 'sub_admin' => 'subadmin_dashboard.php', default => 'collector_dashboard.php',
+    };
+}
 function owActorType(?string $role): string {
     return ['artist' => 'artist', 'collector' => 'buyer', 'admin' => 'admin', 'sub_admin' => 'sub_admin',
             'institute' => 'institute', 'museum' => 'museum'][(string) $role] ?? 'guest';
