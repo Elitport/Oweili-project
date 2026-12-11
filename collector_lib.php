@@ -196,7 +196,7 @@ function owCollectorTickets(int $uid): array {
     return $st->fetchAll();
 }
 
-/* ---------------- messages from Oweili (the group messages sent to this person) ---------------- */
+/* ---------------- messages from ERTSSAM (the group messages sent to this person) ---------------- */
 function owCollectorMessages(int $uid): array {
     if (!owHasTable('sent_messages')) return [];
     $st = getDB()->prepare("SELECT id, kind, subject, body_en, body_ar, sent_at FROM sent_messages WHERE user_id = :u AND status = 'sent'

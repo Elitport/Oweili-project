@@ -7,7 +7,7 @@
  *  Pages (?tab=): home (Bento) · collection (every artwork bought, with its
  *  certificate, QR and receipt photos) · orders · bookings (courses and tickets)
  *  · requests ("I'm Interested", gifts, private commissions) · favorites ·
- *  following (artists they follow) · messages (group messages from Oweili) ·
+ *  following (artists they follow) · messages (group messages from ERTSSAM) ·
  *  complaints · profile · account (email and password).
  *  Old links keep working: no tab = home, ?tab=purchases = collection.
  *  Orders and complaints show only once payments are switched on (owPaymentsOn).
@@ -68,7 +68,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             owLog('profile_update', 'user', $uid, '', ['type' => 'buyer', 'id' => $uid]);
             header('Location: ' . $back('profile', 'profile') . '&lang=' . $old['lang']); exit;
         }
-    } elseif ($do === 'address') {   // the delivery address (owner, 29 Nov 2026; address_lib.php): only the Oweili team sees it, never the artist
+    } elseif ($do === 'address') {   // the delivery address (owner, 29 Nov 2026; address_lib.php): only the ERTSSAM team sees it, never the artist
         require_once __DIR__ . '/address_lib.php';
         [$addrOld, $err] = owAddrClean($_POST);
         if ($err !== '') $err = 'addr_' . $err;
@@ -237,7 +237,7 @@ $MENU = [
      ['favorites', 'Favourites', 'المفضلة', 'heart', true],
      ['following', 'Artists I follow', 'فنانون أتابعهم', 'artist', true]]],
   [['Messages', 'الرسائل'], [
-     ['messages', 'Messages from Oweili', 'رسائل من أويلي', 'mail', true],
+     ['messages', 'Messages from ERTSSAM', 'رسائل من ارتسام', 'mail', true],
      ['complaints', 'Complaints', 'الشكاوى', 'flag', $payOn]]],
   [['Account', 'الحساب'], [
      ['profile', 'Profile', 'الملف الشخصي', 'user', true],
@@ -245,7 +245,7 @@ $MENU = [
 ];
 $TITLE = ['home' => ['My dashboard', 'لوحتي'], 'collection' => ['My collection', 'مجموعتي'], 'orders' => ['Orders', 'الطلبات'],
           'bookings' => ['Courses and bookings', 'الدورات والحجوزات'], 'invoices' => ['My invoices', 'فواتيري'], 'requests' => ['My requests', 'طلباتي'], 'favorites' => ['Favourites', 'المفضلة'],
-          'following' => ['Artists I follow', 'فنانون أتابعهم'], 'messages' => ['Messages from Oweili', 'رسائل من أويلي'], 'complaints' => ['Complaints', 'الشكاوى'],
+          'following' => ['Artists I follow', 'فنانون أتابعهم'], 'messages' => ['Messages from ERTSSAM', 'رسائل من ارتسام'], 'complaints' => ['Complaints', 'الشكاوى'],
           'profile' => ['Profile', 'الملف الشخصي'], 'account' => ['Email and password', 'البريد وكلمة المرور']];
 $tLine = function (array $r): array { $en = (string) ($r['title_en'] ?: $r['title_ar']); $ar = (string) ($r['title_ar'] ?: $r['title_en']); return [$en, $ar]; };
 require_once __DIR__ . '/vat_lib.php';   // saved artworks show the price visitors see (VAT included while active)
@@ -273,8 +273,8 @@ $steps = function (array $o): string {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title><?= e(owIsAr() ? $TITLE[$tab][1] . ' · أويلي' : $TITLE[$tab][0] . ' · Oweili') ?></title>
-<meta name="description" content="Your collection, orders, requests and favourites on Oweili. مجموعتك وطلباتك ومفضلتك في أويلي">
+<title><?= e(owIsAr() ? $TITLE[$tab][1] . ' · ارتسام' : $TITLE[$tab][0] . ' · ERTSSAM') ?></title>
+<meta name="description" content="Your collection, orders, requests and favourites on ERTSSAM. مجموعتك وطلباتك ومفضلتك في ارتسام">
 <?php include __DIR__ . '/theme_head.php'; ?>
 <?php if (in_array($_GET['lang'] ?? '', ['en', 'ar'], true)): ?>
 <script>/* the preferred language was just saved: use it from now on */ try { localStorage.setItem('lang', <?= json_encode($_GET['lang']) ?>); } catch (e) {}</script>
@@ -288,7 +288,7 @@ $steps = function (array $o): string {
 <div class="o-shell">
   <aside class="o-side" id="o-side" aria-label="<?= owIsAr() ? 'قائمة لوحتي' : 'My dashboard menu' ?>">
     <div class="o-side-top">
-      <a class="o-brand" href="index.php"><span class="o-logo" aria-hidden="true"></span><b>OWEILI</b></a>
+      <a class="o-brand" href="index.php"><span class="o-logo" aria-hidden="true"></span><b>ERTSSAM</b></a>
       <button type="button" class="o-collapse" id="o-collapse" aria-label="<?= owIsAr() ? 'تصغير القائمة' : 'Collapse the menu' ?>" aria-pressed="false"><svg class="o-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
     </div>
     <nav class="o-nav">
@@ -595,14 +595,14 @@ $steps = function (array $o): string {
   </div><?php endif; ?>
 
 <?php elseif ($tab === 'messages'): ?>
-  <?php if (!$messages): ?><div class="o-t"><p class="o-empty"><?= owBi('No messages from Oweili yet', 'لا رسائل من أويلي بعد') ?></p></div>
+  <?php if (!$messages): ?><div class="o-t"><p class="o-empty"><?= owBi('No messages from ERTSSAM yet', 'لا رسائل من ارتسام بعد') ?></p></div>
   <?php else: ?><div class="c-list"><?php foreach ($messages as $m): [$dEn, $dAr] = owDateBi($m['sent_at']); ?>
     <details class="o-t c-msg">
       <summary><b dir="auto"><?= e(owLangPick((string) $m['subject'], owIsAr())) /* one language: "English · عربي" keeps the page language */ ?></b><span class="o-sm"><?= owBi($dEn, $dAr) ?> · <?= $m['kind'] === 'news' ? owBi('News', 'أخبار') : owBi('Service', 'خدمة') ?></span></summary>
       <div class="c-msg-b" dir="auto"><?= nl2br(e(owIsAr() ? ((string) $m['body_ar'] ?: (string) $m['body_en']) : ((string) $m['body_en'] ?: (string) $m['body_ar']))) ?></div>
     </details>
   <?php endforeach; ?></div><?php endif; ?>
-  <p class="o-foot-note"><?= owBi('Here are the messages the Oweili team sent to everyone or to a group. Emails about your own requests and orders stay in your inbox', 'هنا الرسائل التي أرسلها فريق أويلي للجميع أو لمجموعة. رسائل طلباتك الخاصة تبقى في بريدك') ?></p>
+  <p class="o-foot-note"><?= owBi('Here are the messages the ERTSSAM team sent to everyone or to a group. Emails about your own requests and orders stay in your inbox', 'هنا الرسائل التي أرسلها فريق ارتسام للجميع أو لمجموعة. رسائل طلباتك الخاصة تبقى في بريدك') ?></p>
 
 <?php elseif ($tab === 'complaints'): ?>
   <?php if (!$complaints): ?><div class="o-t"><p class="o-empty"><?= owBi('No complaints. If something is wrong with an order, tell us from Orders', 'لا شكاوى. إن كانت هناك مشكلة في طلب، أخبرنا من صفحة الطلبات') ?></p></div>
@@ -619,7 +619,7 @@ $steps = function (array $o): string {
   <form class="o-t form-card" method="post" action="<?= e($tabLink('profile')) ?>" novalidate>
     <?= csrfField() ?><input type="hidden" name="do" value="profile">
     <h2><?= owBi('My profile', 'ملفي الشخصي') ?></h2>
-    <p class="hint"><?= owBi('Only the Oweili team sees these details. We use them to reach you about the works you ask for.', 'لا يرى هذه البيانات إلا فريق أويلي. نستخدمها للتواصل معك بخصوص الأعمال التي تطلبها.') ?></p>
+    <p class="hint"><?= owBi('Only the ERTSSAM team sees these details. We use them to reach you about the works you ask for.', 'لا يرى هذه البيانات إلا فريق ارتسام. نستخدمها للتواصل معك بخصوص الأعمال التي تطلبها.') ?></p>
     <div class="field<?= $err === 'name' ? ' has-error' : '' ?>"><label for="p-name"><?= owBi('Full name', 'الاسم الكامل') ?></label>
       <input id="p-name" name="full_name" type="text" required maxlength="150" autocomplete="name" value="<?= e($val('name', 'full_name_en')) ?>"></div>
     <div class="field<?= $err === 'phone' ? ' has-error' : '' ?>"><label for="p-phone"><?= owBi('Phone number', 'رقم الهاتف') ?></label>

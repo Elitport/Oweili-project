@@ -1,6 +1,6 @@
 <?php
 /* =====================================================================
- *  pay_test.php?t=TOKEN — Oweili's own TEST checkout (no real money).
+ *  pay_test.php?t=TOKEN — ERTSSAM's own TEST checkout (no real money).
  *  "Pay (test)" marks the booking paid; "Payment fails (test)" does not.
  *  Only for the person who made the booking, only for test payments.
  *  Tables: booking_payments

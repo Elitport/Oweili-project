@@ -28,7 +28,7 @@ $yes = fn(bool $b) => '<span class="pillx ' . ($b ? 'ok' : 'no') . '">' . ($b ? 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>Settings · Admin · Oweili</title>
+<title>Settings · Admin · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
 <style>
@@ -76,14 +76,14 @@ pre{white-space:pre-wrap;background:var(--color-surface-2);padding:var(--space-s
     <p class="mini"><?= owBi('To download one: hPanel → Files → File Manager → public_html → show hidden files → .backups', 'للتنزيل: hPanel ← الملفات ← مدير الملفات ← public_html ← إظهار الملفات المخفية ← ‎.backups') ?></p><?php endif; ?>
   </div>
 
-<?php /* Oweili's commission: one number used everywhere (owner, 11 Nov 2026). Artworks already sold keep their rate. */
+<?php /* ERTSSAM's commission: one number used everywhere (owner, 11 Nov 2026). Artworks already sold keep their rate. */
   $comMsg = '';
   if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['do'] ?? '') === 'commission' && verifyCsrf($_POST['csrf_token'] ?? null)) {
       $raw = str_replace(['٫', ','], '.', strtr(trim((string) ($_POST['rate'] ?? '')), ['٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9']));
       $comMsg = (preg_match('/^\d{1,2}(\.\d{1,2})?$/', $raw) && (float) $raw >= 1 && (float) $raw <= 50 && owSetCommission((float) $raw)) ? 'ok' : 'bad';
   }
   $comHist = owCommissionHistory(); ?>
-  <div class="card" id="commission"><h2><?= owBi('Oweili’s commission', 'عمولة أويلي') ?> <span class="pillx ok"><?= e(owCommissionText()) ?></span></h2>
+  <div class="card" id="commission"><h2><?= owBi('ERTSSAM’s commission', 'عمولة ارتسام') ?> <span class="pillx ok"><?= e(owCommissionText()) ?></span></h2>
     <p><?= owBi('One number for the whole site, before VAT. When you change it, the new rate shows by itself on the "What you get" box, the artists’ earnings, the Terms of Use, the Help page, the upload page and the commission price box. Artworks already sold keep the rate they were sold at.',
                 'رقم واحد لكل الموقع، قبل ضريبة القيمة المضافة. حين تغيّره تظهر النسبة الجديدة تلقائيا في مربع «ما تحصل عليه» وأرباح الفنانين وشروط الاستخدام وصفحة المساعدة وصفحة رفع العمل وخانة سعر العمل الخاص. وتبقى الأعمال المباعة سابقا على النسبة التي بيعت بها.') ?></p>
     <?php if ($comMsg === 'ok'): ?><div class="alert alert-ok" role="status"><?= owBi('Saved. The commission is now ' . owCommissionText() . '.', 'تم الحفظ. العمولة الآن ' . owCommissionText() . '.') ?></div>
@@ -104,8 +104,8 @@ pre{white-space:pre-wrap;background:var(--color-surface-2);padding:var(--space-s
   }
   $ccText = rtrim(rtrim(number_format(owCourseCommission(), 2), '0'), '.') . '%'; ?>
   <div class="card" id="course-commission"><h2><?= owBi('Course commission', 'عمولة الدورات') ?> <span class="pillx ok"><?= e($ccText) ?></span></h2>
-    <p><?= owBi('Oweili’s share of each course registration, before VAT. Separate from the artwork commission above. Registrations already paid keep the rate they were paid at. Museums have their own rate each (Admin → Art Map).',
-                'حصة أويلي من كل تسجيل في دورة، قبل ضريبة القيمة المضافة. مستقلة عن عمولة الأعمال الفنية أعلاه. وتبقى التسجيلات المدفوعة سابقا على النسبة التي دُفعت بها. ولكل متحف نسبته الخاصة (الإدارة ← خريطة الفن).') ?></p>
+    <p><?= owBi('ERTSSAM’s share of each course registration, before VAT. Separate from the artwork commission above. Registrations already paid keep the rate they were paid at. Museums have their own rate each (Admin → Art Map).',
+                'حصة ارتسام من كل تسجيل في دورة، قبل ضريبة القيمة المضافة. مستقلة عن عمولة الأعمال الفنية أعلاه. وتبقى التسجيلات المدفوعة سابقا على النسبة التي دُفعت بها. ولكل متحف نسبته الخاصة (الإدارة ← خريطة الفن).') ?></p>
     <?php if ($ccMsg === 'ok'): ?><div class="alert alert-ok" role="status"><?= owBi('Saved. The course commission is now ' . $ccText . '.', 'تم الحفظ. عمولة الدورات الآن ' . $ccText . '.') ?></div>
     <?php elseif ($ccMsg === 'bad'): ?><div class="alert alert-error" role="alert"><?= owBi('Please type a number from 0 to 50, for example 10', 'يرجى كتابة رقم من 0 إلى 50، مثل 10') ?></div><?php endif; ?>
     <form method="post" action="admin.php?settings=1#course-commission" style="display:flex;gap:var(--space-xs);flex-wrap:wrap;align-items:flex-end"><?= csrfField() ?><input type="hidden" name="do" value="course_commission">
@@ -116,13 +116,13 @@ pre{white-space:pre-wrap;background:var(--color-surface-2);padding:var(--space-s
 
 <?php require_once __DIR__ . '/order_lib.php'; $payMiss = owPaymentsMissing(); ?>
   <div class="card"><h2><?= owBi('Payments and escrow', 'الدفع والضمان') ?> <?= !$payMiss ? '<span class="pillx ok">' . owBi('On', 'يعمل') . '</span>' : '<span class="pillx no">' . owBi('Switched off', 'متوقف') . '</span>' ?></h2>
-    <p><?= owBi('Orders for artworks, gifts, commissions and course or workshop tickets are built, with escrow: Oweili holds the money and pays the artist only after you approve the payout (Admin → Waiting for approval). The request reaches you when the collector sends "I received the artwork" with a photo, or ' . OW_PAYOUT_ASK_DAYS . ' days after delivery with no complaint; a complaint holds it. Minus Oweili’s commission (' . rtrim(rtrim(number_format(owCommissionRate(), 2), '0'), '.') . '%, before VAT). Everything stays switched off and hidden until these are ready:',
-                 'طلبات الأعمال والهدايا والأعمال الخاصة وتذاكر الدورات والورش جاهزة، مع الضمان: يحتفظ أويلي بالمال ولا يُدفع للفنان إلا بعد موافقتك على الدفعة (الإدارة ← بانتظار الموافقة). يصلك الطلب حين يرسل المقتني «استلمت العمل» مع صورة، أو بعد ' . OW_PAYOUT_ASK_DAYS . ' أيام من التسليم دون شكوى، والشكوى توقفه. مخصوما منه عمولة أويلي (' . rtrim(rtrim(number_format(owCommissionRate(), 2), '0'), '.') . '٪ قبل الضريبة). يبقى كل شيء متوقفا ومخفيا حتى يجهز ما يلي:') ?></p>
+    <p><?= owBi('Orders for artworks, gifts, commissions and course or workshop tickets are built, with escrow: ERTSSAM holds the money and pays the artist only after you approve the payout (Admin → Waiting for approval). The request reaches you when the collector sends "I received the artwork" with a photo, or ' . OW_PAYOUT_ASK_DAYS . ' days after delivery with no complaint; a complaint holds it. Minus ERTSSAM’s commission (' . rtrim(rtrim(number_format(owCommissionRate(), 2), '0'), '.') . '%, before VAT). Everything stays switched off and hidden until these are ready:',
+                 'طلبات الأعمال والهدايا والأعمال الخاصة وتذاكر الدورات والورش جاهزة، مع الضمان: يحتفظ ارتسام بالمال ولا يُدفع للفنان إلا بعد موافقتك على الدفعة (الإدارة ← بانتظار الموافقة). يصلك الطلب حين يرسل المقتني «استلمت العمل» مع صورة، أو بعد ' . OW_PAYOUT_ASK_DAYS . ' أيام من التسليم دون شكوى، والشكوى توقفه. مخصوما منه عمولة ارتسام (' . rtrim(rtrim(number_format(owCommissionRate(), 2), '0'), '.') . '٪ قبل الضريبة). يبقى كل شيء متوقفا ومخفيا حتى يجهز ما يلي:') ?></p>
     <ul class="rows">
       <li><span><?= owBi('Commercial registration number (in config.php: OWEILI_COMPANY_CR)', 'رقم السجل التجاري (في config.php: OWEILI_COMPANY_CR)') ?></span><?= $yes(owCompanyCr() !== '') ?></li>
       <li><span><?= owBi('A payment provider: Moyasar, Tap or HyperPay (merchant account, keys in config.php, its connection built and tested)', 'مزوّد دفع: Moyasar أو Tap أو HyperPay (حساب تاجر، ومفاتيحه في config.php، وبناء الربط واختباره)') ?></span><?= $yes(owGatewayName() !== '') ?></li>
       <li><span><?= owBi('A bank account for the money held and for paying artists', 'حساب بنكي للمبالغ المحفوظة ولدفع مستحقات الفنانين') ?></span><span class="mini"><?= owBi('your step', 'خطوتك') ?></span></li>
-      <li><span><?= owBi('VAT: whether Oweili is VAT-registered (ZATCA e-invoicing if yes)', 'ضريبة القيمة المضافة: هل أويلي مسجّل (والفوترة الإلكترونية من زاتكا إن كان مسجلا)') ?></span><span class="mini"><?= owBi('your decision', 'قرارك') ?></span></li>
+      <li><span><?= owBi('VAT: whether ERTSSAM is VAT-registered (ZATCA e-invoicing if yes)', 'ضريبة القيمة المضافة: هل ارتسام مسجّل (والفوترة الإلكترونية من زاتكا إن كان مسجلا)') ?></span><span class="mini"><?= owBi('your decision', 'قرارك') ?></span></li>
       <li><span><?= owBi('Terms of Use and Privacy Policy updated for payments, refunds and escrow (reviewed by a lawyer)', 'تحديث شروط الاستخدام وسياسة الخصوصية للدفع والاسترداد والضمان (بمراجعة محام)') ?></span><span class="mini"><?= owBi('your step', 'خطوتك') ?></span></li>
       <li><span><?= owBi('Your final "switch on"', 'موافقتك النهائية بالتشغيل') ?></span><?= $yes(owSetting('payments_enabled', '0') === '1') ?></li>
     </ul>
@@ -132,7 +132,7 @@ pre{white-space:pre-wrap;background:var(--color-surface-2);padding:var(--space-s
 <?php require_once __DIR__ . '/bashro_send.php'; $doorOn = owBashroReady();
   $doorTest = null;
   if ($doorOn && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['do'] ?? '') === 'bashro_test' && verifyCsrf($_POST['csrf_token'] ?? null)) $doorTest = owBashroTest();
-  /* Auctions page switch (owner, 5 Nov 2026): one click to show or hide oweili.com/auctions */
+  /* Auctions page switch (owner, 5 Nov 2026): one click to show or hide ertssam.com/auctions */
   require_once __DIR__ . '/gallery_lib.php';
   $aucMsg = '';
   if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['do'] ?? '') === 'auctions_page' && verifyCsrf($_POST['csrf_token'] ?? null)) {
@@ -142,8 +142,8 @@ pre{white-space:pre-wrap;background:var(--color-surface-2);padding:var(--space-s
   $aucOn = owAuctionsPageOn();
   $doorLog = []; try { if (owHasTable('activity_log')) $doorLog = getDB()->query("SELECT details, created_at FROM activity_log WHERE action = 'bashro_send' ORDER BY id DESC LIMIT 8")->fetchAll(); } catch (Throwable $e) {} ?>
   <div class="card" id="auctions-switch"><h2><?= owBi('Auctions page', 'صفحة المزاد') ?> <?= $aucOn ? '<span class="pillx ok">' . owBi('Shown', 'ظاهرة') . '</span>' : '<span class="pillx no">' . owBi('Hidden', 'مخفية') . '</span>' ?></h2>
-    <p><?= $aucOn ? owBi('Visitors can open oweili.com/auctions, and it is in the menu (Collect → Auctions) and the sitemap', 'يستطيع الزوار فتح oweili.com/auctions، وهي في القائمة (اقتنِ ← المزاد) وفي خريطة الموقع')
-                  : owBi('Hidden: not in the menu or the sitemap, and visitors who open oweili.com/auctions see "page not found". You can still preview it. The waiting list and its sign-ups are kept, and the unsubscribe links in its emails still work.', 'مخفية: ليست في القائمة ولا في خريطة الموقع، ومن يفتح oweili.com/auctions يرى «الصفحة غير موجودة». تستطيع معاينتها. قائمة الانتظار وتسجيلاتها محفوظة، وروابط إلغاء الاشتراك في رسائلها تعمل.') ?></p>
+    <p><?= $aucOn ? owBi('Visitors can open ' . OW_SITE_HOST . '/auctions, and it is in the menu (Collect → Auctions) and the sitemap', 'يستطيع الزوار فتح ' . OW_SITE_HOST . '/auctions، وهي في القائمة (اقتنِ ← المزاد) وفي خريطة الموقع')
+                  : owBi('Hidden: not in the menu or the sitemap, and visitors who open ' . OW_SITE_HOST . '/auctions see "page not found". You can still preview it. The waiting list and its sign-ups are kept, and the unsubscribe links in its emails still work.', 'مخفية: ليست في القائمة ولا في خريطة الموقع، ومن يفتح ' . OW_SITE_HOST . '/auctions يرى «الصفحة غير موجودة». تستطيع معاينتها. قائمة الانتظار وتسجيلاتها محفوظة، وروابط إلغاء الاشتراك في رسائلها تعمل.') ?></p>
     <?php if ($aucMsg !== ''): ?><div class="alert alert-ok" role="status"><?= $aucMsg === '1' ? owBi('The Auctions page is shown again', 'صفحة المزاد ظاهرة الآن') : owBi('The Auctions page is hidden', 'صفحة المزاد مخفية الآن') ?></div><?php endif; ?>
     <form method="post" action="admin.php?settings=1#auctions-switch" style="display:flex;gap:var(--space-xs);flex-wrap:wrap"><?= csrfField() ?><input type="hidden" name="do" value="auctions_page"><input type="hidden" name="on" value="<?= $aucOn ? '0' : '1' ?>">
       <button class="btn <?= $aucOn ? 'btn-secondary' : 'btn-primary' ?> btn-sm" type="submit"><?= $aucOn ? owBi('Hide the Auctions page', 'إخفاء صفحة المزاد') : owBi('Show the Auctions page', 'إظهار صفحة المزاد') ?></button>
@@ -221,7 +221,7 @@ pre{white-space:pre-wrap;background:var(--color-surface-2);padding:var(--space-s
     <?php if (!$doorOn): ?><p class="mini"><?= owBi('Switched on by adding two lines to config.php on the server (hPanel → File Manager), with the key made in Bashro:', 'يعمل بإضافة سطرين إلى config.php على الخادم (hPanel ← مدير الملفات)، مع المفتاح الذي يُصنع في بشرو:') ?></p>
       <pre>define('BASHRO_DOOR_SITE', '3');
 define('BASHRO_DOOR_KEY', 'the 64-character key from Bashro');</pre><?php endif; ?>
-    <?php if ($doorTest !== null): ?><div class="<?= $doorTest === 202 ? 'alert alert-ok' : 'alert alert-error' ?>" role="status"><?= $doorTest === 202 ? owBi('Bashro accepted the test (202). Look for "Oweili test (please ignore)" in Bashro Sales.', 'قبل بشرو رسالة الاختبار (202). ابحث عن «Oweili test (please ignore)» في مبيعات بشرو.')
+    <?php if ($doorTest !== null): ?><div class="<?= $doorTest === 202 ? 'alert alert-ok' : 'alert alert-error' ?>" role="status"><?= $doorTest === 202 ? owBi('Bashro accepted the test (202). Look for "ERTSSAM test (please ignore)" in Bashro Sales.', 'قبل بشرو رسالة الاختبار (202). ابحث عن «ERTSSAM test (please ignore)» في مبيعات بشرو.')
         : owBi('Bashro did not accept the test. Answer: ' . ($doorTest ?: 'no answer') . '. 401 = the key does not match, 403 = the website connection is off in Bashro.', 'لم يقبل بشرو رسالة الاختبار. الرد: ' . ($doorTest ?: 'لا رد') . '. 401 = المفتاح غير مطابق، 403 = ربط الموقع متوقف في بشرو.') ?></div><?php endif; ?>
     <?php if ($doorOn): ?><form method="post" action="admin.php?settings=1" style="margin:var(--space-xs) 0"><?= csrfField() ?><input type="hidden" name="do" value="bashro_test">
       <button class="btn btn-secondary btn-sm" type="submit"><?= owBi('Send a test to Bashro', 'أرسل اختبارا إلى بشرو') ?></button></form><?php endif; ?>
@@ -232,7 +232,7 @@ define('BASHRO_DOOR_KEY', 'the 64-character key from Bashro');</pre><?php endif;
   <div class="card"><h2><?= owBi('Bashro connection', 'الربط مع بشرو') ?> <?= $bashroOn ? '<span class="pillx ok">' . owBi('On', 'يعمل') . '</span>' : '<span class="pillx no">' . owBi('Off', 'متوقف') . '</span>' ?></h2>
     <p><?= owBi('A private, read-only connection that lets Bashro read people, artworks, requests, favorites and the activity log. Nothing can be changed through it.', 'ربط خاص للقراءة فقط يسمح لبشرو بقراءة الأشخاص والأعمال والطلبات والمفضلة وسجل النشاط. لا يمكن تغيير أي شيء من خلاله.') ?></p>
     <?php if ($bashroOn): ?>
-      <p class="mini"><?= owBi('Address: ', 'العنوان: ') ?><span dir="ltr">https://<?= e((string) ($_SERVER['HTTP_HOST'] ?? 'oweili.com')) ?>/bashro_api.php?resource=summary</span> · <?= owBi('Allowed addresses: ', 'العناوين المسموحة: ') ?><?= e($bashroIps ?: 'any') ?></p>
+      <p class="mini"><?= owBi('Address: ', 'العنوان: ') ?><span dir="ltr">https://<?= e((string) ($_SERVER['HTTP_HOST'] ?? OW_SITE_HOST)) ?>/bashro_api.php?resource=summary</span> · <?= owBi('Allowed addresses: ', 'العناوين المسموحة: ') ?><?= e($bashroIps ?: 'any') ?></p>
     <?php else: ?>
       <p class="mini"><?= owBi('It stays off until these two lines are added to config.php on the server (hPanel → File Manager). Use a long random key and give it only to Bashro:', 'يبقى متوقفا حتى يُضاف هذان السطران إلى config.php على الخادم (hPanel ← مدير الملفات). استخدم مفتاحا طويلا عشوائيا وأعطه لبشرو فقط:') ?></p>
       <pre>define('BASHRO_API_ENABLED', true);

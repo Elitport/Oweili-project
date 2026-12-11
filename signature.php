@@ -75,7 +75,7 @@ if ($needsOk && $waiting === '') {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>My signature · توقيعي · Oweili</title>
+<title>My signature · توقيعي · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
 <style>
@@ -94,10 +94,10 @@ if ($needsOk && $waiting === '') {
 <main class="page dash role-artist">
   <div class="card sig-card">
     <h1><?= owBi('My signature', 'توقيعي') ?></h1>
-    <p><?= owBi('Draw your signature once. It appears on the Certificate of Authenticity of every artwork you sell on Oweili. Only you and the Oweili team see it.', 'ارسم توقيعك مرة واحدة. يظهر على شهادة الأصالة لكل عمل تبيعه في أويلي. لا يراه إلا أنت وفريق أويلي.') ?></p>
-    <?php if ($needsOk): ?><p class="sig-line"><?= owBi('A new or changed signature is checked by the Oweili team first. Your certificates show it once it is approved.', 'يراجع فريق أويلي التوقيع الجديد أو المعدّل أولا، ويظهر على شهاداتك بعد الموافقة عليه') ?></p><?php endif; ?>
-    <?php if ($done === 'wait'): ?><div class="ok-box" style="display:block"><?= owBi('Sent. Your signature is waiting for approval by the Oweili team.', 'تم الإرسال. توقيعك بانتظار موافقة فريق أويلي.') ?></div><?php endif; ?>
-    <?php if ($done === 'remove_wait'): ?><div class="ok-box" style="display:block"><?= owBi('Sent. Removing your signature is waiting for approval by the Oweili team.', 'تم الإرسال. حذف توقيعك بانتظار موافقة فريق أويلي.') ?></div><?php endif; ?>
+    <p><?= owBi('Draw your signature once. It appears on the Certificate of Authenticity of every artwork you sell on ERTSSAM. Only you and the ERTSSAM team see it.', 'ارسم توقيعك مرة واحدة. يظهر على شهادة الأصالة لكل عمل تبيعه في ارتسام. لا يراه إلا أنت وفريق ارتسام.') ?></p>
+    <?php if ($needsOk): ?><p class="sig-line"><?= owBi('A new or changed signature is checked by the ERTSSAM team first. Your certificates show it once it is approved.', 'يراجع فريق ارتسام التوقيع الجديد أو المعدّل أولا، ويظهر على شهاداتك بعد الموافقة عليه') ?></p><?php endif; ?>
+    <?php if ($done === 'wait'): ?><div class="ok-box" style="display:block"><?= owBi('Sent. Your signature is waiting for approval by the ERTSSAM team.', 'تم الإرسال. توقيعك بانتظار موافقة فريق ارتسام.') ?></div><?php endif; ?>
+    <?php if ($done === 'remove_wait'): ?><div class="ok-box" style="display:block"><?= owBi('Sent. Removing your signature is waiting for approval by the ERTSSAM team.', 'تم الإرسال. حذف توقيعك بانتظار موافقة فريق ارتسام.') ?></div><?php endif; ?>
     <?php if ($done === 'cancelled'): ?><div class="ok-box" style="display:block"><?= owBi('Done. Nothing is waiting any more.', 'تم. لا شيء بانتظار الموافقة الآن.') ?></div><?php endif; ?>
     <?php if ($lastNo !== ''): ?><div class="err-box" style="display:block"><?= owBi('Your last signature was not approved. The reason: ', 'لم تتم الموافقة على توقيعك الأخير. السبب: ') ?><?= e($lastNo) ?></div><?php endif; ?>
     <?php if ($done === 'saved'): ?><div class="ok-box" style="display:block"><?= owBi('Saved. Your signature is now on your certificates.', 'تم الحفظ. توقيعك الآن على شهاداتك.') ?></div><?php endif; ?>

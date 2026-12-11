@@ -3,7 +3,7 @@ require_once __DIR__ . '/ow_paths.php';   // owContactEmail()
 /* =====================================================================
  *  inquiry_lib.php — "I'm Interested" requests from the Gallery.
  *  A visitor leaves name, phone and email on an artwork; it is saved in
- *  artwork_inquiries and emailed to the Oweili team.
+ *  artwork_inquiries and emailed to the ERTSSAM team.
  *  The table is created automatically the first time it is needed.
  *  Used by inquire.php (saving) and admin.php (Inquiries tab).
  * ===================================================================== */
@@ -80,10 +80,10 @@ function owSaveInquiry(array $aw, array $v, int $buyerId = 0): bool {
               $buyerId > 0 ? ['type' => 'buyer', 'id' => $buyerId] : ['type' => 'guest', 'id' => null]);
     }
 
-    $host = preg_replace('/[^a-z0-9.\-]/i', '', (string) ($_SERVER['HTTP_HOST'] ?? 'oweili.com')) ?: 'oweili.com';
+    $host = preg_replace('/[^a-z0-9.\-]/i', '', (string) ($_SERVER['HTTP_HOST'] ?? OW_SITE_HOST)) ?: OW_SITE_HOST;
     owNotifyArtistOfInterest($aw, $host);
-    $body = "New interest in an artwork on Oweili\r\n"
-          . "اهتمام جديد بعمل فني على أويلي\r\n\r\n"
+    $body = "New interest in an artwork on ERTSSAM\r\n"
+          . "اهتمام جديد بعمل فني على ارتسام\r\n\r\n"
           . 'Artwork / العمل: ' . $aw['title_en'] . ' · ' . $aw['title_ar'] . "\r\n"
           . 'Artist / الفنان: ' . $aw['artist_en'] . "\r\n"
           . 'Price / السعر: ' . number_format((float) $aw['price']) . " SAR\r\n"
@@ -92,7 +92,7 @@ function owSaveInquiry(array $aw, array $v, int $buyerId = 0): bool {
           . 'Phone / الهاتف: ' . $v['phone'] . "\r\n"
           . 'Email / البريد: ' . $v['email'] . "\r\n\r\n"
           . "All inquiries: https://$host/admin.php#inquiries\r\n";
-    if (!owSendMail(OW_INQUIRY_TO, 'Oweili - New inquiry: ' . $aw['title_en'], $body)) {
+    if (!owSendMail(OW_INQUIRY_TO, 'ERTSSAM - New inquiry: ' . $aw['title_en'], $body)) {
         error_log('inquiry: email to the team failed for artwork ' . (int) $aw['id']);   // still saved; shows in admin
     }
     /* a short "we received your request" email to the visitor, in both languages (owner, 8 Nov 2026) */
@@ -100,8 +100,8 @@ function owSaveInquiry(array $aw, array $v, int $buyerId = 0): bool {
         require_once __DIR__ . '/request_lib.php';
         $artEn = (string) ($aw['artist_en'] ?? ''); $artAr = (string) (($aw['artist_ar'] ?? '') ?: $artEn);
         owReqTellBuyer($v['email'], 'We received your request · وصلنا طلبك',
-            'Thank you, ' . $v['name'] . '. We received your interest in "' . $aw['title_en'] . '" by ' . $artEn . '. The Oweili team will contact you soon about this artwork. Nothing is charged yet.',
-            'شكرا يا ' . $v['name'] . '. وصلنا اهتمامك بعمل «' . (($aw['title_ar'] ?? '') ?: $aw['title_en']) . '» للفنان ' . $artAr . '. سيتواصل معك فريق أويلي قريبا بخصوص هذا العمل. لا يُدفع أي مبلغ الآن.',
+            'Thank you, ' . $v['name'] . '. We received your interest in "' . $aw['title_en'] . '" by ' . $artEn . '. The ERTSSAM team will contact you soon about this artwork. Nothing is charged yet.',
+            'شكرا يا ' . $v['name'] . '. وصلنا اهتمامك بعمل «' . (($aw['title_ar'] ?? '') ?: $aw['title_en']) . '» للفنان ' . $artAr . '. سيتواصل معك فريق ارتسام قريبا بخصوص هذا العمل. لا يُدفع أي مبلغ الآن.',
             'artwork.php?id=' . (int) $aw['id']);
     } catch (Throwable $e) { error_log('inquiry: visitor email: ' . $e->getMessage()); }
     return true;
@@ -123,7 +123,7 @@ function owListInquiries(int $limit = 500): array {
 }
 
 /* Tells the artist that someone is interested, without any buyer details
-   (Oweili is the middle party). Only when the artist kept the
+   (ERTSSAM is the middle party). Only when the artist kept the
    "Tell me when someone is interested" choice on (My Studio → Account). */
 function owNotifyArtistOfInterest(array $aw, string $host): void {
     try {
@@ -132,11 +132,11 @@ function owNotifyArtistOfInterest(array $aw, string $host): void {
         $st->execute([':id' => (int) $aw['artist_id']]);
         $a = $st->fetch();
         if (!$a || ($hasPref && (int) $a['notify_inquiries'] !== 1) || !filter_var($a['email'], FILTER_VALIDATE_EMAIL)) return;
-        $body = "Good news: someone is interested in your artwork \"" . $aw['title_en'] . "\" on Oweili.\r\n"
-              . "Our team will talk to them and keep you posted. Collector details stay with Oweili.\r\n"
+        $body = "Good news: someone is interested in your artwork \"" . $aw['title_en'] . "\" on ERTSSAM.\r\n"
+              . "Our team will talk to them and keep you posted. Collector details stay with ERTSSAM.\r\n"
               . "See your numbers: https://$host/artist_studio.php\r\n\r\n"
-              . "خبر جميل: هناك من يهتم بعملك «" . $aw['title_ar'] . "» في أويلي.\r\n"
-              . "سيتواصل فريقنا معه ويطلعك على المستجدات. تبقى بيانات المقتني لدى أويلي.\r\n"
+              . "خبر جميل: هناك من يهتم بعملك «" . $aw['title_ar'] . "» في ارتسام.\r\n"
+              . "سيتواصل فريقنا معه ويطلعك على المستجدات. تبقى بيانات المقتني لدى ارتسام.\r\n"
               . "شاهد أرقامك: https://$host/artist_studio.php\r\n\r\n"
               . "To stop these emails: My Studio → Account. لإيقاف هذه الرسائل: مرسمي ← الحساب.\r\n";
         if (!owSendMail((string) $a['email'], 'Someone loves your work · هناك من أعجبه عملك', $body)) {

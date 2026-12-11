@@ -14,9 +14,9 @@ $sent = null; $log = []; $testTo = '';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['test_to'])) {
     if (!verifyCsrf($_POST['csrf_token'] ?? null)) { http_response_code(403); exit('Invalid CSRF token'); }
     $testTo = trim((string) $_POST['test_to']);
-    $sent = owSendMail($testTo, 'Oweili email test · اختبار البريد',
-        "This is a test email from Oweili. If you can read it, emails work.\r\n\r\n"
-        . "هذه رسالة تجريبية من أويلي. إن وصلتك، فالبريد يعمل.\r\n", false, $log);
+    $sent = owSendMail($testTo, 'ERTSSAM email test · اختبار البريد',
+        "This is a test email from ERTSSAM. If you can read it, emails work.\r\n\r\n"
+        . "هذه رسالة تجريبية من ارتسام. إن وصلتك، فالبريد يعمل.\r\n", false, $log);
 }
 
 $resetCols = false;
@@ -46,7 +46,7 @@ $checks = [
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>Email check · Oweili</title>
+<title>Email check · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
 <style>

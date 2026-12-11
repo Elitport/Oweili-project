@@ -15,7 +15,7 @@
  * ===================================================================== */
 (function () {
   'use strict';
-  /* Oweili is handmade art only (owner, 6 Nov 2026): the Digital and Photography styles stay in
+  /* ERTSSAM is handmade art only (owner, 6 Nov 2026): the Digital and Photography styles stay in
      art_styles.js but are hidden here (not deleted). OW_HIDDEN_CATS is the one list. */
   var HIDDEN_CATS = window.OW_HIDDEN_CATS || ['digital', 'photography'];
   /* Painting and drawing only for now (owner, 8 Nov 2026): the 15 other styles (art_types.php OW_MORE_STYLES,

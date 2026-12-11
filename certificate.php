@@ -3,9 +3,9 @@
  *  certificate.php — one Certificate of Authenticity (certificate.php?no=…),
  *  ready to print or save as a PDF (A4, landscape, one page).
  *  English and Arabic side by side, so the same PDF works for everyone.
- *  Who can open it: the artist it belongs to, the Oweili team, and later
+ *  Who can open it: the artist it belongs to, the ERTSSAM team, and later
  *  the buyer it is assigned to. Everyone else uses the public verify page
- *  (oweili.com/verify), which the QR code on the certificate opens.
+ *  (ertssam.com/verify), which the QR code on the certificate opens.
  *  Tables: certificates (read), users (who is signed in)
  * ===================================================================== */
 require_once 'config.php';
@@ -33,7 +33,7 @@ $stages  = $s['stages'] ?? [];
 $owner   = trim((string) ($cert['owner_name'] ?? ''));
 [$ownEn, $ownAr] = $owner !== '' && !empty($cert['owner_added_at']) ? owDateBi((string) $cert['owner_added_at']) : ['', ''];
 $sigArtist = owSigDataUri((string) (int) $cert['artist_id']);   // drawn once by the artist (signature.php)
-$fileName = 'Oweili-Certificate-' . $no;
+$fileName = 'ERTSSAM-Certificate-' . $no;
 $mark = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><path d="M11 1A10 10 0 0 0 1 11h10z"/><path d="M13 1v10h10A10 10 0 0 0 13 1z"/><path d="M1 13a10 10 0 0 0 10 10V13z"/><path d="M13 13v10a10 10 0 0 0 10-10z"/></g></svg>';
 /* one line of the details: English label · value · Arabic label */
 $row = function (string $en, string $ar, string $valEn, ?string $valAr = null): string {
@@ -170,7 +170,7 @@ body.cert-page{background:var(--color-surface-2);min-height:100vh;margin:0;}
   <?php if (!$valid): ?><div class="c-void"><span>CANCELLED<small lang="ar">ملغاة</small></span></div><?php endif; ?>
   <div class="cert-in">
     <header class="c-head">
-      <div class="c-brand"><?= $mark ?><span>OWEILI</span><span class="ar" lang="ar">أويلي</span></div>
+      <div class="c-brand"><?= $mark ?><span>ERTSSAM</span><span class="ar" lang="ar">ارتسام</span></div>
       <div class="c-title"><h1>Certificate of Authenticity<span class="t-ar" lang="ar" dir="rtl">شهادة أصالة</span></h1></div>
       <div class="c-no"><span>Certificate no. · رقم الشهادة</span><b dir="ltr"><?= e($no) ?></b><span class="d" dir="ltr"><?= e($issEn) ?></span><span class="d" lang="ar" dir="rtl"><?= e($issAr) ?></span></div>
     </header>
@@ -215,11 +215,11 @@ body.cert-page{background:var(--color-surface-2);min-height:100vh;margin:0;}
       <div class="c-qr"><?= $qr ?><div class="how"><b>Scan to verify</b> · <span lang="ar">امسح للتحقق</span><br>or open · أو افتح<br><span class="url" dir="ltr"><?= e(preg_replace('#^https://#', '', $verify)) ?></span></div></div>
       <div class="c-mid">
         <div class="c-sign"><div class="sig-img"><?php if ($sigArtist !== ''): ?><img src="<?= e($sigArtist) ?>" alt="Artist's signature · توقيع الفنان"><?php endif; ?></div><span>Artist's signature · <span lang="ar">توقيع الفنان</span></span></div>
-        <div class="c-issued">Issued by <b>Oweili</b>, the home of real art, on <b><?= e($issEn) ?></b><br>
-          <span lang="ar" dir="rtl">صادرة عن <b>أويلي</b>، بيت الفن الأصيل، بتاريخ <b><?= e($issAr) ?></b></span></div>
+        <div class="c-issued">Issued by <b>ERTSSAM</b>, the home of real art, on <b><?= e($issEn) ?></b><br>
+          <span lang="ar" dir="rtl">صادرة عن <b>ارتسام</b>، بيت الفن الأصيل، بتاريخ <b><?= e($issAr) ?></b></span></div>
       </div>
       <div class="c-oweili">
-        <div class="c-seal" aria-hidden="true"><?= $mark ?>OWEILI<br>AUTHENTIC<br>أصلي</div>
+        <div class="c-seal" aria-hidden="true"><?= $mark ?>ERTSSAM<br>AUTHENTIC<br>أصلي</div>
       </div>
     </footer>
   </div>

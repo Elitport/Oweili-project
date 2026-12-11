@@ -1,6 +1,6 @@
 <?php
 /* =====================================================================
- *  cert_verify.php — the public verification page: oweili.com/verify
+ *  cert_verify.php — the public verification page: ertssam.com/verify
  *  (.htaccess sends /verify here; the QR code on every certificate opens
  *  /verify?no=OW-…). Anyone can type a certificate number and see whether
  *  it is real: the artwork photo and details, the artist, the issue date.
@@ -53,8 +53,8 @@ if (!headers_sent()) header('Cache-Control: no-store');
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <base href="<?= e(owBase()) ?>">
 <?php owSeo(['en' => 'Verify a Certificate of Authenticity', 'ar' => 'تحقق من شهادة الأصالة',
-             'desc_en' => 'Type the number on an Oweili certificate, or scan its QR code, to see if it is real',
-             'desc_ar' => 'اكتب رقم شهادة أويلي أو امسح رمزها لتعرف إن كانت حقيقية', 'path' => 'verify', 'noindex' => $asked]); ?>
+             'desc_en' => 'Type the number on an ERTSSAM certificate, or scan its QR code, to see if it is real',
+             'desc_ar' => 'اكتب رقم شهادة ارتسام أو امسح رمزها لتعرف إن كانت حقيقية', 'path' => 'verify', 'noindex' => $asked]); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
 <style>
@@ -102,12 +102,12 @@ if (!headers_sent()) header('Cache-Control: no-store');
 <main class="vf">
   <div class="vf-head">
   <h1><?= owBi('Verify a certificate', 'تحقق من شهادة') ?></h1>
-  <p class="lead"><?= owBi('Every artwork approved on Oweili has a Certificate of Authenticity. Type its number, or scan the QR code on it.', 'لكل عمل معتمد في أويلي شهادة أصالة. اكتب رقمها، أو امسح رمز QR الموجود عليها.') ?></p>
+  <p class="lead"><?= owBi('Every artwork approved on ERTSSAM has a Certificate of Authenticity. Type its number, or scan the QR code on it.', 'لكل عمل معتمد في ارتسام شهادة أصالة. اكتب رقمها، أو امسح رمز QR الموجود عليها.') ?></p>
   <form class="vf-form" method="get" action="verify" role="search">
     <div class="field">
       <label for="vf-no"><?= owBi('Certificate number', 'رقم الشهادة') ?></label>
       <input id="vf-no" name="no" type="text" dir="ltr" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" required
-             placeholder="OW-2026-XXXX-XXXX" value="<?= e($typed) ?>">
+             placeholder="<?= e(owDocPrefix()) ?>-2026-XXXX-XXXX" value="<?= e($typed) ?>">
     </div>
     <button class="btn btn-primary" type="submit"><?= owBi('Verify', 'تحقّق') ?></button>
   </form>
@@ -125,7 +125,7 @@ if (!headers_sent()) header('Cache-Control: no-store');
           <div><?= owBi('This certificate is real', 'هذه الشهادة حقيقية') ?><small dir="ltr"><?= e($cert['cert_no']) ?></small></div></div>
       <?php else: [$cE, $cA] = owDateBi((string) $cert['cancelled_at']); ?>
         <div class="vf-state bad"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 8l8 8M16 8l-8 8"/></svg>
-          <div><?= owBi('Cancelled: this certificate is no longer valid', 'ملغاة: هذه الشهادة لم تعد سارية') ?><small><?= owBi('Cancelled by Oweili on ' . $cE . ' · ', 'ألغتها أويلي بتاريخ ' . $cA . ' · ') ?><span dir="ltr"><?= e($cert['cert_no']) ?></span></small></div></div>
+          <div><?= owBi('Cancelled: this certificate is no longer valid', 'ملغاة: هذه الشهادة لم تعد سارية') ?><small><?= owBi('Cancelled by ERTSSAM on ' . $cE . ' · ', 'ألغتها ارتسام بتاريخ ' . $cA . ' · ') ?><span dir="ltr"><?= e($cert['cert_no']) ?></span></small></div></div>
       <?php endif; ?>
       <div class="vf-card<?= $state === 'cancelled' ? ' void' : '' ?>">
         <div class="vf-pic"><?php if ($img8 !== ''): ?><img src="<?= e($img8) ?>" alt="<?= e(($s['title_en'] ?? '') . ' · ' . ($s['title_ar'] ?? '')) ?>"<?= owImgFallbackAttrs($img, $img8) ?>><?= owImgPlaceholder(true) ?><?php else: ?><?= owImgPlaceholder(false) ?><?php endif; ?></div>
@@ -137,7 +137,7 @@ if (!headers_sent()) header('Cache-Control: no-store');
             <div><dt><?= owBi('Size', 'المقاس') ?></dt><dd><?= owBi($szE, $szA) ?></dd></div>
             <div><dt><?= owBi('Year', 'السنة') ?></dt><dd><?= (int) ($s['year_made'] ?? 0) ?></dd></div>
             <div><dt><?= owBi('Type', 'النوع') ?></dt><dd><?= owBi($edE, $edA) ?></dd></div>
-            <div><dt><?= owBi('Issued by Oweili on', 'أصدرتها أويلي بتاريخ') ?></dt><dd><?= owBi($iE, $iA) ?></dd></div>
+            <div><dt><?= owBi('Issued by ERTSSAM on', 'أصدرتها ارتسام بتاريخ') ?></dt><dd><?= owBi($iE, $iA) ?></dd></div>
             <div><dt><?= owBi('Artist’s declaration', 'إقرار الفنان') ?></dt><dd><?= owBi('Made by the artist’s own hand', 'من صنع يد الفنان') ?></dd></div>
             <?php if ($sold): ?><div><dt><?= owBi('Ownership', 'الملكية') ?></dt><dd><?= owBi('Sold · owned by a verified collector', 'مباع · يملكه مقتن موثّق') ?><?php if ($owners > 1): ?><br><span class="mini"><?= owBi('Owners so far: ' . $owners, 'عدد المالكين حتى الآن: ' . $owners) ?></span><?php endif; ?></dd></div><?php endif; ?>
           </dl>
@@ -155,7 +155,7 @@ if (!headers_sent()) header('Cache-Control: no-store');
     <?php else: ?>
       <div class="vf-state bad"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7.5v6M12 16.5v.01"/></svg>
         <div><?= owBi('Certificate not found', 'لم نجد هذه الشهادة') ?><small dir="ltr"><?= e($typed) ?></small></div></div>
-      <div class="vf-none"><?= owBi('No Oweili certificate has this number. Please check the number and try again. If it is right, this certificate was not issued by Oweili.', 'لا توجد شهادة من أويلي بهذا الرقم. تأكد من الرقم وحاول مرة أخرى. إذا كان الرقم صحيحا، فهذه الشهادة لم تصدرها أويلي.') ?></div>
+      <div class="vf-none"><?= owBi('No ERTSSAM certificate has this number. Please check the number and try again. If it is right, this certificate was not issued by ERTSSAM.', 'لا توجد شهادة من ارتسام بهذا الرقم. تأكد من الرقم وحاول مرة أخرى. إذا كان الرقم صحيحا، فهذه الشهادة لم تصدرها ارتسام.') ?></div>
     <?php endif; ?>
   </section>
   <?php endif; ?>
@@ -165,7 +165,7 @@ if (!headers_sent()) header('Cache-Control: no-store');
     <ul>
       <li><?= owBi('The artist confirms each work is their own, made by hand', 'يؤكد الفنان أن كل عمل من إبداعه ومن صنع يده') ?></li>
       <li><?= owBi('Our team reviews the work and its creation photos', 'يراجع فريقنا العمل وصور مراحل إنجازه') ?></li>
-      <li><?= owBi('Once approved, Oweili issues a certificate with its own number', 'بعد الموافقة تصدر أويلي شهادة برقم خاص بها') ?></li>
+      <li><?= owBi('Once approved, ERTSSAM issues a certificate with its own number', 'بعد الموافقة تصدر ارتسام شهادة برقم خاص بها') ?></li>
       <li><?= owBi('The collector’s name is never shown here', 'لا يظهر اسم المقتني هنا أبدا') ?></li>
     </ul>
   </section>

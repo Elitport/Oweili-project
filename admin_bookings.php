@@ -39,7 +39,7 @@ if ($ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             if (owHasColumn('institutes', 'reject_reason')) $db->prepare('UPDATE institutes SET reject_reason = :r WHERE id = :id')->execute([':r' => $on ? '' : $why, ':id' => $id]);
             owLog($on ? 'institute_approve' : 'institute_reject', 'institute', $id, $why, $actor);
             require_once __DIR__ . '/identity_lib.php'; owIdDecide((int) $i['uid'], $on ? 'approved' : 'refused', $why);   // the identity check follows (27 Nov 2026)
-            $on ? $mailTo($i['email'], 'Your institute is approved · تم اعتماد معهدك', 'Welcome to Oweili! Your institute is approved. Add your courses from your dashboard.', 'أهلا بك في أويلي! تم اعتماد معهدك. أضف دوراتك من لوحتك.', 'institute_dashboard.php')
+            $on ? $mailTo($i['email'], 'Your institute is approved · تم اعتماد معهدك', 'Welcome to ERTSSAM! Your institute is approved. Add your courses from your dashboard.', 'أهلا بك في ارتسام! تم اعتماد معهدك. أضف دوراتك من لوحتك.', 'institute_dashboard.php')
                 : $mailTo($i['email'], 'About your institute · بخصوص معهدك', 'We could not approve your institute yet. Reason: ' . $why, 'لم نتمكن من اعتماد معهدك بعد. السبب: ' . $why);
             $msg = $on ? ['Institute approved', 'تم اعتماد المعهد'] : ['Institute not approved. They were told the reason.', 'لم يُعتمد المعهد، وأُبلغ بالسبب'];
             if (($_POST['back'] ?? '') === 'pending') { header('Location: admin.php?inst_done=' . ($on ? 'approved' : 'refused') . '#pending'); exit; }
@@ -73,7 +73,7 @@ if ($ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     } elseif ($do === 'reg_cancel' || $do === 'ticket_cancel') {
         $e2 = owBookingCancel($do === 'reg_cancel' ? 'course' : 'ticket', $id, $actor, !empty($_POST['refund']), $why);
         $e2 ? $bad = $e2 : $msg = ['Cancelled.' . (!empty($_POST['refund']) ? ' The money was refunded' : ''), 'تم الإلغاء.' . (!empty($_POST['refund']) ? ' وأُعيد المبلغ' : '')];
-    } elseif ($do === 'reg_paid') {   // a seat booked before online payment, paid to Oweili by hand (owner, 15 Nov 2026)
+    } elseif ($do === 'reg_paid') {   // a seat booked before online payment, paid to ERTSSAM by hand (owner, 15 Nov 2026)
         $e2 = owCourseMarkPaid($id, $actor, mb_substr(trim((string) ($_POST['reference'] ?? '')), 0, 300));
         $e2 ? $bad = $e2 : $msg = ['Marked as paid. The student got the confirmation, and the institute’s payout was added.', 'تم التأشير بالدفع. وصل الطالبَ التأكيد، وأُضيف مستحق المعهد.'];
     } elseif ($do === 'lead_status' && owCourseLeadsReady()) {
@@ -151,8 +151,8 @@ owAdminTop('Courses and tickets', 'الدورات والتذاكر', '
 <h2 id="rules"><?= owBi('The three payout rules (kept separate)', 'قواعد المستحقات الثلاث (منفصلة)') ?></h2>
 <div class="rules">
   <div class="card r-art"><h3><?= owBi('1. Artworks (artists)', '1. الأعمال الفنية (الفنانون)') ?></h3>
-    <p><?= owBi('Oweili holds the money. The artist is paid only after you approve the payout. The request reaches you when the collector sends "I received the artwork" with a photo, or ' . OW_PAYOUT_ASK_DAYS . ' days after delivery with no complaint. A complaint holds it. Commission: ' . owCommissionText() . ' (Settings → Oweili’s commission).',
-                'يحتفظ أويلي بالمبلغ، ولا يُدفع للفنان إلا بعد موافقتك على الدفعة. يصلك الطلب حين يرسل المقتني «استلمت العمل» مع صورة، أو بعد ' . OW_PAYOUT_ASK_DAYS . ' أيام من التسليم دون شكوى. والشكوى توقفه. العمولة: ' . owCommissionText() . ' (الإعدادات ← عمولة أويلي).') ?></p>
+    <p><?= owBi('ERTSSAM holds the money. The artist is paid only after you approve the payout. The request reaches you when the collector sends "I received the artwork" with a photo, or ' . OW_PAYOUT_ASK_DAYS . ' days after delivery with no complaint. A complaint holds it. Commission: ' . owCommissionText() . ' (Settings → ERTSSAM’s commission).',
+                'يحتفظ ارتسام بالمبلغ، ولا يُدفع للفنان إلا بعد موافقتك على الدفعة. يصلك الطلب حين يرسل المقتني «استلمت العمل» مع صورة، أو بعد ' . OW_PAYOUT_ASK_DAYS . ' أيام من التسليم دون شكوى. والشكوى توقفه. العمولة: ' . owCommissionText() . ' (الإعدادات ← عمولة ارتسام).') ?></p>
     <p class="mini"><?= owBi('Switched off until payments for artworks are ready (Settings → Payments and escrow). Not changed by this tool.', 'متوقف حتى يجهز الدفع للأعمال الفنية (الإعدادات ← الدفع والضمان). لا تغيّره هذه الأداة.') ?></p></div>
   <div class="card r-course"><h3><?= owBi('2. Courses (institutes)', '2. الدورات (المعاهد)') ?></h3>
     <p><?= owBi('Due to the institute once the course has started (on its start date). Commission: ' . rtrim(rtrim(number_format(owCourseCommission(), 2), '0'), '.') . '% (Settings → Course commission).',
@@ -201,7 +201,7 @@ owAdminTop('Courses and tickets', 'الدورات والتذاكر', '
 <?php foreach ($regs as $r): ?>
 <tr><td><b><?= e($r['student_name']) ?></b><br><span class="mini" dir="ltr"><?= e($r['ref_no']) ?> · <?= e($r['student_email']) ?> · <?= e($r['student_phone']) ?></span></td>
   <td><?= owBi($r['title_en'], $r['title_ar']) ?></td>
-  <td class="mini"><?= owSar((float) $r['amount']) ?><br><?= owBi('Oweili ', 'أويلي ') ?><?= owSar((float) $r['commission_amount']) ?> (<?= rtrim(rtrim((string) $r['commission_rate'], '0'), '.') ?>%)<?= (float) $r['refund_amount'] > 0 ? '<br>' . owBi('Refunded', 'مُسترد') : '' ?></td>
+  <td class="mini"><?= owSar((float) $r['amount']) ?><br><?= owBi('ERTSSAM ', 'ارتسام ') ?><?= owSar((float) $r['commission_amount']) ?> (<?= rtrim(rtrim((string) $r['commission_rate'], '0'), '.') ?>%)<?= (float) $r['refund_amount'] > 0 ? '<br>' . owBi('Refunded', 'مُسترد') : '' ?></td>
   <td><?= owRegPill($r) ?></td>
   <td><?php if (owRegIsBooking($r)): ?><form method="post" action="admin_bookings.php#registrations" onsubmit="return confirm(document.documentElement.dir==='rtl'?'هل استلمت الدفع لهذا الحجز؟':'Did you receive the payment for this booking?')"><?= csrfField() ?><input type="hidden" name="do" value="reg_paid"><input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
     <input type="text" name="reference" placeholder="<?= e(owIsAr() ? 'مرجع الدفع (اختياري)' : 'Payment reference (optional)') ?>" aria-label="<?= e('Payment reference · مرجع الدفع') ?>"><button class="btn btn-accent btn-sm"><?= owBi('Mark as paid', 'تم الدفع') ?></button></form>
@@ -239,7 +239,7 @@ owAdminTop('Courses and tickets', 'الدورات والتذاكر', '
 <?php foreach ($tickets as $t): [$de, $da] = owDateRangeBi($t['visit_date'], null); [$lEn, $lAr] = owTicketLinesBi($t); ?>
 <tr><td><b dir="ltr"><?= e($t['ref_no']) ?></b><br><?= e($t['buyer_name']) ?><br><span class="mini" dir="ltr"><?= e($t['buyer_email']) ?> · <?= e($t['buyer_phone']) ?></span></td>
   <td><?= owBi($t['name_en'], $t['name_ar']) ?><br><span class="mini"><?= owBi($de, $da) ?> · <?= owBi($lEn, $lAr) ?></span></td>
-  <td class="mini"><?= owSar((float) $t['amount']) ?><br><?= owBi('Oweili ', 'أويلي ') ?><?= owSar((float) $t['commission_amount']) ?> (<?= rtrim(rtrim((string) $t['commission_rate'], '0'), '.') ?>%)<?= (float) $t['refund_amount'] > 0 ? '<br>' . owBi('Refunded', 'مُسترد') : '' ?></td>
+  <td class="mini"><?= owSar((float) $t['amount']) ?><br><?= owBi('ERTSSAM ', 'ارتسام ') ?><?= owSar((float) $t['commission_amount']) ?> (<?= rtrim(rtrim((string) $t['commission_rate'], '0'), '.') ?>%)<?= (float) $t['refund_amount'] > 0 ? '<br>' . owBi('Refunded', 'مُسترد') : '' ?></td>
   <td><?= owPill(OW_TICKET_STATUS, (string) $t['status']) ?></td>
   <td><?php if ($t['status'] === 'paid'): ?><form method="post" action="admin_bookings.php#tickets" onsubmit="return confirm(document.documentElement.dir==='rtl'?'إلغاء هذه التذكرة؟':'Cancel this ticket?')"><?= csrfField() ?><input type="hidden" name="do" value="ticket_cancel"><input type="hidden" name="id" value="<?= (int) $t['id'] ?>">
     <label class="mini"><input type="checkbox" name="refund" value="1" checked> <?= owBi('Refund', 'استرداد') ?></label><button class="btn btn-danger btn-sm"><?= owBi('Cancel', 'إلغاء') ?></button></form><?php endif; ?></td></tr>
@@ -261,9 +261,9 @@ owAdminTop('Courses and tickets', 'الدورات والتذاكر', '
 
 <h2 id="payments"><?= owBi('Payment providers (test mode only)', 'مزودو الدفع (وضع تجريبي فقط)') ?></h2>
 <div class="card">
-  <p><?= owBi('Every payment is a test: no real money moves. Oweili’s own test page always works. A provider shows on the payment page once its TEST keys are in config.php on the server (never in GitHub or chat).', 'كل دفعة تجريبية: لا ينتقل مال حقيقي. صفحة أويلي التجريبية تعمل دائما. ويظهر المزوّد في صفحة الدفع حين توضع مفاتيحه التجريبية في config.php على الخادم (لا في GitHub ولا في المحادثة).') ?></p>
+  <p><?= owBi('Every payment is a test: no real money moves. ERTSSAM’s own test page always works. A provider shows on the payment page once its TEST keys are in config.php on the server (never in GitHub or chat).', 'كل دفعة تجريبية: لا ينتقل مال حقيقي. صفحة ارتسام التجريبية تعمل دائما. ويظهر المزوّد في صفحة الدفع حين توضع مفاتيحه التجريبية في config.php على الخادم (لا في GitHub ولا في المحادثة).') ?></p>
   <ul class="rows">
-    <li><span><?= owBi('Oweili test page', 'صفحة أويلي التجريبية') ?></span><span class="pillx on"><?= owBi('Ready', 'جاهزة') ?></span></li>
+    <li><span><?= owBi('ERTSSAM test page', 'صفحة ارتسام التجريبية') ?></span><span class="pillx on"><?= owBi('Ready', 'جاهزة') ?></span></li>
     <?php foreach (['moyasar' => 'Moyasar (mada, cards, Apple Pay)', 'tabby' => 'Tabby', 'tamara' => 'Tamara'] as $g => $n): ?>
     <li><span><?= e($n) ?></span><?= $keys[$g] === '' ? '<span class="pillx on">' . owBi('Test keys found', 'المفاتيح التجريبية موجودة') . '</span>' : '<span class="pillx warn" style="white-space:normal;overflow-wrap:anywhere;max-width:100%">' . owBi('Needs: ', 'يحتاج: ') . '<span dir="ltr">' . e($keys[$g]) . '</span></span>' ?></li>
     <?php endforeach; ?>

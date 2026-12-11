@@ -51,14 +51,14 @@ if ($page === 'home'):
         $K[] = ['Artwork sales', 'مبيعات الأعمال', $s['value'], $sp['value'], true, 'owner.php?p=money', owBi(owNum($s['n']) . ' sold', owNum($s['n']) . ' مباع')];
         $K[] = ['Course bookings', 'حجوزات الدورات', owKBookings($R['from'], $R['to']), owKBookings($R['pfrom'], $R['pto']), false, 'owner.php?p=orders'];
         $c = $s['commission'] + owKPartnerCommission($R['from'], $R['to']); $cp = $sp['commission'] + owKPartnerCommission($R['pfrom'], $R['pto']);
-        $K[] = ['Oweili commission earned', 'عمولة أويلي المكتسبة', $c, $cp, true, 'owner.php?p=money'];
+        $K[] = ['ERTSSAM commission earned', 'عمولة ارتسام المكتسبة', $c, $cp, true, 'owner.php?p=money'];
     }
     if ($isOwner) {   // the owner's six, in this order
         $by = []; foreach ($K as $k) $by[$k[0]] = $k;
         $K = array_values(array_filter([$by['Visitors'] ?? null, $by['New artists'] ?? null, ['Artworks waiting', 'أعمال بانتظار المراجعة',
              (int) owQ('SELECT COUNT(*) FROM artworks a WHERE a.is_approved = 0' . owNotDraftSql('a') . (owHasColumn('artworks', 'rejected_at') ? ' AND a.rejected_at IS NULL' : '')), null, false, 'admin.php#pending',
              owBi(owNum(owKSent($R['from'], $R['to'])) . ' sent in this period', owNum(owKSent($R['from'], $R['to'])) . ' أُرسلت في هذه الفترة')],
-             $by['Artwork sales'] ?? null, $by['Course bookings'] ?? null, $by['Oweili commission earned'] ?? null]));
+             $by['Artwork sales'] ?? null, $by['Course bookings'] ?? null, $by['ERTSSAM commission earned'] ?? null]));
     }
     if ($can('messages')) {
         $mb = owHasTable('sent_messages') ? owQAll("SELECT SUM(status = 'sent' AND DATE(sent_at) BETWEEN :a AND :b) s, SUM(status = 'queued') q FROM sent_messages", [':a' => $R['from'], ':b' => $R['to']])[0] ?? [] : [];
@@ -73,7 +73,7 @@ if ($page === 'home'):
       <section class="o-t t-hi">
         <div class="o-hi-l">
           <h2 class="o-hello"><?= '<span class="bi-en" lang="en">' . e($hello[0]) . ($name !== '' ? ', ' . owBdi($name) : '') . '</span><span class="bi-ar" lang="ar">' . e($hello[1]) . ($nameAr !== '' ? '، ' . owBdi($nameAr) : '') . '</span>' ?></h2>
-          <p class="o-sub"><?= $isOwner ? owBi('Here is Oweili at a glance', 'هذه أويلي في لمحة') : owBi('Your sections at a glance', 'أقسامك في لمحة') ?> · <?= owODate($R['to']) ?></p>
+          <p class="o-sub"><?= $isOwner ? owBi('Here is ERTSSAM at a glance', 'هذه ارتسام في لمحة') : owBi('Your sections at a glance', 'أقسامك في لمحة') ?> · <?= owODate($R['to']) ?></p>
         </div>
         <?= $periodBtns() ?>
         <div class="o-quick">
@@ -214,8 +214,8 @@ elseif ($page === 'money'):
     $sum = function (string $k) use ($rows) { return array_sum(array_column($rows, $k)); };
     $thisM = $rows[0] ?? null; ?>
     <div class="o-grid4">
-      <div class="o-t o-kpi"><span class="o-kl"><?= owBi('Oweili commission this month', 'عمولة أويلي هذا الشهر') ?></span><span class="o-kv"><?= owMoney($thisM['commission'] ?? 0) ?></span></div>
-      <div class="o-t o-kpi"><span class="o-kl"><?= owBi('Oweili commission, last 12 months', 'عمولة أويلي، آخر 12 شهرا') ?></span><span class="o-kv"><?= owMoney($sum('commission')) ?></span></div>
+      <div class="o-t o-kpi"><span class="o-kl"><?= owBi('ERTSSAM commission this month', 'عمولة ارتسام هذا الشهر') ?></span><span class="o-kv"><?= owMoney($thisM['commission'] ?? 0) ?></span></div>
+      <div class="o-t o-kpi"><span class="o-kl"><?= owBi('ERTSSAM commission, last 12 months', 'عمولة ارتسام، آخر 12 شهرا') ?></span><span class="o-kv"><?= owMoney($sum('commission')) ?></span></div>
       <div class="o-t o-kpi"><span class="o-kl"><?= owBi('Artist payouts waiting', 'دفعات الفنانين المنتظرة') ?></span><span class="o-kv"><?= owMoney($po['artists']) ?></span><span class="o-ks"><?= owBi(owNum($po['artists_n']) . ($po['artists_n'] === 1 ? ' payout' : ' payouts'), owNum($po['artists_n']) . ' دفعة') ?></span></div>
       <div class="o-t o-kpi"><span class="o-kl"><?= owBi('Institute and museum payouts waiting', 'دفعات المعاهد والمتاحف المنتظرة') ?></span><span class="o-kv"><?= owMoney($po['partners']) ?></span><span class="o-ks"><?= owBi(owNum($po['partners_n']) . ($po['partners_n'] === 1 ? ' payout' : ' payouts'), owNum($po['partners_n']) . ' دفعة') ?></span></div>
     </div>
@@ -223,12 +223,12 @@ elseif ($page === 'money'):
       <div class="o-th"><h2><?= owBi('Month by month', 'شهرا بشهر') ?></h2>
         <a class="btn btn-secondary btn-sm" href="owner.php?p=money&csv=1" data-no-prefetch><?= owBi('Export to Excel (CSV)', 'تصدير إلى Excel (CSV)') ?></a></div>
       <p class="o-note"><?= owBi('Commission is before VAT, each sale at the rate on its sale day. Sales are artworks marked as sold; course and ticket money counts once it is paid', 'العمولة قبل ضريبة القيمة المضافة، وكل بيع بالنسبة المعمول بها يوم بيعه. المبيعات هي الأعمال المعلّمة كمباعة، وأموال الدورات والتذاكر تُحسب بعد دفعها') ?>
-        · <?= $vat['on'] ? owBi('VAT on Oweili commission: ' . owNum($vat['rate'], 1) . '% (for your reports only, not a tax invoice)', 'ضريبة القيمة المضافة على عمولة أويلي: ' . owNum($vat['rate'], 1) . '% (لتقاريرك فقط، وليست فاتورة ضريبية)') : owBi('VAT is off in Owner settings', 'ضريبة القيمة المضافة مُطفأة في إعدادات المالك') ?></p>
+        · <?= $vat['on'] ? owBi('VAT on ERTSSAM commission: ' . owNum($vat['rate'], 1) . '% (for your reports only, not a tax invoice)', 'ضريبة القيمة المضافة على عمولة ارتسام: ' . owNum($vat['rate'], 1) . '% (لتقاريرك فقط، وليست فاتورة ضريبية)') : owBi('VAT is off in Owner settings', 'ضريبة القيمة المضافة مُطفأة في إعدادات المالك') ?></p>
       <div class="o-tablewrap"><table class="o-table">
         <thead><tr><th><?= owBi('Month', 'الشهر') ?></th><th><?= owBi('Artworks sold', 'أعمال مباعة') ?></th><th><?= owBi('Artwork sales', 'مبيعات الأعمال') ?></th>
           <th><?= owBi('Commission on artworks', 'العمولة على الأعمال') ?></th><th><?= owBi('Artists’ share', 'حصة الفنانين') ?></th><th><?= owBi('Courses and tickets paid', 'الدورات والتذاكر المدفوعة') ?></th>
           <th><?= owBi('Commission on courses and tickets', 'العمولة على الدورات والتذاكر') ?></th><th><?= owBi('Institutes and museums share', 'حصة المعاهد والمتاحف') ?></th>
-          <th><?= owBi('Oweili commission', 'عمولة أويلي') ?></th><?php if ($vat['on']): ?><th><?= owBi('VAT on commission', 'الضريبة على العمولة') ?></th><?php endif; ?>
+          <th><?= owBi('ERTSSAM commission', 'عمولة ارتسام') ?></th><?php if ($vat['on']): ?><th><?= owBi('VAT on commission', 'الضريبة على العمولة') ?></th><?php endif; ?>
           <th><?= owBi('Refunds', 'المبالغ المستردة') ?></th><th><?= owBi('Payouts paid', 'دفعات مدفوعة') ?></th></tr></thead>
         <tbody>
           <?php foreach ($rows as $r): ?>
@@ -337,7 +337,7 @@ elseif ($page === 'crm'):
             <dt><?= owBi('Joined', 'انضم') ?></dt><dd><?= owODate($P['created_at']) ?></dd>
             <dt><?= owBi('Last sign-in', 'آخر دخول') ?></dt><dd><?= owODate($P['last_login_at'], true) ?></dd>
             <dt><?= owBi('Status', 'الحالة') ?></dt><dd><?= (int) $P['is_banned'] ? owBi('Suspended', 'موقوف') : ($P['role'] === 'artist' && !(int) $P['is_approved'] ? owBi('Waiting for approval', 'بانتظار الموافقة') : owBi('Active', 'نشط')) ?></dd>
-            <dt><?= owBi('Oweili news', 'أخبار أويلي') ?></dt><dd><?= (int) $P['notify_news'] ? owBi('Yes, wants news', 'نعم، يريد الأخبار') : owBi('No news', 'لا يريد الأخبار') ?></dd>
+            <dt><?= owBi('ERTSSAM news', 'أخبار ارتسام') ?></dt><dd><?= (int) $P['notify_news'] ? owBi('Yes, wants news', 'نعم، يريد الأخبار') : owBi('No news', 'لا يريد الأخبار') ?></dd>
           </dl>
           <?php if ($isOwner): ?><a class="o-more" href="admin.php?person=<?= (int) $P['id'] ?>"><?= owBi('Full account page', 'صفحة الحساب الكاملة') ?></a><?php endif; ?>
         </section>
@@ -470,7 +470,7 @@ elseif ($page === 'messages'):
         <div class="o-th"><h2><?= $step === 'check' ? owBi('Check before sending', 'راجع قبل الإرسال') : owBi('New message', 'رسالة جديدة') ?></h2></div>
         <?php if (!owHasTable('sent_messages')): ?><?= $empty('Group messages start once the new database part is added', 'تبدأ الرسائل الجماعية بعد إضافة جزء قاعدة البيانات الجديد') ?><?php elseif ($step === 'check' && $m): $n = (int) ($_SESSION['owner_msg_n'] ?? 0); ?>
           <p class="o-big"><?= owBi('It goes to ' . owNum($n) . ' people', 'تذهب إلى ' . owNum($n) . ' شخصا') ?></p>
-          <p class="o-note"><?= $m['kind'] === 'news' ? owBi('News: only people who ticked "email me Oweili news". Each email says how to stop', 'أخبار: فقط من اختار «راسلني بأخبار أويلي». وكل رسالة تشرح كيف يوقفها') : owBi('Service message: everyone in this choice', 'رسالة خدمة: كل من في هذا الاختيار') ?> · <?= owBi('Only confirmed email addresses, never suspended accounts', 'فقط البريد المؤكد، ولا ترسل أبدا للحسابات الموقوفة') ?></p>
+          <p class="o-note"><?= $m['kind'] === 'news' ? owBi('News: only people who ticked "email me ERTSSAM news". Each email says how to stop', 'أخبار: فقط من اختار «راسلني بأخبار ارتسام». وكل رسالة تشرح كيف يوقفها') : owBi('Service message: everyone in this choice', 'رسالة خدمة: كل من في هذا الاختيار') ?> · <?= owBi('Only confirmed email addresses, never suspended accounts', 'فقط البريد المؤكد، ولا ترسل أبدا للحسابات الموقوفة') ?></p>
           <div class="o-preview"><p><b><?= e($m['subj_en'] . ' · ' . $m['subj_ar']) ?></b></p><p class="pre" dir="ltr"><?= nl2br(e($m['body_en'])) ?></p><hr><p class="pre" dir="rtl"><?= nl2br(e($m['body_ar'])) ?></p></div>
           <form method="post" class="o-row-btns">
             <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
@@ -487,7 +487,7 @@ elseif ($page === 'messages'):
             </div>
             <fieldset class="o-radio"><legend class="o-lbl"><?= owBi('Kind of message', 'نوع الرسالة') ?></legend>
               <label><input type="radio" name="kind" value="service"<?= ($m['kind'] ?? 'service') === 'service' ? ' checked' : '' ?>> <?= owBi('Service (about their account, artworks, bookings): everyone', 'خدمة (عن حساباتهم وأعمالهم وحجوزاتهم): الجميع') ?></label>
-              <label><input type="radio" name="kind" value="news"<?= ($m['kind'] ?? '') === 'news' ? ' checked' : '' ?>> <?= owBi('News: only people who ticked "email me Oweili news"', 'أخبار: فقط من اختار «راسلني بأخبار أويلي»') ?></label>
+              <label><input type="radio" name="kind" value="news"<?= ($m['kind'] ?? '') === 'news' ? ' checked' : '' ?>> <?= owBi('News: only people who ticked "email me ERTSSAM news"', 'أخبار: فقط من اختار «راسلني بأخبار ارتسام»') ?></label>
             </fieldset>
             <div class="o-g2">
               <label><span class="o-lbl"><?= owBi('Subject in English', 'الموضوع بالإنجليزية') ?></span><input class="o-in" name="subj_en" dir="ltr" maxlength="90" value="<?= e((string) ($m['subj_en'] ?? '')) ?>" required></label>
@@ -501,7 +501,7 @@ elseif ($page === 'messages'):
       </section>
       <section class="o-t"<?= $queued ? ' data-sending="1"' : '' ?> id="o-batches">
         <div class="o-th"><h2><?= owBi('Sent messages', 'الرسائل المرسلة') ?></h2></div>
-        <p class="o-note"><?= owBi('Sent in small groups of ' . OW_MSG_BATCH . ', one group every 2 minutes, at most ' . OW_MSG_HOUR . ' an hour, so the email server never blocks Oweili. Keep any owner page open while a message is going out', 'تُرسل على دفعات من ' . OW_MSG_BATCH . '، دفعة كل دقيقتين، وبحد أقصى ' . OW_MSG_HOUR . ' في الساعة، حتى لا يحظر خادم البريد أويلي. أبقِ أي صفحة من لوحة المالك مفتوحة أثناء الإرسال') ?></p>
+        <p class="o-note"><?= owBi('Sent in small groups of ' . OW_MSG_BATCH . ', one group every 2 minutes, at most ' . OW_MSG_HOUR . ' an hour, so the email server never blocks ERTSSAM. Keep any owner page open while a message is going out', 'تُرسل على دفعات من ' . OW_MSG_BATCH . '، دفعة كل دقيقتين، وبحد أقصى ' . OW_MSG_HOUR . ' في الساعة، حتى لا يحظر خادم البريد ارتسام. أبقِ أي صفحة من لوحة المالك مفتوحة أثناء الإرسال') ?></p>
         <?php if (!$B): ?><?= $empty('No group messages yet', 'لا رسائل جماعية بعد') ?><?php else: ?>
           <ul class="o-batches"><?php foreach ($B as $b): $tot = max(1, (int) $b['total']); $done = (int) $b['sent'] + (int) $b['failed'] + (int) $b['skipped']; ?>
             <li><div class="o-bt"><b><?= e((string) $b['subject']) ?></b><span class="o-sm"><?= $b['kind'] === 'news' ? owBi('News', 'أخبار') : owBi('Service', 'خدمة') ?> · <?= owODate((string) $b['created_at'], true) ?></span></div>
@@ -545,7 +545,7 @@ elseif ($page === 'settings' && $isOwner):
       </section>
       <section class="o-t" id="vat">
         <div class="o-th"><h2><?= owBi('VAT', 'ضريبة القيمة المضافة') ?></h2></div>
-        <p class="o-note"><?= owBi('VAT is charged on the full price of every paid sale (artworks, courses, workshops, tickets) only when VAT is on, the VAT number is filled in AND the sale date is on or after the start date. Then every price visitors see already includes VAT ("VAT included") and the invoice is a tax invoice with its ZATCA QR code. Before that: prices without VAT and a purchase receipt. Oweili’s commission is always worked out on the price before VAT. Full ZATCA e-invoicing (Fatoora phase 2) is not built yet', 'تُحتسب الضريبة على السعر الكامل لكل بيع مدفوع (الأعمال والدورات والورش والتذاكر) فقط عندما تكون الضريبة مفعلة والرقم الضريبي مكتوبا وتاريخ البيع في تاريخ البدء أو بعده. عندها تظهر كل الأسعار للزوار شاملة الضريبة («شامل الضريبة») وتكون الفاتورة فاتورة ضريبية برمز QR الخاص بهيئة الزكاة. وقبل ذلك: أسعار بلا ضريبة وإيصال شراء. وتُحسب عمولة أويلي دائما على السعر قبل الضريبة. الفوترة الإلكترونية الكاملة (المرحلة الثانية من فاتورة) لم تُبنَ بعد') ?></p>
+        <p class="o-note"><?= owBi('VAT is charged on the full price of every paid sale (artworks, courses, workshops, tickets) only when VAT is on, the VAT number is filled in AND the sale date is on or after the start date. Then every price visitors see already includes VAT ("VAT included") and the invoice is a tax invoice with its ZATCA QR code. Before that: prices without VAT and a purchase receipt. ERTSSAM’s commission is always worked out on the price before VAT. Full ZATCA e-invoicing (Fatoora phase 2) is not built yet', 'تُحتسب الضريبة على السعر الكامل لكل بيع مدفوع (الأعمال والدورات والورش والتذاكر) فقط عندما تكون الضريبة مفعلة والرقم الضريبي مكتوبا وتاريخ البيع في تاريخ البدء أو بعده. عندها تظهر كل الأسعار للزوار شاملة الضريبة («شامل الضريبة») وتكون الفاتورة فاتورة ضريبية برمز QR الخاص بهيئة الزكاة. وقبل ذلك: أسعار بلا ضريبة وإيصال شراء. وتُحسب عمولة ارتسام دائما على السعر قبل الضريبة. الفوترة الإلكترونية الكاملة (المرحلة الثانية من فاتورة) لم تُبنَ بعد') ?></p>
         <form method="post" class="o-form"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="act" value="vat">
           <label class="o-check"><input type="checkbox" name="on" value="1"<?= $vat['on'] ? ' checked' : '' ?>> <?= owBi('VAT on (Accounting and tax invoices)', 'تفعيل الضريبة (المحاسبة والفواتير الضريبية)') ?></label>
           <div class="o-g2"><label><span class="o-lbl"><?= owBi('Rate %', 'النسبة %') ?></span><input class="o-in" name="rate" inputmode="decimal" value="<?= e(owNum($vat['rate'], 1)) ?>" dir="ltr"></label>

@@ -167,7 +167,7 @@ $web = $artist['website']   ?? '';
 $seoImg = '';
 foreach ($artworks as $sa) { if ((int) $sa['is_approved'] === 1 && ($si = owImgSrc((string) $sa['image_url'])) !== '') { $seoImg = owImgSized($si, 800); break; } }
 if ($seoImg === '' && $artist && ($pp = owImgSrc((string) ($artist['profile_picture'] ?? ''))) !== '') $seoImg = $pp;
-owSeo($artist ? ['en' => $artist['artist_en'] . ', artist on Oweili', 'ar' => $artist['artist_ar'] . '، فنان في أويلي',
+owSeo($artist ? ['en' => $artist['artist_en'] . ', artist on ERTSSAM', 'ar' => $artist['artist_ar'] . '، فنان في ارتسام',
                  'desc_en' => trim(mb_substr((string) ($artist['bio_en'] ?: 'Original works, made by hand'), 0, 150)),
                  'desc_ar' => trim(mb_substr((string) ($artist['bio_ar'] ?: 'أعمال أصلية مصنوعة باليد'), 0, 150)),
                  'image' => $seoImg, 'path' => 'artist_dashboard.php?id=' . (int) $profileId, 'type' => 'profile', 'noindex' => !$hasId]
@@ -413,7 +413,7 @@ const T={
   en:{dir:'ltr',lb:'العربية',
     profileTitle:'Artist Profile',worksTitle:'Artworks',uploadTitle:'New Artwork',start:'Start New Artwork',startDesc:'Show the real journey of your work: photograph it at 25%, 50% and 100%. Your progress is saved after every step.',draftsTitle:'Drafts in progress',cardContinue:'Continue',review:'In review',
     statTotal:'Total Artworks',statSold:'Artworks Sold',statSince:'Member Since',
-    finTitle:'Financial Report',finTotal:'Total Artworks',finSold:'Artworks Sold',finYear:'Your share this year, after Oweili’s 15% (SAR)',finAll:'Your share all time, after Oweili’s 15% (SAR)',
+    finTitle:'Financial Report',finTotal:'Total Artworks',finSold:'Artworks Sold',finYear:'Your share this year, after ERTSSAM’s 15% (SAR)',finAll:'Your share all time, after ERTSSAM’s 15% (SAR)',
     finEmpty:'No sales yet. Your sold artworks will appear here.',finHArt:'Artwork',finHDate:'Sale Date',finHPrice:'Price',saved:'Profile updated successfully',
     edit:'Edit Profile',empty:'No artworks yet. Start by uploading your first piece.',
     abstract:'Abstract',landscape:'Landscape',portrait:'Portrait',other:'Other',
@@ -424,7 +424,7 @@ const T={
   ar:{dir:'rtl',lb:'English',
     profileTitle:'الملف الشخصي للفنان',worksTitle:'الأعمال الفنية',uploadTitle:'عمل فني جديد',start:'ابدأ عملا فنيا جديدا',startDesc:'اعرض الرحلة الحقيقية لعملك: صوّره عند 25% و50% و100%. يُحفظ تقدّمك بعد كل خطوة.',draftsTitle:'مسودات قيد العمل',cardContinue:'متابعة',review:'قيد المراجعة',
     statTotal:'إجمالي الأعمال',statSold:'الأعمال المباعة',statSince:'عضو منذ',
-    finTitle:'التقرير المالي',finTotal:'إجمالي الأعمال',finSold:'الأعمال المباعة',finYear:'حصتك هذا العام بعد 15% لأويلي (ر.س)',finAll:'حصتك الإجمالية بعد 15% لأويلي (ر.س)',
+    finTitle:'التقرير المالي',finTotal:'إجمالي الأعمال',finSold:'الأعمال المباعة',finYear:'حصتك هذا العام بعد 15% لارتسام (ر.س)',finAll:'حصتك الإجمالية بعد 15% لارتسام (ر.س)',
     finEmpty:'لا توجد مبيعات بعد. ستظهر أعمالك المباعة هنا.',finHArt:'العمل الفني',finHDate:'تاريخ البيع',finHPrice:'السعر',saved:'تم تحديث الملف الشخصي بنجاح',
     edit:'تعديل الملف الشخصي',empty:'لا توجد أعمال بعد. ابدأ برفع عملك الأول.',
     abstract:'تجريدي',landscape:'طبيعي',portrait:'بورتريه',other:'أخرى',

@@ -108,7 +108,7 @@ function owLangOne(string $html, bool $ar): string {
             $parts = preg_split('/\s+[·|]\s+/u', html_entity_decode($t[1], ENT_QUOTES, 'UTF-8'));
             $en = array_values(array_filter($parts, fn($x) => !preg_match('/\p{Arabic}/u', $x)));
             if ($en) {
-                if (!preg_grep('/Oweili/', $en)) $en[] = 'Oweili';
+                if (!preg_grep('/ERTSSAM/', $en)) $en[] = 'ERTSSAM';
                 $html = str_replace($t[0], '<title>' . htmlspecialchars(implode(' · ', $en), ENT_QUOTES, 'UTF-8') . '</title>', $html);
             }
         }
@@ -123,12 +123,12 @@ function owLangFilter(string $html): string {
     if (preg_match('/^[^>]*\bdata-title-ar="([^"]*)"/', $html, $m) && $m[1] !== '') {
         $html = preg_replace('#<title>[^<]*</title>#', '<title>' . str_replace(['\\', '$'], ['\\\\', '\\$'], $m[1]) . '</title>', $html, 1);
     }
-    // titles written in both languages ("Gifts · هدايا · Oweili"): only the Arabic parts stay
+    // titles written in both languages ("Gifts · هدايا · ERTSSAM"): only the Arabic parts stay
     elseif (preg_match('#<title>([^<]*)</title>#u', $html, $t) && preg_match('/\p{Arabic}/u', $t[1]) && preg_match('/[A-Za-z]{3,}/', $t[1])) {
         $parts = preg_split('/\s+[·|]\s+/u', html_entity_decode($t[1], ENT_QUOTES, 'UTF-8'));
         $arParts = array_values(array_filter($parts, fn($x) => preg_match('/\p{Arabic}/u', $x) && !preg_match('/[A-Za-z]{3,}/', $x)));
         if ($arParts) {
-            if (!preg_grep('/أويلي/u', $arParts)) $arParts[] = 'أويلي';
+            if (!preg_grep('/ارتسام/u', $arParts)) $arParts[] = 'ارتسام';
             $html = str_replace($t[0], '<title>' . htmlspecialchars(implode(' · ', $arParts), ENT_QUOTES, 'UTF-8') . '</title>', $html);
         }
     }

@@ -31,7 +31,7 @@ owLog('address_open', $order ? 'order' : 'user', $order ? $oid : (int) $a['user_
 $ar = owIsAr(); $h = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 ?><!DOCTYPE html>
 <html <?php owHtmlAttrs(); ?>><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
-<title><?= $ar ? 'عنوان التوصيل · أويلي' : 'Delivery address · Oweili' ?></title>
+<title><?= $ar ? 'عنوان التوصيل · ارتسام' : 'Delivery address · ERTSSAM' ?></title>
 <style>
 body{font-family:Tahoma,Arial,sans-serif;color:#23314A;background:#fff;margin:0;padding:24px 16px;line-height:1.7}
 .w{max-width:560px;margin:0 auto}h1{font-size:22px;margin:0 0 4px}p{margin:4px 0;font-size:15px}.m{color:#4A5568;font-size:13px}
@@ -45,5 +45,5 @@ dt{font-weight:700}dd{margin:0;overflow-wrap:anywhere}.n{direction:ltr;unicode-b
 <p class="m"><?= $order ? ($ar ? 'نسخة الطلب ' : 'Kept with order ') . '<span class="n">' . $h($order['order_no']) . '</span> · ' . $h($order['title']) : ($ar ? 'العنوان المحفوظ في الملف الشخصي' : 'The address saved in the collector’s profile') ?></p>
 <dl><?php foreach (owAddrLines($a) as [$en, $arL, $val]): $isNum = in_array($en, ['Mobile', 'Building number', 'Additional number', 'Postal code', 'Short address'], true); ?>
 <dt><?= $h($ar ? $arL : $en) ?></dt><dd<?= $isNum ? ' class="n"' : ' dir="auto"' ?>><?= $h($val) ?></dd><?php endforeach; ?></dl>
-<p class="m"><?= $ar ? 'للفريق فقط، ولا يراه الفنان أبدا. تم تسجيل هذا الاطلاع' : 'Oweili team only, never the artist. This opening is recorded' ?></p>
+<p class="m"><?= $ar ? 'للفريق فقط، ولا يراه الفنان أبدا. تم تسجيل هذا الاطلاع' : 'ERTSSAM team only, never the artist. This opening is recorded' ?></p>
 </div></body></html>

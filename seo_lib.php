@@ -7,15 +7,15 @@
  *    WhatsApp, X, Facebook and LinkedIn read (og:*, twitter:*), so a shared
  *    link shows the picture, title and description.
  *  Keys: en, ar (titles), desc_en, desc_ar, image (an /uploads/... photo or
- *  empty for the Oweili share picture), path (this page's address, e.g.
+ *  empty for the ERTSSAM share picture), path (this page's address, e.g.
  *  'marketplace.php'), type (website / article / profile), noindex.
  *  Tables: none
  * ===================================================================== */
 require_once __DIR__ . '/ow_paths.php';
 
-const OW_SITE_URL = 'https://oweili.com';
+/* the site address OW_SITE_URL is one setting in ow_paths.php */
 
-/* A full https://oweili.com/... address for our own files */
+/* A full https://ertssam.com/... address for our own files */
 function owAbsUrl(string $path): string {
     if (preg_match('#^https?://#i', $path)) return $path;
     return OW_SITE_URL . '/' . ltrim($path, '/');
@@ -23,11 +23,11 @@ function owAbsUrl(string $path): string {
 
 function owSeo(array $o): void {
     $h = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
-    $en = trim((string) ($o['en'] ?? 'Oweili'));
-    $ar = trim((string) ($o['ar'] ?? 'أويلي'));
+    $en = trim((string) ($o['en'] ?? 'ERTSSAM'));
+    $ar = trim((string) ($o['ar'] ?? 'ارتسام'));
     require_once __DIR__ . '/lang_lib.php';
     $isAr = owIsAr();   // the page language is decided on the server (lang_lib.php)
-    $title = $isAr ? $ar . ' | أويلي' : $en . ' | Oweili';   // one language per page (owner, 5 Nov 2026)
+    $title = $isAr ? $ar . ' | ارتسام' : $en . ' | ERTSSAM';   // one language per page (owner, 5 Nov 2026)
     $dEn = trim((string) ($o['desc_en'] ?? ''));
     $dAr = trim((string) ($o['desc_ar'] ?? ''));
     $desc = trim($dEn . ' ' . $dAr);
@@ -50,7 +50,7 @@ function owSeo(array $o): void {
         echo '<link rel="alternate" hreflang="ar" href="' . $h($urlAr) . "\">\n";
         echo '<link rel="alternate" hreflang="x-default" href="' . $h($url) . "\">\n";
     }
-    echo '<meta property="og:site_name" content="Oweili · أويلي">' . "\n";
+    echo '<meta property="og:site_name" content="ERTSSAM · ارتسام">' . "\n";
     echo '<meta property="og:type" content="' . $h($type) . "\">\n";
     echo '<meta property="og:title" content="' . $h($en . ' · ' . $ar) . "\">\n";
     if ($desc !== '') echo '<meta property="og:description" content="' . $h(mb_substr($dEn !== '' ? $dEn : $dAr, 0, 200)) . "\">\n";

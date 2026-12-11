@@ -1,6 +1,6 @@
 <?php
 /* =====================================================================
- *  register_institute.php — an art institute registers ITSELF on Oweili
+ *  register_institute.php — an art institute registers ITSELF on ERTSSAM
  *  (owner, 25 Nov 2026: institutes only join through this page; the owner
  *  never creates institute accounts). The account waits until the owner
  *  approves it (Admin → Waiting for approval, with the documents).
@@ -60,7 +60,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         elseif ($v['licence_from'] !== '' && empty($_FILES['licence_file']['name'])) $fail(['Please upload the training licence (PDF or photo), or leave the licence empty for now', 'يرجى رفع ترخيص التدريب (PDF أو صورة)، أو اتركه فارغا الآن'], 'licence_file');
         elseif ($idOn && empty($_FILES['address_file']['name'])) $fail(['Please upload your Saudi National Address certificate (PDF or photo)', 'يرجى رفع شهادة العنوان الوطني (PDF أو صورة)'], 'address_file');
         elseif ($idOn && (count(owIdFileList($_FILES, 'place_photos')) < 2 || count(owIdFileList($_FILES, 'place_photos')) > 5)) $fail(['Please add 2 to 5 photos of your premises or of your students’ work', 'يرجى إضافة 2 إلى 5 صور لمقر المعهد أو لأعمال طلابك'], 'place_photos');
-        elseif ($idOn && !isset($_POST['id_consent'])) $fail(['Please tick that Oweili may keep your documents', 'يرجى الموافقة على احتفاظ أويلي بمستنداتك'], 'id_consent');
+        elseif ($idOn && !isset($_POST['id_consent'])) $fail(['Please tick that ERTSSAM may keep your documents', 'يرجى الموافقة على احتفاظ ارتسام بمستنداتك'], 'id_consent');
     }
     if (!$err) {
         $st = getDB()->prepare('SELECT 1 FROM users WHERE LOWER(TRIM(email)) = :e LIMIT 1'); $st->execute([':e' => $v['email']]);
@@ -147,9 +147,9 @@ owBookTop('Join as an art institute', 'انضم كمعهد فني', 'register_in
 ?>
 <div class="d-wrap"><header class="d-head">
   <h1><?= owBi('Join as an art institute', 'انضم كمعهد فني') ?></h1>
-  <p><?= owBi('List your courses on Oweili. Students book here, and you follow everything from your own dashboard. Oweili keeps ' . rtrim(rtrim(number_format(owCourseCommission(), 2), '0'), '.') . '% of each registration, before VAT. You are paid once the course has started.',
-              'اعرض دوراتك على أويلي. يحجز الطلاب هنا، وتتابع كل شيء من لوحتك الخاصة. يحتفظ أويلي بـ ' . rtrim(rtrim(number_format(owCourseCommission(), 2), '0'), '.') . '٪ من كل تسجيل، قبل الضريبة. وتُدفع مستحقاتك بعد بداية الدورة.') ?></p>
-  <p class="mini"><?= owBi('Every institute is reviewed by the Oweili team before it shows', 'يراجع فريق أويلي كل معهد قبل ظهوره') ?></p>
+  <p><?= owBi('List your courses on ERTSSAM. Students book here, and you follow everything from your own dashboard. ERTSSAM keeps ' . rtrim(rtrim(number_format(owCourseCommission(), 2), '0'), '.') . '% of each registration, before VAT. You are paid once the course has started.',
+              'اعرض دوراتك على ارتسام. يحجز الطلاب هنا، وتتابع كل شيء من لوحتك الخاصة. يحتفظ ارتسام بـ ' . rtrim(rtrim(number_format(owCourseCommission(), 2), '0'), '.') . '٪ من كل تسجيل، قبل الضريبة. وتُدفع مستحقاتك بعد بداية الدورة.') ?></p>
+  <p class="mini"><?= owBi('Every institute is reviewed by the ERTSSAM team before it shows', 'يراجع فريق ارتسام كل معهد قبل ظهوره') ?></p>
 </header></div>
 <?php if ($ok): ?>
   <div class="card"><div class="alert alert-ok" role="status"><?= owBi('Thank you! Please confirm your email. We will review your institute and its documents and let you know.' . ' ' . OW_JUNK_HINT[0], 'شكرا لك! يرجى تأكيد بريدك. سنراجع معهدك ومستنداته ونبلغك.' . ' ' . OW_JUNK_HINT[1]) ?></div></div>
@@ -187,7 +187,7 @@ owBookTop('Join as an art institute', 'انضم كمعهد فني', 'register_in
   </div>
 
   <h2 class="ri-sec"><?= owBi('Your documents', 'مستنداتك') ?></h2>
-  <p class="ri-private"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="flex:none;margin-top:3px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><?= owBi('Your documents are private. Only the Oweili team reviews them. They are never shown to visitors or to other institutes', 'مستنداتك خاصة. لا يراجعها إلا فريق أويلي، ولا تظهر للزوار أو للمعاهد الأخرى أبدا') ?></span></p>
+  <p class="ri-private"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" style="flex:none;margin-top:3px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><?= owBi('Your documents are private. Only the ERTSSAM team reviews them. They are never shown to visitors or to other institutes', 'مستنداتك خاصة. لا يراجعها إلا فريق ارتسام، ولا تظهر للزوار أو للمعاهد الأخرى أبدا') ?></span></p>
   <fieldset class="ri-radios<?= $bf('reg_type') ?>"><legend><?= owBi('Type of registration', 'نوع التسجيل') ?></legend>
     <?php foreach (OW_INST_REG_TYPES as $k => $l): ?><label><input type="radio" name="reg_type" value="<?= $k ?>"<?= $v['reg_type'] === $k ? ' checked' : '' ?> required> <?= owBi($l[0], $l[1]) ?></label><?php endforeach; ?></fieldset>
   <div class="g2">

@@ -118,13 +118,13 @@ function owNotDraftSql(string $alias = ''): string {
 /* The artist's public name for visitors, as two columns artist_en / artist_ar.
    English: the artist name chosen at sign-up, else the full name.
    Arabic: the Arabic name if filled in, else the English one.
-   Names made only of digits are skipped; with no name at all: "Oweili Artist" / «فنان أويلي». */
+   Names made only of digits are skipped; with no name at all: "ERTSSAM Artist" / «فنان ارتسام». */
 function owArtistNameSql(string $u = 'u'): string {
     // a name made only of digits (e.g. "82") is never shown: the next name is used
     $nm = fn(string $col): string => "CASE WHEN TRIM($u.$col) = '' OR TRIM($u.$col) REGEXP '^[0-9]+$' THEN NULL ELSE TRIM($u.$col) END";
-    $en = "COALESCE(" . $nm('artist_name') . ", " . $nm('full_name_en') . ", " . $nm('full_name_ar') . ", 'Oweili Artist')";
+    $en = "COALESCE(" . $nm('artist_name') . ", " . $nm('full_name_en') . ", " . $nm('full_name_ar') . ", 'ERTSSAM Artist')";
     /* Arabic pages show the same public name as English ones; the full names are private (owner, 13 Nov 2026) */
-    $ar = "COALESCE(" . $nm('artist_name') . ", " . $nm('full_name_en') . ", " . $nm('full_name_ar') . ", 'فنان أويلي')";
+    $ar = "COALESCE(" . $nm('artist_name') . ", " . $nm('full_name_en') . ", " . $nm('full_name_ar') . ", 'فنان ارتسام')";
     return "$en AS artist_en, $ar AS artist_ar";
 }
 
@@ -293,7 +293,7 @@ function owImgSrc(?string $u): string {
     if ($u === '' || preg_match('/["\'<>\s]/', $u) || strpos($u, '..') !== false) return '';
     if (preg_match('#^(https?:)?//([^/]+)(/.*)?$#i', $u, $m)) {
         $host = strtolower($m[2]);
-        if ($host === 'oweili.com' || $host === 'www.oweili.com') {
+        if (in_array(preg_replace('/^www\./', '', $host), array_unique(['oweili.com', defined('OW_SITE_HOST') ? OW_SITE_HOST : 'ertssam.com']), true)) {   // our own address, old or new
             $path = ltrim($m[3] ?? '', '/');
             return $path === '' ? '' : owBase() . $path;
         }

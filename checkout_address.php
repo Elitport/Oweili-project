@@ -6,7 +6,7 @@
  *  links to it. A signed-in collector checks or types the address; it is
  *  saved to their profile (address_lib.php owAddrSave), and the order made
  *  at the payment step keeps its own frozen copy (owOrderCreate →
- *  owAddrAttachToOrder). Only the Oweili team sees it, never the artist.
+ *  owAddrAttachToOrder). Only the ERTSSAM team sees it, never the artist.
  *  Tables: shipping_addresses, artworks, users, activity_log
  * ===================================================================== */
 require_once 'config.php';
@@ -40,7 +40,7 @@ require_once __DIR__ . '/vat_lib.php';
 ?>
 <!DOCTYPE html>
 <html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?>><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex">
-<title><?= owIsAr() ? 'عنوان التوصيل · أويلي' : 'Delivery address · Oweili' ?></title>
+<title><?= owIsAr() ? 'عنوان التوصيل · ارتسام' : 'Delivery address · ERTSSAM' ?></title>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/collector.css') ?>">

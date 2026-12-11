@@ -230,7 +230,7 @@ if ($ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 if (!$send && $existing) $db->prepare("UPDATE pending_changes SET status = 'replaced', decided_at = NOW() WHERE target_type = 'article' AND target_id = :id AND status = 'pending'")->execute([':id' => $id]);
                 owLog($existing ? 'article_edit' : 'article_new', 'article', $id, $type, $ACTOR);
                 if ($send) {
-                    if (owSubmitChange($uid, 'article', $id, ['publish' => 1])) myFlash('Sent. The Oweili team will read it and email you the result. Until then, visitors do not see it.', 'تم الإرسال. سيقرؤه فريق أويلي ويراسلك بالنتيجة. حتى ذلك الحين لا يراه الزوار.');
+                    if (owSubmitChange($uid, 'article', $id, ['publish' => 1])) myFlash('Sent. The ERTSSAM team will read it and email you the result. Until then, visitors do not see it.', 'تم الإرسال. سيقرؤه فريق ارتسام ويراسلك بالنتيجة. حتى ذلك الحين لا يراه الزوار.');
                     else myFlash('Saved as a draft, but it could not be sent. Please try again.', 'تم الحفظ كمسودة، لكن تعذّر الإرسال. يرجى المحاولة مرة أخرى.', true);
                     header('Location: my_articles.php'); exit;
                 }
@@ -289,8 +289,8 @@ $STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['Waiting for approva
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>My articles · مقالاتي · Oweili</title>
-<meta name="description" content="Write articles for Oweili. اكتب مقالات لأويلي.">
+<title>My articles · مقالاتي · ERTSSAM</title>
+<meta name="description" content="Write articles for ERTSSAM. اكتب مقالات لارتسام.">
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
 <style>
@@ -346,7 +346,7 @@ $STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['Waiting for approva
   <div class="card ma-head">
     <div>
       <h1><?= owBi('My articles', 'مقالاتي') ?></h1>
-      <p><?= owBi('Share what you know with art lovers. The Oweili team reads every article before it goes live.', 'شارك ما تعرفه مع محبي الفن. يقرأ فريق أويلي كل مقال قبل نشره.') ?></p>
+      <p><?= owBi('Share what you know with art lovers. The ERTSSAM team reads every article before it goes live.', 'شارك ما تعرفه مع محبي الفن. يقرأ فريق ارتسام كل مقال قبل نشره.') ?></p>
     </div>
     <a class="btn btn-ghost" href="<?= e($HOME[0]) ?>"><?= owBi($HOME[1], $HOME[2]) ?></a>
   </div>
@@ -418,8 +418,8 @@ $STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['Waiting for approva
               <?php foreach ($METHODS as $mk => [$me1, $ma1]): ?><option value="<?= e($mk) ?>"<?= ($form['c_method'] ?? '') === $mk ? ' selected' : '' ?>><?= e($me1 . ' · ' . $ma1) ?></option><?php endforeach; ?>
             </select></div>
           <div class="field"><label for="cpf"><?= owBi('Proof (optional): a photo or PDF of their message or signed form', 'إثبات (اختياري): صورة أو ملف PDF لرسالته أو النموذج الموقّع') ?></label><input id="cpf" type="file" name="c_proof" accept="image/jpeg,image/png,image/webp,application/pdf"></div>
-          <label class="check"><input type="checkbox" name="c_confirm" value="1"<?= !empty($form['c_confirm']) ? ' checked' : '' ?>> <span><?= owBi('I confirm this artist agreed to have these photos published on Oweili', 'أؤكد أن هذا الفنان وافق على نشر هذه الصور في أويلي') ?></span></label>
-          <p class="note" style="margin:0"><?= owBi('The proof is private: only the Oweili team can open it', 'الإثبات خاص: لا يفتحه إلا فريق أويلي') ?></p>
+          <label class="check"><input type="checkbox" name="c_confirm" value="1"<?= !empty($form['c_confirm']) ? ' checked' : '' ?>> <span><?= owBi('I confirm this artist agreed to have these photos published on ERTSSAM', 'أؤكد أن هذا الفنان وافق على نشر هذه الصور في ارتسام') ?></span></label>
+          <p class="note" style="margin:0"><?= owBi('The proof is private: only the ERTSSAM team can open it', 'الإثبات خاص: لا يفتحه إلا فريق ارتسام') ?></p>
         <?php endif; ?>
       </div>
       <?php endif; ?>

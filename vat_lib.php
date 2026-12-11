@@ -5,12 +5,12 @@
  *  Elitport is VAT registered. Under the amended Article 47(3) of the VAT
  *  Implementing Regulations (in force from January 2026), an online
  *  marketplace that sells for Saudi sellers who are NOT VAT registered is
- *  treated as the seller. So Oweili charges 15% VAT on the FULL price of
+ *  treated as the seller. So ERTSSAM charges 15% VAT on the FULL price of
  *  every paid sale (artworks, courses, workshops, museum tickets), the
- *  customer pays it, and the invoice is in Oweili's (Elitport's) name.
+ *  customer pays it, and the invoice is in ERTSSAM's (Elitport's) name.
  *
  *  Example: the artist's price 1,000 → the customer pays 1,150 (150 VAT);
- *  Oweili's commission is worked out on the artist's price BEFORE VAT
+ *  ERTSSAM's commission is worked out on the artist's price BEFORE VAT
  *  (at 20%: 200), so the artist gets 800.
  *
  *  VAT is ACTIVE only when, in Owner settings → VAT, the switch is on AND

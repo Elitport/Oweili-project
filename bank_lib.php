@@ -157,10 +157,10 @@ function owBankMail(int $uid, string $what, string $reason = ''): void {
         $st = getDB()->prepare('SELECT email, role FROM users WHERE id = :u'); $st->execute([':u' => $uid]); $u = $st->fetch();
         if (!$u || (string) $u['email'] === '') return;
         require_once __DIR__ . '/mail_lib.php';
-        $page = 'https://oweili.com/' . ($u['role'] === 'institute' ? 'institute_dashboard.php?tab=money' : 'artist_studio.php?tab=earnings');
+        $page = OW_SITE_URL . '/' . ($u['role'] === 'institute' ? 'institute_dashboard.php?tab=money' : 'artist_studio.php?tab=earnings');
         if ($what === 'received') { $s = 'We received your bank details · وصلتنا بياناتك البنكية';
-            $en = "We received your bank details for payouts. The Oweili team checks them before they are used. Until then, payouts go to your earlier approved details, if you have any.";
-            $ar = 'وصلتنا بياناتك البنكية لاستلام المستحقات. يراجعها فريق أويلي قبل استخدامها. وحتى ذلك الحين تُحوَّل المستحقات إلى بياناتك المعتمدة السابقة إن وُجدت.'; }
+            $en = "We received your bank details for payouts. The ERTSSAM team checks them before they are used. Until then, payouts go to your earlier approved details, if you have any.";
+            $ar = 'وصلتنا بياناتك البنكية لاستلام المستحقات. يراجعها فريق ارتسام قبل استخدامها. وحتى ذلك الحين تُحوَّل المستحقات إلى بياناتك المعتمدة السابقة إن وُجدت.'; }
         elseif ($what === 'approved') { $s = 'Your bank details are approved · تم اعتماد بياناتك البنكية';
             $en = 'Your bank details for payouts are approved. Your next payouts go to this account.';
             $ar = 'تم اعتماد بياناتك البنكية لاستلام المستحقات. تُحوَّل مستحقاتك القادمة إلى هذا الحساب.'; }
@@ -179,8 +179,8 @@ function owBankBoxHtml(int $uid, string $role, string $action, string $err = '',
     $ar = function_exists('owIsAr') && owIsAr();
     $ok = owBankApproved($uid); $wait = owBankPending($uid); $ref = owBankLastRefused($uid);
     $o = '<section class="o-t bank-box" id="bank"><h2 class="c-sec" style="margin-top:0">' . owBi('Bank details for payouts', 'البيانات البنكية للمستحقات') . '</h2>';
-    $o .= '<p class="o-note">' . owBi('Oweili pays you by bank transfer. The IBAN is encrypted: only the Oweili owner sees it in full, and every change waits for the owner’s approval',
-                                    'يدفع أويلي مستحقاتك بالتحويل البنكي. رقم الآيبان مشفّر: لا يراه كاملا إلا مالك أويلي، وينتظر كل تغيير موافقة المالك') . '</p>';
+    $o .= '<p class="o-note">' . owBi('ERTSSAM pays you by bank transfer. The IBAN is encrypted: only the ERTSSAM owner sees it in full, and every change waits for the owner’s approval',
+                                    'يدفع ارتسام مستحقاتك بالتحويل البنكي. رقم الآيبان مشفّر: لا يراه كاملا إلا مالك ارتسام، وينتظر كل تغيير موافقة المالك') . '</p>';
     if ($sent) $o .= '<p class="ok-box" role="status">' . owBi('Sent. We emailed you, and the owner checks them before they are used', 'تم الإرسال. أرسلنا لك بريدا، ويراجعها المالك قبل استخدامها') . '</p>';
     $row = fn(string $label, ?array $r, string $state) => '<div class="bank-now"><b>' . $label . '</b><span>' . $h($r['holder_name']) . ' · ' . $h($r['bank_name']) . ' · <span dir="ltr">' . owBankMasked($r) . '</span></span><span class="c-pill">' . $state . '</span></div>';
     if ($ok) $o .= $row(owBi('In use', 'المعتمدة'), $ok, owBi('Approved', 'معتمدة'));

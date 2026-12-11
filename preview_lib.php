@@ -58,7 +58,7 @@ function owPv(string $sql, array $a = []): int {
     try { $st = getDB()->prepare($sql); $st->execute($a); return (int) getDB()->lastInsertId(); }
     catch (Throwable $e) { $GLOBALS['OW_PREVIEW_ERR'][] = $e->getMessage(); return 0; }
 }
-function owPvImg(string $key): string { return 'https://oweili.com/assets/img/styles/' . $key . '.jpg'; }
+function owPvImg(string $key): string { return OW_SITE_URL . '/assets/img/styles/' . $key . '.jpg'; }
 
 /* The fictional people and their things. Returns the user id to "sign in" */
 function owPreviewSeed(string $role): int {
@@ -90,7 +90,7 @@ function owPreviewSeed(string $role): int {
         $r = owPv("INSERT INTO course_registrations (course_id, user_id, status, ref_no, student_name, student_email, student_phone, amount, paid_at, registered_at) VALUES (?, ?, 'confirmed', 'B-2026-PV1', 'Layla Preview', 'preview.collector@example.invalid', '+966500000000', 650, NOW() - INTERVAL 5 DAY, NOW() - INTERVAL 6 DAY)", [$c, $me]);
         foreach ([['course', $r, 'B-2026-PV1', 'Course: Watercolour Weekend · Preview Art Institute', 'دورة: عطلة الألوان المائية · معهد المعاينة', 650, 1, 5], ['order', 1, 'O-2026-PV1', 'Original artwork: Desert Light', 'عمل فني أصلي: ضوء الصحراء', 1800, 2, 12]] as [$k, $sid, $ref, $ien, $iar, $am, $seq, $d])
             owPv("INSERT INTO invoices (invoice_no, year, seq, source_kind, source_id, ref_no, user_id, customer_name, customer_email, item_en, item_ar, amount, is_tax, issued_at, emailed_at) VALUES (?, YEAR(NOW()), ?, ?, ?, ?, ?, 'Layla Preview', 'preview.collector@example.invalid', ?, ?, ?, 0, NOW() - INTERVAL ? DAY, NOW() - INTERVAL ? DAY)",
-                 [sprintf('OW-%d-%05d', (int) date('Y'), $seq), $seq, $k, $sid, $ref, $me, $ien, $iar, $am, $d, $d]);
+                 [sprintf('%s-%d-%05d', owDocPrefix(), (int) date('Y'), $seq), $seq, $k, $sid, $ref, $me, $ien, $iar, $am, $d, $d]);
         owPv("INSERT INTO sent_messages (batch, user_id, kind, subject, body_en, body_ar, status, created_at, sent_at) VALUES ('pv', ?, 'news', 'New artworks this week · أعمال جديدة هذا الأسبوع', 'Fictional message for the preview.', 'رسالة تجريبية للمعاينة.', 'sent', NOW() - INTERVAL 2 DAY, NOW() - INTERVAL 2 DAY)", [$me]);
         return $me;
     }

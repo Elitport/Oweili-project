@@ -1,10 +1,11 @@
-# Oweili — Saudi Art Platform
+# ERTSSAM (ارتسام) — Saudi Art Platform (was Oweili / أويلي)
 
 - RULE (owner, 22 Nov 2026): At the start of every session, check the git remote; if it is the old Resha-project address, change it to Elitport/Oweili-project before any push.
 
 ## Project Overview
-- Name: Oweili (أويلي)
-- Domain: oweili.com
+- Name: ERTSSAM (ارتسام), renamed from Oweili (أويلي) on 10 Dec 2026 (owner). Official English spelling ERTSSAM (two s, like the domain). Internal code names (files, tables, CSS classes, functions, config.php constants OWEILI_*) keep "oweili" on purpose; visitors never see them
+- Domain: ertssam.com (DNS on Cloudflare, website on Hostinger). oweili.com is kept forever and sends every old address to the same page on ertssam.com (see Features "Rename to ERTSSAM")
+- RULE (owner, 10 Dec 2026): visitor-facing text, emails, certificates, invoices, Terms, Privacy, About, Google data and link previews say ERTSSAM / ارتسام, never Oweili / أويلي. The site address and email addresses come only from the central settings in ow_paths.php (OW_BRAND_EN, OW_BRAND_AR, OW_SITE_HOST, OW_SITE_URL, OW_NOREPLY_EMAIL, OW_CONTACT_EMAIL); never type a domain into a page
 - Founded: Saudi Arabia, open to the world
 - Mission: The home of real art («بيت الفن الأصيل») — where artists prove their work is handmade, and buyers purchase with full confidence
 - Stack: PHP, MySQL, HTML, CSS, JavaScript
@@ -156,6 +157,16 @@
 - Deleted on 15 Nov 2026 (owner): the pink brush video assets/video/hero-pink-tall.mp4 (no page used it), from the project and the live site. Backup first: .backups/rejected-video-20261115-083853/hero-pink-tall.mp4 on the server; the file also stays in the git history
 
 ## Features
+
+### Rename to ERTSSAM / ارتسام, oweili.com redirect (ready, OFF), share link fix (10 Dec 2026, owner) — on the test copy only, NOT live
+- Every visitor-facing Oweili / أويلي became ERTSSAM / ارتسام (113 files: pages, titles, menus, footer, emails, certificate, invoice, verify page, Terms, Privacy, About, Google data, link previews, download file names ertssam-…). The share picture assets/img/share.jpg was redrawn with ERTSSAM (same mark and lines). The logo mark and the company line (Elitport) are unchanged. Code files and database tables were not renamed
+- Central settings (ow_paths.php): OW_BRAND_EN 'ERTSSAM', OW_BRAND_AR 'ارتسام', OW_SITE_HOST 'ertssam.com', OW_OLD_HOST 'oweili.com', OW_SITE_URL, OW_NOREPLY_EMAIL (noreply@ + host), OW_CONTACT_EMAIL (contact@ + host). Switching the address is one line (OW_SITE_HOST). robots.txt names the sitemap by hand (static file). The real sender mailbox is SMTP_USER / SMTP_PASS in config.php (server only); config.php's OWEILI_CONTACT_EMAIL / OWEILI_FROM_NAME, if set, override the new values
+- Certificate and invoice prefix: one setting OW_DOC_PREFIX (owDocPrefix()), kept "OW" until the owner decides. Old numbers (OW-…) are always accepted by the verify page and invoice.php, whatever the setting
+- Old addresses: owMailLangLinks and owImgSrc recognise both oweili.com and the new host
+- Redirect (.htaccess, right after RewriteEngine On): every oweili.com address (http/https, www or not, any port, a trailing dot) answers 301 to the same path and query on https://ertssam.com; /.well-known/acme-challenge/ is left alone so oweili.com keeps its SSL. ONE switch, OFF: the line `RewriteCond OW_OLD_REDIRECT=off ^OW_OLD_REDIRECT=on$`; change off to on to switch it on. The new address in .htaccess must match OW_SITE_HOST. Tested on a local Apache 2.4 (off: 6 checks, on: 15 checks: old certificate QR /verify?no=…, Arabic paths, unknown pages, ertssam.com and look-alike hosts never redirected)
+- Share link (marketplace.php): sharing from the Gallery window made …artwork.php?id=undefined, because the CSS display of .m-share overrode the hidden attribute on demo artworks. Now the link is set only with a real artwork number (setShare / shareId), is really hidden on demo artworks (.m-share[hidden]) and the shared address uses the page's own host
+- Go-live needs the owner's steps first (hPanel parked domain ertssam.com, the two mailboxes, forwarding contact@oweili.com, SSL; Cloudflare DNS records, DNS only). At go-live: update the 7 live articles that name Oweili, then switch the redirect on
+- Files: ow_paths.php, seo_lib.php, mail_lib.php, artwork_lib.php, invoice_lib.php, cert_lib.php, cert_verify.php, preview_lib.php, marketplace.php, .htaccess, robots.txt, assets/img/share.jpg and the visitor text of 113 files, CLAUDE.md. Tables: none
 
 ### Go live of 29 Nov 2026 (owner)
 - Published together: the delivery address (encrypted), the bank details for payouts, the workshop privacy line, the admin bar on phones (English and Arabic), the institute Profile box removed, and the 11 fixes from the live UX and UI reports. Database step by a temporary locked page (removed straight after): address_update.sql and bank_update.sql (add-only, 10 lines). Full backups first: .backups/db-u405344949_contact-20261129-180735.sql.gz and .backups/files-20261129-180735.tar.gz, then again right before the database step: .backups/db-u405344949_contact-20261129-180822.sql.gz and .backups/files-20261129-180822.tar.gz (server time UTC). The live files were compared with git before and after publishing (all the same, nothing lost). Payments, VAT and the artist workshops switch stay OFF. Live tests: 1,381 browser checks (phone, iPad, laptop, Arabic and English, light and dark), no new server errors

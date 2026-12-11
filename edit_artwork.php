@@ -174,7 +174,7 @@ $waitNote = (int) $liveAw['is_approved'] === 1 && owApprovalsReady();
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Edit Artwork · Oweili</title>
+<title>Edit Artwork · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
 <style>

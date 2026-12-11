@@ -1,6 +1,6 @@
 <?php
 /* =====================================================================
- *  index.php — Oweili homepage in the calm style (owner, 19 Nov 2026).
+ *  index.php — ERTSSAM homepage in the calm style (owner, 19 Nov 2026).
  *  The painting video fills the hero at the top (still frame first; alone on slow connections,
  *  Data Saver or reduced motion) under a warm soft dark layer; the badge, the headline, the two
  *  lines, Explore Gallery and Join as Artist sit straight on it, centred. Then the footer (owner, 24 Nov 2026:
@@ -21,8 +21,8 @@ try { $aotw = owArtistOfWeek(); } catch (Throwable $e) { $aotw = null; }
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'Everything here started with real hands', 'ar' => 'كل ما تراه هنا بدأ بيد حقيقية', 'desc_en' => 'Oweili is the home of real art. See how every piece was made, then make it yours.', 'desc_ar' => 'أويلي بيت الفن الأصيل. شاهد كيف صُنعت كل قطعة، ثم اقتنها.', 'path' => '']); ?>
-<meta property="og:title" content="Oweili · Everything here started with real hands · كل ما تراه هنا، بدأ بيد حقيقية">
+<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'Everything here started with real hands', 'ar' => 'كل ما تراه هنا بدأ بيد حقيقية', 'desc_en' => 'ERTSSAM is the home of real art. See how every piece was made, then make it yours.', 'desc_ar' => 'ارتسام بيت الفن الأصيل. شاهد كيف صُنعت كل قطعة، ثم اقتنها.', 'path' => '']); ?>
+<meta property="og:title" content="ERTSSAM · Everything here started with real hands · كل ما تراه هنا، بدأ بيد حقيقية">
 <meta property="og:description" content="Every piece here was made by real hands">
 <meta property="og:type" content="website">
 <?php include __DIR__ . '/theme_head.php'; ?>
@@ -107,7 +107,7 @@ ob_start(); ?>
     <div class="c-hero-in">
       <span class="hero-badge"><?= owBi('✦ A Real Touch', '✦ لمسة حقيقية') ?></span>
       <h1><?= owBi('Everything here started with real hands', 'كل ما تراه هنا، بدأ بيد حقيقية') ?></h1>
-      <p class="hero-what"><?= owBi('Oweili is an online gallery where you buy original handmade paintings straight from real artists', 'أويلي معرض إلكتروني تقتني فيه لوحات أصلية مرسومة باليد، مباشرة من فنانين حقيقيين') ?></p>
+      <p class="hero-what"><?= owBi('ERTSSAM is an online gallery where you buy original handmade paintings straight from real artists', 'ارتسام معرض إلكتروني تقتني فيه لوحات أصلية مرسومة باليد، مباشرة من فنانين حقيقيين') ?></p>
 <?php ob_start(); ?>
       <p class="hero-sub"><?= owBi('Every piece here was made by real hands', 'كل قطعة هنا صنعتها يد حقيقية') ?></p>
 <?php $owHeroSub = ob_get_clean(); echo $owHeroSub; ?>
@@ -138,10 +138,10 @@ function tgl(){
   var h = document.documentElement, ar = h.getAttribute('dir') !== 'rtl';
   h.setAttribute('dir', ar ? 'rtl' : 'ltr');
   h.setAttribute('lang', ar ? 'ar' : 'en');
-  document.title = ar ? 'أويلي · كل ما تراه هنا، بدأ بيد حقيقية' : 'Oweili · Everything here started with real hands';
+  document.title = ar ? 'ارتسام · كل ما تراه هنا، بدأ بيد حقيقية' : 'ERTSSAM · Everything here started with real hands';
   try { localStorage.setItem('lang', ar ? 'ar' : 'en'); } catch (e) {}
 }
-if (document.documentElement.getAttribute('dir') === 'rtl') { document.title = 'أويلي · كل ما تراه هنا، بدأ بيد حقيقية'; }
+if (document.documentElement.getAttribute('dir') === 'rtl') { document.title = 'ارتسام · كل ما تراه هنا، بدأ بيد حقيقية'; }
 
 /* One video, looping (owner, 6 Nov 2026): it fades in over its still frame as soon as it can
    play. Slow connections, Data Saver and reduced motion get the still frame only. */

@@ -16,7 +16,7 @@ require_once __DIR__ . '/approval_lib.php';
 require_once __DIR__ . '/cert_lib.php';
 
 /* =====================================================================
- *  Oweili · admin.php — approve / ban artists
+ *  ERTSSAM · admin.php — approve / ban artists
  *  Simple password gate (no user account needed). The password is stored
  *  as a BCRYPT hash in config.php (on the server only, never on GitHub):
  *     define('ADMIN_HASH', '$2y$12$...');
@@ -66,7 +66,7 @@ if ($isAdmin && isset($_GET['auctions_csv'])) {
     require_once __DIR__ . '/auction_lib.php';
     owLog('auction_export', 'auction_waitlist', null, owAuctionCount() . ' rows', ['type' => 'admin', 'id' => null]);
     header('Content-Type: text/csv; charset=UTF-8');
-    header('Content-Disposition: attachment; filename="oweili-auctions-waiting-list-' . gmdate('Y-m-d') . '.csv"');
+    header('Content-Disposition: attachment; filename="ertssam-auctions-waiting-list-' . gmdate('Y-m-d') . '.csv"');
     header('Cache-Control: private, no-store');
     $out = fopen('php://output', 'w');
     fwrite($out, "\xEF\xBB\xBF");   // so Excel reads Arabic names correctly
@@ -193,7 +193,7 @@ if ($isAdmin && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST
         exit;
     }
 
-    /* --- Publish an article draft written for the Oweili team (owner, 9 Nov 2026) --- */
+    /* --- Publish an article draft written for the ERTSSAM team (owner, 9 Nov 2026) --- */
     if ($action === 'publish_team_article') {
         $aid = (int) ($_POST['article_id'] ?? 0);
         $st = getDB()->prepare("UPDATE articles SET status = 'published', published_at = COALESCE(published_at, NOW()) WHERE id = :id AND status = 'draft' AND author_user_id IS NULL");
@@ -397,7 +397,7 @@ if ($isAdmin && owCertReady()) {
 }
 $waitChanges  = $isAdmin ? owWaitingChanges() : [];
 $waitArtists  = $isAdmin ? owWaitingArtists() : [];
-/* Article drafts written for the Oweili team (no author account), waiting for the owner to read and publish (owner, 9 Nov 2026) */
+/* Article drafts written for the ERTSSAM team (no author account), waiting for the owner to read and publish (owner, 9 Nov 2026) */
 $teamDrafts = [];
 if ($isAdmin && owHasTable('articles')) {
     try { $teamDrafts = getDB()->query("SELECT id, type, slug, title_en, title_ar, created_at FROM articles WHERE status = 'draft' AND author_user_id IS NULL ORDER BY id")->fetchAll(); }
@@ -447,7 +447,7 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin · Oweili</title>
+<title>Admin · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
 <style>
@@ -625,7 +625,7 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
 <body class="staff-page">
 <!-- Staff bar: brand on one side; language, dark mode and Log out in the corner, apart from the tools (like the site menu) -->
 <header class="adm-bar">
-  <a class="adm-brand" href="admin.php" aria-label="Oweili admin · إدارة أويلي"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g style="fill:var(--color-primary)"><path d="M11 1A10 10 0 0 0 1 11h10z"/><path d="M13 1v10h10A10 10 0 0 0 13 1z"/><path d="M1 13a10 10 0 0 0 10 10V13z"/><path d="M13 13v10a10 10 0 0 0 10-10z"/></g></svg><span class="adm-word">OWEILI</span> <span class="adm-brand-sub"><?= owBi('Admin', 'الإدارة') ?></span></a>
+  <a class="adm-brand" href="admin.php" aria-label="ERTSSAM admin · إدارة ارتسام"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g style="fill:var(--color-primary)"><path d="M11 1A10 10 0 0 0 1 11h10z"/><path d="M13 1v10h10A10 10 0 0 0 13 1z"/><path d="M1 13a10 10 0 0 0 10 10V13z"/><path d="M13 13v10a10 10 0 0 0 10-10z"/></g></svg><span class="adm-word">ERTSSAM</span> <span class="adm-brand-sub"><?= owBi('Admin', 'الإدارة') ?></span></a>
   <div class="adm-corner">
     <?php owCornerControls('tglLang()'); ?>
     <?php if ($isAdmin): ?><span class="adm-sep" aria-hidden="true"></span><a class="btn btn-primary btn-sm" href="owner.php"><?= owBi('Owner dashboard', 'لوحة المالك') ?></a><a class="btn btn-secondary btn-sm" href="admin.php?logout=1"><?= owBi('Log out', 'تسجيل الخروج') ?></a><?php endif; ?>
@@ -964,7 +964,7 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
     <?php endif; ?>
 
     <?php if ($teamDrafts): $ATYPE = ['event' => ['Art Event', 'ملتقى فني'], 'artist_spotlight' => ['Artist Spotlight', 'أضواء على فنان'], 'art_education' => ['Art Education', 'تثقيف فني']]; ?>
-    <h3 class="wc-h"><?= owBi('Article drafts from the Oweili team', 'مسودات مقالات من فريق أويلي') ?> <span class="pill count"><?= count($teamDrafts) ?></span></h3>
+    <h3 class="wc-h"><?= owBi('Article drafts from the ERTSSAM team', 'مسودات مقالات من فريق ارتسام') ?> <span class="pill count"><?= count($teamDrafts) ?></span></h3>
     <p class="mini"><?= owBi('Read each one with Preview. Publish puts it on the site; Edit lets you change it first. Nothing is public until you publish.', 'اقرأ كل مقال عبر «معاينة». «انشر» يضعه في الموقع، و«تعديل» يتيح لك تغييره أولا. لا يظهر شيء للزوار قبل النشر.') ?></p>
     <div class="wc-list">
       <?php foreach ($teamDrafts as $td): $tt = $ATYPE[$td['type']] ?? [$td['type'], $td['type']]; ?>
@@ -1016,7 +1016,7 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
           <?php $rc = owOrderReceipt((int) $po['id']); ?>
           <span class="mini"><?= $rc ? owBi('The collector sent "I received the artwork": arrived in good condition', 'أرسل المقتني «استلمت العمل»: وصل بحالة سليمة') : owBi('No receipt from the collector: delivered ' . OW_PAYOUT_ASK_DAYS . ' days ago, no complaint', 'لا تأكيد من المقتني: سُلّم قبل ' . OW_PAYOUT_ASK_DAYS . ' أيام دون شكوى') ?> · <?= owBi('Artist’s share ', 'حصة الفنان ') ?><?= number_format((float) $po['artist_amount'], 2) ?> <?= owBi('SAR', 'ر.س') ?></span>
           <?php if ($rc): ?><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><?php foreach ($rc['photos'] as $ri => $_): ?><a href="<?= e(owReceiptPhotoUrl((int) $po['id'], $ri)) ?>" target="_blank" rel="noopener"><img src="<?= e(owReceiptPhotoUrl((int) $po['id'], $ri)) ?>" alt="<?= e('Photo from the collector · صورة من المقتني') ?>" style="width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--color-border)"></a><?php endforeach; ?></div>
-            <span class="mini"><?= (int) ($rc['share'] ?? 0) ? owBi('The collector agrees that Oweili may share the photo', 'يوافق المقتني على أن تنشر أويلي الصورة') : owBi('Private: the collector did not agree to sharing', 'خاصة: لم يوافق المقتني على النشر') ?></span><?php endif; ?></div>
+            <span class="mini"><?= (int) ($rc['share'] ?? 0) ? owBi('The collector agrees that ERTSSAM may share the photo', 'يوافق المقتني على أن تنشر ارتسام الصورة') : owBi('Private: the collector did not agree to sharing', 'خاصة: لم يوافق المقتني على النشر') ?></span><?php endif; ?></div>
         <form method="post" action="admin_orders.php"><?= csrfField() ?><input type="hidden" name="do" value="released"><input type="hidden" name="id" value="<?= (int) $po['id'] ?>"><input type="hidden" name="note" value="payout approved by the admin">
           <button class="btn btn-accent btn-sm"><?= owBi('Approve the payout', 'اعتمد الدفعة') ?></button></form>
       </div>
@@ -1220,7 +1220,7 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
   <!-- ===== TAB: CERTIFICATES OF AUTHENTICITY ===== -->
   <div class="tab-panel" id="tab-certs">
   <div class="card" id="certs">
-    <div class="sub" style="margin:0 0 var(--space-sm)"><?= owBi('Every approved artwork gets a certificate with its own number. Anyone can check a number at oweili.com/verify. A cancelled certificate shows as “Cancelled” there. Certificates are never deleted.', 'يحصل كل عمل معتمد على شهادة برقم خاص. يستطيع أي شخص التحقق من الرقم في oweili.com/verify. الشهادة الملغاة تظهر هناك «ملغاة». لا تُحذف الشهادات أبدا.') ?></div>
+    <div class="sub" style="margin:0 0 var(--space-sm)"><?= owBi('Every approved artwork gets a certificate with its own number. Anyone can check a number at ' . OW_SITE_HOST . '/verify. A cancelled certificate shows as “Cancelled” there. Certificates are never deleted.', 'يحصل كل عمل معتمد على شهادة برقم خاص. يستطيع أي شخص التحقق من الرقم في ' . OW_SITE_HOST . '/verify. الشهادة الملغاة تظهر هناك «ملغاة». لا تُحذف الشهادات أبدا.') ?></div>
     <?php if (!owCertReady()): ?>
       <div class="mini wc-note"><?= owBi('Certificates are not switched on yet: the database update for certificates has not been run', 'الشهادات غير مفعّلة بعد: لم يُشغَّل تحديث قاعدة البيانات الخاص بها') ?></div>
     <?php endif; ?>

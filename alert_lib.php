@@ -1,13 +1,13 @@
 <?php
 /* =====================================================================
- *  alert_lib.php — email alerts to the Oweili admin (owContactEmail(),
- *  contact@oweili.com), each item with a button that opens the right page
+ *  alert_lib.php — email alerts to the ERTSSAM admin (owContactEmail(),
+ *  contact@ertssam.com), each item with a button that opens the right page
  *  of the admin panel:
  *    artwork  a new artwork (or one sent back after changes) waits for approval
  *    change   changes to a live artwork, a profile or an article wait for approval
  *    artist   a new artist signed up (waits for approval)
  *    buyer    a new buyer signed up
- *    gift     a new Oweili Gifts request (gifts.php)
+ *    gift     a new ERTSSAM Gifts request (gifts.php)
  *    commission  a new private commission request, or a buyer's answer (commission.php)
  *  Not flooded: the first alert is sent at once. Alerts that come within
  *  15 minutes of the last alert email wait and are sent together in ONE
@@ -97,7 +97,7 @@ function owAlertsTick(): void {
 
 /* The email: one item, or a list of items. Each item has its own button. */
 function owAlertEmail(array $items): array {
-    $base = 'https://oweili.com' . owBase();   // always the real site, never the visitor's Host header
+    $base = OW_SITE_URL . owBase();   // always the real site, never the visitor's Host header
     $kinds = ['artwork' => ['Waiting for approval', 'بانتظار الموافقة'], 'change' => ['Changes waiting for approval', 'تعديلات بانتظار الموافقة'],
               'artist' => ['New artist sign-up', 'فنان جديد'], 'buyer' => ['New collector sign-up', 'مقتن جديد'],
               'gift' => ['Gift request', 'طلب هدية'], 'commission' => ['Private commission', 'طلب عمل خاص'], 'order' => ['Order', 'طلب شراء'], 'auction' => ['Auctions waiting list', 'قائمة انتظار المزاد'], 'booking' => ['Courses and tickets', 'الدورات والتذاكر'], 'payout' => ['Artist payout waiting for approval', 'دفعة فنان بانتظار الموافقة'], 'workshop' => ['Artist workshops', 'ورش الفنانين']];
@@ -119,19 +119,19 @@ function owAlertEmail(array $items): array {
     $n = count($items);
     if ($n === 1) {
         $d = json_decode((string) $items[0]['details'], true) ?: [];
-        $subject = 'Oweili - ' . (string) ($d['en'] ?? 'New update');
-        $intro = ['There is something new for you on Oweili', 'لديك جديد في أويلي'];
+        $subject = 'ERTSSAM - ' . (string) ($d['en'] ?? 'New update');
+        $intro = ['There is something new for you on ERTSSAM', 'لديك جديد في ارتسام'];
     } else {
-        $subject = 'Oweili - ' . $n . ' updates waiting for you';
+        $subject = 'ERTSSAM - ' . $n . ' updates waiting for you';
         $intro = [$n . ' things happened close together, so here they are in one email.', 'حدثت ' . $n . ' أمور متقاربة، فجمعناها لك في رسالة واحدة.'];
     }
     $html = '<!DOCTYPE html><html><body style="margin:0;padding:24px;background:#F4F6F8;font-family:\'DM Sans\',\'Tajawal\',Arial,sans-serif">'
           . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #E2E8F0;border-radius:16px">'
-          . '<tr><td style="padding:24px 28px 8px"><div style="font-size:15px;font-weight:700;letter-spacing:.24em;color:#23314A"><span style="color:#DB8084">&#9679;</span> OWEILI · أويلي</div>'
+          . '<tr><td style="padding:24px 28px 8px"><div style="font-size:15px;font-weight:700;letter-spacing:.24em;color:#23314A"><span style="color:#DB8084">&#9679;</span> ERTSSAM · ارتسام</div>'
           . '<p style="font-size:15px;color:#4A5568;margin:14px 0 0">' . $h($intro[0]) . '</p><p dir="rtl" style="font-size:15px;color:#4A5568;margin:4px 0 0;text-align:right">' . $h($intro[1]) . '</p></td></tr>'
           . '<tr><td style="padding:0 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' . $rows . '</table></td></tr>'
-          . '<tr><td style="padding:16px 28px 24px;font-size:12px;color:#4A5568">You get these alerts as the Oweili admin. To avoid a flood, alerts that come within 15 minutes of each other arrive together in one email.'
-          . '<div dir="rtl" style="text-align:right;margin-top:4px">تصلك هذه التنبيهات بصفتك مدير أويلي. التنبيهات المتقاربة خلال 15 دقيقة تصلك معا في رسالة واحدة.</div></td></tr>'
+          . '<tr><td style="padding:16px 28px 24px;font-size:12px;color:#4A5568">You get these alerts as the ERTSSAM admin. To avoid a flood, alerts that come within 15 minutes of each other arrive together in one email.'
+          . '<div dir="rtl" style="text-align:right;margin-top:4px">تصلك هذه التنبيهات بصفتك مدير ارتسام. التنبيهات المتقاربة خلال 15 دقيقة تصلك معا في رسالة واحدة.</div></td></tr>'
           . '</table></body></html>';
     return [$subject, $html];
 }

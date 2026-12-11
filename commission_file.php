@@ -32,7 +32,7 @@ if (!is_file($path)) $no();
 if ($who === 'artist' && $f['kind'] === 'reference') owLog('commission_photo_view', 'commission', (int) $f['commission_id'], 'file ' . (int) $f['id']);
 header('Content-Type: ' . (in_array($f['mime'], ['image/jpeg', 'image/png', 'image/webp'], true) ? $f['mime'] : 'application/octet-stream'));
 header('Content-Length: ' . filesize($path));
-header('Content-Disposition: inline; filename="oweili-commission-' . (int) $f['id'] . '.' . pathinfo($path, PATHINFO_EXTENSION) . '"');
+header('Content-Disposition: inline; filename="ertssam-commission-' . (int) $f['id'] . '.' . pathinfo($path, PATHINFO_EXTENSION) . '"');
 header('X-Content-Type-Options: nosniff');
 header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: private, no-store, max-age=0');

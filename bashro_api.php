@@ -1,7 +1,7 @@
 <?php
 /* =====================================================================
  *  bashro_api.php — the private, read-only data connection for Bashro
- *  (Oweili's central control center). SWITCHED OFF by default.
+ *  (ERTSSAM's central control center). SWITCHED OFF by default.
  *
  *  It only answers when config.php (on the server, never in GitHub) has:
  *      define('BASHRO_API_ENABLED', true);

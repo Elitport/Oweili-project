@@ -19,8 +19,8 @@ if (!owSpotlightsOn() && !$owHidPrev) unset($TYPES['artist_spotlight']);
 
 $PAGE = [
     'event' => [
-        'sub' => ['Exhibitions and art gatherings from around the world. Chosen with care by the Oweili team.',
-                  'معارض وملتقيات فنية من حول العالم. يختارها فريق أويلي بعناية.'],
+        'sub' => ['Exhibitions and art gatherings from around the world. Chosen with care by the ERTSSAM team.',
+                  'معارض وملتقيات فنية من حول العالم. يختارها فريق ارتسام بعناية.'],
         'empty' => ['No events yet. We are finding the next ones for you right now.',
                     'لا توجد ملتقيات بعد. نبحث لك الآن عن القادمة.'],
     ],
@@ -61,8 +61,8 @@ if (owArticlesReady()) {
 require_once __DIR__ . '/demo_lib.php';
 if (owDemoOn()) $items = array_merge($items, array_values(array_filter(owDemoArticles($type), fn($d) => !$free || !empty($d['free_entry']))));
 [$tEn, $tAr] = $TYPES[$type];
-$titleEn = $tEn . ' · Oweili';
-$titleAr = $tAr . ' · أويلي';
+$titleEn = $tEn . ' · ERTSSAM';
+$titleAr = $tAr . ' · ارتسام';
 ?>
 <!DOCTYPE html>
 <html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?> data-title-en="<?= e($titleEn) ?>" data-title-ar="<?= e($titleAr) ?>">
@@ -70,7 +70,7 @@ $titleAr = $tAr . ' · أويلي';
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => $tEn, 'ar' => $tAr, 'desc_en' => $PAGE[$type]['sub'][0], 'desc_ar' => $PAGE[$type]['sub'][1], 'path' => 'articles_list.php?type=' . $type]); ?>
-<meta property="og:title" content="<?= e($tEn . ' · ' . $tAr . ' · Oweili') ?>">
+<meta property="og:title" content="<?= e($tEn . ' · ' . $tAr . ' · ERTSSAM') ?>">
 <meta property="og:type" content="website">
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">

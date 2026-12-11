@@ -1,5 +1,5 @@
 <?php
-// marketplace.php — Oweili · The Gallery (live, database-driven; file name kept as marketplace.php)
+// marketplace.php — ERTSSAM · The Gallery (live, database-driven; file name kept as marketplace.php)
 require_once 'config.php';
 require_once __DIR__ . '/studio_lib.php'; require_once __DIR__ . '/page_cache.php'; owPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
 require_once __DIR__ . '/artwork_lib.php';
@@ -395,6 +395,7 @@ foreach ($demoArt as $d) {   // demo: the window opens, but nothing can be bough
     .mi-form .field{margin:0;}
     .mi-note{font-size:var(--fs-caption);color:var(--color-body);}
     .m-share{display:inline-block;margin:var(--space-xs) 0;font-size:var(--fs-caption);font-weight:700;color:var(--color-accent);}
+    .m-share[hidden]{display:none;}   /* no share link without a real artwork number (owner, 10 Dec 2026) */
     .modal-body .m-next{font-size:var(--fs-caption);color:var(--color-body);margin:4px 0 0;}
     .m-size{font-size:var(--fs-caption);color:var(--color-body);margin-top:var(--space-xs);}
     .m-size b{color:var(--color-dark);}
@@ -831,7 +832,7 @@ function tgl(){ window.location.href = <?= json_encode(($u = mpUrl(['lang' => 'e
       <p class="m-next" id="m-next"><?= e(OW_BUY_NEXT[$ar ? 1 : 0]) ?></p>
       <div class="m-size" id="m-size" hidden><b><?= $ar ? 'المقاس' : 'Size' ?></b> <span id="m-size-v"></span></div>
       <div class="m-cert" id="m-cert" hidden></div>
-      <a class="m-share" id="m-share" href="#" onclick="return shareArtwork(this)"><?= $ar ? 'شارك هذا العمل' : 'Share this artwork' ?></a>
+      <a class="m-share" id="m-share" href="#" hidden onclick="return shareArtwork(this)"><?= $ar ? 'شارك هذا العمل' : 'Share this artwork' ?></a>
       <?php if (owGiftsPageOn()): ?><a class="m-share m-gift" id="m-gift" href="gifts.php"><?= $ar ? 'قدّمه هدية' : 'Give it as a gift' ?></a><?php endif; ?>
       <!-- I'm Interested: name, phone, email → inquire.php -->
       <div class="m-interest">
@@ -878,6 +879,7 @@ window.OW_FAV = {
 <?php endif; ?>
 <script>
 const LANG = <?= json_encode($lang) ?>;
+const owBaseJs = <?= json_encode(owBase()) ?>;   // the site's folder ("/"), for full share links
 const ARTWORKS = <?= json_encode($modalData, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_UNICODE) ?>;
 
 /* ---- Details modal ---- */
@@ -885,6 +887,7 @@ function esc(s){ return String(s==null?'':s); }
 function openModal(id){
   const a = ARTWORKS[id];
   if(!a) return;
+  setShare(a.demo ? null : id);   // first of all: the share link carries this artwork's real number, or is hidden (owner, 10 Dec 2026)
   const mImg = document.getElementById('m-img');
   mImg.dataset.fb = (a.image_fb || []).join('|');
   mImg.hidden = !a.image;
@@ -915,11 +918,9 @@ function openModal(id){
   const isDemo = !!a.demo, md = document.getElementById('m-demo');
   if (md) md.hidden = !isDemo;
   document.getElementById('mi-open').hidden = isDemo;
-  document.getElementById('m-share').hidden = isDemo;
   { const nx = document.getElementById('m-next'); if (nx) nx.hidden = isDemo; }   // no "we'll contact you" promise on demo artworks (owner, 29 Nov 2026)
   { const g = document.getElementById('m-gift'); if (g) g.hidden = isDemo; const f = document.getElementById('m-fav'); if (f) f.hidden = isDemo; }
   if (isDemo) { artist.removeAttribute('href'); document.getElementById('modalBg').classList.add('open'); return; }
-  document.getElementById('m-share').dataset.id = id;
   const mg = document.getElementById('m-gift'); if (mg) mg.href = 'gifts.php?artwork=' + id;
   /* one view for the artist's numbers (counted once a day per visitor) */
   try { const vf = new FormData(); vf.append('artwork_id', id); navigator.sendBeacon ? navigator.sendBeacon('view.php', vf) : fetch('view.php', {method:'POST', body:vf, credentials:'same-origin', keepalive:true}); } catch (e) {}
@@ -998,10 +999,22 @@ function modalImgFailed(img){
   if (l.length) { img.dataset.fb = l.slice(1).join('|'); img.src = l[0]; return; }
   img.hidden = true; document.getElementById('m-noimg').hidden = false;
 }
-/* Share: the artwork's own page, so WhatsApp and X show its photo and title */
+/* Share: the artwork's own page, so WhatsApp and X show its photo and title.
+   The link only exists with a real artwork number (a whole number above 0) of an artwork
+   that is not a demo; otherwise it stays hidden and does nothing (owner, 10 Dec 2026). */
+function shareId(id){ const s = String(id == null ? '' : id); return /^[1-9][0-9]{0,9}$/.test(s) && ARTWORKS[s] && !ARTWORKS[s].demo ? s : ''; }
+function setShare(id){
+  const el = document.getElementById('m-share'); if (!el) return;
+  const ok = shareId(id);
+  el.textContent = LANG === 'ar' ? 'شارك هذا العمل' : 'Share this artwork';
+  if (ok) { el.dataset.id = ok; el.href = 'artwork.php?id=' + ok + (LANG === 'ar' ? '&lang=ar' : ''); el.hidden = false; }
+  else { delete el.dataset.id; el.href = '#'; el.hidden = true; }
+}
 function shareArtwork(el){
-  const url = location.origin + '/artwork.php?id=' + el.dataset.id + (LANG === 'ar' ? '&lang=ar' : '');
-  const a = ARTWORKS[el.dataset.id] || {};
+  const id = shareId(el.dataset.id);
+  if (!id) { setShare(null); return false; }
+  const url = location.origin + owBaseJs + 'artwork.php?id=' + id + (LANG === 'ar' ? '&lang=ar' : '');
+  const a = ARTWORKS[id] || {};
   if (navigator.share) { navigator.share({title: LANG === 'ar' ? a.title_ar : a.title_en, url: url}).catch(function(){}); return false; }
   const done = function(){ el.textContent = LANG === 'ar' ? 'تم نسخ الرابط' : 'Link copied'; };
   if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function(){ location.href = url; }); else location.href = url;

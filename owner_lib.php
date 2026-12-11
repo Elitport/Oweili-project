@@ -118,7 +118,7 @@ function owKNewUsers(string $role, string $a, string $b): int {
 function owKSent(string $a, string $b): int {     // artworks sent for review in the period
     return owHasTable('activity_log') ? (int) owQ("SELECT COUNT(*) FROM activity_log WHERE action = 'artwork_submit' AND DATE(created_at) BETWEEN :a AND :b", [':a' => $a, ':b' => $b]) : 0;
 }
-/* sold artworks in a period: count, value, Oweili's commission (each at the rate on its sale day) */
+/* sold artworks in a period: count, value, ERTSSAM's commission (each at the rate on its sale day) */
 function owKSales(string $a, string $b): array {
     $out = ['n' => 0, 'value' => 0.0, 'commission' => 0.0];
     if (!owHasColumn('artworks', 'sold_at')) return $out;
@@ -133,7 +133,7 @@ function owKBookings(string $a, string $b): int {
     $col = owHasColumn('course_registrations', 'registered_at') ? 'registered_at' : 'created_at';
     return (int) owQ("SELECT COUNT(*) FROM course_registrations WHERE status <> 'cancelled' AND DATE($col) BETWEEN :a AND :b", [':a' => $a, ':b' => $b]);
 }
-/* Oweili's commission from courses and museum tickets paid in a period */
+/* ERTSSAM's commission from courses and museum tickets paid in a period */
 function owKPartnerCommission(string $a, string $b): float {
     $s = 0.0;
     if (owHasColumn('course_registrations', 'commission_amount'))
@@ -263,7 +263,7 @@ function owRecentActivity(int $limit = 10): array {
                    WHERE l.action NOT IN ($in) AND l.actor_type NOT IN ('system', 'admin') ORDER BY l.created_at DESC, l.id DESC LIMIT " . (int) $limit);
 }
 const OW_ACTOR_WORDS = ['artist' => ['Artist', 'فنان'], 'buyer' => ['Collector', 'مقتن'], 'admin' => ['Owner', 'المالك'], 'sub_admin' => ['Sub-admin', 'مشرف'],
-    'institute' => ['Institute', 'معهد'], 'museum' => ['Museum', 'متحف'], 'guest' => ['Visitor', 'زائر'], 'system' => ['Oweili', 'أويلي']];
+    'institute' => ['Institute', 'معهد'], 'museum' => ['Museum', 'متحف'], 'guest' => ['Visitor', 'زائر'], 'system' => ['ERTSSAM', 'ارتسام']];
 function owActionText(string $action): array {
     if ($action === 'admin_login') return ['Signed in', 'سجّل الدخول'];
     if ($action === 'setting_change') return ['Changed a setting', 'غيّر إعدادا'];
@@ -385,7 +385,7 @@ function owPersonName(array $u): string {
 }
 
 /* ---------------- group messages ---------------- */
-/* Who gets it. News: only people who ticked "email me Oweili news". Service: everyone.
+/* Who gets it. News: only people who ticked "email me ERTSSAM news". Service: everyone.
    Always: a confirmed email address, not suspended, never staff */
 function owMsgRecipients(string $who, string $kind, string $stage, array $ids): array {
     $w = ["COALESCE(u.is_banned,0) = 0", "u.email <> ''", "u.role IN ('artist','collector','institute')"]; $p = [];

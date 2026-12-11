@@ -30,7 +30,7 @@ if ($token !== '' && ctype_xdigit($token) && strlen($token) <= 128) {
 
         // Send the bilingual welcome email once, only on first verification.
         if (!$alreadyVerified) {
-            $host      = $_SERVER['HTTP_HOST'] ?? 'oweili.com';
+            $host      = $_SERVER['HTTP_HOST'] ?? OW_SITE_HOST;
             $dashUrl   = 'https://' . $host . '/' . (($row['role'] ?? '') === 'artist' ? 'artist_dashboard.php?id=' . (int) $row['id'] : dashboardUrl($row['role'] ?? ''));
             $marketUrl = 'https://' . $host . '/marketplace.php';
             $welcome   = welcomeEmailHtml(
@@ -39,7 +39,7 @@ if ($token !== '' && ctype_xdigit($token) && strlen($token) <= 128) {
                 $dashUrl,
                 $marketUrl
             );
-            if (!owSendMail($row['email'], 'Welcome to Oweili · مرحبا بك في أويلي', $welcome, true)) {
+            if (!owSendMail($row['email'], 'Welcome to ERTSSAM · مرحبا بك في ارتسام', $welcome, true)) {
                 error_log('verify.php: welcome email failed to send to ' . $row['email']);
             }
         }
@@ -84,6 +84,7 @@ function welcomeEmailHtml(string $nameEn, string $nameAr, string $dashUrl, strin
     $en  = htmlspecialchars($nameEn !== '' ? $nameEn : 'there', ENT_QUOTES);
     $ar  = htmlspecialchars($nameAr !== '' ? $nameAr : 'صديقنا', ENT_QUOTES);
     $dU  = htmlspecialchars($dashUrl, ENT_QUOTES);
+    $siteHost = OW_SITE_HOST;   // the site address (one setting: ow_paths.php)
     $mU  = htmlspecialchars($marketUrl, ENT_QUOTES);
     return <<<HTML
 <!DOCTYPE html>
@@ -94,7 +95,7 @@ function welcomeEmailHtml(string $nameEn, string $nameAr, string $dashUrl, strin
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.06);">
         <!-- Header -->
         <tr><td style="background:#23314A;padding:34px 32px;text-align:center;">
-          <div style="font-size:22px;font-weight:700;letter-spacing:0.14em;color:#ffffff;text-transform:uppercase;">OWEILI</div>
+          <div style="font-size:22px;font-weight:700;letter-spacing:0.14em;color:#ffffff;text-transform:uppercase;">ERTSSAM</div>
           <div style="height:3px;width:56px;margin:14px auto 0;background:linear-gradient(90deg,#DB8084,#8FA1B1,#23314A);border-radius:3px;"></div>
         </td></tr>
 
@@ -102,7 +103,7 @@ function welcomeEmailHtml(string $nameEn, string $nameAr, string $dashUrl, strin
         <tr><td style="padding:32px 32px 8px;text-align:left;" dir="ltr">
           <h1 style="margin:0 0 12px;font-size:22px;color:#23314A;">Welcome, {$en}! 🎨</h1>
           <p style="margin:0 0 14px;font-size:15px;line-height:1.7;color:#4A5568;">
-            Your account is verified and you're now part of the <strong>Oweili</strong> art community —
+            Your account is verified and you're now part of the <strong>ERTSSAM</strong> art community —
             a bilingual home for Saudi artists, collectors, and art lovers.
           </p>
           <p style="margin:0 0 20px;font-size:15px;line-height:1.7;color:#4A5568;">
@@ -120,7 +121,7 @@ function welcomeEmailHtml(string $nameEn, string $nameAr, string $dashUrl, strin
         <tr><td style="padding:8px 32px 32px;text-align:right;" dir="rtl">
           <h1 style="margin:0 0 12px;font-size:22px;color:#23314A;">مرحبا، {$ar}! 🎨</h1>
           <p style="margin:0 0 14px;font-size:15px;line-height:1.9;color:#4A5568;">
-            تم تفعيل حسابك، وأنت الآن جزء من مجتمع <strong>أويلي</strong> الفني —
+            تم تفعيل حسابك، وأنت الآن جزء من مجتمع <strong>ارتسام</strong> الفني —
             منصة ثنائية اللغة تجمع الفنانين السعوديين والمقتنين ومحبي الفن.
           </p>
           <p style="margin:0 0 20px;font-size:15px;line-height:1.9;color:#4A5568;">
@@ -134,7 +135,7 @@ function welcomeEmailHtml(string $nameEn, string $nameAr, string $dashUrl, strin
 
         <!-- Footer -->
         <tr><td style="background:#fafafa;padding:20px 32px;text-align:center;">
-          <p style="margin:0;font-size:12px;color:#6B7A8A;">© Oweili · oweili.com — Saudi-born bilingual art gallery</p>
+          <p style="margin:0;font-size:12px;color:#6B7A8A;">© ERTSSAM · {$siteHost} — Saudi-born bilingual art gallery</p>
         </td></tr>
       </table>
     </td></tr>
@@ -149,7 +150,7 @@ HTML;
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Verify Account · Oweili</title>
+<title>Verify Account · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
 <style>
@@ -179,7 +180,7 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
     <?php if ($state === 'sent'): ?>
       <div class="v-icon ok">✓</div>
       <h1><span class="bi-en">Check your email</span><span class="bi-ar">راجع بريدك</span></h1>
-      <p><span class="bi-en">If this email has an Oweili account that is not confirmed yet, we sent a new link to it. The link works for 48 hours.</span><span class="bi-ar">إن كان لهذا البريد حساب في أويلي لم يُؤكَّد بعد، فقد أرسلنا إليه رابطا جديدا. يعمل الرابط لمدة 48 ساعة.</span></p>
+      <p><span class="bi-en">If this email has an ERTSSAM account that is not confirmed yet, we sent a new link to it. The link works for 48 hours.</span><span class="bi-ar">إن كان لهذا البريد حساب في ارتسام لم يُؤكَّد بعد، فقد أرسلنا إليه رابطا جديدا. يعمل الرابط لمدة 48 ساعة.</span></p>
       <p><?= owBi(OW_JUNK_HINT[0], OW_JUNK_HINT[1]) ?></p>
       <a class="btn btn-primary" href="login.php"><span class="bi-en">Sign In</span><span class="bi-ar">تسجيل الدخول</span></a>
     <?php elseif ($state === 'rate'): ?>

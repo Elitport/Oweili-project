@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'Help & Support', 'ar' => 'المساعدة والدعم', 'desc_en' => 'Questions about buying, selling or joining Oweili? The answers are here.', 'desc_ar' => 'أسئلة عن الشراء أو البيع أو الانضمام إلى أويلي؟ الإجابات هنا.', 'path' => 'support.php']); ?>
+<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'Help & Support', 'ar' => 'المساعدة والدعم', 'desc_en' => 'Questions about buying, selling or joining ERTSSAM? The answers are here.', 'desc_ar' => 'أسئلة عن الشراء أو البيع أو الانضمام إلى ارتسام؟ الإجابات هنا.', 'path' => 'support.php']); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
 <style>
@@ -84,7 +84,7 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
   <?php require_once __DIR__ . '/gallery_lib.php'; $spOne = !owCommunityPageOn(); /* one card: "Get in Touch" becomes its title, no separate card (owner, 11 Nov 2026) */ ?>
   <?php if (!$spOne): ?><p class="section-title" id="t-ct-title">Get in Touch</p><?php endif; ?>
   <div class="contact-grid<?= $spOne ? ' one' : '' ?>">
-    <?php /* "Write to Us" is a real form now (owner, 9 Nov 2026): support_send.php sends it to contact@oweili.com and Bashro Customer Service */ ?>
+    <?php /* "Write to Us" is a real form now (owner, 9 Nov 2026): support_send.php sends it to contact@ertssam.com and Bashro Customer Service */ ?>
     <div class="contact-card sp-form-card" id="write">
       <div class="contact-icon">✉️</div>
       <?php if ($spOne): ?><h2 class="sp-h" id="t-ct-title">Get in Touch</h2><?php else: ?><h3 id="t-c1">Write to Us</h3><?php endif; ?>
@@ -125,12 +125,12 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
     <a class="legal-card" href="#">
       <span class="legal-arrow">→</span>
       <h4 id="t-l1">Your Art Stays Yours</h4>
-      <p id="t-l1d">Everything you share on Oweili still belongs to you. Always.</p>
+      <p id="t-l1d">Everything you share on ERTSSAM still belongs to you. Always.</p>
     </a>
     <a class="legal-card" href="terms.php">
       <span class="legal-arrow">→</span>
       <h4 id="t-l2">Terms of Use</h4>
-      <p id="t-l2d">Using Oweili means you agree to our community guidelines</p>
+      <p id="t-l2d">Using ERTSSAM means you agree to our community guidelines</p>
     </a>
     <a class="legal-card" href="privacy.php">
       <span class="legal-arrow">→</span>
@@ -187,17 +187,17 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
 const FAQS={
   en:[
     {q:'How do I create an account?',a:'Tap "Join Free" at the top. Add your name, email, phone and a password. Then confirm your email, and you are in.'},
-    {q:'Does it cost anything to join?',a:'Joining Oweili is free. When a piece sells, Oweili keeps <?= owCommissionText() ?> before VAT. That covers shipping and advertising.'},
-    {q:'Can I share my artwork on Oweili?',a:'Yes, please do. Once our team approves your profile, add your work from your dashboard. Photograph it at 25%, 50% and 100%. Then it appears in the gallery and on your profile.'},
+    {q:'Does it cost anything to join?',a:'Joining ERTSSAM is free. When a piece sells, ERTSSAM keeps <?= owCommissionText() ?> before VAT. That covers shipping and advertising.'},
+    {q:'Can I share my artwork on ERTSSAM?',a:'Yes, please do. Once our team approves your profile, add your work from your dashboard. Photograph it at 25%, 50% and 100%. Then it appears in the gallery and on your profile.'},
     {q:'How do I report a problem?',a:'Write to us at <?= e(owContactEmail()) ?>. A real person on our team will help you.'},
-    {q:'Is Oweili available in Arabic?',a:'Yes. Oweili speaks Arabic and English. Tap the language button at the top to switch.'}
+    {q:'Is ERTSSAM available in Arabic?',a:'Yes. ERTSSAM speaks Arabic and English. Tap the language button at the top to switch.'}
   ],
   ar:[
     {q:'كيف أنشئ حسابا؟',a:'اضغط «انضم مجانا» في الأعلى. أضف اسمك وبريدك وجوالك وكلمة مرور. ثم أكّد بريدك، وأهلا بك معنا.'},
-    {q:'هل الانضمام مجاني؟',a:'الانضمام إلى أويلي مجاني. وعند بيع عمل، يأخذ أويلي <?= owCommissionText() ?> قبل ضريبة القيمة المضافة. وهي تغطي الشحن والإعلان.'},
-    {q:'هل يمكنني مشاركة أعمالي على أويلي؟',a:'نعم، ويسعدنا ذلك. بعد موافقة فريقنا على ملفك، أضف أعمالك من لوحة التحكم. صوّر العمل عند 25% و50% و100%. بعدها يظهر في المعرض وفي ملفك.'},
+    {q:'هل الانضمام مجاني؟',a:'الانضمام إلى ارتسام مجاني. وعند بيع عمل، يأخذ ارتسام <?= owCommissionText() ?> قبل ضريبة القيمة المضافة. وهي تغطي الشحن والإعلان.'},
+    {q:'هل يمكنني مشاركة أعمالي على ارتسام؟',a:'نعم، ويسعدنا ذلك. بعد موافقة فريقنا على ملفك، أضف أعمالك من لوحة التحكم. صوّر العمل عند 25% و50% و100%. بعدها يظهر في المعرض وفي ملفك.'},
     {q:'كيف أبلّغ عن مشكلة؟',a:'راسلنا على <?= e(owContactEmail()) ?>. سيساعدك شخص حقيقي من فريقنا.'},
-    {q:'هل أويلي متاح بالعربية؟',a:'نعم. أويلي يتحدث العربية والإنجليزية. اضغط زر اللغة في الأعلى للتبديل.'}
+    {q:'هل ارتسام متاح بالعربية؟',a:'نعم. ارتسام يتحدث العربية والإنجليزية. اضغط زر اللغة في الأعلى للتبديل.'}
   ]
 };
 const T={
@@ -205,16 +205,16 @@ const T={
     badge:'We Are Here for You',h1:'Help &amp; Support',desc:'Got a question? Just ask. A real person on our team will help you.',
     ctTitle:'Get in Touch',c1:'Write to Us',c1d:'Send us a message. We reply within 24 hours, usually sooner.',c3:'Join the Community',c3d:'Create your free account and meet artists who share your love of art.',c3l:'Join Free →',
     faqTitle:'Questions We Hear Often',legalTitle:'Rights & Privacy',
-    l1:'Your Art Stays Yours',l1d:'Everything you share on Oweili still belongs to you. Always.',
-    l2:'Terms of Use',l2d:'Using Oweili means you agree to our community guidelines.',
+    l1:'Your Art Stays Yours',l1d:'Everything you share on ERTSSAM still belongs to you. Always.',
+    l2:'Terms of Use',l2d:'Using ERTSSAM means you agree to our community guidelines.',
     l3:'Privacy',l3d:'We protect your personal data and your creative work. That is a promise.',
     l4:'Report Misuse of Your Art',l4d:'Someone used your art without asking? Tell us right away.'},
   ar:{dir:'rtl',lb:'English',explore:'استكشف',community:'المجتمع',support:'الدعم',login:'تسجيل الدخول',
     badge:'نحن هنا من أجلك',h1:'المساعدة والدعم',desc:'لديك سؤال؟ اسألنا فقط. سيساعدك شخص حقيقي من فريقنا.',
     ctTitle:'تواصل معنا',c1:'اكتب لنا',c1d:'أرسل لنا رسالة. نرد خلال 24 ساعة، وغالبا أسرع.',c3:'انضم للمجتمع',c3d:'أنشئ حسابك المجاني والتقِ بفنانين يشاركونك حب الفن.',c3l:'انضم مجانا →',
     faqTitle:'أسئلة تصلنا كثيرا',legalTitle:'الحقوق والخصوصية',
-    l1:'فنك يبقى لك',l1d:'كل ما تشاركه على أويلي يبقى ملكك. دائما.',
-    l2:'شروط الاستخدام',l2d:'باستخدامك أويلي توافق على إرشادات مجتمعنا.',
+    l1:'فنك يبقى لك',l1d:'كل ما تشاركه على ارتسام يبقى ملكك. دائما.',
+    l2:'شروط الاستخدام',l2d:'باستخدامك ارتسام توافق على إرشادات مجتمعنا.',
     l3:'الخصوصية',l3d:'نحمي بياناتك وأعمالك الإبداعية. هذا وعد منا.',
     l4:'أبلغ عن استخدام فنك دون إذن',l4d:'استخدم أحد فنك دون إذنك؟ أخبرنا فورا.'}
 };

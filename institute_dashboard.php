@@ -28,7 +28,7 @@ $hasLicence = !owInstDocsReady() || (int) $inst['via_signup'] !== 1 || (string) 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     if (!verifyCsrf($_POST['csrf_token'] ?? null)) $err[] = ['The page was open too long. Please try again.', 'انتهت صلاحية الصفحة. حاول مرة أخرى.'];
     elseif (($_POST['do'] ?? '') === 'course' && !$instOk) {
-        $tab = 'courses'; $err[] = ['You can add courses once the Oweili team has approved your institute', 'يمكنك إضافة الدورات بعد أن يعتمد فريق أويلي معهدك'];
+        $tab = 'courses'; $err[] = ['You can add courses once the ERTSSAM team has approved your institute', 'يمكنك إضافة الدورات بعد أن يعتمد فريق ارتسام معهدك'];
     } elseif (($_POST['do'] ?? '') === 'licence' && owInstDocsReady()) {
         /* the training licence, added later (owner, 25 Nov 2026): private, the owner is told */
         $tab = 'profile';
@@ -133,12 +133,12 @@ owBookTop('My institute', 'معهدي', 'institute_dashboard.php', $preview, '
   <p class="mini" style="margin:0"><?= owBi('My institute', 'معهدي') ?></p>
   <h1><?= owBi($inst['name_en'], $inst['name_ar']) ?></h1>
   <?php if (!(int) $me['is_verified']): ?><div class="alert alert-error" role="status"><?= owBi('Please confirm your email (check your inbox)', 'يرجى تأكيد بريدك (راجع صندوق الوارد)') ?></div><?php endif; ?>
-  <?php if (!$instOk): ?><div class="alert alert-error" role="status"><?= ((string) ($inst['reject_reason'] ?? '')) !== '' ? owBi('Your institute was not approved. Reason: ', 'لم يُعتمد معهدك. السبب: ') . e((string) $inst['reject_reason']) : owBi('Your institute is waiting for the Oweili team’s review. You can add courses once it is approved', 'معهدك بانتظار مراجعة فريق أويلي. يمكنك إضافة الدورات بعد اعتماده') ?></div><?php endif; ?>
+  <?php if (!$instOk): ?><div class="alert alert-error" role="status"><?= ((string) ($inst['reject_reason'] ?? '')) !== '' ? owBi('Your institute was not approved. Reason: ', 'لم يُعتمد معهدك. السبب: ') . e((string) $inst['reject_reason']) : owBi('Your institute is waiting for the ERTSSAM team’s review. You can add courses once it is approved', 'معهدك بانتظار مراجعة فريق ارتسام. يمكنك إضافة الدورات بعد اعتماده') ?></div><?php endif; ?>
   <?php if ($instOk && !$hasLicence): ?><div class="alert alert-error" role="status"><?= owBi('Please add your training licence (Profile). Your courses go live only with it', 'يرجى إضافة ترخيص التدريب (الملف). لا تظهر دوراتك إلا معه') ?> <a href="institute_dashboard.php?tab=profile#licence"><?= owBi('Add it', 'أضفه') ?></a></div><?php endif; ?>
-  <?php if ($done === 'licence'): ?><div class="alert alert-ok" role="status"><?= owBi('Your training licence is saved. The Oweili team will check it', 'تم حفظ ترخيص التدريب. سيراجعه فريق أويلي') ?></div><?php endif; ?>
-  <?php if ($done === 'course'): ?><div class="alert alert-ok" role="status"><?= owBi('Saved. The course waits for the Oweili team’s approval before it shows.', 'تم الحفظ. تنتظر الدورة موافقة فريق أويلي قبل ظهورها.') ?></div><?php endif; ?>
+  <?php if ($done === 'licence'): ?><div class="alert alert-ok" role="status"><?= owBi('Your training licence is saved. The ERTSSAM team will check it', 'تم حفظ ترخيص التدريب. سيراجعه فريق ارتسام') ?></div><?php endif; ?>
+  <?php if ($done === 'course'): ?><div class="alert alert-ok" role="status"><?= owBi('Saved. The course waits for the ERTSSAM team’s approval before it shows.', 'تم الحفظ. تنتظر الدورة موافقة فريق ارتسام قبل ظهورها.') ?></div><?php endif; ?>
   <?php if ($done === 'profile'): ?><div class="alert alert-ok" role="status"><?= owBi('Profile saved', 'تم حفظ الملف') ?></div><?php endif; ?>
-  <?php if ($done === 'profile_wait'): ?><div class="alert alert-ok" role="status"><?= owBi('Saved. Your changes wait for the Oweili team’s approval. Until then, visitors see your current profile.', 'تم الحفظ. تنتظر تعديلاتك موافقة فريق أويلي، وحتى ذلك الحين يرى الزوار ملفك الحالي.') ?></div><?php endif; ?>
+  <?php if ($done === 'profile_wait'): ?><div class="alert alert-ok" role="status"><?= owBi('Saved. Your changes wait for the ERTSSAM team’s approval. Until then, visitors see your current profile.', 'تم الحفظ. تنتظر تعديلاتك موافقة فريق ارتسام، وحتى ذلك الحين يرى الزوار ملفك الحالي.') ?></div><?php endif; ?>
   <?php foreach ($err as $x): ?><div class="alert alert-error" role="alert"><?= owBi($x[0], $x[1]) ?></div><?php endforeach; ?>
 </div>
 <div class="stat-row">
@@ -153,7 +153,7 @@ owBookTop('My institute', 'معهدي', 'institute_dashboard.php', $preview, '
 
 <?php if ($tab === 'courses'): ?>
   <?php if (!$instOk): ?>
-  <div class="card"><p><?= owBi('You can add courses once the Oweili team has approved your institute', 'يمكنك إضافة الدورات بعد أن يعتمد فريق أويلي معهدك') ?></p></div>
+  <div class="card"><p><?= owBi('You can add courses once the ERTSSAM team has approved your institute', 'يمكنك إضافة الدورات بعد أن يعتمد فريق ارتسام معهدك') ?></p></div>
   <?php elseif ($edit || $newForm): ?>
   <form method="post" action="institute_dashboard.php?tab=courses<?= $edit ? '&edit=' . (int) $edit['id'] : '&new=1' ?>" class="card cf"><?= csrfField() ?>
     <input type="hidden" name="do" value="course"><input type="hidden" name="id" value="<?= (int) ($edit['id'] ?? 0) ?>">
@@ -227,15 +227,15 @@ owBookTop('My institute', 'معهدي', 'institute_dashboard.php', $preview, '
         <td><?= (float) $r['amount'] > 0 ? owSar((float) $r['amount']) : owBi('Free', 'مجاني') ?><?= (float) $r['refund_amount'] > 0 ? '<br><span class="mini">' . owBi('Refunded', 'مُسترد') . '</span>' : '' ?></td>
         <td><?= owRegPill($r) ?></td></tr>
     <?php endforeach; ?></tbody></table>
-    <p class="mini"><?= owBi('Use these details only for this course. To cancel a registration, write to Oweili.', 'استخدم هذه البيانات لهذه الدورة فقط. لإلغاء تسجيل، راسل أويلي.') ?></p>
+    <p class="mini"><?= owBi('Use these details only for this course. To cancel a registration, write to ERTSSAM.', 'استخدم هذه البيانات لهذه الدورة فقط. لإلغاء تسجيل، راسل ارتسام.') ?></p>
     <?php endif; ?>
   </div>
 
 <?php elseif ($tab === 'money'): ?>
   <div class="card">
     <h2><?= owBi('How you are paid', 'كيف تُدفع مستحقاتك') ?></h2>
-    <p><?= owBi('For each registration Oweili keeps ' . rtrim(rtrim(number_format(owCourseCommission(), 2), '0'), '.') . '% (before VAT). The rest is due to you once the course has started (on its start date). Oweili pays by bank transfer.',
-                'يحتفظ أويلي بـ ' . rtrim(rtrim(number_format(owCourseCommission(), 2), '0'), '.') . '٪ من كل تسجيل (قبل الضريبة). والباقي يستحق لك بعد بداية الدورة (في تاريخ بدايتها). يدفع أويلي بالتحويل البنكي.') ?></p>
+    <p><?= owBi('For each registration ERTSSAM keeps ' . rtrim(rtrim(number_format(owCourseCommission(), 2), '0'), '.') . '% (before VAT). The rest is due to you once the course has started (on its start date). ERTSSAM pays by bank transfer.',
+                'يحتفظ ارتسام بـ ' . rtrim(rtrim(number_format(owCourseCommission(), 2), '0'), '.') . '٪ من كل تسجيل (قبل الضريبة). والباقي يستحق لك بعد بداية الدورة (في تاريخ بدايتها). يدفع ارتسام بالتحويل البنكي.') ?></p>
     <div class="stat-row">
       <div class="card"><span class="mini"><?= owBi('Earned', 'المكتسب') ?></span><b><?= owSar($tot['earned']) ?></b></div>
       <div class="card"><span class="mini"><?= owBi('Due now', 'مستحق الآن') ?></span><b><?= owSar($tot['due']) ?></b></div>
@@ -265,7 +265,7 @@ owBookTop('My institute', 'معهدي', 'institute_dashboard.php', $preview, '
   $ATY = ['event' => ['Art Event', 'ملتقى فني'], 'art_education' => ['Art Education', 'تثقيف فني'], 'artist_spotlight' => ['Artist Spotlight', 'أضواء على فنان']]; ?>
   <div class="card">
     <h2><?= owBi('My articles', 'مقالاتي') ?></h2>
-    <p class="mini"><?= owBi('Share your exhibitions and events, or teach something you know. The Oweili team reads every article before it goes live. Published articles show your institute’s name.', 'شارك معارضك وفعالياتك، أو علّم شيئا تعرفه. يقرأ فريق أويلي كل مقال قبل نشره. وتظهر المقالات المنشورة باسم معهدك.') ?></p>
+    <p class="mini"><?= owBi('Share your exhibitions and events, or teach something you know. The ERTSSAM team reads every article before it goes live. Published articles show your institute’s name.', 'شارك معارضك وفعالياتك، أو علّم شيئا تعرفه. يقرأ فريق ارتسام كل مقال قبل نشره. وتظهر المقالات المنشورة باسم معهدك.') ?></p>
     <div class="acts">
       <a class="btn btn-primary" href="my_articles.php?new=event"><?= owBi('New Art Event', 'ملتقى فني جديد') ?></a>
       <a class="btn btn-secondary" href="my_articles.php?new=art_education"><?= owBi('New Art Education article', 'مقال تثقيف فني جديد') ?></a>
@@ -286,8 +286,8 @@ owBookTop('My institute', 'معهدي', 'institute_dashboard.php', $preview, '
 <?php else: $pendProf = (int) $me['is_approved'] === 1 && (int) $inst['is_active'] === 1 && owApprovalsReady() ? owPendingChange('profile', (int) $me['id']) : null;
   if ($pendProf) foreach (OW_INSTITUTE_FIELDS as $f) if (array_key_exists($f, $pendProf['data'])) $inst[$f] = $pendProf['data'][$f];   // the waiting version, so it is edited, not lost ?>
   <form method="post" action="institute_dashboard.php?tab=profile" class="card"><?= csrfField() ?><input type="hidden" name="do" value="profile">
-    <p class="mini"><?= owBi('The name and city are changed by the Oweili team. Write to us if they need a change.', 'يغيّر فريق أويلي الاسم والمدينة. راسلنا إن احتاجا تعديلا.') ?></p>
-    <?php if ((int) $me['is_approved'] === 1 && (int) $inst['is_active'] === 1): ?><p class="mini"><?= $pendProf ? owBi('Your last changes are waiting for the Oweili team’s approval. Visitors see your current profile until then.', 'تعديلاتك الأخيرة بانتظار موافقة فريق أويلي. يرى الزوار ملفك الحالي حتى ذلك الحين.') : owBi('Changes to the description, phone and website wait for the Oweili team’s approval before visitors see them', 'تنتظر التعديلات على الوصف والهاتف والموقع موافقة فريق أويلي قبل أن يراها الزوار') ?></p><?php endif; ?>
+    <p class="mini"><?= owBi('The name and city are changed by the ERTSSAM team. Write to us if they need a change.', 'يغيّر فريق ارتسام الاسم والمدينة. راسلنا إن احتاجا تعديلا.') ?></p>
+    <?php if ((int) $me['is_approved'] === 1 && (int) $inst['is_active'] === 1): ?><p class="mini"><?= $pendProf ? owBi('Your last changes are waiting for the ERTSSAM team’s approval. Visitors see your current profile until then.', 'تعديلاتك الأخيرة بانتظار موافقة فريق ارتسام. يرى الزوار ملفك الحالي حتى ذلك الحين.') : owBi('Changes to the description, phone and website wait for the ERTSSAM team’s approval before visitors see them', 'تنتظر التعديلات على الوصف والهاتف والموقع موافقة فريق ارتسام قبل أن يراها الزوار') ?></p><?php endif; ?>
     <dl class="kv" style="margin-bottom:var(--space-sm)"><dt><?= owBi('Name', 'الاسم') ?></dt><dd><?= owBi($inst['name_en'], $inst['name_ar']) ?></dd><dt><?= owBi('City', 'المدينة') ?></dt><dd><?= owBi($inst['city_en'], $inst['city_ar']) ?></dd><dt><?= owBi('Sign-in email', 'بريد الدخول') ?></dt><dd dir="ltr"><?= e($me['email']) ?></dd></dl>
     <div class="g2">
       <div class="field"><label for="p-de"><?= owBi('Short description (English)', 'وصف قصير (بالإنجليزية)') ?></label><textarea id="p-de" name="description_en" rows="4" maxlength="1500" dir="ltr"><?= e($_POST['description_en'] ?? $inst['description_en']) ?></textarea></div>
@@ -300,7 +300,7 @@ owBookTop('My institute', 'معهدي', 'institute_dashboard.php', $preview, '
   <?php if (owInstDocsReady() && (int) $inst['via_signup'] === 1): $rt = OW_INST_REG_TYPES[$inst['reg_type'] ?? ''] ?? null; $lc = OW_INST_LICENCES[$inst['licence_from'] ?? ''] ?? null; ?>
   <form method="post" action="institute_dashboard.php?tab=profile#licence" class="card" id="licence" enctype="multipart/form-data"><?= csrfField() ?><input type="hidden" name="do" value="licence">
     <h2><?= owBi('Your documents', 'مستنداتك') ?></h2>
-    <p class="mini"><?= owBi('Private: only the Oweili team sees them, never visitors or other institutes', 'خاصة: لا يراها إلا فريق أويلي، ولا تظهر للزوار أو للمعاهد الأخرى') ?></p>
+    <p class="mini"><?= owBi('Private: only the ERTSSAM team sees them, never visitors or other institutes', 'خاصة: لا يراها إلا فريق ارتسام، ولا تظهر للزوار أو للمعاهد الأخرى') ?></p>
     <dl class="kv" style="margin-bottom:var(--space-sm)">
       <dt><?= owBi('Registration', 'التسجيل') ?></dt><dd><?= $rt ? owBi($rt[0], $rt[1]) . ' · <bdi dir="ltr">' . e((string) $inst['reg_number']) . '</bdi>' : owBi('Not given', 'لم يُذكر') ?></dd>
       <dt><?= owBi('Training licence', 'ترخيص التدريب') ?></dt><dd><?= $lc && (string) $inst['licence_file'] !== '' ? '✓ ' . owBi($lc[0], $lc[1]) . ' · <bdi dir="ltr">' . e((string) $inst['licence_number']) . '</bdi>' : '<b>' . owBi('Not added yet: needed before your courses go live', 'لم يُضف بعد: مطلوب قبل ظهور دوراتك') . '</b>' ?></dd>

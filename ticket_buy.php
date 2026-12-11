@@ -1,7 +1,7 @@
 <?php
 /* =====================================================================
  *  ticket_buy.php?p=N — buy tickets for a partner museum: choose the date
- *  and how many of each ticket type, then pay on Oweili.
+ *  and how many of each ticket type, then pay on ERTSSAM.
  *  HIDDEN until the bookings switch is on (booking_lib.php).
  *  Tables: art_places, museum_ticket_types, museum_ticket_dates, museum_tickets, booking_payments
  * ===================================================================== */
@@ -48,7 +48,7 @@ owBookTop('Tickets: ' . $p['name_en'], 'تذاكر: ' . $p['name_ar'], 'ticket_b
   <p class="mini" style="margin:0"><?= owBi($p['city_en'], $p['city_ar']) ?></p>
   <h1><?= owBi('Tickets: ' . $p['name_en'], 'تذاكر: ' . $p['name_ar']) ?></h1>
   <?php $dE = owExcerpt((string) ($p['desc_en'] ?: $p['desc_ar']), 220); $dA = owExcerpt((string) ($p['desc_ar'] ?: $p['desc_en']), 220); if ($dE !== ''): ?><p><?= owBi($dE, $dA) ?></p><?php endif; ?>
-  <p class="mini"><?= owBi('Paid on Oweili. Your ticket arrives by email with a QR code to show at the entrance.', 'الدفع عبر أويلي. تصلك التذكرة بالبريد مع رمز QR تعرضه عند المدخل.') ?></p>
+  <p class="mini"><?= owBi('Paid on ERTSSAM. Your ticket arrives by email with a QR code to show at the entrance.', 'الدفع عبر ارتسام. تصلك التذكرة بالبريد مع رمز QR تعرضه عند المدخل.') ?></p>
 </div>
 <?php if ($err): ?><div class="alert alert-error" role="alert"><?= owBi($err[0], $err[1]) ?></div><?php endif; ?>
 <?php if (!$types || !$dates): ?>

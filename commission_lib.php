@@ -59,15 +59,15 @@ function owCommNdaText(): array {
         'en' => ['These photos are private. They belong to the collector and the people in them.',
                  'I will use them only to make this one artwork, and for nothing else.',
                  'I will not save, copy, share, post or show them to anyone, and I will delete any copy once the work is delivered.',
-                 'I will not show the finished artwork in public, on Oweili or anywhere else, unless Oweili tells me the collector agreed in writing.',
-                 'I will not contact the collector outside Oweili.',
-                 'If I break this, Oweili may close my account and the collector may take legal action.'],
+                 'I will not show the finished artwork in public, on ERTSSAM or anywhere else, unless ERTSSAM tells me the collector agreed in writing.',
+                 'I will not contact the collector outside ERTSSAM.',
+                 'If I break this, ERTSSAM may close my account and the collector may take legal action.'],
         'ar' => ['هذه الصور خاصة، وهي ملك للمقتني وللأشخاص الظاهرين فيها.',
                  'سأستخدمها فقط لصنع هذا العمل الفني، ولا شيء غيره.',
                  'لن أحفظها أو أنسخها أو أشاركها أو أنشرها أو أعرضها على أحد، وسأحذف أي نسخة منها بعد تسليم العمل.',
-                 'لن أعرض العمل المكتمل علنا، لا في أويلي ولا في أي مكان آخر، إلا إذا أبلغني أويلي أن المقتني وافق كتابيا.',
-                 'لن أتواصل مع المقتني خارج أويلي.',
-                 'إن خالفت ذلك، يحق لأويلي إغلاق حسابي، ويحق للمقتني اتخاذ إجراء قانوني.'],
+                 'لن أعرض العمل المكتمل علنا، لا في ارتسام ولا في أي مكان آخر، إلا إذا أبلغني ارتسام أن المقتني وافق كتابيا.',
+                 'لن أتواصل مع المقتني خارج ارتسام.',
+                 'إن خالفت ذلك، يحق لارتسام إغلاق حسابي، ويحق للمقتني اتخاذ إجراء قانوني.'],
     ];
 }
 
@@ -177,7 +177,7 @@ function owCommDaysToExpire(array $c): ?int {
 }
 
 /* ---- Emails ---- */
-function owCommHost(): string { return 'oweili.com'; }   // links in emails: always the real site, never the visitor's Host header
+function owCommHost(): string { return OW_SITE_HOST; }   // links in emails: always the real site, never the visitor's Host header
 /* To the buyer. The private link key is only known at the request time, so later
    emails send the collector to the same link they got first (kept only in their email). */
 function owCommTellBuyer(array $c, string $subject, string $en, string $ar, string $link = ''): void {

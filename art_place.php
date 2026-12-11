@@ -41,8 +41,8 @@ if ($place) {
     $maps = owMapsLink($nEn, $cEn, (string) $place['maps_url']);
     $dEn = (string) ($place['desc_en'] ?: $place['desc_ar']); $dAr = (string) ($place['desc_ar'] ?: $place['desc_en']);
     $seo = ['en' => $nEn . ', ' . $cEn, 'ar' => $nAr . '، ' . $cAr,
-            'desc_en' => $cut($dEn !== '' ? $dEn : $K[2] . ' in ' . $cEn . ', Saudi Arabia.', 150) . ' Address, website and map on Oweili.',
-            'desc_ar' => $cut($dAr !== '' ? $dAr : $K[3] . ' في ' . $cAr . '، السعودية.', 150) . ' العنوان والموقع والخريطة على أويلي.',
+            'desc_en' => $cut($dEn !== '' ? $dEn : $K[2] . ' in ' . $cEn . ', Saudi Arabia.', 150) . ' Address, website and map on ERTSSAM.',
+            'desc_ar' => $cut($dAr !== '' ? $dAr : $K[3] . ' في ' . $cAr . '، السعودية.', 150) . ' العنوان والموقع والخريطة على ارتسام.',
             'path' => $place['url'], 'image' => $ph !== '' ? owAbsUrl($ph . '.jpg') : ''];
     /* Google place data */
     $ld = ['@context' => 'https://schema.org', '@type' => ['museum' => 'Museum', 'gallery' => 'ArtGallery', 'institute' => 'School'][$place['kind']] ?? 'Place',
@@ -57,8 +57,8 @@ if ($place) {
     $crumbs = [['Art Map', 'art_map.php'], [$R[0], $regionUrl], [$nEn, $place['url']]];
 } else {
     $seo = ['en' => $rtEn, 'ar' => $rtAr,
-            'desc_en' => 'Museums, art galleries and art institutes in ' . $R[0] . ', Saudi Arabia: ' . count($inRegion) . ' places with addresses, websites and maps, on Oweili\'s Art Map.',
-            'desc_ar' => 'المتاحف والمعارض والمعاهد الفنية في ' . $R[1] . ': ' . count($inRegion) . ' وجهة بعناوينها ومواقعها وخرائطها، على وجهات الفن في أويلي.',
+            'desc_en' => 'Museums, art galleries and art institutes in ' . $R[0] . ', Saudi Arabia: ' . count($inRegion) . ' places with addresses, websites and maps, on ERTSSAM\'s Art Map.',
+            'desc_ar' => 'المتاحف والمعارض والمعاهد الفنية في ' . $R[1] . ': ' . count($inRegion) . ' وجهة بعناوينها ومواقعها وخرائطها، على وجهات الفن في ارتسام.',
             'path' => $regionUrl];
     $ld = ['@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' => $rtEn, 'alternateName' => $rtAr, 'url' => owAbsUrl($regionUrl),
            'mainEntity' => ['@type' => 'ItemList', 'numberOfItems' => count($inRegion), 'itemListElement' => array_map(fn($r, $n) => ['@type' => 'ListItem', 'position' => $n + 1, 'url' => owAbsUrl($r['url']), 'name' => $r['name_en']], $inRegion, array_keys($inRegion))]];
@@ -69,7 +69,7 @@ $json = fn(array $a) => str_replace('</', '<\/', json_encode($a, JSON_UNESCAPED_
 $kindOrder = ['museum' => 0, 'gallery' => 1, 'institute' => 2];
 ?>
 <!DOCTYPE html>
-<html <?php owHtmlAttrs(); ?> data-title-en="<?= e($seo['en']) ?> · Oweili" data-title-ar="<?= e($seo['ar']) ?> · أويلي">
+<html <?php owHtmlAttrs(); ?> data-title-en="<?= e($seo['en']) ?> · ERTSSAM" data-title-ar="<?= e($seo['ar']) ?> · ارتسام">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">

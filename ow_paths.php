@@ -30,14 +30,33 @@ if (!function_exists('owBase')) {
 }
 
 /* ---------------------------------------------------------------------
- *  Oweili's admin and contact email — ONE setting for the whole site.
+ *  The platform's name and address (owner, 10 Dec 2026: ERTSSAM → ERTSSAM / ارتسام).
+ *  ONE place for the site address and the two email addresses: switching the
+ *  domain is the one line OW_SITE_HOST. The old address oweili.com stays forever
+ *  and sends every visitor to the same page here (.htaccess, switch OW_OLD_REDIRECT).
+ *  OW_DOC_PREFIX: the start of every certificate and invoice number (owner: keep
+ *  "OW" until they decide; numbers already given never change).
+ * ------------------------------------------------------------------- */
+if (!defined('OW_BRAND_EN'))      define('OW_BRAND_EN', 'ERTSSAM');
+if (!defined('OW_BRAND_AR'))      define('OW_BRAND_AR', 'ارتسام');
+if (!defined('OW_SITE_HOST'))     define('OW_SITE_HOST', 'ertssam.com');
+if (!defined('OW_OLD_HOST'))      define('OW_OLD_HOST', 'oweili.com');   // the old address, kept forever as a permanent redirect
+if (!defined('OW_SITE_URL'))      define('OW_SITE_URL', 'https://' . OW_SITE_HOST);
+if (!defined('OW_NOREPLY_EMAIL')) define('OW_NOREPLY_EMAIL', 'noreply@' . OW_SITE_HOST);   // the real sender is the mailbox in config.php (SMTP_USER)
+if (!defined('OW_DOC_PREFIX'))    define('OW_DOC_PREFIX', 'OW');
+if (!function_exists('owDocPrefix')) {
+    function owDocPrefix(): string { $p = strtoupper(preg_replace('/[^A-Za-z]/', '', (string) OW_DOC_PREFIX)); return $p !== '' ? $p : 'OW'; }
+}
+
+/* ---------------------------------------------------------------------
+ *  The platform's admin and contact email — ONE setting for the whole site.
  *  Every admin email goes here, every email to artists and buyers uses it
  *  as the reply address, and visitors see it (footer, Support, Privacy,
  *  Terms). To change it: edit OW_CONTACT_EMAIL below, or (without a code
  *  change) add define('OWEILI_CONTACT_EMAIL', 'new@address') to config.php.
- *  Emails are still sent from the mailbox in config.php (no-reply@oweili.com).
+ *  Emails are sent from the mailbox in config.php (SMTP_USER, noreply@ertssam.com).
  * ------------------------------------------------------------------- */
-if (!defined('OW_CONTACT_EMAIL')) define('OW_CONTACT_EMAIL', 'contact@oweili.com');
+if (!defined('OW_CONTACT_EMAIL')) define('OW_CONTACT_EMAIL', 'contact@' . OW_SITE_HOST);
 if (!function_exists('owContactEmail')) {
     function owContactEmail(): string {
         $c = defined('OWEILI_CONTACT_EMAIL') ? trim((string) OWEILI_CONTACT_EMAIL) : '';
@@ -45,7 +64,7 @@ if (!function_exists('owContactEmail')) {
     }
 }
 
-/* The company behind Oweili, shown in every email's footer. The commercial
+/* The company behind the platform, shown in every email's footer. The commercial
    registration number stays empty until it is added here (or in config.php:
    define('OWEILI_COMPANY_CR', '…')); while it is empty, the line is left out. */
 if (!defined('OW_COMPANY_NAME')) define('OW_COMPANY_NAME', 'Elitport Limited');
