@@ -118,6 +118,11 @@ if ($a === 'certdel') {
     owLog('golive', null, null, 'TEST certificate deleted (owner, one-time exception)', ['type' => 'admin', 'id' => null]);
     @file_put_contents($root . '/.logs/zz-golive-testcert-done', gmdate('c')); exit; }
 $http = function (string $url): string { $c = curl_init($url); curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 30, CURLOPT_USERAGENT => 'Mozilla/5.0 (site email check)']); $o = (string) curl_exec($c); curl_close($c); return $o; };
+if ($a === 'mtpage') {
+    $c = curl_init('https://www.mail-tester.com/'); curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 30, CURLOPT_USERAGENT => 'Mozilla/5.0 (site email check)']);
+    $o = (string) curl_exec($c); echo 'http: ', curl_getinfo($c, CURLINFO_HTTP_CODE), ' bytes: ', strlen($o), ' err: ', curl_error($c), "\n"; curl_close($c);
+    preg_match_all('/[a-z0-9._+-]+@[a-z0-9.-]*mail-tester\.com/i', $o, $m); echo 'addresses: ', implode(' ', array_unique($m[0])), "\n";
+    preg_match_all('/(?:id|data-[a-z-]+|value)="[^"]{0,60}(?:test|mail)[^"]{0,60}"/i', $o, $m2); echo 'hints: ', implode(' | ', array_slice(array_unique($m2[0]), 0, 15)), "\n"; exit; }
 if ($a === 'mailtest') {
     if (is_file($root . '/.logs/zz-golive-mailtest-done')) { echo "already run\n"; exit; }
     $page = $http('https://www.mail-tester.com/');
