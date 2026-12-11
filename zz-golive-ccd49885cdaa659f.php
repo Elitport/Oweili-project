@@ -142,6 +142,9 @@ if ($a === 'mailscore') {
         echo "no result yet\njson answer: ", strlen($raw), ' bytes: ', substr(trim(preg_replace('/\s+/', ' ', strip_tags($raw))), 0, 200), "\n";
         if (preg_match('/<title>(.*?)<\/title>/is', $html, $t)) echo 'page title: ', trim($t[1]), "\n";
         if (preg_match('/(\d+(?:\.\d+)?)\s*\/\s*10/', strip_tags($html), $sc)) echo 'page score: ', $sc[0], "\n";
+        $txt = preg_replace('/\s+/', ' ', strip_tags(preg_replace('#<(script|style)[^>]*>.*?</\1>#is', ' ', $html)));
+        if (preg_match_all('/.{0,140}(?:-\d+(?:\.\d+)?)(?![\d.]).{0,120}/u', $txt, $mm)) foreach (array_slice($mm[0], 0, 25) as $x) echo 'part: ', trim($x), "\n";
+        foreach (['You lost', 'Your message could be improved', 'Score', 'SpamAssassin', 'authenticated', 'Blacklist', 'broken links', 'Message'] as $w) { $i = stripos($txt, $w); if ($i !== false) echo 'near "', $w, '": ', mb_substr(substr($txt, $i), 0, 220), "\n"; }
         exit; }
     foreach (['displayedMark', 'mark', 'title', 'status'] as $k) if (isset($j[$k]) && !is_array($j[$k])) echo "$k: ", $j[$k], "\n";
     $walk2 = function ($n, $path) use (&$walk2) { if (!is_array($n)) return;
