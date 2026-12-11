@@ -91,7 +91,7 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
       <p id="t-c1d">Send us a message. We reply within 24 hours, usually sooner.</p>
       <form class="sp-form" id="sp-form" novalidate>
         <?= csrfField() ?>
-        <div class="sp-trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="sp-trap" aria-hidden="true"><label><span class="bi-en">Website</span><span class="bi-ar">الموقع</span> <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
         <div class="sp-row">
           <div class="field"><label for="sp-name"><span class="bi-en">Your name</span><span class="bi-ar">اسمك</span></label><input id="sp-name" name="name" required maxlength="120" autocomplete="name"></div>
           <div class="field"><label for="sp-email"><span class="bi-en">Email</span><span class="bi-ar">البريد الإلكتروني</span></label><input id="sp-email" name="email" type="email" required maxlength="160" autocomplete="email" dir="ltr"></div>

@@ -92,6 +92,8 @@ if (!headers_sent()) header('Cache-Control: no-store');
 .ow-backdrop ~ * .vf-head{background:var(--studio-glass);-webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);border:1px solid var(--studio-glass-edge);border-radius:var(--radius-card);padding:clamp(20px,4vw,32px);box-shadow:0 10px 30px rgba(var(--rgb-shadow),0.12);margin-bottom:var(--space-md);}
 .ow-backdrop ~ * .vf-head > :last-child{margin-bottom:0;}
 .ow-backdrop ~ * .vf-state.bad{background:linear-gradient(var(--color-tint-pink),var(--color-tint-pink)),var(--color-card);}   /* the same pink, on a solid card so the photo does not show through */
+/* the certificate number stays one left-to-right piece that never breaks (owner, 11 Dec 2026) */
+.vf-num{unicode-bidi:isolate;white-space:nowrap;}
 </style>
 </head>
 <body class="ow-short-hero">
@@ -122,10 +124,10 @@ if (!headers_sent()) header('Cache-Control: no-store');
       [$edE, $edA] = owCertEdition($s['edition_type'] ?? 'original', $s['edition_number'] ?? null, $s['edition_size'] ?? null); ?>
       <?php if ($state === 'valid'): ?>
         <div class="vf-state ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.3l3 3 6-6.3"/></svg>
-          <div><?= owBi('This certificate is real', 'هذه الشهادة حقيقية') ?><small dir="ltr"><?= e($cert['cert_no']) ?></small></div></div>
+          <div><?= owBi('This certificate is real', 'هذه الشهادة حقيقية') ?><small><bdi class="vf-num" dir="ltr"><?= e($cert['cert_no']) ?></bdi></small></div></div>
       <?php else: [$cE, $cA] = owDateBi((string) $cert['cancelled_at']); ?>
         <div class="vf-state bad"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 8l8 8M16 8l-8 8"/></svg>
-          <div><?= owBi('Cancelled: this certificate is no longer valid', 'ملغاة: هذه الشهادة لم تعد سارية') ?><small><?= owBi('Cancelled by ERTSSAM on ' . $cE . ' · ', 'ألغتها ارتسام بتاريخ ' . $cA . ' · ') ?><span dir="ltr"><?= e($cert['cert_no']) ?></span></small></div></div>
+          <div><?= owBi('Cancelled: this certificate is no longer valid', 'ملغاة: هذه الشهادة لم تعد سارية') ?><small><?= owBi('Cancelled by ERTSSAM on ' . $cE . ' · ', 'ألغتها ارتسام بتاريخ ' . $cA . ' · ') ?><bdi class="vf-num" dir="ltr"><?= e($cert['cert_no']) ?></bdi></small></div></div>
       <?php endif; ?>
       <div class="vf-card<?= $state === 'cancelled' ? ' void' : '' ?>">
         <div class="vf-pic"><?php if ($img8 !== ''): ?><img src="<?= e($img8) ?>" alt="<?= e(($s['title_en'] ?? '') . ' · ' . ($s['title_ar'] ?? '')) ?>"<?= owImgFallbackAttrs($img, $img8) ?>><?= owImgPlaceholder(true) ?><?php else: ?><?= owImgPlaceholder(false) ?><?php endif; ?></div>
@@ -154,7 +156,7 @@ if (!headers_sent()) header('Cache-Control: no-store');
       <div class="vf-none"><?= owBi('Please wait a minute, then try again', 'يرجى الانتظار دقيقة ثم المحاولة مرة أخرى') ?></div>
     <?php else: ?>
       <div class="vf-state bad"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7.5v6M12 16.5v.01"/></svg>
-        <div><?= owBi('Certificate not found', 'لم نجد هذه الشهادة') ?><small dir="ltr"><?= e($typed) ?></small></div></div>
+        <div><?= owBi('Certificate not found', 'لم نجد هذه الشهادة') ?><small><bdi class="vf-num" dir="ltr"><?= e($typed) ?></bdi></small></div></div>
       <div class="vf-none"><?= owBi('No ERTSSAM certificate has this number. Please check the number and try again. If it is right, this certificate was not issued by ERTSSAM.', 'لا توجد شهادة من ارتسام بهذا الرقم. تأكد من الرقم وحاول مرة أخرى. إذا كان الرقم صحيحا، فهذه الشهادة لم تصدرها ارتسام.') ?></div>
     <?php endif; ?>
   </section>

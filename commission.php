@@ -340,7 +340,7 @@ if (!$flash && $c && isset($DONE[$_GET['done'] ?? ''])) $flash = $DONE[$_GET['do
 
     <form class="card c-form reveal" method="post" action="commission.php" enctype="multipart/form-data" novalidate>
       <?= csrfField() ?><input type="hidden" name="do" value="request"><input type="hidden" name="lang" value="en" id="c-lang">
-      <div class="trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="trap" aria-hidden="true"><label><span class="bi-en">Website</span><span class="bi-ar">الموقع</span> <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
       <?php if ($errors): ?><div class="alert alert-error" role="alert"><?= owBi('Please check these:', 'يرجى مراجعة ما يلي:') ?><ul><?php foreach ($errors as [$en, $ar]): ?><li><?= owBi($en, $ar) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
 
       <h2><?= owBi('1. What should it be?', '1. ماذا تريد؟') ?></h2>

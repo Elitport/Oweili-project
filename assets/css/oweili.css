@@ -1047,3 +1047,17 @@ body.ow-short-hero .ow-down { display: none; }
   :is(.auth-card .remember, a#t-forgot, a#t-login, .j-inst > a, a.nav-logo, .ap-crumbs a, .m-photo figcaption a, .ap-photo figcaption a, label.m-free, label.ev-free)::after {
     content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
 }
+/* Gallery, laptop and iPad (owner, 11 Dec 2026): the floating search bar sits on a full-width strip in the page colour,
+   so the artwork cards slide under the strip and no card title is ever covered by the bar */
+html body:not(.cert-page):not(.label-page) .mp-barwrap.stuck::before { content: ""; position: fixed; z-index: 149; left: 0; right: 0; top: var(--nav-h); height: 68px; background: var(--calm-bg); border-bottom: 1px solid var(--calm-line); pointer-events: none; }
+/* 404 page, English, phones (owner, 11 Dec 2026): the title fits in two lines, so the buttons show well inside the first screen */
+@media (min-width: 376px) and (max-width: 640px) {
+  html:not([dir="rtl"]) body:not(.cert-page):not(.label-page):has(> .ow-backdrop) main.nf > .card:not(#ow-none):not(#ow-nf) h1 { font-size: clamp(32px, 11vw, 44px); }
+}
+/* More small tap targets on phones (owner, 11 Dec 2026): the Art Map card names, "Is this your place?", and the ticks on
+   Join as an art institute and Join as a museum get the same invisible 44 x 44 px area; the look is unchanged */
+@media (max-width: 640px) {
+  :is(a.m-name, a.m-claim, .ri-radios label, label.ri-check) { position: relative; }
+  :is(a.m-name, a.m-claim, .ri-radios label, label.ri-check)::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+}

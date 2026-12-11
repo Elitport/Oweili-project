@@ -35,7 +35,7 @@ function owSeo(array $o): void {
     $path = (string) ($o['path'] ?? '');
     $url  = owAbsUrl($path);
     $img  = (string) ($o['image'] ?? '');
-    if ($img === '' || !preg_match('#^(/?uploads/|https://)#', $img)) $img = 'assets/img/share.jpg';
+    if ($img === '' || !preg_match('#^(/?uploads/|https://)#', $img)) $img = 'assets/img/share.jpg?v=2';   // v=2: the new picture of 11 Dec 2026, so apps load it fresh
     $img  = owAbsUrl($img);
     $type = (string) ($o['type'] ?? 'website');
     echo '<title>' . $h($title) . "</title>\n";

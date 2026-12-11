@@ -139,7 +139,7 @@ html.dark-mode .ow-backdrop ~ * .pc.card{background:var(--color-card);}
       <?php foreach ($errors as $er): ?><div class="alert alert-error" role="alert"><?= owBi($er[0], $er[1]) ?></div><?php endforeach; ?>
       <form method="post" enctype="multipart/form-data" action="<?= e($self) ?>" novalidate>
         <?= csrfField() ?>
-        <div class="trap" aria-hidden="true"><label for="pc-web">Website</label><input id="pc-web" type="text" name="website" tabindex="-1" autocomplete="off"></div>
+        <div class="trap" aria-hidden="true"><label for="pc-web"><span class="bi-en">Website</span><span class="bi-ar">الموقع</span></label><input id="pc-web" type="text" name="website" tabindex="-1" autocomplete="off"></div>
         <div class="field"><label for="pc-name"><?= owBi('Your name', 'اسمك') ?></label><input id="pc-name" type="text" name="name" maxlength="120" required autocomplete="name" value="<?= e($v['name']) ?>"<?= $badA('name') ?>></div>
         <div class="field"><label for="pc-email"><?= owBi('Email', 'البريد الإلكتروني') ?></label><input id="pc-email" type="email" name="email" maxlength="160" required autocomplete="email" dir="ltr" value="<?= e($v['email']) ?>"<?= $badA('email') ?>></div>
         <div class="field"><label for="pc-phone"><?= owBi('Phone', 'الهاتف') ?> <span class="opt"><?= owBi('(optional)', '(اختياري)') ?></span></label><input id="pc-phone" type="tel" name="phone" maxlength="30" autocomplete="tel" dir="ltr" value="<?= e($v['phone']) ?>"<?= $badA('phone') ?>></div>

@@ -346,7 +346,7 @@ html.dark-mode .c-card,html.dark-mode .ci-none{background:var(--color-card);}
                 <select id="n-art" name="art"><option value="any"<?= $nVals['art'] === 'any' ? ' selected' : '' ?>><?= owIsAr() ? 'أي فن' : 'Any' ?></option>
                   <?php foreach (OW_COURSE_ARTS as $ak => $aw): ?><option value="<?= e($ak) ?>"<?= $nVals['art'] === $ak ? ' selected' : '' ?>><?= e(owIsAr() ? $aw[1] : $aw[0]) ?></option><?php endforeach; ?>
                 </select></div>
-              <div class="ci-trap" aria-hidden="true"><label for="n-web">Website</label><input id="n-web" name="website" tabindex="-1" autocomplete="off"></div>
+              <div class="ci-trap" aria-hidden="true"><label for="n-web"><span class="bi-en">Website</span><span class="bi-ar">الموقع</span></label><input id="n-web" name="website" tabindex="-1" autocomplete="off"></div>
               <p class="mini" style="font-size:var(--fs-caption)"><?= owBi('We use these details only to tell you about courses. See our', 'نستخدم هذه البيانات فقط لإخبارك عن الدورات. اطّلع على') ?> <a class="ci-priv" href="privacy.php"><?= owBi('Privacy Policy', 'سياسة الخصوصية') ?></a>.</p>
               <button class="btn btn-primary" type="submit"><?= owBi('Notify me', 'نبّهني عند توفر دورة') ?></button>
             </form>
