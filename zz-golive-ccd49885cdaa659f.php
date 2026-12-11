@@ -137,8 +137,12 @@ if ($a === 'mailtest') {
     @file_put_contents($root . '/.logs/zz-golive-mailtest-done', gmdate('c') . ' ' . $m[1]); exit; }
 if ($a === 'mailscore') {
     $id = (string) ($_GET['id'] ?? ''); if (!preg_match('/^test-[a-z0-9]+$/i', $id)) { echo "bad id\n"; exit; }
-    $j = json_decode($http('https://www.mail-tester.com/' . $id . '&format=json'), true);
-    if (!is_array($j)) { echo "no result yet\n"; exit; }
+    $raw = $http('https://www.mail-tester.com/' . $id . '&format=json'); $j = json_decode($raw, true);
+    if (!is_array($j)) { $html = $http('https://www.mail-tester.com/' . $id);
+        echo "no result yet\njson answer: ", strlen($raw), ' bytes: ', substr(trim(preg_replace('/\s+/', ' ', strip_tags($raw))), 0, 200), "\n";
+        if (preg_match('/<title>(.*?)<\/title>/is', $html, $t)) echo 'page title: ', trim($t[1]), "\n";
+        if (preg_match('/(\d+(?:\.\d+)?)\s*\/\s*10/', strip_tags($html), $sc)) echo 'page score: ', $sc[0], "\n";
+        exit; }
     foreach (['displayedMark', 'mark', 'title', 'status'] as $k) if (isset($j[$k]) && !is_array($j[$k])) echo "$k: ", $j[$k], "\n";
     $walk2 = function ($n, $path) use (&$walk2) { if (!is_array($n)) return;
         if (isset($n['title']) && is_string($n['title']) && ((isset($n['status']) && ($n['status'] === false || $n['status'] === 'failure' || $n['status'] === 'warning')) || (isset($n['points']) && is_numeric($n['points']) && $n['points'] < 0))) echo 'note: ', $path, ' · ', $n['title'], isset($n['points']) ? ' (' . $n['points'] . ')' : '', "\n";
