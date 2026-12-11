@@ -173,6 +173,19 @@ $firstName = trim((string) ($me['full_name_en'] ?: $me['email']));
       <?php require_once __DIR__ . '/identity_lib.php'; if (owIdReady() && !empty($iw['user_id'])) echo owIdHtml(owIdForUser((int) $iw['user_id'])); ?></div><?php endforeach; ?>
   </div>
   <?php endif; ?>
+  <?php /* Museums waiting, with their private documents: only for the sub-admins the owner allowed ("Museum documents", owner 11 Dec 2026). The owner decides */
+  require_once __DIR__ . '/museum_lib.php';
+  if (owMuseumSignupReady() && owMuseumDocsAllowed()): $musWait = owMuseumWaiting(); ?>
+  <div class="card" style="margin-top:var(--space-md)">
+    <div class="sec-head"><h2><?= owBi('Museums waiting (documents)', 'متاحف بالانتظار (المستندات)') ?> <span class="count"><?= count($musWait) ?></span></h2></div>
+    <p class="mini"><?= owBi('You may open their documents. The owner approves or refuses each museum', 'يمكنك فتح مستنداتهم. يعتمد المالك كل متحف أو يرفضه') ?></p>
+    <?php if (!$musWait): ?><p class="mini"><?= owBi('No museum is waiting', 'لا يوجد متحف بالانتظار') ?></p><?php endif; ?>
+    <?php foreach ($musWait as $mw): ?><div style="border-top:1px solid var(--color-border);padding-top:var(--space-sm);margin-top:var(--space-sm)">
+      <strong><?= owBi((string) $mw['name_en'], (string) $mw['name_ar']) ?></strong> <span class="mini">· <?= e((string) $mw['legal_name']) ?> · <?= owBi((string) $mw['city_en'], (string) $mw['city_ar']) ?></span>
+      <?= owMuseumDocsHtml($mw) ?>
+      <?php require_once __DIR__ . '/identity_lib.php'; if (owIdReady()) echo owIdHtml(owIdForUser((int) $mw['user_id'])); ?></div><?php endforeach; ?>
+  </div>
+  <?php endif; ?>
 </div>
 
 <script>

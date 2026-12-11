@@ -15,24 +15,23 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
 .head h1{font-size:clamp(28px,4vw,40px);font-weight:700;color:var(--color-dark);margin-bottom:10px;letter-spacing:-0.02em;}
 .head h1 em{font-style:normal;font-weight:700;color:var(--color-highlight);}
 .head p{font-size:var(--fs-body);color:var(--color-body);}
-.choices{display:grid;grid-template-columns:1fr 1fr;gap:22px;width:100%;max-width:720px;}
-.choice{display:block;text-decoration:none;background:var(--color-surface);border:1px solid rgba(var(--rgb-ink),0.08);border-radius:var(--radius-card);padding:36px 28px;text-align:center;transition:transform 0.3s ease,box-shadow 0.3s ease,border-color 0.3s;animation:riseUp .15s ease-out both;}
-.choice:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(var(--rgb-shadow),0.1);border-color:rgba(var(--rgb-accent),0.3);}
-.choice .icon{width:74px;height:74px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;font-size:34px;}
+.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;grid-auto-rows:1fr;width:100%;}
+.wrap > .choices.choices{max-width:1180px !important;}
+.wrap > .choices.choices[data-n="3"]{grid-template-columns:repeat(3,minmax(0,1fr));max-width:900px !important;}
+.choice{display:flex;flex-direction:column;align-items:center;text-decoration:none;background:var(--color-surface);border:1px solid rgba(var(--rgb-ink),0.08);border-radius:var(--radius-card);padding:32px 22px;text-align:center;transition:transform 0.3s ease,box-shadow 0.3s ease,border-color 0.3s;animation:riseUp .15s ease-out both;}
+.choice:hover,.choice:focus-visible{transform:translateY(-6px);box-shadow:0 24px 50px rgba(var(--rgb-shadow),0.1);border-color:rgba(var(--rgb-accent),0.3);}
+.choice .icon{width:74px;height:74px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;background:rgba(var(--rgb-primary),0.12);}
 .choice .icon svg{width:34px;height:34px;fill:none;stroke:var(--color-dark);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
-.choice.artist .icon{background:rgba(var(--rgb-primary),0.1);}
-.choice.collector .icon{background:rgba(var(--rgb-accent),0.1);}
 .choice h2{font-size:var(--fs-card);font-weight:700;color:var(--color-dark);margin-bottom:8px;}
 .choice p{font-size:var(--fs-body);color:var(--color-body);line-height:1.7;margin-bottom:18px;}
-.choice .go{display:inline-block;padding:10px 24px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;}
-.choice.artist .go{background:var(--color-primary);color:var(--color-on-primary);}
-.choice.collector .go{background:var(--color-accent);color:var(--color-on-accent);}
+.choice .go{display:inline-block;margin-top:auto;padding:12px 22px;min-height:44px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;white-space:nowrap;background:var(--color-accent);color:var(--color-on-accent);}
 .foot{margin-top:26px;font-size:13px;color:var(--color-body);}
 .foot a{color:var(--color-accent);text-decoration:none;font-weight:600;}
 /* on the photo: the same small frosted card as the heading, so the line is easy to read */
 .ow-backdrop ~ .wrap > .foot{width:fit-content;max-width:100%;padding:10px 18px;border-radius:var(--radius-card);background:var(--studio-glass);-webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);border:1px solid var(--studio-glass-edge);color:var(--color-dark);}
 @keyframes riseUp {from{opacity:1}to{opacity:1}}
-@media(max-width:640px){.choices{grid-template-columns:1fr;}}
+@media(max-width:1200px){.wrap > .choices.choices,.wrap > .choices.choices[data-n="3"]{grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px !important;}}
+@media(max-width:640px){.wrap > .choices.choices,.wrap > .choices.choices[data-n="3"]{grid-template-columns:1fr;max-width:460px !important;}}
 </style>
 </head>
 <body class="ow-short-hero">
@@ -47,27 +46,41 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
     <p id="t-sub">Choose how you would like to join us</p>
     <div class="j-hero-btns"><a class="btn btn-primary" id="t-hb-a" href="register_artist.php">I am an Artist</a><a class="btn btn-secondary" id="t-hb-c" href="register_collector.php">I am a Collector</a></div>
   </div>
-  <div class="choices">
-    <a class="choice artist" href="register_artist.php">
-      <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7h2.1A4.5 4.5 0 0 0 21 10.7C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7.3" r="1.2"/><circle cx="14.5" cy="7.3" r="1.2"/></svg></div>
-      <h2 id="t-a-title">I am an Artist</h2>
-      <p id="t-a-desc">Share your work and sell it to people who care. We review every artist by hand. You will need a photo and a few artworks. A short video is optional.</p>
-      <span class="go" id="t-a-go">Register as Artist</span>
+  <?php /* four equal cards (owner, 11 Dec 2026): what each one gets and what it needs, one button each.
+     The art institute card shows only while Art Institutes is switched on (its sign-up page answers 404 when off) */
+  require_once __DIR__ . '/gallery_lib.php'; require_once __DIR__ . '/artwork_lib.php';
+  $joinCards = [
+    ['artist', 'register_artist.php', ['Artist', 'رسام'],
+      ['Sell your handmade art with a certificate of authenticity · Needed: your ID and 3 to 5 photos of your work', 'بع فنك اليدوي بشهادة أصالة · المطلوب: هويتك و3 إلى 5 صور من أعمالك'],
+      ['Join as an artist', 'انضم كرسام'],
+      '<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7h2.1A4.5 4.5 0 0 0 21 10.7C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7.3" r="1.2"/><circle cx="14.5" cy="7.3" r="1.2"/>'],
+    ['collector', 'register_collector.php', ['Collector', 'مقتني'],
+      ['Collect original handmade art and follow the artists you love · Needed: your name, email and phone', 'اقتن فنا أصيلا صنعته اليد وتابع فنانيك · المطلوب: اسمك وبريدك وجوالك'],
+      ['Join as a collector', 'انضم كمقتن'],
+      '<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="6.5" y="6.5" width="11" height="11" rx="1"/><path d="M6.5 15l3.2-3.2 2.6 2.6 1.7-1.7 3.5 3.5"/>'],
+  ];
+  if (owPartOn('courses')) $joinCards[] = ['institute', 'register_institute.php', ['Art institute', 'معهد فني'],
+      ['List your art courses and receive bookings · Needed: Commercial Register or Freelance document and your training licence', 'اعرض دوراتك الفنية واستقبل الحجوزات · المطلوب: السجل التجاري أو وثيقة العمل الحر وترخيص التدريب'],
+      ['Join as an art institute', 'انضم كمعهد فني'],
+      '<path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M7 11.2V16c0 1.4 2.2 2.6 5 2.6s5-1.2 5-2.6v-4.8"/><path d="M21 9v5"/>'];
+  $joinCards[] = ['museum', 'register_museum.php', ['Museum', 'متحف'],
+      ['Show your museum on the Art Map and keep its details up to date · Needed: Commercial Register or an official letter and your National Address certificate', 'اعرض متحفك على وجهات وحدّث بياناته · المطلوب: السجل التجاري أو خطاب رسمي وشهادة العنوان الوطني'],
+      ['Join as a museum', 'انضم كمتحف'],
+      '<path d="M3 9.5L12 4l9 5.5"/><path d="M4 21h16"/><path d="M5 18h14"/><path d="M6.5 10v8M10 10v8M14 10v8M17.5 10v8"/>'];
+  ?>
+  <div class="choices" data-n="<?= count($joinCards) ?>">
+    <?php foreach ($joinCards as [$k, $href, $t, $d, $go, $svg]): ?>
+    <a class="choice c-<?= $k ?>" href="<?= $href ?>">
+      <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><?= $svg ?></svg></div>
+      <h2><?= owBi($t[0], $t[1]) ?></h2>
+      <p><?= owBi($d[0], $d[1]) ?></p>
+      <span class="go"><?= owBi($go[0], $go[1]) ?></span>
     </a>
-    <a class="choice collector" href="register_collector.php">
-      <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="6.5" y="6.5" width="11" height="11" rx="1"/><path d="M6.5 15l3.2-3.2 2.6 2.6 1.7-1.7 3.5 3.5"/></svg></div>
-      <h2 id="t-c-title">I am a Collector</h2>
-      <p id="t-c-desc">Discover and collect original art. Quick sign-up: just your details and you're in.</p>
-      <span class="go" id="t-c-go">Register as Collector</span>
-    </a>
+    <?php endforeach; ?>
   </div>
   <div class="foot">
     <span id="t-have">Already one of us?</span> <a href="login.php" id="t-login">Sign In</a>
   </div>
-  <?php /* the art institute sign-up, only while Art Institutes is switched on (owner, 28 Nov 2026) */
-  require_once __DIR__ . '/gallery_lib.php'; require_once __DIR__ . '/artwork_lib.php'; if (owPartOn('courses')): ?>
-  <div class="foot j-inst"><?= owBi('Are you an art institute?', 'هل أنت معهد فني؟') ?> <a href="register_institute.php"><?= owBi('Join as an art institute', 'انضم كمعهد فني') ?></a></div>
-  <?php endif; ?>
 </div>
 
 <script>

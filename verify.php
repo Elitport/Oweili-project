@@ -31,7 +31,7 @@ if ($token !== '' && ctype_xdigit($token) && strlen($token) <= 128) {
         // Send the bilingual welcome email once, only on first verification.
         if (!$alreadyVerified) {
             $host      = $_SERVER['HTTP_HOST'] ?? OW_SITE_HOST;
-            $dashUrl   = 'https://' . $host . '/' . (($row['role'] ?? '') === 'artist' ? 'artist_dashboard.php?id=' . (int) $row['id'] : dashboardUrl($row['role'] ?? ''));
+            $dashUrl   = 'https://' . $host . '/' . (($row['role'] ?? '') === 'artist' ? 'artist_dashboard.php?id=' . (int) $row['id'] : owDashFor($row['role'] ?? ''));
             $marketUrl = 'https://' . $host . '/marketplace.php';
             $welcome   = welcomeEmailHtml(
                 owRealName($row['full_name_en'] ?? '') ?: (owRealName($row['artist_name'] ?? '') ?: ''),

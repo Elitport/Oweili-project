@@ -157,6 +157,7 @@ function owWaitingTotal(): int {
         $n += (int) owQ("SELECT (SELECT COUNT(*) FROM courses WHERE bookable = 1 AND status = 'pending') + (SELECT COUNT(*) FROM institutes i JOIN users u ON u.id = i.user_id WHERE i.via_signup = 1 AND u.is_approved = 0)");
     $n += count(owPayoutsWaiting());
     if (owHasTable('bank_details')) $n += (int) owQ("SELECT COUNT(*) FROM bank_details WHERE status = 'pending'");   // bank details for payouts (29 Nov 2026)
+    if (owHasTable('museum_signups')) $n += (int) owQ("SELECT COUNT(*) FROM museum_signups m JOIN users u ON u.id = m.user_id WHERE m.status = 'pending' AND u.is_approved = 0");   // museums that joined themselves (11 Dec 2026)
     return $n;
 }
 function owPayoutsWaiting(): array {

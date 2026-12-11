@@ -201,7 +201,7 @@ html.dark-mode .au-band{background:var(--color-surface-2);color:var(--color-dark
     <?php else: ?>
       <form class="au-form" method="post" action="auctions.php#join" novalidate>
         <?= csrfField() ?><input type="hidden" name="lang" value="en" id="au-lang">
-        <div class="trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="trap" aria-hidden="true"><label><span class="bi-en">Website</span><span class="bi-ar">الموقع</span> <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
         <?php if ($errors): ?><div class="alert alert-error" role="alert"><?php foreach ($errors as [$en, $ar]): ?><div><?= owBi($en, $ar) ?></div><?php endforeach; ?></div><?php endif; ?>
         <div class="field"><label for="au-name"><?= owBi('Your name (optional)', 'اسمك (اختياري)') ?></label><input id="au-name" name="name" maxlength="120" autocomplete="name" dir="auto" value="<?= $v('name') ?>"></div>
         <div class="field"><label for="au-email"><?= owBi('Your email', 'بريدك الإلكتروني') ?></label><input id="au-email" name="email" type="email" maxlength="190" required autocomplete="email" dir="ltr" value="<?= $v('email') ?>"></div>

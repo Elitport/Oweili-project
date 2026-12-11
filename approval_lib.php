@@ -72,6 +72,13 @@ function owSubmitChange(int $userId, string $type, int $targetId, array $data): 
         /* a waiting signature is kept when the artist sends other profile changes (and the other way round) */
         if ($type === 'profile') {
             if (array_key_exists('museum_setup', $data)) $data['museum_setup'] = array_slice(array_merge((array) ($old['data']['museum_setup'] ?? []), $data['museum_setup']), -60);   /* a museum's ticket requests add up until the owner decides */
+            /* a museum's place details and its ticket requests share one waiting change: each keeps the other (owner, 11 Dec 2026) */
+            if (array_key_exists('museum_place', $data) && array_key_exists('museum_setup', $old['data']) && !array_key_exists('museum_setup', $data)) $data['museum_setup'] = $old['data']['museum_setup'];
+            if (array_key_exists('museum_setup', $data) && array_key_exists('museum_place', $old['data']) && !array_key_exists('museum_place', $data)) $data['museum_place'] = $old['data']['museum_place'];
+            if (array_key_exists('museum_place', $data) || array_key_exists('museum_setup', $data)) {
+                $op = (string) ($old['data']['museum_place']['photo'] ?? '');
+                if ($op !== '' && $op !== (string) ($data['museum_place']['photo'] ?? '')) { require_once __DIR__ . '/museum_lib.php'; owMuseumPhotoDelete($op); }
+            }
             elseif (array_key_exists('signature', $data)) $data = array_merge($old['data'], $data);
             elseif (array_key_exists('signature', $old['data'])) $data['signature'] = $old['data']['signature'];
         }
@@ -94,7 +101,7 @@ function owSubmitChange(int $userId, string $type, int $targetId, array $data): 
         }
         if (($mus = owMuseumOfUser($userId)) !== null) {
             $nm = ['artist_en' => $mus['name_en'], 'artist_ar' => $mus['name_ar'] ?: $mus['name_en']];
-            if ($type === 'profile') $what = ['Museum ticket types and dates', 'أنواع تذاكر المتحف وتواريخها'];
+            if ($type === 'profile') $what = array_key_exists('museum_place', $data) && !array_key_exists('museum_setup', $data) ? ['Museum details', 'بيانات المتحف'] : ['Museum ticket types and dates', 'أنواع تذاكر المتحف وتواريخها'];
         }
         if ($type === 'profile' && array_keys($data) === ['signature']) $what = ['A signature for certificates', 'توقيع للشهادات'];
         $label = '';
@@ -216,14 +223,16 @@ function owApproveChange(int $id, array $actor): bool {
             if (array_key_exists('image_url', $d)) { $q = $db->prepare('SELECT image_url FROM artworks WHERE id = :id'); $q->execute([':id' => $tid]); $oldImg = (string) $q->fetchColumn(); }
             if ($set) $db->prepare('UPDATE artworks SET ' . implode(', ', $set) . ' WHERE id = :id')->execute($args);
             if ($oldImg !== '' && $oldImg !== (string) $d['image_url']) $GLOBALS['OW_APPROVE_OLD_IMG'] = $oldImg;   // deleted after the commit
-        } elseif ($p['target_type'] === 'profile' && array_key_exists('museum_setup', $d) && ($mus = owMuseumOfUser($tid)) !== null) {
+        } elseif ($p['target_type'] === 'profile' && (array_key_exists('museum_setup', $d) || array_key_exists('museum_place', $d)) && ($mus = owMuseumOfUser($tid)) !== null) {
+            /* a museum's place details go live only now (owner, 11 Dec 2026) */
+            if (array_key_exists('museum_place', $d)) { require_once __DIR__ . '/museum_lib.php'; owMuseumPlaceApply($mus, (array) $d['museum_place']); $GLOBALS['OW_APPROVE_MUSEUM_PLACE'] = true; }
             /* a museum's ticket types and dates go live only now, one request after the other (owner, 16 Nov 2026) */
             require_once __DIR__ . '/booking_lib.php';
-            foreach ((array) $d['museum_setup'] as $op) {
+            foreach ((array) ($d['museum_setup'] ?? []) as $op) {
                 $e = owMuseumSetupPost($mus, (array) $op, $actor);
                 if ($e) owLog('museum_setup_skip', 'art_place', (int) $mus['id'], (string) ($op['do'] ?? '') . ': ' . $e[0], $actor);
             }
-            $GLOBALS['OW_APPROVE_MUSEUM'] = true;
+            if (array_key_exists('museum_setup', $d)) $GLOBALS['OW_APPROVE_MUSEUM'] = true;
         } elseif ($p['target_type'] === 'profile' && ($inst = owInstituteOfUser($tid)) !== null) {
             $set = []; $args = [':id' => (int) $inst['id']];
             foreach (OW_INSTITUTE_FIELDS as $f) if (array_key_exists($f, $d) && owHasColumn('institutes', $f)) { $set[] = "$f = :$f"; $args[":$f"] = $d[$f]; }
@@ -266,6 +275,7 @@ function owApproveChange(int $id, array $actor): bool {
         error_log('owApproveChange: ' . $e->getMessage());
         return false;
     }
+    if (!empty($GLOBALS['OW_APPROVE_MUSEUM_PLACE'])) { owMuseumPlaceAfter((array) ($d['museum_place'] ?? [])); }   // the waiting photo and the replaced upload
     if (!empty($GLOBALS['OW_APPROVE_OLD_IMG'])) { owDeletePendingArtworkPhoto((string) $GLOBALS['OW_APPROVE_OLD_IMG']); unset($GLOBALS['OW_APPROVE_OLD_IMG']); }   // the replaced photo, once nothing uses it
     /* the certificate follows the approved details (same number), or is made now if it was waiting for them */
     if ($p['target_type'] === 'artwork' && function_exists('owRefreshCertificate')) {
@@ -279,11 +289,12 @@ function owApproveChange(int $id, array $actor): bool {
             'article.php?slug=' . rawurlencode((string) $art['slug']));
         return true;
     }
-    [$what, $whatAr] = array_keys($d) === ['signature'] ? ['signature', 'توقيعك'] : (!empty($GLOBALS['OW_APPROVE_MUSEUM']) ? ['ticket types and dates', 'أنواع التذاكر والتواريخ'] : owChangeWords($p['target_type']));
+    $musPlace = !empty($GLOBALS['OW_APPROVE_MUSEUM_PLACE']); unset($GLOBALS['OW_APPROVE_MUSEUM_PLACE']);
+    [$what, $whatAr] = array_keys($d) === ['signature'] ? ['signature', 'توقيعك'] : (!empty($GLOBALS['OW_APPROVE_MUSEUM']) ? ($musPlace ? ['museum details, ticket types and dates', 'بيانات متحفك وأنواع التذاكر والتواريخ'] : ['ticket types and dates', 'أنواع التذاكر والتواريخ']) : ($musPlace ? ['museum details', 'بيانات متحفك'] : owChangeWords($p['target_type'])));
     owTellUser((int) $p['user_id'], 'Approved · تمت الموافقة',
         "Good news: the changes to your $what are approved and now visible on ERTSSAM.",
         "خبر جميل: تمت الموافقة على التعديلات على {$whatAr}، وهي ظاهرة الآن في ارتسام.",
-        array_keys($d) === ['signature'] ? 'signature.php' : (!empty($GLOBALS['OW_APPROVE_MUSEUM']) ? 'museum_dashboard.php?tab=setup' : (!empty($GLOBALS['OW_APPROVE_INST']) ? 'institute_dashboard.php?tab=profile' : ($p['target_type'] === 'profile' ? 'artist_dashboard.php?id=' . $tid : ($p['target_type'] === 'artwork' ? 'artwork.php?id=' . $tid : 'admin_articles.php')))));
+        array_keys($d) === ['signature'] ? 'signature.php' : ($musPlace ? 'museum_dashboard.php?tab=place' : (!empty($GLOBALS['OW_APPROVE_MUSEUM']) ? 'museum_dashboard.php?tab=setup' : (!empty($GLOBALS['OW_APPROVE_INST']) ? 'institute_dashboard.php?tab=profile' : ($p['target_type'] === 'profile' ? 'artist_dashboard.php?id=' . $tid : ($p['target_type'] === 'artwork' ? 'artwork.php?id=' . $tid : 'admin_articles.php'))))));
     return true;
 }
 
@@ -301,6 +312,7 @@ function owRejectChange(int $id, string $reason, array $actor): bool {
     if (!empty($d['profile_picture'])) owDeletePendingFile((string) $d['profile_picture']);
     if (!empty($d['image_url'])) owDeletePendingArtworkPhoto((string) $d['image_url']);
     if ($p['target_type'] === 'profile' && array_key_exists('signature', $d)) { require_once __DIR__ . '/sig_lib.php'; owSigRemove((string) (int) $p['target_id'], true); }
+    if (!empty($d['museum_place']['photo'])) { require_once __DIR__ . '/museum_lib.php'; owMuseumPhotoDelete((string) $d['museum_place']['photo']); }
     owLog('change_reject', $p['target_type'], (int) $p['target_id'], $reason, $actor);
     if ($p['target_type'] === 'article' && ($art = owArticleOfArtist((int) $p['target_id'], (int) $p['user_id']))) {
         owTellUser((int) $p['user_id'], 'About your article · بخصوص مقالك',
@@ -309,12 +321,12 @@ function owRejectChange(int $id, string $reason, array $actor): bool {
             'my_articles.php?edit=' . (int) $p['target_id']);
         return true;
     }
-    $isMus = array_key_exists('museum_setup', $d);
-    [$what, $whatAr] = array_keys($d) === ['signature'] ? ['signature', 'توقيعك'] : ($isMus ? ['ticket types and dates', 'أنواع التذاكر والتواريخ'] : owChangeWords($p['target_type']));
+    $isMus = array_key_exists('museum_setup', $d) || array_key_exists('museum_place', $d);
+    [$what, $whatAr] = array_keys($d) === ['signature'] ? ['signature', 'توقيعك'] : ($isMus ? (array_key_exists('museum_setup', $d) ? (array_key_exists('museum_place', $d) ? ['museum details, ticket types and dates', 'بيانات متحفك وأنواع التذاكر والتواريخ'] : ['ticket types and dates', 'أنواع التذاكر والتواريخ']) : ['museum details', 'بيانات متحفك']) : owChangeWords($p['target_type']));
     owTellUser((int) $p['user_id'], 'About your changes · بخصوص تعديلاتك',
         "The changes to your $what were not approved. The reason: $reason\r\nVisitors still see the approved version. You can make the changes again.",
         "لم تتم الموافقة على التعديلات على {$whatAr}. السبب: $reason\r\nما زال الزوار يرون النسخة المعتمدة. يمكنك إعادة التعديل.",
-        $isMus ? 'museum_dashboard.php?tab=setup' : ($p['target_type'] === 'artwork' ? 'artist_studio.php' : (array_keys($d) === ['signature'] ? 'signature.php' : 'edit_profile.php')));
+        $isMus ? 'museum_dashboard.php?tab=' . (array_key_exists('museum_setup', $d) ? 'setup' : 'place') : ($p['target_type'] === 'artwork' ? 'artist_studio.php' : (array_keys($d) === ['signature'] ? 'signature.php' : 'edit_profile.php')));
     return true;
 }
 

@@ -310,6 +310,14 @@ html.m-lock{overflow:hidden;}
 .m-pop div{font-size:13px;color:#4A5568;margin-bottom:6px;}
 .m-pop a{font-size:14px;font-weight:700;color:#0047ab;}
 .m-map .leaflet-control-attribution{font-size:12px;}
+/* dark mode: the map credit stays readable on its own light strip (owner, 11 Dec 2026) */
+html.dark-mode .m-map .leaflet-control-attribution{background:rgba(255,255,255,.92);color:#2B1F1C;}
+html.dark-mode .m-map .leaflet-control-attribution a{color:#005f86;}
+/* phones: pins in the same place join into one numbered circle (owner, 11 Dec 2026) */
+.m-cluster{background:none;border:0;display:grid;place-items:center;}
+.m-cluster span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--color-primary);border:2px solid var(--color-accent);color:#2B1F1C;font-weight:700;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.25);}
+.m-pop-list{display:flex;flex-direction:column;gap:2px;max-height:220px;overflow:auto;}
+.m-pop-list a,.m-pop-list strong{display:block;padding:10px 4px;min-height:44px;box-sizing:border-box;}
 @media (max-width:768px){.m-map{height:220px;margin-bottom:var(--space-md);}}
 </style>
 </head>

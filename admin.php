@@ -422,7 +422,10 @@ if ($isAdmin) { try { require_once __DIR__ . '/order_lib.php'; $payWait = owOrde
 /* Bank details for payouts waiting for the owner's approval (owner, 29 Nov 2026; bank_lib.php). Owner only: the full IBAN opens on its own page and the opening is recorded */
 $bankWait = [];
 if ($isAdmin) { try { require_once __DIR__ . '/bank_lib.php'; $bankWait = owBankWaiting(); } catch (Throwable $e) { $bankWait = []; } }
-$waitTotal    = count($pendingArt) + count($waitChanges) + count($waitArtists) + count($teamDrafts) + $mapDrafts + $mapClaims + $bookWait + count($instWait) + count($payWait) + count($bankWait);
+/* Museums that joined themselves, with their documents (owner, 11 Dec 2026; museum_lib.php) */
+$musWait = [];
+if ($isAdmin) { require_once __DIR__ . '/museum_lib.php'; $musWait = owMuseumWaiting(); }
+$waitTotal    = count($pendingArt) + count($waitChanges) + count($waitArtists) + count($teamDrafts) + $mapDrafts + $mapClaims + $bookWait + count($instWait) + count($payWait) + count($bankWait) + count($musWait);
 $SALE_WORDS   = ['available' => ['Available', 'متاح'], 'sold' => ['Sold', 'مباع'], 'auction' => ['Auction', 'مزاد']];
 /* one value, as the admin should read it */
 $showVal = function (string $field, $v) use ($SALE_WORDS): string {
@@ -1047,6 +1050,34 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
     <?php endforeach; ?></div>
     <?php endif; ?>
 
+    <?php if ($musWait || isset($_GET['mus_done'])): ?>
+    <h3 class="wc-h" id="museums-waiting"><?= owBi('Museums waiting for approval', 'متاحف بانتظار الموافقة') ?> <span class="pill count"><?= count($musWait) ?></span></h3>
+    <?php if (($_GET['mus_done'] ?? '') === 'approved'): ?><div class="alert alert-ok" role="status"><?= owBi('Museum approved and linked to its Art Map place. They got an email', 'تم اعتماد المتحف وربطه بمكانه على وجهات، ووصلته رسالة') ?></div>
+    <?php elseif (($_GET['mus_done'] ?? '') === 'refused'): ?><div class="alert alert-ok" role="status"><?= owBi('Museum not approved. They got an email with the reason', 'لم يُعتمد المتحف، ووصلته رسالة بالسبب') ?></div>
+    <?php elseif (($_GET['mus_done'] ?? '') === 'error'): ?><div class="alert alert-error" role="alert"><?= owBi((string) ($_SESSION['ow_mus_err'][0] ?? 'Something went wrong'), (string) ($_SESSION['ow_mus_err'][1] ?? 'حدث خطأ')) ?></div><?php unset($_SESSION['ow_mus_err']); endif; ?>
+    <div class="wc-list"><?php $musChoices = owMuseumPlaceChoices(); foreach ($musWait as $mw): ?>
+      <div class="wc-item">
+        <div><strong><?= owBi((string) $mw['name_en'], (string) $mw['name_ar']) ?></strong>
+          <div class="mini"><?= owBi('Legal name: ', 'الاسم النظامي: ') ?><?= e((string) $mw['legal_name']) ?> · <?= owBi((string) $mw['city_en'], (string) $mw['city_ar']) ?></div>
+          <div class="mini"><?= e((string) $mw['contact_person']) ?> · <span dir="ltr"><?= e((string) $mw['email']) ?> · <?= e((string) $mw['phone']) ?></span><?= (int) $mw['is_verified'] ? '' : ' · ' . owBi('email not confirmed yet', 'البريد لم يُؤكد بعد') ?></div></div>
+        <?= owMuseumDocsHtml($mw) ?>
+        <?php require_once __DIR__ . '/identity_lib.php'; if (owIdReady()) echo owIdHtml(owIdForUser((int) $mw['user_id'])); ?>
+        <div class="acts">
+          <form method="post" action="admin_bookings.php" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><?= csrfField() ?><input type="hidden" name="do" value="mus_approve"><input type="hidden" name="back" value="pending"><input type="hidden" name="id" value="<?= (int) $mw['id'] ?>">
+            <label class="mini" for="mw-pl-<?= (int) $mw['id'] ?>"><?= owBi('Link to', 'اربطه بـ') ?></label>
+            <select id="mw-pl-<?= (int) $mw['id'] ?>" name="place">
+              <?php if (!empty($mw['place_id']) && ($mw['place_en'] ?? '') !== ''): ?><option value="<?= (int) $mw['place_id'] ?>" selected><?= e(owIsAr() ? (($mw['place_ar'] ?? '') ?: $mw['place_en']) : $mw['place_en']) ?> (<?= owIsAr() ? 'اختيارهم' : 'their choice' ?>)</option><?php endif; ?>
+              <option value="new"<?= empty($mw['place_id']) ? ' selected' : '' ?>><?= owIsAr() ? 'مكان جديد كمسودة' : 'A new draft place' ?></option>
+              <?php foreach ($musChoices as $pc): if ((int) $pc['id'] === (int) ($mw['place_id'] ?? 0)) continue; ?><option value="<?= (int) $pc['id'] ?>"><?= e(owIsAr() ? ($pc['name_ar'] ?: $pc['name_en']) : $pc['name_en']) ?></option><?php endforeach; ?>
+            </select>
+            <button class="btn btn-accent btn-sm"><?= owBi('Approve', 'موافقة') ?></button></form>
+          <form method="post" action="admin_bookings.php" style="display:flex;gap:6px;flex-wrap:wrap"><?= csrfField() ?><input type="hidden" name="do" value="mus_reject"><input type="hidden" name="back" value="pending"><input type="hidden" name="id" value="<?= (int) $mw['id'] ?>">
+            <input name="reason" maxlength="500" required placeholder="<?= e(owIsAr() ? 'السبب (يصل إلى المتحف)' : 'Reason (sent to the museum)') ?>" aria-label="<?= e(owIsAr() ? 'السبب' : 'Reason') ?>"><button class="btn btn-danger btn-sm"><?= owBi('Not approved', 'عدم الموافقة') ?></button></form>
+        </div>
+      </div>
+    <?php endforeach; ?></div>
+    <?php endif; ?>
+
     <?php if ($bookWait): ?>
     <h3 class="wc-h"><?= owBi('Courses waiting for approval', 'دورات بانتظار الموافقة') ?> <span class="pill count"><?= (int) $bookWait ?></span></h3>
     <div class="wc-list"><div class="wc-item" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
@@ -1107,7 +1138,9 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
         $fromInst = ($wc['asker_role'] ?? '') === 'institute';   /* institutes send articles and profile changes too (owner, 16 Nov 2026) */
         if ($fromInst && $wt === 'profile') $kind = ['Institute profile changes', 'تعديلات على ملف معهد'];
         $fromMus = ($wc['asker_role'] ?? '') === 'museum' && $wt === 'profile' && isset($wc['data']['museum_setup']);   /* a museum's ticket types and dates wait too (owner, 16 Nov 2026) */
-        if ($fromMus) { $kind = ['Museum ticket types and dates', 'أنواع تذاكر المتحف وتواريخها']; require_once __DIR__ . '/booking_lib.php'; } ?>
+        if ($fromMus) { $kind = ['Museum ticket types and dates', 'أنواع تذاكر المتحف وتواريخها']; require_once __DIR__ . '/booking_lib.php'; }
+        $fromMusPlace = ($wc['asker_role'] ?? '') === 'museum' && $wt === 'profile' && isset($wc['data']['museum_place']);   /* a museum's Art Map details (owner, 11 Dec 2026) */
+        if ($fromMusPlace) { require_once __DIR__ . '/museum_lib.php'; if (!$fromMus) $kind = ['Museum details', 'بيانات المتحف']; } ?>
         <div class="wc-item">
           <div class="wc-top">
             <div><span class="pill off"><?= owBi($kind[0], $kind[1]) ?></span>
@@ -1119,6 +1152,17 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
             <?php elseif ($wt === 'profile'): ?><a class="btn btn-ghost btn-sm" href="admin.php?person=<?= (int) $wc['target_id'] ?>"><?= owBi('View', 'عرض') ?></a>
             <?php else: ?><a class="btn btn-ghost btn-sm" href="admin_articles.php?edit=<?= (int) $wc['target_id'] ?>"><?= owBi('Open', 'فتح') ?></a><?php endif; ?>
           </div>
+          <?php if ($fromMusPlace): $mpd = (array) $wc['data']['museum_place']; ?>
+            <p class="mini"><?= owBi('The museum asks to change its Art Map details. Visitors keep the current ones until you approve.', 'يطلب المتحف تعديل بياناته على وجهات. يبقى الزوار على البيانات الحالية حتى توافق.') ?></p>
+            <div class="table-wrap"><table class="table wc-table">
+              <thead><tr><th><?= owBi('What', 'ماذا') ?></th><th><?= owBi('Now (visitors see)', 'الآن (يراه الزوار)') ?></th><th><?= owBi('Asked for', 'المطلوب') ?></th></tr></thead><tbody>
+              <?php foreach ($mpd as $fk => $fv): if (!isset(OW_MUSEUM_PLACE_WORDS[$fk])) continue; ?>
+                <tr><td class="wc-f"><?= owBi(OW_MUSEUM_PLACE_WORDS[$fk][0], OW_MUSEUM_PLACE_WORDS[$fk][1]) ?></td>
+                <?php if ($fk === 'photo'): ?><td><span class="wc-lbl"><?= owBi('Now: ', 'الآن: ') ?></span><?= owPlacePhotoBase($cur) !== '' ? owPlacePicture(owPlacePhotoBase($cur), 'Photo now · الصورة الحالية', 160, 100) : '<span class="mini">' . owBi('(none)', '(لا توجد)') . '</span>' ?></td>
+                  <td class="wc-new"><span class="wc-lbl"><?= owBi('Asked for: ', 'المطلوب: ') ?></span><a href="museum_doc.php?c=<?= $wid ?>&amp;d=photo" target="_blank" rel="noopener" data-no-prefetch><img src="museum_doc.php?c=<?= $wid ?>&amp;d=photo" alt="New photo · الصورة الجديدة" style="max-width:160px;border-radius:8px"></a></td>
+                <?php else: ?><td><span class="wc-lbl"><?= owBi('Now: ', 'الآن: ') ?></span><?= owMuseumPlaceShow($fk, $cur[$fk] ?? null) ?></td><td class="wc-new"><span class="wc-lbl"><?= owBi('Asked for: ', 'المطلوب: ') ?></span><?= owMuseumPlaceShow($fk, $fv) ?></td><?php endif; ?></tr>
+              <?php endforeach; ?></tbody></table></div>
+          <?php endif; ?>
           <?php if ($fromMus): ?>
             <p class="mini"><?= owBi('The museum asks for these changes. Visitors keep the current ticket types and dates until you approve.', 'يطلب المتحف هذه التعديلات. يبقى الزوار على أنواع التذاكر والتواريخ الحالية حتى توافق.') ?></p>
             <ol class="mini">
@@ -1133,7 +1177,7 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
             <?php else: ?>
             <p class="mini"><?= owBi('A team member asks to publish this article. It stays a draft until you approve.', 'يطلب أحد أعضاء الفريق نشر هذا المقال. يبقى مسودة حتى توافق.') ?></p>
             <?php endif; ?>
-          <?php else: ?>
+          <?php elseif (!$fromMusPlace): ?>
           <div class="table-wrap"><table class="table wc-table">
             <thead><tr><th><?= owBi('What', 'ماذا') ?></th><th><?= owBi('Now (visitors see)', 'الآن (يراه الزوار)') ?></th><th><?= owBi('Asked for', 'المطلوب') ?></th></tr></thead>
             <tbody>

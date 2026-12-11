@@ -44,6 +44,14 @@ if ($ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $msg = $on ? ['Institute approved', 'تم اعتماد المعهد'] : ['Institute not approved. They were told the reason.', 'لم يُعتمد المعهد، وأُبلغ بالسبب'];
             if (($_POST['back'] ?? '') === 'pending') { header('Location: admin.php?inst_done=' . ($on ? 'approved' : 'refused') . '#pending'); exit; }
         }
+    } elseif ($do === 'mus_approve' || $do === 'mus_reject') {   /* museums that joined themselves (owner, 11 Dec 2026; museum_lib.php) */
+        require_once __DIR__ . '/museum_lib.php';
+        $e = owMuseumDecide($id, $do === 'mus_approve', $why, $actor, preg_match('/^(new|\d{1,10})$/', (string) ($_POST['place'] ?? '')) ? (string) $_POST['place'] : '');
+        if (($_POST['back'] ?? '') === 'pending') {
+            if ($e) $_SESSION['ow_mus_err'] = $e;
+            header('Location: admin.php?mus_done=' . ($e ? 'error' : ($do === 'mus_approve' ? 'approved' : 'refused')) . '#museums-waiting'); exit;
+        }
+        if ($e) $bad = $e; else $msg = $do === 'mus_approve' ? ['Museum approved', 'تم اعتماد المتحف'] : ['Museum not approved. They were told the reason.', 'لم يُعتمد المتحف، وأُبلغ بالسبب'];
     } elseif ($do === 'course_approve' || $do === 'course_reject') {
         $c = owCourseGet($id);
         if (!$c || (int) $c['bookable'] !== 1) $bad = ['Not found', 'غير موجود'];
