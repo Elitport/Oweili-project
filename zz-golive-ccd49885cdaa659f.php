@@ -126,8 +126,10 @@ if ($a === 'mtpage') {
 if ($a === 'mailtest') {
     if (is_file($root . '/.logs/zz-golive-mailtest-done')) { echo "already run\n"; exit; }
     $page = $http('https://www.mail-tester.com/');
-    if (!preg_match('/\b(test-[a-z0-9]+)@(srv1\.mail-tester\.com)\b/i', $page, $m)) { echo "could not get a mail-tester address\n"; exit; }
-    $to = strtolower($m[1] . '@' . $m[2]);
+    if (!preg_match('/data-prefix="([a-z0-9-]+)"/i', $page, $pp) || !preg_match('/data-domain="([a-z0-9.-]+\.mail-tester\.com)"/i', $page, $dd)) { echo "could not read the mail-tester page\n"; exit; }
+    $al = 'abcdefghijklmnopqrstuvwxyz0123456789'; $rid = ''; for ($i = 0; $i < 9; $i++) $rid .= $al[random_int(0, 35)];
+    $m = [1 => strtolower($pp[1]) . '-' . $rid, 2 => strtolower($dd[1])];
+    $to = $m[1] . '@' . $m[2];
     require_once $root . '/mail_lib.php'; $log = [];
     $body = "Hello,\n\nThank you for joining ERTSSAM, the home of real art. This is a short service email to check that our emails reach your inbox.\n\nYou can visit us any time at https://ertssam.com\n\nمرحبا،\n\nشكرا لانضمامك إلى ارتسام، بيت الفن الأصيل. هذه رسالة خدمة قصيرة للتأكد من أن رسائلنا تصل إلى بريدك.\n\nيمكنك زيارتنا في أي وقت على https://ertssam.com";
     $ok = owSendMail($to, 'Welcome to ERTSSAM', $body, false, $log);
