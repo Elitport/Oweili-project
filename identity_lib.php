@@ -24,8 +24,10 @@
  *   - a required tick at sign-up, and a line in the Privacy Policy
  *  The owner approves or refuses (with a reason) in Waiting for approval.
  *  Key: OWEILI_ID_KEY in config.php (64 hex characters) when set; otherwise
- *  a key file made once next to the files (id.key, 0600). Without the key
- *  the files cannot be read, so the key must be backed up with the server.
+ *  the key file id-docs/id.key in the private folder (OW_PRIVATE_DIR, one
+ *  setting). The site NEVER makes a new key or folder: if they are missing it
+ *  stops and warns the owner. Without the key the files cannot be read, so
+ *  the key must be backed up with the server.
  *  Tables: identity_checks, identity_photos (identity_update.sql),
  *          users, site_settings, activity_log
  * ===================================================================== */
@@ -40,26 +42,44 @@ const OW_ID_CONSENT = ['ERTSSAM keeps your identity document for 5 years after y
 function owIdReady(): bool { return owHasTable('identity_checks') && owHasTable('identity_photos'); }
 
 /* ---------------- where the files live, and the key ---------------- */
+/* The private folder comes from ONE setting: OWEILI_PRIVATE_DIR in config.php if set, else OW_PRIVATE_DIR in ow_paths.php
+   (the older OWEILI_ID_DIR in config.php still counts). NEVER makes a new folder or a new key (owner, 11 Dec 2026): if the
+   folder or the key is missing, everything that needs it stops and the owner sees a red warning (owIdKeyProblem) */
+function owIdBase(): string {
+    $b = defined('OWEILI_PRIVATE_DIR') && (string) OWEILI_PRIVATE_DIR !== '' ? (string) OWEILI_PRIVATE_DIR
+       : (defined('OWEILI_ID_DIR') && (string) OWEILI_ID_DIR !== '' ? (string) OWEILI_ID_DIR : (defined('OW_PRIVATE_DIR') ? (string) OW_PRIVATE_DIR : dirname(__DIR__) . '/oweili-private'));
+    return rtrim($b, '/') . '/';
+}
+function owIdKeyProblem(): string {
+    static $p = null;
+    if ($p !== null) return $p;
+    $dir = owIdBase() . 'id-docs/';
+    if (defined('OWEILI_ID_KEY') && preg_match('/^[a-f0-9]{64}$/i', (string) OWEILI_ID_KEY)) $p = is_dir($dir) ? '' : 'The private folder was not found: ' . $dir;
+    elseif (!is_dir($dir)) $p = 'The private folder was not found: ' . $dir;
+    elseif (!is_file($dir . 'id.key')) $p = 'The identity key was not found: ' . $dir . 'id.key';
+    elseif (!preg_match('/^[a-f0-9]{64}$/', trim((string) @file_get_contents($dir . 'id.key')))) $p = 'The identity key could not be read: ' . $dir . 'id.key';
+    else $p = '';
+    if ($p !== '') error_log('IDENTITY KEY: ' . $p . ' (nothing new was made; fix OW_PRIVATE_DIR / OWEILI_PRIVATE_DIR)');
+    return $p;
+}
 function owIdDir(): string {
-    static $dir = null;
-    if ($dir !== null) return $dir;
-    if (defined('OWEILI_ID_DIR') && (string) OWEILI_ID_DIR !== '') $base = rtrim((string) OWEILI_ID_DIR, '/') . '/';
-    else {
-        $above = dirname(__DIR__) . '/oweili-private/';   // outside public_html on Hostinger
-        $base = (is_dir($above) || @mkdir($above, 0700, true)) && is_writable($above) ? $above : __DIR__ . '/.private/';
-    }
-    $dir = $base . 'id-docs/';
-    if (!is_dir($dir)) @mkdir($dir, 0700, true);
+    $problem = owIdKeyProblem();
+    if ($problem !== '') throw new RuntimeException('identity key missing: ' . $problem);
+    $dir = owIdBase() . 'id-docs/';
     if (!is_file($dir . '.htaccess')) @file_put_contents($dir . '.htaccess', "Require all denied\nDeny from all\n");
     return $dir;
 }
 function owIdKey(): string {
     if (defined('OWEILI_ID_KEY') && preg_match('/^[a-f0-9]{64}$/i', (string) OWEILI_ID_KEY)) return hex2bin((string) OWEILI_ID_KEY);
-    $f = owIdDir() . 'id.key';
-    if (!is_file($f)) { @file_put_contents($f, bin2hex(random_bytes(32)), LOCK_EX); @chmod($f, 0600); }
-    $k = trim((string) @file_get_contents($f));
+    $k = trim((string) @file_get_contents(owIdDir() . 'id.key'));   // owIdDir() stops first if the folder or the key is missing
     if (!preg_match('/^[a-f0-9]{64}$/', $k)) throw new RuntimeException('identity key missing');
     return hex2bin($k);
+}
+/* the owner's red warning (owner dashboard and admin.php) */
+function owIdKeyAlertHtml(): string {
+    if (!owIdReady() || ($p = owIdKeyProblem()) === '') return '';
+    return '<div class="alert-error" role="alert" style="margin:12px 0"><strong>' . owBi('Identity key not found. Sign-ups that need identity documents are paused and nothing new was made.', 'لم يُعثر على مفتاح الهوية. أوقفنا التسجيلات التي تحتاج وثائق الهوية، ولم نُنشئ أي شيء جديد.')
+         . '</strong><br>' . e($p) . '<br>' . owBi('Fix the private folder path (one line: OW_PRIVATE_DIR in ow_paths.php, or OWEILI_PRIVATE_DIR in config.php).', 'صحّح مسار المجلد الخاص (سطر واحد: OW_PRIVATE_DIR في ow_paths.php أو OWEILI_PRIVATE_DIR في config.php).') . '</div>';
 }
 function owIdEncrypt(string $plain): string {
     $iv = random_bytes(12); $tag = '';
@@ -148,6 +168,7 @@ function owIdDeleteFile(string $name): void { $p = owIdFilePath($name); if ($p !
 function owIdDigits(string $s): string { return strtr(trim($s), ['٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9', '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9']); }
 /* An artist's identity fields: [values, error code ('' = fine), the bad box]. Files are checked here and saved by owIdSaveArtist */
 function owIdArtistFromPost(array $post, array $files): array {
+    if (owIdKeyProblem() !== '') return [['type' => '', 'number' => '', 'expiry' => '', 'link' => '', 'consent' => false], 'id_paused', ''];   // the key is missing: stop, make nothing
     $v = ['type' => (string) ($post['id_type'] ?? ''), 'number' => strtoupper(preg_replace('/[\s-]/', '', owIdDigits((string) ($post['id_number'] ?? '')))),
           'expiry' => trim((string) ($post['id_expiry'] ?? '')), 'link' => mb_substr(trim((string) ($post['review_link'] ?? '')), 0, 255), 'consent' => isset($post['id_consent'])];
     if (!isset(OW_ID_TYPES[$v['type']])) return [$v, 'id_type', 'id_type'];

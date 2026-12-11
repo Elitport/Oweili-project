@@ -43,6 +43,10 @@ if (!defined('OW_SITE_HOST'))     define('OW_SITE_HOST', 'ertssam.com');
 if (!defined('OW_OLD_HOST'))      define('OW_OLD_HOST', 'oweili.com');   // the old address, kept forever as a permanent redirect
 if (!defined('OW_SITE_URL'))      define('OW_SITE_URL', 'https://' . OW_SITE_HOST);
 if (!defined('OW_NOREPLY_EMAIL')) define('OW_NOREPLY_EMAIL', 'noreply@' . OW_SITE_HOST);   // the real sender is the mailbox in config.php (SMTP_USER)
+/* The private folder OUTSIDE public_html (owner, 11 Dec 2026): the identity key (id-docs/id.key) and the encrypted
+   identity documents. ONE setting: if the website folder ever moves, change only this line (or, without a push, add
+   define('OWEILI_PRIVATE_DIR', '/full/path/oweili-private'); to config.php, which wins). The site never makes a new key */
+if (!defined('OW_PRIVATE_DIR'))   define('OW_PRIVATE_DIR', dirname(__DIR__) . '/oweili-private');
 if (!defined('OW_DOC_PREFIX'))    define('OW_DOC_PREFIX', 'OW');
 if (!function_exists('owDocPrefix')) {
     function owDocPrefix(): string { $p = strtoupper(preg_replace('/[^A-Za-z]/', '', (string) OW_DOC_PREFIX)); return $p !== '' ? $p : 'OW'; }

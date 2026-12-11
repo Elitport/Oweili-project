@@ -120,6 +120,7 @@ if ($page === 'home'):
       </section>
       <?php endif; ?>
 
+      <?php if ($isOwner) { require_once __DIR__ . '/identity_lib.php'; echo owIdKeyAlertHtml(); } ?>
       <?php if ($isOwner): $AL = owOwnerAlerts(); ?>
       <section class="o-t t-alert">
         <div class="o-th"><h2><?= owBi('Needs you', 'يحتاجك') ?></h2><?php if ($AL): ?><span class="o-badge hot"><?= owNum(array_sum(array_column($AL, 'n'))) ?></span><?php endif; ?></div>

@@ -201,6 +201,7 @@ $ERR = [
     'id_expired'=>['en'=>'Your identity document has expired. Please use a valid one','ar'=>'وثيقة هويتك منتهية. يرجى استخدام وثيقة سارية'],
     'id_photo'=>['en'=>'Please add a clear photo of your identity document (JPG, PNG or WebP, up to 10MB)','ar'=>'يرجى إضافة صورة واضحة لوثيقة هويتك (JPG أو PNG أو WebP حتى 10 ميغابايت)'],
     'review_link'=>['en'=>'Please write a full web address (https://…) or your Instagram name','ar'=>'يرجى كتابة عنوان كامل (https://…) أو اسمك في إنستغرام'],
+    'id_paused'=>['en'=>'Sign-up is paused for a short time. Please try again later','ar'=>'التسجيل متوقف لوقت قصير. حاول مرة أخرى لاحقا'],
     'id_consent'=>['en'=>'Please tick that ERTSSAM may keep your identity document','ar'=>'يرجى الموافقة على احتفاظ ارتسام بوثيقة هويتك'],
     'portfolio_max'=>['en'=>'You can upload up to 5 photos of your artworks','ar'=>'يمكنك رفع حتى 5 صور لأعمالك'],
     'portfolio'=>['en'=>'Portfolio images must be JPG/PNG under ' . $LIM['photo'] . 'MB each.','ar'=>'يجب أن تكون صور الأعمال JPG/PNG وأقل من ' . $LIM['photo'] . ' ميغابايت لكل صورة.'],

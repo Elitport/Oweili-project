@@ -635,6 +635,7 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
   </div>
 </header>
 <div class="wrap">
+<?php if ($isAdmin) { require_once __DIR__ . '/identity_lib.php'; echo owIdKeyAlertHtml(); } ?>
 <?php if (!$isAdmin): ?>
 
   <?php /* after signing in, open the page an alert email pointed to (admin.php?person=N or admin.php#pending) */ ?>
