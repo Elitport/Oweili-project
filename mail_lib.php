@@ -30,7 +30,7 @@ function owMailFrom(): string {
     $from = owMailSetting('SMTP_FROM', owMailSetting('SMTP_USER'));
     if (!filter_var($from, FILTER_VALIDATE_EMAIL)) {
         $host = preg_replace('/^www\./', '', strtolower((string) ($_SERVER['HTTP_HOST'] ?? OW_SITE_HOST)));
-        $from = preg_match('/^[a-z0-9.-]+$/', $host) ? 'no-reply@' . $host : OW_NOREPLY_EMAIL;
+        $from = preg_match('/^[a-z0-9.-]+$/', $host) ? 'noreply@' . $host : OW_NOREPLY_EMAIL;
     }
     return $from;
 }
@@ -44,7 +44,7 @@ function owSmtpReady(): bool {
 
 /* ---------------------------------------------------------------------
  *  Every email goes out the same, trusted way (owMailMessage):
- *   - From "ERTSSAM · ارتسام" <no-reply@ertssam.com>, Reply-To contact@ertssam.com
+ *   - From "ERTSSAM · ارتسام" <noreply@ertssam.com>, Reply-To contact@ertssam.com
  *   - two versions in one email (multipart/alternative): plain text AND HTML,
  *     made from whichever one the page wrote
  *   - the same footer: ERTSSAM, Elitport Limited, Saudi Arabia,
