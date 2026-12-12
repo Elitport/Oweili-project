@@ -54,6 +54,10 @@ $backup = function () use ($db, $root, $walk): bool {
     echo "files backup ok: .backups/", basename($tar), " ($n files, $bytes bytes, ", filesize($tar), " bytes packed)\n";
     return $n > 50;
 };
+if ($a === 'mail') {
+    require_once $root . '/mail_lib.php'; $log = [];
+    $ok = owSendMail('contact@ertssam.com', 'ERTSSAM test email · رسالة تجربة من ارتسام', "Hello,\n\nThis is a test email sent by the ERTSSAM website after oweili.com was freed (12 Dec 2026).\n\nمرحبا،\n\nهذه رسالة تجربة من موقع ارتسام بعد تحرير oweili.com", false, $log);
+    echo 'sent: ', $ok ? 'yes' : 'NO', "\n"; foreach ($log as $l) echo '  ', is_string($l) ? preg_replace('/(pass\w*\s*[:=]\s*)\S+/i', '$1***', $l) : json_encode($l), "\n"; exit; }
 if ($a === 'ping') { echo "deploy-test 2\n"; exit; }
 if ($a === 'check') { $show(); exit; }
 if ($a === 'files') {
