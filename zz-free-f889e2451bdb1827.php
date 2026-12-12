@@ -54,6 +54,7 @@ $backup = function () use ($db, $root, $walk): bool {
     echo "files backup ok: .backups/", basename($tar), " ($n files, $bytes bytes, ", filesize($tar), " bytes packed)\n";
     return $n > 50;
 };
+if ($a === 'ping') { echo "deploy-test 2\n"; exit; }
 if ($a === 'check') { $show(); exit; }
 if ($a === 'files') {
     foreach ($walk(['.backups', 'uploads', '.logs', '.private', '.git']) as $rel) {
