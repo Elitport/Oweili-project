@@ -258,7 +258,7 @@ function owMailReaderLang(string $to): string {
 function owMailLangLinks(string $to, string $body): string {
     if (strcasecmp($to, function_exists('owContactEmail') ? owContactEmail() : '') === 0) return $body;
     if (owMailReaderLang($to) !== 'ar') return $body;
-    $hosts = implode('|', array_map(fn($x) => preg_quote($x, '#'), array_unique([OW_SITE_HOST, 'oweili.com'])));   // our address, new and old
+    $hosts = implode('|', array_map(fn($x) => preg_quote($x, '#'), [OW_SITE_HOST]));   // our address (oweili.com freed, owner 12 Dec 2026)
     return preg_replace_callback('#https://(?:www\.)?(?:' . $hosts . ')(/[^\s"\'<>]*)?#', function ($m) {
         $u = $m[0];
         if (preg_match('#\.(jpe?g|png|webp|avif|gif|svg|css|js|pdf)(\?|$)#i', $u)) return $u;   // pictures and files stay as they are

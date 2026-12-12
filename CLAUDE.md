@@ -4,7 +4,7 @@
 
 ## Project Overview
 - Name: ERTSSAM (ارتسام), renamed from Oweili (أويلي) on 10 Dec 2026 (owner). Official English spelling ERTSSAM (two s, like the domain). Internal code names (files, tables, CSS classes, functions, config.php constants OWEILI_*) keep "oweili" on purpose; visitors never see them
-- Domain: ertssam.com (DNS on Cloudflare, website on Hostinger). oweili.com is kept forever and sends every old address to the same page on ertssam.com (see Features "Rename to ERTSSAM")
+- Domain: ertssam.com (DNS on Cloudflare, website on Hostinger, its own website domains/ertssam.com). oweili.com was freed on 12 Dec 2026 (no redirect any more; see Features "oweili.com freed")
 - RULE (owner, 10 Dec 2026): visitor-facing text, emails, certificates, invoices, Terms, Privacy, About, Google data and link previews say ERTSSAM / ارتسام, never Oweili / أويلي. The site address and email addresses come only from the central settings in ow_paths.php (OW_BRAND_EN, OW_BRAND_AR, OW_SITE_HOST, OW_SITE_URL, OW_NOREPLY_EMAIL, OW_CONTACT_EMAIL); never type a domain into a page
 - Founded: Saudi Arabia, open to the world
 - Mission: The home of real art («بيت الفن الأصيل») — where artists prove their work is handmade, and buyers purchase with full confidence
@@ -160,6 +160,13 @@
 - Deleted on 15 Nov 2026 (owner): the pink brush video assets/video/hero-pink-tall.mp4 (no page used it), from the project and the live site. Backup first: .backups/rejected-video-20261115-083853/hero-pink-tall.mp4 on the server; the file also stays in the git history
 
 ## Features
+
+### oweili.com freed (12 Dec 2026, owner)
+- ERTSSAM runs on its own Hostinger website (domains/ertssam.com/public_html, the same database, GitHub auto-deploy connected to it); its private folders (oweili-private with the identity key, oweili-key-backup, oweili-private-backups) and .backups are next to / inside it. oweili.com is no longer part of ERTSSAM and is free for another project
+- Code: the oweili.com → ertssam.com redirect block was removed from .htaccess (ertssam.com's own rules unchanged: private files and uploads scripts still answer 403); owImgSrc (artwork_lib.php) and owMailLangLinks (mail_lib.php) treat only OW_SITE_HOST (ertssam.com) as "our own site" (old https://oweili.com/… picture addresses are now treated as another site; the live site had 0 artworks). OW_OLD_HOST in ow_paths.php is left defined but no longer used
+- config.php (server only) line 68: the fallback host 'oweili.com' (used only when a request has no host) is now 'ertssam.com', by a temporary locked page (backup of config.php first in .backups/config-before-free-oweili-*.php.bak, syntax checked before it was saved)
+- NEXT (waits for the owner): the old folder domains/oweili.com is emptied (public_html, oweili-private, oweili-key-backup, oweili-private-backups) by a temporary locked page on ertssam.com, only after a last file-by-file comparison showed everything ERTSSAM needs (both identity key copies byte for byte, uploads, private documents, backups) is in domains/ertssam.com; the database and the oweili.com mailboxes were not touched. GitHub must first be disconnected from the old website by the owner in hPanel
+- Files: .htaccess, artwork_lib.php, mail_lib.php, CLAUDE.md; config.php on the server. Tables: none
 
 ### Fixes from the UX and UI reports of 12 Dec 2026, and Art Events checked (12 Dec 2026, owner)
 - PDFs (invoice_lib.php): Arabic in the invoice, receipt and certificate PDFs is printed in the right order. Each Arabic text is its own right-to-left block (owPdfAr, owPdfArDiv, owPdfArLines, owPdfAuto); English words, numbers, codes and dates inside an Arabic line are kept left to right; «الله» keeps its letters. Checked with real examples (pdftotext word positions and pictures)
