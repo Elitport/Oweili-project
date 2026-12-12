@@ -6,6 +6,7 @@
    ?a=check   read only: what would be copied, what is already there
    ?a=copy    config.php, uploads/, .private/, .logs/ into the new public_html; oweili-private, oweili-key-backup, oweili-private-backups next to it
    ?a=backups .backups/ (large), in parts: run again until it says "all done" (&t= seconds per run, 1 to 240, for tests)
+   ?a=files   the new website's code files with their git fingerprints · ?a=errors  the newest lines of the new website's error log
    ?a=verify  every copied file checked against the old one, the identity key, the database, uploads
    Removed after the move. */
 if (!hash_equals('d78abfb425e6ae02367385ba623c44fadfacbcc1c668df99488d8747c13f1eeb', hash('sha256', (string) ($_GET['k'] ?? '')))) { http_response_code(404); exit; }
@@ -124,4 +125,11 @@ if ($a === 'verify') {
     } catch (Throwable $e) { echo 'CHECK FAILED: ', get_class($e), "\n"; }
     exit;
 }
+if ($a === 'files') {   // every code file of the new website with its git fingerprint (server-only folders left out)
+    $out = []; $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dst, FilesystemIterator::SKIP_DOTS));
+    foreach ($it as $f) { if (!$f->isFile()) continue; $rel = substr($f->getPathname(), strlen($dst) + 1);
+        if (in_array(explode('/', $rel)[0], ['.backups', 'uploads', '.logs', '.private', '.git', '.builds'], true) || $rel === 'config.php') continue; $out[] = $rel; }
+    sort($out); foreach ($out as $rel) { $c = (string) @file_get_contents("$dst/$rel"); echo sha1('blob ' . strlen($c) . "\0" . $c), ' ', $rel, "\n"; }
+    exit; }
+if ($a === 'errors') { $f = $dst . '/.logs/php-errors.log'; if (!is_file($f)) { echo "no error log\n"; exit; } $l = file($f); echo 'lines: ', count($l), "\n"; foreach (array_slice($l, -15) as $x) echo $x; exit; }
 http_response_code(404);
