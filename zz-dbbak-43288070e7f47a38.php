@@ -5,7 +5,11 @@ require_once __DIR__ . '/config.php';
 header('Content-Type: text/plain; charset=utf-8'); header('Cache-Control: no-store'); header('X-Robots-Tag: noindex');
 @set_time_limit(300);
 $root = __DIR__; $db = getDB();
-if (is_file($root . '/.logs/zz-moveday-dbbak-done')) { echo "already run\n"; exit; }
+if (is_file($root . '/.logs/zz-moveday-dbbak-done')) { echo "already run at ", trim((string) file_get_contents($root . '/.logs/zz-moveday-dbbak-done')), "\n";
+    $f = glob($root . '/.backups/db-*.sql.gz') ?: []; usort($f, fn ($a, $b) => filemtime($b) <=> filemtime($a));
+    foreach (array_slice($f, 0, 2) as $x) echo 'newest database backup: .backups/', basename($x), ' (', filesize($x), " bytes)\n";
+    foreach (['users', 'artworks', 'articles', 'art_places', 'certificates', 'orders', 'activity_log'] as $t) echo $t, ': ', $db->query("SELECT COUNT(*) FROM `$t`")->fetchColumn(), "\n";
+    exit; }
 $dir = $root . '/.backups';
     $stamp = gmdate('Ymd-His'); $dbName = preg_replace('/[^a-z0-9_]/i', '', (string) $db->query('SELECT DATABASE()')->fetchColumn());
     $file = "$dir/db-$dbName-$stamp.sql.gz"; $gz = gzopen($file, 'wb6'); if (!$gz) { echo "database backup FAILED\n"; exit; }
