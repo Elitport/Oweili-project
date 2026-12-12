@@ -138,10 +138,20 @@ body.cert-page{background:var(--color-surface-2);min-height:100vh;margin:0;}
   padding:6px 30px;background:rgba(255,255,255,.82);text-align:center;line-height:1.15;}
 .c-void small{display:block;font-size:26px;letter-spacing:0;}
 /* ---- print / save as PDF: exactly one A4 landscape page ---- */
+/* phones and small iPads: a short readable summary above the scaled certificate (owner, 12 Dec 2026) */
+.cert-sum{display:none;max-width:520px;margin:0 auto 14px;background:#fff;color:#23314A;border:1px solid #E2E8F0;border-radius:16px;padding:16px 18px;box-shadow:0 4px 18px rgba(35,49,74,.08);}
+.cert-sum h2{font-size:18px;margin:0 0 2px;line-height:1.4}
+.cert-sum .st{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:#E6F2EA;color:#1E5A35;margin:0 0 10px}
+.cert-sum .st.void{background:#FBEFEF;color:#8A2C2C}
+.cert-sum dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:10px 0 12px;font-size:15px;line-height:1.5}
+.cert-sum dt{color:#4A5568}.cert-sum dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.cert-sum .no{font-size:15px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.cert-sum .hint{font-size:13px;color:#4A5568;margin:10px 0 0}
+@media (max-width:760px){.cert-sum{display:block}}
 @page{size:A4 landscape;margin:0;}
 @media print{
   html,body{background:#fff !important;}
-  .cert-bar,.cert-hint-print,.bg-wrap,.overlay{display:none !important;}
+  .cert-bar,.cert-hint-print,.cert-sum,.bg-wrap,.overlay{display:none !important;}
   .cert-stage{padding:0;display:block;}
   .cert-fit{width:297mm !important;height:auto !important;}
   .cert{transform:none !important;}
@@ -163,6 +173,23 @@ body.cert-page{background:var(--color-surface-2);min-height:100vh;margin:0;}
 </div>
 <p class="cert-hint-print"><?= owBi('In the window that opens, choose “Save as PDF”. On a phone, use Share or Print, then Save to Files.', 'في النافذة التي تظهر اختر «حفظ بصيغة PDF». على الجوال استخدم «مشاركة» أو «طباعة» ثم «حفظ في الملفات».') ?></p>
 
+<?php $sumAr = owIsAr(); $sv = fn($en, $arv) => $sumAr ? ($arv !== '' ? $arv : $en) : $en; ?>
+<section class="cert-sum" aria-label="<?= $sumAr ? 'ملخص الشهادة' : 'Certificate summary' ?>">
+  <span class="st<?= $valid ? '' : ' void' ?>"><?= $valid ? owBi('Valid certificate', 'شهادة سارية') : owBi('Cancelled', 'ملغاة') ?></span>
+  <h2><?= e($sv((string) ($s['title_en'] ?? ''), (string) ($s['title_ar'] ?? ''))) ?></h2>
+  <dl>
+    <dt><?= owBi('Number', 'الرقم') ?></dt><dd><span class="no" dir="ltr"><?= e($no) ?></span></dd>
+    <dt><?= owBi('Artist', 'الفنان') ?></dt><dd><bdi><?= e($sv((string) ($s['artist_en'] ?? ''), (string) ($s['artist_ar'] ?? ''))) ?></bdi></dd>
+    <?php if (($s['medium'] ?? '') !== ''): ?><dt><?= owBi('Medium', 'الخامة') ?></dt><dd><bdi><?= e((string) $s['medium']) ?></bdi></dd><?php endif; ?>
+    <dt><?= owBi('Size', 'المقاس') ?></dt><dd><bdi><?= e($sumAr ? $sizeAr : $sizeEn) ?></bdi></dd>
+    <dt><?= owBi('Year', 'السنة') ?></dt><dd><?= (int) ($s['year_made'] ?? 0) ?></dd>
+    <dt><?= owBi('Type', 'النوع') ?></dt><dd><?= e($sumAr ? $edAr : $edEn) ?></dd>
+    <?php if ($owner !== ''): ?><dt><?= owBi('Owner', 'المالك') ?></dt><dd><bdi><?= e($owner) ?></bdi></dd><?php endif; ?>
+    <dt><?= owBi('Issued', 'تاريخ الإصدار') ?></dt><dd><?= e($sumAr ? $issAr : $issEn) ?></dd>
+  </dl>
+  <a class="btn btn-secondary btn-sm" href="<?= e($verify) ?>"><?= owBi('Open the verification page', 'افتح صفحة التحقق') ?></a>
+  <p class="hint"><?= owBi('The full certificate is below. Use Download PDF to save it, or zoom in with two fingers', 'الشهادة كاملة في الأسفل. استخدم «تنزيل PDF» لحفظها، أو كبّرها بإصبعين') ?></p>
+</section>
 <div class="cert-stage"><div class="cert-fit" id="fit">
 <article class="cert" dir="ltr" aria-label="Certificate of Authenticity · شهادة أصالة">
   <div class="cert-frame" aria-hidden="true"></div>

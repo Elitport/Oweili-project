@@ -903,7 +903,7 @@ function owBookTop(string $titleEn, string $titleAr, string $path, bool $preview
 <?= $css ?>
 </style>
 </head>
-<body class="ow<?= $heroPhoto !== '' ? ' ow-short-hero' : '' ?>">
+<body class="ow<?= $heroPhoto !== '' ? ' ow-short-hero' : '' ?><?= str_starts_with($path, 'register_') ? ' ow-join-form' : '' ?>">
 <?php if ($heroPhoto !== '') { require_once __DIR__ . '/studio_lib.php'; echo owStudioBackdrop($heroPhoto); }   /* the short photo title, like Join as an Artist (owner, 29 Nov 2026; only Join as an art institute asks for it) */ ?>
 <div class="bg-wrap" aria-hidden="true"></div>
 <?php include __DIR__ . '/nav.php'; ?>

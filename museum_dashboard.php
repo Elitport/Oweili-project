@@ -24,7 +24,10 @@ $p = owMyMuseum((int) $me['id']);
 $signup = owMuseumSignupOf((int) $me['id']);
 /* not approved yet (or refused): only the status, nothing to edit */
 if (!$p || (int) ($me['is_approved'] ?? 0) !== 1) {
-    owBookTop('My museum', 'متحفي', 'museum_dashboard.php', false, '', true, 'role-institute'); ?>
+    require_once __DIR__ . '/dash_shell.php';
+    owDashTop(['titleEn' => 'My museum', 'titleAr' => 'متحفي', 'path' => 'museum_dashboard.php', 'tab' => 'place', 'link' => fn($t) => 'museum_dashboard.php', 'role' => 'role-institute',
+        'heading' => ['My museum', 'متحفي'], 'menu' => [[['My museum', 'متحفي'], [['place', 'My museum', 'متحفي', 'place']]]],
+        'extraFoot' => [['art_map.php?tab=museums', 'Art Map', 'وجهات', 'mapview']]]); ?>
 <div class="card">
   <p class="mini" style="margin:0"><?= owBi('My museum', 'متحفي') ?></p>
   <h1><?= $signup ? owBi((string) $signup['name_en'], (string) $signup['name_ar']) : owBi('My museum', 'متحفي') ?></h1>
@@ -36,7 +39,7 @@ if (!$p || (int) ($me['is_approved'] ?? 0) !== 1) {
     <?php if (!(int) ($me['is_verified'] ?? 1)): ?><p class="mini"><?= owBi('Please confirm your email too: open the link we sent you', 'يرجى أيضا تأكيد بريدك: افتح الرابط الذي أرسلناه لك') ?></p><?php endif; ?>
   <?php endif; ?>
 </div>
-<?php owBookBottom(); exit;
+<?php owDashBottom(); exit;
 }
 $pid = (int) $p['id']; $db = getDB(); $actor = ['type' => 'museum', 'id' => (int) $me['id']];
 $TABS = ['place' => ['My museum', 'متحفي']];
@@ -78,26 +81,26 @@ $today->execute([':p' => $pid]); [$tN, $tPeople, $tUsed] = $today->fetch(PDO::FE
 $musWait = owPendingChange('profile', (int) $me['id']);
 $placeWait = (array) ($musWait['data']['museum_place'] ?? []);
 
-owBookTop('My museum', 'متحفي', 'museum_dashboard.php', false, '
-.bk{max-width:1100px;}
-.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-sm);margin-top:var(--space-sm);}
-.stat-row .card{margin:0;}
-.stat-row b{display:block;font-size:24px;}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:var(--space-md);}
+require_once __DIR__ . '/dash_shell.php';
+$TICON = ['place' => 'place', 'tickets' => 'ticket', 'scan' => 'scan', 'setup' => 'calendar', 'money' => 'coin'];
+$mItems = []; foreach ($TABS as $k => $w) $mItems[] = [$k, $w[0], $w[1], $TICON[$k]];
+owDashTop(['titleEn' => 'My museum', 'titleAr' => 'متحفي', 'path' => 'museum_dashboard.php', 'tab' => $tab, 'link' => fn($t) => 'museum_dashboard.php?tab=' . $t, 'role' => 'role-institute',
+    'heading' => $TABS[$tab], 'menu' => [[['My museum', 'متحفي'], $mItems]],
+    'extraFoot' => [['art_map.php?tab=museums', 'Art Map', 'وجهات', 'mapview']],
+    'css' => '
 .tbl{width:100%;border-collapse:collapse;font-size:15px;}
 .tbl th,.tbl td{padding:8px;border-bottom:1px solid var(--color-border);text-align:start;vertical-align:top;}
 #scan-video{width:100%;max-width:420px;border-radius:12px;background:#000;display:none;}
-@media(max-width:700px){.stat-row{grid-template-columns:1fr 1fr;}.tbl thead{display:none;}.tbl td{display:block;border:0;padding:2px 0;}.tbl tr{display:block;border-bottom:1px solid var(--color-border);padding:8px 0;}}
+@media(max-width:700px){.tbl thead{display:none;}.tbl td{display:block;border:0;padding:2px 0;}.tbl tr{display:block;border-bottom:1px solid var(--color-border);padding:8px 0;}}
 ' . ($ticketsOn ? owMuseumSetupCss() : '') . '
 .mp-now{display:grid;grid-template-columns:240px 1fr;gap:var(--space-sm);align-items:start;}
 .mp-now img{width:100%;height:auto;border-radius:12px;}
 .mp-ph{display:flex;align-items:center;justify-content:center;aspect-ratio:8/5;border-radius:12px;background:var(--color-surface-2);color:var(--color-body);font-size:14px;text-align:center;padding:8px;}
 @media(max-width:700px){.mp-now{grid-template-columns:1fr;}}
-', true, 'role-institute');
+']);
 ?>
-<div class="card">
-  <p class="mini" style="margin:0"><?= owBi('My museum', 'متحفي') ?></p>
-  <h1><?= owBi($p['name_en'], $p['name_ar']) ?></h1>
+<p class="mini" style="margin:0 0 var(--space-xs)"><?= owBi('My museum', 'متحفي') ?> · <b><?= owBi($p['name_en'], $p['name_ar']) ?></b></p>
+<div class="d-alerts">
   <?php if ($ticketsOn && !(int) $p['partner']): ?><div class="alert alert-error" role="status"><?= owBi('Ticket sales are not switched on for your museum yet. The ERTSSAM team will let you know.', 'لم يُفعّل بيع التذاكر لمتحفك بعد. سيبلغك فريق ارتسام.') ?></div><?php endif; ?>
   <?php if ($done === 'wait'): ?><div class="alert alert-ok" role="status"><?= owBi('Sent. Your change waits for the ERTSSAM team’s approval. Visitors see it once it is approved.', 'تم الإرسال. ينتظر تعديلك موافقة فريق ارتسام. يراه الزوار بعد الموافقة.') ?></div>
   <?php elseif ($done): ?><div class="alert alert-ok" role="status"><?= owBi('Saved', 'تم الحفظ') ?></div><?php endif; ?>
@@ -109,9 +112,6 @@ owBookTop('My museum', 'متحفي', 'museum_dashboard.php', false, '
   <div class="card"><span class="mini"><?= owBi('Earned (after commission)', 'المكتسب (بعد العمولة)') ?></span><b><?= owSar($tot['earned']) ?></b></div>
   <div class="card"><span class="mini"><?= owBi('Paid to you', 'دُفع لك') ?></span><b><?= owSar($tot['paid']) ?></b></div>
 </div><?php endif; ?>
-<?php if (count($TABS) > 1): ?><nav class="tabs" aria-label="<?= e('Sections · الأقسام') ?>">
-  <?php foreach ($TABS as $k => $w): ?><a class="btn btn-sm <?= $tab === $k ? 'btn-dark' : 'btn-secondary' ?>" href="museum_dashboard.php?tab=<?= $k ?>"<?= $tab === $k ? ' aria-current="page"' : '' ?>><?= owBi($w[0], $w[1]) ?></a><?php endforeach; ?>
-</nav><?php endif; ?>
 
 <?php if ($tab === 'place'):
   require_once __DIR__ . '/artmap_lib.php';
@@ -228,4 +228,4 @@ owBookTop('My museum', 'متحفي', 'museum_dashboard.php', false, '
     <?php endforeach; ?></tbody></table><?php endif; ?>
   </div>
 <?php endif; ?>
-<?php owBookBottom();
+<?php owDashBottom();

@@ -126,6 +126,25 @@ function owArtPlacesDrafts(): int {
     catch (Throwable $e) { return 0; }
 }
 /* A web address we are willing to link to (https / http only) */
+/* A photo credit in the page language where possible (owner, 12 Dec 2026): names of organisations
+   and the licence words are translated; people's names stay as written. Returns owBi() (already escaped). */
+const OW_CREDIT_WORDS = [
+    ['وكالة الأنباء السعودية', 'Saudi Press Agency'], ['اكتشف القصيم', 'Discover Qassim'],
+    ['Saudi press Agency (SPA)', 'Saudi Press Agency (SPA)'],
+];
+const OW_CREDIT_AR = [
+    'Saudi Press Agency (SPA)' => 'وكالة الأنباء السعودية (واس)', 'Saudi Press Agency' => 'وكالة الأنباء السعودية', 'Heritage Commission' => 'هيئة التراث',
+    'Discover Qassim' => 'اكتشف القصيم', 'Public domain' => 'ملكية عامة', 'Wikimedia Commons' => 'ويكيميديا كومنز', 'Flickr' => 'فليكر',
+    'from Riyadh, Saudi Arabia' => 'من الرياض، المملكة العربية السعودية',
+];
+function owPhotoCreditBi(string $credit): string {
+    $en = $credit;
+    foreach (OW_CREDIT_WORDS as [$from, $to]) $en = str_replace($from, $to, $en);
+    $ar = strtr($en, OW_CREDIT_AR);
+    $ar = str_replace(', ', '، ', $ar);
+    return owBi($en, $ar);   // owBi escapes
+}
+
 function owMapUrl(string $u): string {
     $u = trim($u);
     return (preg_match('#^https?://[^\s<>"]+$#i', $u) && filter_var($u, FILTER_VALIDATE_URL)) ? $u : '';

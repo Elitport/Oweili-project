@@ -35,6 +35,31 @@ require_once __DIR__ . '/platform_lib.php';
 const OW_INV_SELLER = ['Elitport Company Ltd.', 'شركة إيليتبورت المحدودة'];
 const OW_INV_KINDS  = ['order', 'course', 'workshop', 'ticket'];
 
+/* Arabic in the PDFs (TCPDF, owner 12 Dec 2026). TCPDF prints Arabic words in reverse
+   order when they sit in an English (left-to-right) block, and reverses English words,
+   numbers and codes inside an Arabic line. So: every Arabic text goes in its own
+   right-to-left block, and each run of English letters, numbers or codes inside it is
+   marked as one left-to-right piece (U+202A … U+202C). Bold never covers only part of
+   an Arabic line. «الله» gets an invisible joiner, as the font has no glyph for its
+   combined form. Returns HTML-safe text. */
+function owPdfAr(string $s): string {
+    $s = str_replace('الله', "ال\u{200D}له", $s);
+    $s = preg_replace_callback('/[A-Za-z0-9][A-Za-z0-9 .,:;\/@_\-+×%#&\'()]*[A-Za-z0-9)]|[A-Za-z0-9]/u', fn($m) => "\u{202A}" . $m[0] . "\u{202C}", $s);
+    return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+}
+/* One Arabic line or paragraph as its own right-to-left block */
+function owPdfArDiv(string $s, string $align = 'right', string $style = ''): string {
+    return '<div dir="rtl" align="' . $align . '"' . ($style !== '' ? ' style="' . $style . '"' : '') . '>' . owPdfAr($s) . '</div>';
+}
+/* Several Arabic lines in one right-to-left block (tight like the English lines) */
+function owPdfArLines(array $lines, string $align = 'right', string $style = ''): string {
+    return '<div dir="rtl" align="' . $align . '"' . ($style !== '' ? ' style="' . $style . '"' : '') . '>' . implode('<br>', array_map('owPdfAr', $lines)) . '</div>';
+}
+/* A value that can be Arabic or English (a name, a title): Arabic → its own block */
+function owPdfAuto(string $s, string $align = 'left'): string {
+    return preg_match('/\p{Arabic}/u', $s) ? owPdfArDiv($s, $align) : htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+}
+
 function owInvReady(): bool { return owHasTable('invoices') && owHasTable('invoice_counters'); }
 
 /* Receipt or tax invoice, right now (owner_lib.php owVat: Owner settings → VAT) */
@@ -161,46 +186,47 @@ function owInvoicePdf(array $inv): string {
 
     $sellerEn = $h(OW_INV_SELLER[0]) . '<br>Unified National Number ' . $h(defined('OW_COMPANY_UNN') ? OW_COMPANY_UNN : '7053193244') . '<br>Saudi Arabia<br>' . $h(owContactEmail())
               . ($tax ? '<br>VAT number ' . $h($inv['vat_number']) : '');
-    $sellerAr = $h(OW_INV_SELLER[1]) . '<br>الرقم الوطني الموحد ' . $h(defined('OW_COMPANY_UNN') ? OW_COMPANY_UNN : '7053193244') . '<br>المملكة العربية السعودية<br>' . $h(owContactEmail())
-              . ($tax ? '<br>الرقم الضريبي ' . $h($inv['vat_number']) : '');
+    $sellerArL = [(string) OW_INV_SELLER[1], 'الرقم الوطني الموحد ' . (defined('OW_COMPANY_UNN') ? OW_COMPANY_UNN : '7053193244'), 'المملكة العربية السعودية', owContactEmail()];
+    if ($tax) $sellerArL[] = 'الرقم الضريبي ' . $inv['vat_number'];
     $addr = trim((string) ($inv['seller_address'] ?? ''));   // the invoice address from Owner settings, frozen in the row; shown ONLY here
-    if ($addr !== '') { $sellerEn .= '<br>' . nl2br($h($addr)); $sellerAr .= '<br>' . nl2br($h($addr)); }
+    if ($addr !== '') { $sellerEn .= '<br>' . nl2br($h($addr)); foreach (preg_split('/\r\n|\n/', $addr) as $al) $sellerArL[] = $al; }
+    $sellerAr = owPdfArLines($sellerArL);
     $price = $amt > 0 ? owInvMoney($amt) . ' SAR' : 'Free · مجاني';
 
+    $ar = fn(string $x, string $al = 'right', string $st = '') => owPdfArDiv($x, $al, $st);
     $html = '<table cellpadding="0" cellspacing="0" width="100%"><tr>'
         . '<td width="50%"><span style="font-size:20pt;font-weight:bold;color:' . $navy . ';letter-spacing:2px">ERTSSAM</span><br><span style="font-size:9pt;color:' . $muted . '">' . $h(OW_SITE_HOST) . '</span></td>'
-        . '<td width="50%" align="right"><span style="font-size:16pt;font-weight:bold">' . $h($tEn) . '</span><br><span style="font-size:16pt;font-weight:bold">' . $h($tAr) . '</span></td>'
+        . '<td width="50%" align="right"><span style="font-size:16pt;font-weight:bold">' . $h($tEn) . '</span>' . $ar($tAr, 'right', 'font-size:16pt;font-weight:bold') . '</td>'
         . '</tr></table><br>'
-        . ($tax ? '' : '<table cellpadding="6" width="100%"><tr><td style="background-color:#FBEFEF;border:1px solid #E8C4C1;font-size:10pt" align="center"><b>Not a tax invoice · ليست فاتورة ضريبية</b></td></tr></table><br>')
+        . ($tax ? '' : '<table cellpadding="6" width="100%"><tr><td style="background-color:#FBEFEF;border:1px solid #E8C4C1;font-size:10pt" align="center"><b>Not a tax invoice</b>' . $ar('ليست فاتورة ضريبية', 'center', 'font-weight:bold') . '</td></tr></table><br>')
         . '<table cellpadding="4" width="100%" style="font-size:9.5pt">'
         . '<tr><td width="50%"><b>' . ($tax ? 'Invoice number' : 'Receipt number') . ':</b> ' . $h($inv['invoice_no']) . '<br><b>Date:</b> ' . $h($dEn)
         . ($inv['ref_no'] !== '' ? '<br><b>Order or booking:</b> ' . $h($inv['ref_no']) : '') . '</td>'
-        . '<td width="50%" align="right" dir="rtl"><b>' . ($tax ? 'رقم الفاتورة' : 'رقم الإيصال') . ':</b> ' . $h($inv['invoice_no']) . '<br><b>التاريخ:</b> ' . $h($dAr)
-        . ($inv['ref_no'] !== '' ? '<br><b>الطلب أو الحجز:</b> ' . $h($inv['ref_no']) : '') . '</td></tr></table>'
+        . '<td width="50%" align="right">' . owPdfArLines(array_merge([($tax ? 'رقم الفاتورة' : 'رقم الإيصال') . ': ' . $inv['invoice_no'], 'التاريخ: ' . $dAr], $inv['ref_no'] !== '' ? ['الطلب أو الحجز: ' . $inv['ref_no']] : [])) . '</td></tr></table>'
         . '<br><table cellpadding="8" width="100%" style="font-size:9.5pt">'
         . '<tr><td width="50%" style="border:1px solid ' . $line . '"><span style="color:' . $muted . '">Seller · البائع</span><br>' . $sellerEn . '</td>'
-        . '<td width="50%" style="border:1px solid ' . $line . '" align="right" dir="rtl"><span style="color:' . $muted . '">البائع</span><br>' . $sellerAr . '</td></tr>'
-        . '<tr><td colspan="2" style="border:1px solid ' . $line . '"><span style="color:' . $muted . '">Customer · العميل</span><br><b>' . $h($inv['customer_name'] !== '' ? $inv['customer_name'] : '—') . '</b>'
+        . '<td width="50%" style="border:1px solid ' . $line . '" align="right">' . owPdfArLines(['البائع'], 'right', 'color:' . $muted) . $sellerAr . '</td></tr>'
+        . '<tr><td colspan="2" style="border:1px solid ' . $line . '"><span style="color:' . $muted . '">Customer · العميل</span><br><b>' . owPdfAuto($inv['customer_name'] !== '' ? (string) $inv['customer_name'] : '—') . '</b>'
         . ($inv['customer_email'] !== '' ? '<br>' . $h($inv['customer_email']) : '') . '</td></tr></table>'
         . '<br><table cellpadding="8" width="100%" style="font-size:10pt">'
         . '<tr style="background-color:#F4F6F9;font-weight:bold"><td width="70%">Item · البند</td><td width="30%" align="right">Amount · المبلغ</td></tr>'
-        . '<tr><td width="70%" style="border-bottom:1px solid ' . $line . '">' . $h($inv['item_en']) . '<br><span dir="rtl">' . $h($inv['item_ar']) . '</span></td>'
-        . '<td width="30%" align="right" style="border-bottom:1px solid ' . $line . '">' . $h($price) . '</td></tr>';
+        . '<tr><td width="70%" style="border-bottom:1px solid ' . $line . '">' . owPdfAuto((string) $inv['item_en']) . $ar((string) $inv['item_ar'], 'left') . '</td>'
+        . '<td width="30%" align="right" style="border-bottom:1px solid ' . $line . '">' . ($amt > 0 ? $h($price) : 'Free' . $ar('مجاني')) . '</td></tr>';
     if ($tax) {
-        $html .= '<tr><td width="70%" align="right">Total before VAT · الإجمالي قبل الضريبة</td><td width="30%" align="right">' . owInvMoney($amt - $vat) . ' SAR</td></tr>'
-               . '<tr><td width="70%" align="right">VAT ' . rtrim(rtrim(number_format((float) $inv['vat_rate'], 2), '0'), '.') . '% · ضريبة القيمة المضافة</td><td width="30%" align="right">' . owInvMoney($vat) . ' SAR</td></tr>';
+        $html .= '<tr><td width="70%" align="right">Total before VAT' . $ar('الإجمالي قبل الضريبة') . '</td><td width="30%" align="right">' . owInvMoney($amt - $vat) . ' SAR</td></tr>'
+               . '<tr><td width="70%" align="right">VAT ' . rtrim(rtrim(number_format((float) $inv['vat_rate'], 2), '0'), '.') . '%' . $ar('ضريبة القيمة المضافة ' . rtrim(rtrim(number_format((float) $inv['vat_rate'], 2), '0'), '.') . '%') . '</td><td width="30%" align="right">' . owInvMoney($vat) . ' SAR</td></tr>';
     }
-    $html .= '<tr style="font-weight:bold"><td width="70%" align="right">' . ($tax ? 'Total including VAT · الإجمالي شامل الضريبة' : 'Total paid · الإجمالي المدفوع') . '</td>'
+    $html .= '<tr style="font-weight:bold"><td width="70%" align="right">' . ($tax ? 'Total including VAT' . $ar('الإجمالي شامل الضريبة') : 'Total paid' . $ar('الإجمالي المدفوع')) . '</td>'
         . '<td width="30%" align="right" style="font-size:12pt">' . owInvMoney($amt) . ' SAR</td></tr></table>'
-        . '<br><br><span style="font-size:9pt;color:' . $muted . '">' . ($tax ? 'Prices include VAT.' : 'No VAT is charged on this purchase.') . ' Thank you for buying on ERTSSAM.</span><br>'
-        . '<span dir="rtl" style="font-size:9pt;color:' . $muted . '">' . ($tax ? 'الأسعار شاملة ضريبة القيمة المضافة.' : 'لا تُحتسب ضريبة قيمة مضافة على هذا الشراء.') . ' شكرا لشرائك من ارتسام.</span>';
+        . '<br><br><span style="font-size:9pt;color:' . $muted . '">' . ($tax ? 'Prices include VAT.' : 'No VAT is charged on this purchase.') . ' Thank you for buying on ERTSSAM.</span>'
+        . $ar(($tax ? 'الأسعار شاملة ضريبة القيمة المضافة.' : 'لا تُحتسب ضريبة قيمة مضافة على هذا الشراء.') . ' شكرا لشرائك من ارتسام.', 'left', 'font-size:9pt;color:' . $muted);
     $pdf->writeHTML($html, true, false, true, false, '');
     if ($tax) {   // ZATCA QR code, Phase 1 (TLV then Base64): seller, VAT number, date and time, total with VAT, VAT
         $qr = owInvZatcaQr($inv);
         $y = $pdf->GetY() + 6;
         $pdf->write2DBarcode($qr, 'QRCODE,M', 16, $y, 34, 34, ['border' => false, 'padding' => 0, 'fgcolor' => [0, 0, 0], 'bgcolor' => false], 'N');
-        $pdf->SetXY(54, $y + 10); $pdf->SetFont('dejavusans', '', 8.5); $pdf->SetTextColor(74, 85, 104);
-        $pdf->MultiCell(120, 5, "ZATCA QR code (simplified tax invoice)\nرمز الاستجابة السريعة لهيئة الزكاة والضريبة والجمارك", 0, 'L');
+        $pdf->SetTextColor(74, 85, 104);
+        $pdf->writeHTMLCell(120, 0, 54, $y + 10, '<span style="font-size:8.5pt">ZATCA QR code (simplified tax invoice)</span>' . owPdfArDiv('رمز الاستجابة السريعة لهيئة الزكاة والضريبة والجمارك', 'left', 'font-size:8.5pt'), 0, 1);
     }
     return $pdf->Output(owInvFileName($inv), 'S');
 }
@@ -325,9 +351,9 @@ function owCertificatePdf(array $cert): string {
     }
     $pdf->SetXY(14, 14);
     $pdf->writeHTMLCell(269, 0, 14, 14, '<table width="100%"><tr><td width="50%"><span style="font-size:18pt;font-weight:bold;letter-spacing:2px">ERTSSAM</span><br><span style="font-size:13pt;font-weight:bold">Certificate of Authenticity</span></td>'
-        . '<td width="50%" align="right"><span style="font-size:9pt;color:#4A5568">' . $h($no) . '</span><br><span style="font-size:13pt;font-weight:bold">شهادة أصالة</span></td></tr></table>', 0, 1);
-    $row = fn($en, $ar, $vEn, $vAr = null) => '<tr><td width="24%" style="color:#4A5568">' . $h($en) . '</td><td width="52%"><b>' . $h($vEn) . '</b>'
-        . (($vAr ?? $vEn) !== $vEn ? '<br><span dir="rtl">' . $h($vAr) . '</span>' : '') . '</td><td width="24%" align="right" dir="rtl" style="color:#4A5568">' . $h($ar) . '</td></tr>';
+        . '<td width="50%" align="right"><span style="font-size:9pt;color:#4A5568">' . $h($no) . '</span>' . owPdfArDiv('شهادة أصالة', 'right', 'font-size:13pt;font-weight:bold') . '</td></tr></table>', 0, 1);
+    $row = fn($en, $ar, $vEn, $vAr = null) => '<tr><td width="24%" style="color:#4A5568">' . $h($en) . '</td><td width="52%"><b>' . owPdfAuto((string) $vEn) . '</b>'
+        . (($vAr ?? $vEn) !== $vEn ? owPdfArDiv((string) $vAr, 'left') : '') . '</td><td width="24%" align="right">' . owPdfArDiv($ar, 'right', 'color:#4A5568') . '</td></tr>';
     $tbl = '<table cellpadding="3" style="font-size:9.5pt">'
         . $row('Certificate number', 'رقم الشهادة', $no)
         . $row('Title', 'العنوان', (string) ($s['title_en'] ?? ''), (string) ($s['title_ar'] ?? ''))
@@ -340,13 +366,13 @@ function owCertificatePdf(array $cert): string {
         . ($owner !== '' ? $row('Owner', 'المالك', $owner) : '')
         . '</table>'
         . '<br><span style="font-size:9pt">“' . $h(OW_CERT_DECLARATION[0]) . '” Declared by the artist on ' . $h($decEn) . '</span>'
-        . '<br><span dir="rtl" style="font-size:9pt">«' . $h(OW_CERT_DECLARATION[1]) . '» أقرّ به الفنان بتاريخ ' . $h($decAr) . '</span>'
-        . '<br><br><span style="font-size:8.5pt;color:#4A5568">' . $h(OW_CERT_RIGHTS[0]) . '</span><br><span dir="rtl" style="font-size:8.5pt;color:#4A5568">' . $h(OW_CERT_RIGHTS[1]) . '</span>';
+        . owPdfArDiv('«' . OW_CERT_DECLARATION[1] . '» أقرّ به الفنان بتاريخ ' . $decAr, 'left', 'font-size:9pt')
+        . '<br><span style="font-size:8.5pt;color:#4A5568">' . $h(OW_CERT_RIGHTS[0]) . '</span>' . owPdfArDiv(OW_CERT_RIGHTS[1], 'left', 'font-size:8.5pt;color:#4A5568');
     $pdf->writeHTMLCell(165, 0, 118, 38, $tbl, 0, 1);
     $pdf->write2DBarcode($verify, 'QRCODE,M', 16, 150, 34, 34, ['border' => false, 'padding' => 0, 'fgcolor' => [35, 49, 74], 'bgcolor' => false], 'N');
-    $pdf->writeHTMLCell(110, 0, 54, 156, '<span style="font-size:8.5pt"><b>Scan to verify</b> · امسح للتحقق<br>' . $h(preg_replace('#^https://#', '', $verify)) . '</span>', 0, 1);
+    $pdf->writeHTMLCell(110, 0, 54, 156, '<span style="font-size:8.5pt"><b>Scan to verify</b></span>' . owPdfArDiv('امسح للتحقق', 'left', 'font-size:8.5pt;font-weight:bold') . '<span style="font-size:8.5pt">' . $h(preg_replace('#^https://#', '', $verify)) . '</span>', 0, 1);
     $pdf->writeHTMLCell(120, 0, 163, 164, '<div style="font-size:9pt;text-align:right">Issued by <b>ERTSSAM</b>, the home of real art, on <b>' . $h($issEn) . '</b></div>'
-        . '<div dir="rtl" style="font-size:9pt;text-align:right">صادرة عن ارتسام، بيت الفن الأصيل، بتاريخ ' . $h($issAr) . '</div>', 0, 1);
+        . owPdfArDiv('صادرة عن ارتسام، بيت الفن الأصيل، بتاريخ ' . $issAr, 'right', 'font-size:9pt'), 0, 1);
     return $pdf->Output('ERTSSAM-Certificate-' . $no . '.pdf', 'S');
 }
 

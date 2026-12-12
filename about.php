@@ -92,7 +92,7 @@ $L = fn(string $en1, string $en2, string $ar1, string $ar2) => '<li><b>' . owBi(
     </section>
 
     <section class="card ab-card ab-cta reveal">
-      <?= $P('ERTSSAM is run by Elitport Limited, a registered Saudi company.', 'ارتسام تديرها شركة إيليتبورت المحدودة، شركة سعودية مسجّلة.') ?>
+      <?= $P('ERTSSAM is run by Elitport Company Ltd., a registered Saudi company.', 'ارتسام تديرها شركة إيليتبورت المحدودة، شركة سعودية مسجّلة.') ?>
       <div class="btns">
         <a class="btn btn-primary" href="marketplace.php"><?= owBi('Explore Gallery', 'استكشف المعرض') ?></a>
         <a class="btn btn-secondary" href="register_artist.php"><?= owBi('Join as Artist', 'انضم كفنان') ?></a>

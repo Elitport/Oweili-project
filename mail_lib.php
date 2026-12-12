@@ -47,7 +47,7 @@ function owSmtpReady(): bool {
  *   - From "ERTSSAM · ارتسام" <noreply@ertssam.com>, Reply-To contact@ertssam.com
  *   - two versions in one email (multipart/alternative): plain text AND HTML,
  *     made from whichever one the page wrote
- *   - the same footer: ERTSSAM, Elitport Limited, Saudi Arabia,
+ *   - the same footer: ERTSSAM, Elitport Company Ltd. · شركة إيليتبورت المحدودة, Saudi Arabia,
  *     contact@ertssam.com, ertssam.com (+ the commercial registration number
  *     once it is set in ow_paths.php / config.php)
  *   - a correct Date and a unique Message-ID on ertssam.com (the address in config.php)
@@ -58,7 +58,7 @@ const OW_MAIL_FROM_NAME = 'ERTSSAM';   // plain letters, like "ElitCV" on elitcv
 function owMailFooter(string $unsub = ''): array {
     $site = OW_SITE_URL;
     $cr = owCompanyCr();
-    $text = "--\r\nERTSSAM · ارتسام, the home of real art · بيت الفن الأصيل\r\n" . OW_COMPANY_NAME . ' · ' . OW_COMPANY_CITY . "\r\n"
+    $text = "--\r\nERTSSAM · ارتسام, the home of real art · بيت الفن الأصيل\r\n" . OW_COMPANY_NAME . ' · ' . OW_COMPANY_NAME_AR . ' · ' . OW_COMPANY_CITY . "\r\n"
           . owContactEmail() . ' · ' . $site . "\r\n" . ($cr !== '' ? 'Commercial Registration No. ' . $cr . "\r\n" : '')
           . ($unsub === '' ? "This is a service email from ERTSSAM. · هذه رسالة خدمة من ارتسام."
              : "You get this email because you chose to receive ERTSSAM news. Unsubscribe: " . $unsub . "\r\n"
@@ -67,7 +67,7 @@ function owMailFooter(string $unsub = ''): array {
     $html = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:16px auto 0;font-family:Arial,sans-serif">'
           . '<tr><td style="padding:16px 28px;border-top:1px solid #E2E8F0;font-size:12px;line-height:1.7;color:#4A5568;text-align:center">'
           . '<strong style="color:#23314A">ERTSSAM · ارتسام</strong>, the home of real art · بيت الفن الأصيل<br>'
-          . $h(OW_COMPANY_NAME) . ' · ' . $h(OW_COMPANY_CITY) . '<br>'
+          . $h(OW_COMPANY_NAME) . ' · <span dir="rtl">' . $h(OW_COMPANY_NAME_AR) . '</span> · ' . $h(OW_COMPANY_CITY) . '<br>'
           . '<a href="mailto:' . $h(owContactEmail()) . '" style="color:#23314A">' . $h(owContactEmail()) . '</a> · <a href="' . $site . '" style="color:#23314A">' . $h(OW_SITE_HOST) . '</a>'
           . ($cr !== '' ? '<br>Commercial Registration No. ' . $h($cr) : '')
           . ($unsub === '' ? '<br>This is a service email from ERTSSAM. · <span dir="rtl">هذه رسالة خدمة من ارتسام.</span>'
@@ -89,11 +89,31 @@ function owMailTextToHtml(string $text): string {
         $rtl = preg_match('/\p{Arabic}/u', $para) && !preg_match('/[A-Za-z]{4,}/', preg_replace('#https?://\S+#', '', $para));
         $out .= '<p dir="' . ($rtl ? 'rtl' : 'ltr') . '" style="margin:0 0 14px;font-size:15px;line-height:1.7;color:#23314A;text-align:' . ($rtl ? 'right' : 'left') . '">' . implode('<br>', $lines) . '</p>';
     }
+    return owMailCard($out);
+}
+
+/* The ERTSSAM email card around any content (every email has the same look, owner 12 Dec 2026) */
+function owMailCard(string $inner): string {
     return '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width"></head>'
          . '<body style="margin:0;padding:24px;background:#F4F6F8;font-family:Arial,sans-serif">'
          . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border:1px solid #E2E8F0;border-radius:16px">'
          . '<tr><td style="padding:24px 28px 10px"><div style="font-size:15px;font-weight:700;letter-spacing:.24em;color:#23314A">ERTSSAM · ارتسام</div></td></tr>'
-         . '<tr><td style="padding:8px 28px 14px">' . $out . '</td></tr></table></body></html>';
+         . '<tr><td style="padding:8px 28px 14px">' . $inner . '</td></tr></table></body></html>';
+}
+
+/* Order, booking, invoice and certificate numbers (O-2026-BBB222, B-2026-K2, OW-2026-00001,
+   OW-2026-T000-K000) stay one left-to-right piece that never breaks, also inside Arabic
+   sentences. Only the text between tags is touched, never a link address. */
+function owMailLtrCodes(string $html): string {
+    $parts = preg_split('/(<[^>]*>)/', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+    $skip = false;
+    foreach ($parts as $i => $p) {
+        if ($p === '') continue;
+        if ($p[0] === '<') { if (preg_match('#^<(head|style|title)\b#i', $p)) $skip = true; elseif (preg_match('#^</(head|style|title)>#i', $p)) $skip = false; continue; }
+        if ($skip) continue;
+        $parts[$i] = preg_replace('/\b[A-Z]{1,3}-\d{4}-[A-Z0-9]{2,}(?:-[A-Z0-9]{2,})*\b/', '<span dir="ltr" style="white-space:nowrap;unicode-bidi:embed">$0</span>', $p);
+    }
+    return implode('', $parts);
 }
 
 /* HTML → plain text (keeps the words and the link addresses) */
@@ -115,11 +135,12 @@ function owMailMessage(string $to, string $subject, string $body, bool $isHtml, 
     $domain   = substr(strrchr($from, '@'), 1) ?: OW_SITE_HOST;
     $enc = fn(string $s) => preg_match('/[^\x20-\x7E]/', $s) ? '=?UTF-8?B?' . base64_encode($s) . '?=' : $s;
     [$footText, $footHtml] = owMailFooter($unsub);
-    if ($isHtml) { $html = $body; $text = owMailHtmlToText($body); }
+    if ($isHtml) { $html = stripos($body, '<body') === false ? owMailCard($body) : $body; $text = owMailHtmlToText($body); }
     else { $text = str_replace(["\r\n", "\n"], ["\n", "\r\n"], trim($body)); $html = owMailTextToHtml($body); }
     $text .= "\r\n\r\n" . $footText;
     $html = stripos($html, '</body>') !== false ? substr_replace($html, $footHtml, strripos($html, '</body>'), 0) : $html . $footHtml;
     $text = owMailLangLinks($to, $text); $html = owMailLangLinks($to, $html);   // Arabic readers: links open the site in Arabic
+    $html = owMailLtrCodes($html);
     $boundary = 'ow_' . bin2hex(random_bytes(12));
     $part = fn(string $type, string $content) => '--' . $boundary . "\r\n"
         . 'Content-Type: ' . $type . '; charset=UTF-8' . "\r\n" . 'Content-Transfer-Encoding: quoted-printable' . "\r\n\r\n"
