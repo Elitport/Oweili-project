@@ -125,7 +125,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             owSignupCounted($uid, 'institute');
             require_once __DIR__ . '/alert_lib.php';
             owAdminAlert('booking', 'New institute sign-up: ' . $v['name_en'], 'معهد جديد: ' . $v['name_ar'], 'admin.php#pending');
-            owSendMail($v['email'], 'Confirm your email · تأكيد بريدك الإلكتروني', owVerifyEmailBody(owSiteBase() . '/verify.php?token=' . $token));
+            owSendMail($v['email'], 'Confirm your email · تأكيد بريدك الإلكتروني', owVerifyEmailBody(owSiteBase() . '/verify.php?token=' . $token), true);
             $ok = true;
         }
     }
@@ -147,15 +147,18 @@ owBookTop('Join as an art institute', 'انضم كمعهد فني', 'register_in
 ?>
 <div class="d-wrap"><header class="d-head">
   <h1><?= owBi('Join as an art institute', 'انضم كمعهد فني') ?></h1>
-  <p><?= owBi('List your courses on ERTSSAM. Students book here, and you follow everything from your own dashboard. ERTSSAM keeps ' . rtrim(rtrim(number_format(owCourseCommission(), 2), '0'), '.') . '% of each registration, before VAT. You are paid once the course has started.',
-              'اعرض دوراتك على ارتسام. يحجز الطلاب هنا، وتتابع كل شيء من لوحتك الخاصة. يحتفظ ارتسام بـ ' . rtrim(rtrim(number_format(owCourseCommission(), 2), '0'), '.') . '٪ من كل تسجيل، قبل الضريبة. وتُدفع مستحقاتك بعد بداية الدورة.') ?></p>
-  <p class="mini"><?= owBi('Every institute is reviewed by the ERTSSAM team before it shows', 'يراجع فريق ارتسام كل معهد قبل ظهوره') ?></p>
+  <p><?= owBi('List your courses on ERTSSAM', 'اعرض دوراتك على ارتسام') ?></p>
 </header></div>
+<?php /* the four Join forms start at the same height (owner, 12 Dec 2026): the longer text sits at the top of the form card */
+$riIntro = '<p class="ri-note">' . owBi('Students book here, and you follow everything from your own dashboard. ERTSSAM keeps ' . rtrim(rtrim(number_format(owCourseCommission(), 2), '0'), '.') . '% of each registration, before VAT. You are paid once the course has started.',
+              'يحجز الطلاب هنا، وتتابع كل شيء من لوحتك الخاصة. يحتفظ ارتسام بـ ' . rtrim(rtrim(number_format(owCourseCommission(), 2), '0'), '.') . '٪ من كل تسجيل، قبل الضريبة. وتُدفع مستحقاتك بعد بداية الدورة.')
+         . '<br>' . owBi('Every institute is reviewed by the ERTSSAM team before it shows', 'يراجع فريق ارتسام كل معهد قبل ظهوره') . '</p>'; ?>
 <?php if ($ok): ?>
   <div class="card"><div class="alert alert-ok" role="status"><?= owBi('Thank you! Please confirm your email. We will review your institute and its documents and let you know.' . ' ' . OW_JUNK_HINT[0], 'شكرا لك! يرجى تأكيد بريدك. سنراجع معهدك ومستنداته ونبلغك.' . ' ' . OW_JUNK_HINT[1]) ?></div></div>
 <?php else: ?>
 <?php if ($err): ?><div class="alert alert-error" role="alert"><?= owBi($err[0], $err[1]) ?></div><?php endif; ?>
 <form method="post" action="register_institute.php" class="card" enctype="multipart/form-data" novalidate><?= csrfField() ?>
+  <?= $riIntro ?>
   <div style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap" aria-hidden="true"><input name="website_hp" tabindex="-1" autocomplete="off"></div>
 
   <h2 class="ri-sec"><?= owBi('Your institute', 'معهدك') ?></h2>

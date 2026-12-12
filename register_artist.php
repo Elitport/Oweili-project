@@ -171,7 +171,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                     }
                 }
                 $verifyUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? OW_SITE_HOST) . '/verify.php?token=' . $token;
-                if (!owSendMail($old['email'], 'Confirm your email · تأكيد بريدك الإلكتروني', owVerifyEmailBody($verifyUrl, true))) {
+                if (!owSendMail($old['email'], 'Confirm your email · تأكيد بريدك الإلكتروني', owVerifyEmailBody($verifyUrl, true), true)) {
                     error_log('register_artist: verification email failed to ' . $old['email']);
                 }
                 $okCode = 'check_email';
@@ -255,7 +255,7 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
 .opt-badge{display:inline-block;font-size:var(--fs-min);font-weight:700;line-height:1.4;padding:2px 8px;border-radius:999px;background:rgba(var(--rgb-ink),0.07);color:var(--color-dark);margin-inline-start:6px;vertical-align:middle;}
 </style>
 </head>
-<body class="ow-short-hero">
+<body class="ow-short-hero ow-join-form">
 <?= owStudioBackdrop('pink-palette') /* the pink palette with brushes, like Sign in and Join (owner, 6 Nov 2026: wide photos only) */ ?>
 <div class="bg-wrap"></div>
 <div class="overlay"></div>

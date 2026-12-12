@@ -80,7 +80,7 @@ function owChangeEmail(array $user, string $newEmail, string $current): string {
                       verification_expires = (NOW() + INTERVAL 2 DAY) WHERE id = :id')
            ->execute([':e' => $newEmail, ':t' => $token, ':id' => $uid]);
     owLog('email_change', 'user', $uid, '', ['type' => owActorType($user['role'] ?? ''), 'id' => $uid]);
-    owSendMail($newEmail, 'Confirm your email · تأكيد بريدك الإلكتروني', owVerifyEmailBody('https://' . owHost() . '/verify.php?token=' . $token));
+    owSendMail($newEmail, 'Confirm your email · تأكيد بريدك الإلكتروني', owVerifyEmailBody('https://' . owHost() . '/verify.php?token=' . $token), true);
     owSendMail($old, 'Your ERTSSAM email was changed · تم تغيير بريدك',
         "The email address of your ERTSSAM account was just changed. If this was not you, write to us at " . owContactEmail() . ".\r\n\r\n"
       . "تم تغيير البريد الإلكتروني لحسابك في ارتسام الآن. إن لم تكن أنت، راسلنا على " . owContactEmail() . ".\r\n");
@@ -100,7 +100,7 @@ function owResendVerify(array $user): string {
            ->execute([':t' => $token, ':id' => $uid]);
     owLog('verify_resend', 'user', $uid, '', ['type' => owActorType($user['role'] ?? ''), 'id' => $uid]);
     return owSendMail((string) $user['email'], 'Confirm your email · تأكيد بريدك الإلكتروني',
-        owVerifyEmailBody('https://' . owHost() . '/verify.php?token=' . $token)) ? '' : 'server';
+        owVerifyEmailBody('https://' . owHost() . '/verify.php?token=' . $token), true) ? '' : 'server';
 }
 
 /* Our own web address for links in emails */

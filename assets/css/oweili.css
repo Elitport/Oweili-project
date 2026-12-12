@@ -1061,3 +1061,10 @@ html body:not(.cert-page):not(.label-page) .mp-barwrap.stuck::before { content: 
   :is(a.m-name, a.m-claim, .ri-radios label, label.ri-check)::after {
     content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
 }
+
+/* The four Join forms (artist, collector, art institute, museum) start at the same height: one hero height and one gap (owner, 12 Dec 2026) */
+body.ow-short-hero.ow-join-form { --hero-h: clamp(480px, 58vh, 520px); }
+@supports (height: 100svh) { body.ow-short-hero.ow-join-form { --hero-h: clamp(480px, 58svh, 520px); } }
+
+html body.ow-join-form .bk > .d-wrap + form.card { margin-top: 56px !important; }
+@media (max-width: 640px) { html body.ow-join-form .bk > .d-wrap + form.card { margin-top: 40px !important; } }

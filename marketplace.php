@@ -368,6 +368,7 @@ foreach ($demoArt as $d) {   // demo: the window opens, but nothing can be bough
     .type-pill{display:inline-flex;align-items:center;padding:2px 10px;border-radius:var(--radius-pill);font-size:var(--fs-min);font-weight:700;line-height:1.6;white-space:nowrap;background:var(--color-dark);color:var(--color-on-dark);}
     .mp-card .aw-price{font-size:16px;padding-top:var(--space-xs);}
     .mp-card .btn{margin-top:var(--space-xs);border-radius:8px;}
+    .mp-card[data-open] .aw-img, .mp-card[data-open] .aw-title{cursor:pointer;}   /* the picture and the title open the artwork like "See the story" (owner, 12 Dec 2026) */
 
     /* empty state */
     .gallery-empty{text-align:center;padding:var(--space-2xl) var(--space-lg);animation:mpRise .15s ease-out both;}
@@ -756,7 +757,7 @@ function tgl(){ window.location.href = <?= json_encode(($u = mpUrl(['lang' => 'e
       $img = $mpImg((string) $aw['image_url']);
       $tEn = (string) $aw['title_en']; $tAr = (string) ($aw['title_ar'] ?: $aw['title_en']);
       $tlbl = $ART_TYPES[$aw['type']] ?? null; ?>
-      <article class="aw-card mp-card">
+      <article class="aw-card mp-card" data-open="<?= $id ?>">
         <div class="aw-img">
           <?= owArtImgHtml($img, $tEn . ' · ' . $tAr, $cardNo++ < 4) ?>
           <span class="aw-status"><?= $aw['status'] === 'auction' ? ($ar ? 'مزاد' : 'Auction') : ($ar ? 'متاح' : 'Available') ?></span>
@@ -775,7 +776,7 @@ function tgl(){ window.location.href = <?= json_encode(($u = mpUrl(['lang' => 'e
       </article>
     <?php endforeach; ?>
     <?php foreach ($demoArt as $d): /* DEMO cards, admin only (demo_lib.php) */ ?>
-      <article class="aw-card mp-card is-demo">
+      <article class="aw-card mp-card is-demo" data-open="<?= e($d['id']) ?>">
         <div class="aw-img">
           <?= owArtImgHtml($d['image_s'], $d['title_en'] . ' · ' . $d['title_ar']) ?>
           <span class="aw-status"><?= $ar ? 'متاح' : 'Available' ?></span>
@@ -884,6 +885,14 @@ const ARTWORKS = <?= json_encode($modalData, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_
 
 /* ---- Details modal ---- */
 function esc(s){ return String(s==null?'':s); }
+/* Tapping the picture or the title of a card opens it like "See the story" (owner, 12 Dec 2026);
+   the heart, the artist link and the button keep their own job */
+document.addEventListener('click', function (e) {
+  if (e.target.closest('.fav-btn, a, button, input, label')) return;
+  var zone = e.target.closest('.mp-card[data-open] .aw-img, .mp-card[data-open] .aw-title');
+  if (!zone) return;
+  openModal(zone.closest('.mp-card').getAttribute('data-open'));
+});
 function openModal(id){
   const a = ARTWORKS[id];
   if(!a) return;

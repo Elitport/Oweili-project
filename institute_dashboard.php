@@ -117,21 +117,29 @@ $newForm = isset($_GET['new']) || ($err && ($_POST['do'] ?? '') === 'course');
 $f = function (string $k) use ($edit) { return e((string) ($_POST[$k] ?? ($edit[$k] ?? ''))); };
 $sel = function (string $k, string $val, string $def) use ($edit) { $cur = (string) ($_POST[$k] ?? ($edit[$k] ?? $def)); return $cur === $val ? ' selected' : ''; };
 
-owBookTop('My institute', 'معهدي', 'institute_dashboard.php', $preview, '
-.bk{max-width:1100px;}
-.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-sm);margin-top:var(--space-sm);}
-.stat-row .card{margin:0;}
-.stat-row b{display:block;font-size:24px;}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:var(--space-md);}
+require_once __DIR__ . '/dash_shell.php';   // the side-menu frame, like the other dashboards (owner, 12 Dec 2026)
+$link = fn(string $t) => 'institute_dashboard.php?tab=' . $t;
+owDashTop([
+    'titleEn' => 'My institute', 'titleAr' => 'معهدي', 'path' => 'institute_dashboard.php', 'tab' => $tab, 'link' => $link, 'role' => 'role-institute',
+    'heading' => $TABS[$tab],
+    'menu' => [
+        [['My institute', 'معهدي'], [['courses', 'Courses', 'الدورات', 'course'], ['registrations', 'Registrations', 'التسجيلات', 'users'], ['money', 'Earnings and payouts', 'الأرباح والمستحقات', 'coin']]],
+        [['Writing', 'الكتابة'], [['articles', 'My articles', 'مقالاتي', 'pen']]],
+        [['Account', 'الحساب'], [['profile', 'Profile', 'الملف', 'user']]],
+    ],
+    'extraFoot' => [['art_map.php?tab=institutes', 'Art Map', 'وجهات', 'mapview']],
+    'notice' => $preview ? str_replace('margin:84px auto 0;', 'margin:0 0 var(--space-sm);', owHiddenNotice()) : '',
+    'css' => '
 .tbl{width:100%;border-collapse:collapse;font-size:15px;}
 .tbl th,.tbl td{padding:8px;border-bottom:1px solid var(--color-border);text-align:start;vertical-align:top;}
 .cf textarea{min-height:90px;}
-@media(max-width:700px){.stat-row{grid-template-columns:1fr 1fr;}.tbl thead{display:none;}.tbl td{display:block;border:0;padding:2px 0;}.tbl tr{display:block;border-bottom:1px solid var(--color-border);padding:8px 0;}}
-', true, 'role-institute');
+
+@media(max-width:700px){.tbl thead{display:none;}.tbl td{display:block;border:0;padding:2px 0;}.tbl tr{display:block;border-bottom:1px solid var(--color-border);padding:8px 0;}}
+',
+]);
 ?>
-<div class="card">
-  <p class="mini" style="margin:0"><?= owBi('My institute', 'معهدي') ?></p>
-  <h1><?= owBi($inst['name_en'], $inst['name_ar']) ?></h1>
+<p class="mini" style="margin:0 0 var(--space-xs)"><?= owBi('My institute', 'معهدي') ?> · <b><?= owBi($inst['name_en'], $inst['name_ar']) ?></b></p>
+<div class="d-alerts">
   <?php if (!(int) $me['is_verified']): ?><div class="alert alert-error" role="status"><?= owBi('Please confirm your email (check your inbox)', 'يرجى تأكيد بريدك (راجع صندوق الوارد)') ?></div><?php endif; ?>
   <?php if (!$instOk): ?><div class="alert alert-error" role="status"><?= ((string) ($inst['reject_reason'] ?? '')) !== '' ? owBi('Your institute was not approved. Reason: ', 'لم يُعتمد معهدك. السبب: ') . e((string) $inst['reject_reason']) : owBi('Your institute is waiting for the ERTSSAM team’s review. You can add courses once it is approved', 'معهدك بانتظار مراجعة فريق ارتسام. يمكنك إضافة الدورات بعد اعتماده') ?></div><?php endif; ?>
   <?php if ($instOk && !$hasLicence): ?><div class="alert alert-error" role="status"><?= owBi('Please add your training licence (Profile). Your courses go live only with it', 'يرجى إضافة ترخيص التدريب (الملف). لا تظهر دوراتك إلا معه') ?> <a href="institute_dashboard.php?tab=profile#licence"><?= owBi('Add it', 'أضفه') ?></a></div><?php endif; ?>
@@ -147,10 +155,6 @@ owBookTop('My institute', 'معهدي', 'institute_dashboard.php', $preview, '
   <div class="card"><span class="mini"><?= owBi('Earned (after commission)', 'المكتسب (بعد العمولة)') ?></span><b><?= owSar($tot['earned']) ?></b></div>
   <div class="card"><span class="mini"><?= owBi('Paid to you', 'دُفع لك') ?></span><b><?= owSar($tot['paid']) ?></b></div>
 </div>
-<nav class="tabs" aria-label="<?= e('Sections · الأقسام') ?>">
-  <?php foreach ($TABS as $k => $w): ?><a class="btn btn-sm <?= $tab === $k ? 'btn-dark' : 'btn-secondary' ?>" href="institute_dashboard.php?tab=<?= $k ?>"<?= $tab === $k ? ' aria-current="page"' : '' ?>><?= owBi($w[0], $w[1]) ?></a><?php endforeach; ?>
-</nav>
-
 <?php if ($tab === 'courses'): ?>
   <?php if (!$instOk): ?>
   <div class="card"><p><?= owBi('You can add courses once the ERTSSAM team has approved your institute', 'يمكنك إضافة الدورات بعد أن يعتمد فريق ارتسام معهدك') ?></p></div>
@@ -316,4 +320,4 @@ owBookTop('My institute', 'معهدي', 'institute_dashboard.php', $preview, '
   </form>
   <?php endif; ?>
 <?php endif; ?>
-<?php owBookBottom();
+<?php owDashBottom();

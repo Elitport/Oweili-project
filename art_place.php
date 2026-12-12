@@ -150,7 +150,7 @@ html.dark-mode .ow-backdrop ~ * .card{background:var(--color-card);}
     <article class="card ap">
       <?php if ($ph !== ''): ?>
         <?php $phW = (int) (@getimagesize(__DIR__ . '/' . $ph . '.jpg')[0] ?? 0); ?><figure class="ap-photo"<?= $phW > 0 ? ' style="--nat:' . $phW . 'px"' : '' ?>><?= owPlacePicture($ph, $nEn . ' · ' . $nAr, 800, 450, false) ?>
-          <?php if ((string) $place['photo_credit'] !== ''): ?><figcaption><?= owBi('Photo: ', 'الصورة: ') ?><?= owMapUrl((string) $place['photo_page']) !== '' ? '<a href="' . e((string) $place['photo_page']) . '" target="_blank" rel="noopener nofollow">' . e((string) $place['photo_credit']) . '</a>' : e((string) $place['photo_credit']) ?></figcaption><?php endif; ?></figure>
+          <?php if ((string) $place['photo_credit'] !== ''): ?><figcaption><?= owBi('Photo: ', 'الصورة: ') ?><?= owMapUrl((string) $place['photo_page']) !== '' ? '<a href="' . e((string) $place['photo_page']) . '" target="_blank" rel="noopener nofollow">' . owPhotoCreditBi((string) $place['photo_credit']) . '</a>' : owPhotoCreditBi((string) $place['photo_credit']) ?></figcaption><?php endif; ?></figure>
       <?php else: ?>
         <div class="m-band r-<?= e($rg) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><?= owMapKindIcon((string) $place['kind']) ?></svg></div><?php /* city shown once, in .ap-city below (21 Nov 2026) */ ?>
       <?php endif; ?>

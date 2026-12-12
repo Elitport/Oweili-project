@@ -104,8 +104,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             owSignupCounted($uid, 'museum');
             owLog('museum_signup', 'user', $uid, $v['name_en'], ['type' => 'museum', 'id' => $uid]);
             require_once __DIR__ . '/alert_lib.php';
-            owAdminAlert('booking', 'New museum sign-up: ' . $v['name_en'], 'متحف جديد: ' . $v['name_ar'], 'admin.php#museums-waiting');
-            owSendMail($v['email'], 'Confirm your email · تأكيد بريدك الإلكتروني', owVerifyEmailBody(owSiteBase() . '/verify.php?token=' . $token));
+            owAdminAlert('museum', 'New museum sign-up: ' . $v['name_en'], 'متحف جديد: ' . $v['name_ar'], 'admin.php#museums-waiting');
+            owSendMail($v['email'], 'Confirm your email · تأكيد بريدك الإلكتروني', owVerifyEmailBody(owSiteBase() . '/verify.php?token=' . $token), true);
             $ok = true;
         }
     }
@@ -127,13 +127,13 @@ owBookTop('Join as a museum', 'انضم كمتحف', 'register_museum.php', fals
 <div class="d-wrap"><header class="d-head">
   <h1><?= owBi('Join as a museum', 'انضم كمتحف') ?></h1>
   <p><?= owBi('Show your museum on the Art Map and keep its details up to date from your own dashboard', 'اعرض متحفك على وجهات وحدّث بياناته من لوحتك الخاصة') ?></p>
-  <p class="mini"><?= owBi('Every museum is reviewed by the ERTSSAM team before its account opens', 'يراجع فريق ارتسام كل متحف قبل فتح حسابه') ?></p>
 </header></div>
 <?php if ($ok): ?>
   <div class="card"><div class="alert alert-ok" role="status"><?= owBi('Thank you! Please confirm your email. We will review your museum and its documents and let you know.' . ' ' . OW_JUNK_HINT[0], 'شكرا لك! يرجى تأكيد بريدك. سنراجع متحفك ومستنداته ونبلغك.' . ' ' . OW_JUNK_HINT[1]) ?></div></div>
 <?php else: ?>
 <?php if ($err): ?><div class="alert alert-error" role="alert"><?= owBi($err[0], $err[1]) ?></div><?php endif; ?>
 <form method="post" action="register_museum.php" class="card" enctype="multipart/form-data" novalidate><?= csrfField() ?>
+  <p class="ri-note"><?= owBi('Every museum is reviewed by the ERTSSAM team before its account opens', 'يراجع فريق ارتسام كل متحف قبل فتح حسابه') ?></p><?php /* moved from the title, so the four Join forms start at the same height (owner, 12 Dec 2026) */ ?>
   <div style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap" aria-hidden="true"><input name="website_hp" tabindex="-1" autocomplete="off"></div>
 
   <h2 class="ri-sec"><?= owBi('Your museum', 'متحفك') ?></h2>

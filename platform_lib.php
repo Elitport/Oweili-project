@@ -298,11 +298,21 @@ function owSignupCounted(int $newUserId, string $role): void {
 
 /* The "please confirm your email" message, in English and Arabic */
 function owVerifyEmailBody(string $verifyUrl, bool $artist = false): string {
-    return "Welcome to ERTSSAM!\r\n\r\nPlease confirm your email address with this link:\r\n" . $verifyUrl . "\r\n\r\n"
-         . "The link works for 48 hours." . ($artist ? " After that, our team reviews your portfolio before your profile goes live" : '') . "\r\n\r\n"
-         . "—\r\n\r\n"
-         . "أهلا بك في ارتسام!\r\n\r\nيرجى تأكيد بريدك الإلكتروني عبر هذا الرابط:\r\n" . $verifyUrl . "\r\n\r\n"
-         . "يعمل الرابط لمدة 48 ساعة." . ($artist ? " بعدها يراجع فريقنا أعمالك قبل ظهور ملفك" : '') . "\r\n";
+    /* HTML with a clear button; the link stays under it as text (owner, 12 Dec 2026). Send with isHtml = true */
+    $u = htmlspecialchars($verifyUrl, ENT_QUOTES, 'UTF-8');
+    $btn = fn(string $w) => '<p style="margin:0 0 14px"><a href="' . $u . '" style="display:inline-block;background:#23314A;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:12px 22px;border-radius:8px">' . $w . '</a></p>';
+    $p = 'margin:0 0 14px;font-size:15px;line-height:1.7;color:#23314A';
+    $small = 'margin:0 0 14px;font-size:13px;line-height:1.6;color:#4A5568';
+    return '<div style="font-family:Arial,sans-serif">'
+         . '<p style="' . $p . '">Welcome to ERTSSAM!</p><p style="' . $p . '">Please confirm your email address:</p>' . $btn('Confirm my email')
+         . '<p style="' . $small . '">If the button does not open, copy this link:<br><a href="' . $u . '" style="color:#23314A;word-break:break-all">' . $u . '</a></p>'
+         . '<p style="' . $p . '">The link works for 48 hours.' . ($artist ? ' After that, our team reviews your portfolio before your profile goes live' : '') . '</p>'
+         . '<hr style="border:0;border-top:1px solid #E2E8F0;margin:20px 0">'
+         . '<div dir="rtl" style="text-align:right">'
+         . '<p style="' . $p . '">أهلا بك في ارتسام!</p><p style="' . $p . '">يرجى تأكيد بريدك الإلكتروني:</p>' . $btn('أكّد بريدي')
+         . '<p style="' . $small . '">إن لم يفتح الزر، انسخ هذا الرابط:<br><a href="' . $u . '" dir="ltr" style="color:#23314A;word-break:break-all">' . $u . '</a></p>'
+         . '<p style="' . $p . '">يعمل الرابط لمدة 48 ساعة.' . ($artist ? ' بعدها يراجع فريقنا أعمالك قبل ظهور ملفك' : '') . '</p>'
+         . '</div></div>';
 }
 
 /* A social or website link that is safe to show as a link: only http(s).

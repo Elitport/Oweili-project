@@ -24,7 +24,10 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
 .choice .icon svg{width:34px;height:34px;fill:none;stroke:var(--color-dark);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
 .choice h2{font-size:var(--fs-card);font-weight:700;color:var(--color-dark);margin-bottom:8px;}
 .choice p{font-size:var(--fs-body);color:var(--color-body);line-height:1.7;margin-bottom:18px;}
-.choice .go{display:inline-block;margin-top:auto;padding:12px 22px;min-height:44px;border-radius:999px;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;white-space:nowrap;background:var(--color-accent);color:var(--color-on-accent);}
+.choice .go{display:inline-block;margin-top:auto;padding:12px 22px;min-height:44px;border-radius:8px;font-size:13px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;white-space:nowrap;background:var(--color-accent);color:var(--color-on-accent);}
+/* the card buttons look like the site's other buttons (8 px corners) and stay clearly active in dark mode: the pink main button (owner, 12 Dec 2026) */
+html.dark-mode .choice .go{background:var(--color-primary);color:#2B1F1C;}
+html.dark-mode .choice:hover .go,html.dark-mode .choice:focus-visible .go{background:var(--color-primary-dark);}
 .foot{margin-top:26px;font-size:13px;color:var(--color-body);}
 .foot a{color:var(--color-accent);text-decoration:none;font-weight:600;}
 /* on the photo: the same small frosted card as the heading, so the line is easy to read */

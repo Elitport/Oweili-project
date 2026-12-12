@@ -124,7 +124,7 @@ $placeCard = function (array $p) use ($PIN): string {
     $h = '<article class="card i-card m-card' . ($ph === '' ? ' m-nophoto' : '') . ' reveal">';
     if ($ph !== '') {
         $h .= '<figure class="m-photo">' . owPlacePicture($ph, $nEn . ' · ' . $nAr)
-            . ((string) $p['photo_credit'] !== '' ? '<figcaption>' . owBi('Photo: ', 'الصورة: ') . ((string) $p['photo_page'] !== '' && owMapUrl((string) $p['photo_page']) !== '' ? '<a href="' . e((string) $p['photo_page']) . '" target="_blank" rel="noopener nofollow">' . e((string) $p['photo_credit']) . '</a>' : e((string) $p['photo_credit'])) . '</figcaption>' : '') . '</figure>';
+            . ((string) $p['photo_credit'] !== '' ? '<figcaption>' . owBi('Photo: ', 'الصورة: ') . ((string) $p['photo_page'] !== '' && owMapUrl((string) $p['photo_page']) !== '' ? '<a href="' . e((string) $p['photo_page']) . '" target="_blank" rel="noopener nofollow">' . owPhotoCreditBi((string) $p['photo_credit']) . '</a>' : owPhotoCreditBi((string) $p['photo_credit'])) . '</figcaption>' : '') . '</figure>';
     } else {
         /* no real photo: a compact soft band in the region's own tint, with an outline icon of the kind and the city (owner, 13 Nov 2026) */
         $rg = isset(OW_MAP_REGIONS[(string) $p['region']]) ? (string) $p['region'] : 'none';
@@ -336,11 +336,11 @@ html.dark-mode .m-map .leaflet-control-attribution a{color:#005f86;}
     </header>
 
     <div class="m-bar" id="results">
-    <nav class="m-tabs" aria-label="Art Map · خريطة الفن">
-      <a class="m-tab" href="<?= e($q('all', $city)) ?>"<?= $tab === 'all' ? ' aria-current="page"' : '' ?>><?= owBi('All', 'الكل') ?></a>
-      <a class="m-tab" href="<?= e($q('museums', $city)) ?>"<?= $tab === 'museums' ? ' aria-current="page"' : '' ?>><?= owBi('Museums', 'المتاحف') ?></a>
-      <a class="m-tab" href="<?= e($q('galleries', $city)) ?>"<?= $tab === 'galleries' ? ' aria-current="page"' : '' ?>><?= owBi('Art Galleries', 'المعارض الفنية') ?></a>
-      <a class="m-tab" href="<?= e($q('institutes', $city)) ?>"<?= $tab === 'institutes' ? ' aria-current="page"' : '' ?>><?= owBi('Institutes', 'المعاهد') ?></a>
+    <nav class="m-tabs" aria-label="Art Map · خريطة الفن"><?php /* #results: a tab keeps the visitor at the list (owner, 12 Dec 2026) */ ?>
+      <a class="m-tab" href="<?= e($q('all', $city)) ?>#results"<?= $tab === 'all' ? ' aria-current="page"' : '' ?>><?= owBi('All', 'الكل') ?></a>
+      <a class="m-tab" href="<?= e($q('museums', $city)) ?>#results"<?= $tab === 'museums' ? ' aria-current="page"' : '' ?>><?= owBi('Museums', 'المتاحف') ?></a>
+      <a class="m-tab" href="<?= e($q('galleries', $city)) ?>#results"<?= $tab === 'galleries' ? ' aria-current="page"' : '' ?>><?= owBi('Art Galleries', 'المعارض الفنية') ?></a>
+      <a class="m-tab" href="<?= e($q('institutes', $city)) ?>#results"<?= $tab === 'institutes' ? ' aria-current="page"' : '' ?>><?= owBi('Institutes', 'المعاهد') ?></a>
     </nav>
 
     <?php /* back to top, phones and iPads (owner, 20 Nov 2026); since 29 Nov 2026 it sits in this bar, so it never covers a card */ ?>

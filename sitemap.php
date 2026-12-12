@@ -28,6 +28,8 @@ foreach ([['', 'daily', '1.0'], ['marketplace.php', 'daily', '0.9'], ['explore.p
     $add($p, null, $f, $pr);
 }
 /* the About page, in English and Arabic (owner, 15 Nov 2026) */
+$add('register.php', null, 'monthly', '0.5');          // the Join page with its 4 cards (owner, 12 Dec 2026)
+$add('register_museum.php', null, 'monthly', '0.4');   // Join as a museum (always open)
 $add('about.php', null, 'yearly', '0.3');
 $add('about.php?lang=ar', null, 'yearly', '0.3');
 /* Auctions only while the admin has the page switched on (gallery_lib.php owAuctionsPageOn) */
@@ -62,6 +64,7 @@ try {   // the Art Institutes page and the course pages (booking_lib.php): only 
     require_once __DIR__ . '/booking_lib.php';
     if (owBookingsReady() && owCoursesOn()) {
         $add('institutes.php', null, 'weekly', '0.6');
+        $add('register_institute.php', null, 'monthly', '0.4');   // Join as an art institute: public only while this switch is on (owner, 12 Dec 2026)
         $st = getDB()->query("SELECT c.id, c.updated_at FROM courses c JOIN institutes i ON i.id = c.institute_id
                               WHERE c.bookable = 1 AND c.status = 'approved' AND c.is_active = 1 AND i.is_active = 1 AND (c.end_date IS NULL OR c.end_date >= CURDATE()) ORDER BY c.id");
         foreach ($st as $r) $add('course.php?id=' . (int) $r['id'], $r['updated_at'], 'weekly', '0.6');
