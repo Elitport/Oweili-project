@@ -283,7 +283,7 @@ function owGetColorsFor(array $artworkIds): array {
    Saved values are cleaned up so they work wherever the site lives:
    - "uploads/x.jpg", "/uploads/x.jpg", "./uploads/x.jpg" or a full server path
      ".../public_html/uploads/x.jpg"            -> "/uploads/x.jpg" (from owBase())
-   - "https://oweili.com/uploads/x.jpg" or http://  -> "/uploads/x.jpg"
+   - "https://ertssam.com/uploads/x.jpg" or http://  -> "/uploads/x.jpg"
    - a picture on another site                       -> kept, http upgraded to https
    - a bare file name "x.jpg"                        -> uploads/artworks/x.jpg when that file is there
    The browser always tries the real photo; owArtImgHtml() swaps in a drawn
@@ -293,7 +293,7 @@ function owImgSrc(?string $u): string {
     if ($u === '' || preg_match('/["\'<>\s]/', $u) || strpos($u, '..') !== false) return '';
     if (preg_match('#^(https?:)?//([^/]+)(/.*)?$#i', $u, $m)) {
         $host = strtolower($m[2]);
-        if (in_array(preg_replace('/^www\./', '', $host), array_unique(['oweili.com', defined('OW_SITE_HOST') ? OW_SITE_HOST : 'ertssam.com']), true)) {   // our own address, old or new
+        if (in_array(preg_replace('/^www\./', '', $host), [defined('OW_SITE_HOST') ? OW_SITE_HOST : 'ertssam.com'], true)) {   // our own address (oweili.com freed, owner 12 Dec 2026)
             $path = ltrim($m[3] ?? '', '/');
             return $path === '' ? '' : owBase() . $path;
         }
