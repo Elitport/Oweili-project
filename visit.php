@@ -8,6 +8,7 @@
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/platform_lib.php';
 require_once __DIR__ . '/geo_lib.php';
+require_once __DIR__ . '/test_lib.php';
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
 
@@ -16,6 +17,7 @@ $ok = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
    && empty($_COOKIE['ow_nostat'])                                                        // a browser that opened Admin
    && empty($_SESSION['is_admin'])                                                         // admin password session
    && !(function_exists('isLoggedIn') && isLoggedIn() && in_array((string) (currentUser()['role'] ?? ''), ['admin', 'sub_admin'], true))   // staff accounts
+   && !owActingAsTest()                                                                    // the owner's TEST accounts (13 Dec 2026)
    && !owIsBot((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));
 
 http_response_code(204);

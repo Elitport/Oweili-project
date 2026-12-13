@@ -80,7 +80,7 @@ function mpHidden(array $skip): string {
 }
 
 /* ---- One set of conditions for the count and the page: approved, for sale, artist not banned, no drafts ---- */
-$where  = "a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a');
+$where  = "a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a') . owNoTestSql('u.id');
 $params = [];
 if ($status !== 'all') { $where .= ' AND a.status = :status'; $params[':status'] = $status; }
 $typeList = $initType !== '' ? [$initType] : $ART_CATS[$cat]['types'];
@@ -164,7 +164,7 @@ $showId = (int) $getStr('show');
 if ($showId > 0 && !in_array($showId, array_map(fn($r) => (int) $r['id'], $artworks), true)) {
     $one = getDB()->prepare("SELECT a.id, a.title_en, a.title_ar, a.description_en, a.description_ar, a.price, a.type, a.status, a.image_url, a.artist_id,
                                     " . owArtistNameSql('u') . ", " . owVerifiedSql('u') . " AS verified FROM artworks a JOIN users u ON u.id = a.artist_id
-                             WHERE a.id = :id AND a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a'));
+                             WHERE a.id = :id AND a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a') . owNoTestSql('u.id'));
     $one->execute([':id' => $showId]);
     if ($row = $one->fetch()) $modalArtworks[] = $row;
 }

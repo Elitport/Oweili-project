@@ -600,6 +600,19 @@ elseif ($page === 'settings' && $isOwner):
         <label><span class="o-lbl"><?= owBi('Years after the last delivery (1 to 10)', 'سنوات بعد آخر توصيل (1 إلى 10)') ?></span><input class="o-in" name="years" type="number" min="1" max="10" step="1" inputmode="numeric" dir="ltr" value="<?= owAddrKeepYears() ?>" style="max-width:140px"></label>
         <button class="btn btn-primary" type="submit"><?= owBi('Save', 'حفظ') ?></button></form>
     </section>
+    <section class="o-t" id="testacc">
+      <div class="o-th"><h2><?= owBi('Test accounts', 'الحسابات التجريبية') ?></h2></div>
+      <?php $TA = owTestAccounts(true); $taRows = $TA['users'] ? owQAll('SELECT id, email, role FROM users WHERE id IN (' . implode(',', $TA['users']) . ') ORDER BY id') : []; ?>
+      <?php if (!$taRows): ?>
+      <p class="o-note"><?= owBi('There are no test accounts', 'لا توجد حسابات تجريبية') ?></p>
+      <?php else: ?>
+      <p class="o-note"><?= owBi('These accounts are only for you to see each dashboard. Visitors never see them or anything they make, they are left out of every count and statistic, and no email or Bashro message is ever sent to or about them. On launch day, delete them all with one click', 'هذه الحسابات لك فقط لترى كل لوحة. لا يراها الزوار ولا أي شيء تضيفه، ولا تدخل في أي عدد أو إحصائية، ولا تُرسل إليها أو عنها أي رسالة بريد أو رسالة إلى بشرو. يوم الإطلاق احذفها كلها بنقرة واحدة') ?></p>
+      <ul class="o-note"><?php foreach ($taRows as $r): ?><li dir="ltr"><?= e((string) $r['email']) ?> · <?= e((string) $r['role']) ?></li><?php endforeach; ?></ul>
+      <form method="post" class="o-form"><input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>"><input type="hidden" name="act" value="test_delete">
+        <label class="o-check"><input type="checkbox" name="sure" value="1" required> <?= owBi('Yes, delete all test accounts and everything they made', 'نعم، احذف كل الحسابات التجريبية وكل ما أضافته') ?></label>
+        <button class="btn btn-danger" type="submit"><?= owBi('Delete all test accounts', 'حذف كل الحسابات التجريبية') ?></button></form>
+      <?php endif; ?>
+    </section>
     <section class="o-t">
       <div class="o-th"><h2><?= owBi('More settings', 'إعدادات أخرى') ?></h2></div>
       <div class="o-quick">

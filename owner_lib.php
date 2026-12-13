@@ -113,10 +113,10 @@ function owKVisitors(string $a, string $b): int {
     return owHasTable('visitor_stats') ? (int) owQ('SELECT COALESCE(SUM(visits),0) FROM visitor_stats WHERE day BETWEEN :a AND :b', [':a' => $a, ':b' => $b]) : 0;
 }
 function owKNewUsers(string $role, string $a, string $b): int {
-    return (int) owQ('SELECT COUNT(*) FROM users WHERE role = :r AND DATE(created_at) BETWEEN :a AND :b', [':r' => $role, ':a' => $a, ':b' => $b]);
+    return (int) owQ('SELECT COUNT(*) FROM users WHERE role = :r AND DATE(created_at) BETWEEN :a AND :b' . owNoTestSql('id'), [':r' => $role, ':a' => $a, ':b' => $b]);   // TEST accounts never counted (13 Dec 2026)
 }
 function owKSent(string $a, string $b): int {     // artworks sent for review in the period
-    return owHasTable('activity_log') ? (int) owQ("SELECT COUNT(*) FROM activity_log WHERE action = 'artwork_submit' AND DATE(created_at) BETWEEN :a AND :b", [':a' => $a, ':b' => $b]) : 0;
+    return owHasTable('activity_log') ? (int) owQ("SELECT COUNT(*) FROM activity_log WHERE action = 'artwork_submit' AND DATE(created_at) BETWEEN :a AND :b" . owNoTestSql('actor_id'), [':a' => $a, ':b' => $b]) : 0;
 }
 /* sold artworks in a period: count, value, ERTSSAM's commission (each at the rate on its sale day) */
 function owKSales(string $a, string $b): array {
@@ -187,7 +187,7 @@ function owOwnerAlerts(): array {
 function owDaily(string $kind, string $a, string $b): array {
     $sql = [
         'visitors' => "SELECT day d, SUM(visits) n FROM visitor_stats WHERE day BETWEEN :a AND :b GROUP BY day",
-        'accounts' => "SELECT DATE(created_at) d, COUNT(*) n FROM users WHERE role IN ('artist','collector','institute') AND DATE(created_at) BETWEEN :a AND :b GROUP BY DATE(created_at)",
+        'accounts' => "SELECT DATE(created_at) d, COUNT(*) n FROM users WHERE role IN ('artist','collector','institute') AND DATE(created_at) BETWEEN :a AND :b" . owNoTestSql('id') . " GROUP BY DATE(created_at)",
         'requests' => "SELECT DATE(created_at) d, COUNT(*) n FROM artwork_inquiries WHERE DATE(created_at) BETWEEN :a AND :b GROUP BY DATE(created_at)",
         'bookings' => "SELECT DATE(registered_at) d, COUNT(*) n FROM course_registrations WHERE status <> 'cancelled' AND DATE(registered_at) BETWEEN :a AND :b GROUP BY DATE(registered_at)",
     ][$kind] ?? '';
@@ -390,6 +390,7 @@ function owPersonName(array $u): string {
    Always: a confirmed email address, not suspended, never staff */
 function owMsgRecipients(string $who, string $kind, string $stage, array $ids): array {
     $w = ["COALESCE(u.is_banned,0) = 0", "u.email <> ''", "u.role IN ('artist','collector','institute')"]; $p = [];
+    if (owTestUserIds()) $w[] = 'u.id NOT IN (' . implode(',', owTestUserIds()) . ')';   // group messages never go to TEST accounts (13 Dec 2026)
     if (owHasColumn('users', 'is_verified')) $w[] = 'u.is_verified = 1';
     if ($kind === 'news') $w[] = owHasColumn('users', 'notify_news') ? 'u.notify_news = 1' : '0';
     if ($who === 'picked') {

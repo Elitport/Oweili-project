@@ -22,6 +22,7 @@ const OW_STAT_PAGES = ['index', 'marketplace', 'explore', 'articles_list', 'arti
     'register_institute', 'login', 'cert_verify', 'auctions', 'gifts', 'commission', 'community', '404'];
 const OW_STAT_STEPS = ['home', 'gallery', 'artwork', 'interest'];
 
+require_once __DIR__ . '/test_lib.php';
 $kind = (string) ($_POST['k'] ?? '');
 $item = (string) ($_POST['i'] ?? '');
 $lang = ($_POST['l'] ?? '') === 'ar' ? 'ar' : 'en';
@@ -32,6 +33,7 @@ $ok = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
    && empty($_COOKIE['ow_nostat'])
    && empty($_SESSION['is_admin'])
    && !(function_exists('isLoggedIn') && isLoggedIn() && in_array((string) (currentUser()['role'] ?? ''), ['admin', 'sub_admin'], true))
+   && !owActingAsTest()   // the owner's TEST accounts (13 Dec 2026)
    && !owIsBot((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''))
    && strlen($item) <= 80;
 
@@ -73,7 +75,7 @@ try {
         require_once __DIR__ . '/inquiry_lib.php';
         if (!owInquiryArtwork((int) $item)) exit;
     } elseif ($kind === 'artist') {
-        $st = getDB()->prepare("SELECT 1 FROM users WHERE id = :id AND role = 'artist' AND is_approved = 1 AND COALESCE(is_banned, 0) = 0");
+        $st = getDB()->prepare("SELECT 1 FROM users WHERE id = :id AND role = 'artist' AND is_approved = 1 AND COALESCE(is_banned, 0) = 0" . owNoTestSql('id'));
         $st->execute([':id' => (int) $item]);
         if (!$st->fetchColumn()) exit;
     } elseif ($kind === 'style') {

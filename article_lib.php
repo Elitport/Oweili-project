@@ -132,6 +132,8 @@ function owArticlePublicSql(string $a = 'a'): string {
         require_once __DIR__ . '/gallery_lib.php'; require_once __DIR__ . '/admin_shell.php';
         if (!owSpotlightsOn() && !owIsAdmin()) $hide = "$a.type <> 'artist_spotlight' AND ";
     } catch (Throwable $e) {}
+    /* articles written by the owner's TEST accounts are never public (13 Dec 2026) */
+    if (owTestUserIds() && owHasColumn('articles', 'author_user_id')) $hide .= "($a.author_user_id IS NULL OR $a.author_user_id NOT IN (" . implode(',', owTestUserIds()) . ")) AND ";
     return $hide . "$a.status = 'published' AND ($a.type <> 'artist_spotlight'
         OR ($a.cover_image_path = '' AND NOT EXISTS (SELECT 1 FROM article_images ai WHERE ai.article_id = $a.id))
         OR EXISTS (SELECT 1 FROM photo_consents pc WHERE pc.article_id = $a.id AND pc.withdrawn_at IS NULL))";

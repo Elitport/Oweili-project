@@ -34,8 +34,10 @@ if (!function_exists('owBase')) {
  *  ONE place for the site address and the two email addresses: switching the
  *  domain is the one line OW_SITE_HOST. The old address oweili.com stays forever
  *  and sends every visitor to the same page here (.htaccess, switch OW_OLD_REDIRECT).
- *  OW_DOC_PREFIX: the start of every certificate and invoice number (owner: keep
- *  "OW" until they decide; numbers already given never change).
+ *  OW_DOC_PREFIX: the start of every new certificate and invoice number ("ER" since
+ *  13 Dec 2026, owner; was "OW"). Numbers already given never change, and old OW-
+ *  numbers are always accepted (verify page, invoice.php). Invoices keep one counter
+ *  per year whatever the prefix, so the numbering stays in order with no gaps.
  * ------------------------------------------------------------------- */
 if (!defined('OW_BRAND_EN'))      define('OW_BRAND_EN', 'ERTSSAM');
 if (!defined('OW_BRAND_AR'))      define('OW_BRAND_AR', 'ارتسام');
@@ -47,7 +49,7 @@ if (!defined('OW_NOREPLY_EMAIL')) define('OW_NOREPLY_EMAIL', 'noreply@' . OW_SIT
    identity documents. ONE setting: if the website folder ever moves, change only this line (or, without a push, add
    define('OWEILI_PRIVATE_DIR', '/full/path/oweili-private'); to config.php, which wins). The site never makes a new key */
 if (!defined('OW_PRIVATE_DIR'))   define('OW_PRIVATE_DIR', dirname(__DIR__) . '/oweili-private');
-if (!defined('OW_DOC_PREFIX'))    define('OW_DOC_PREFIX', 'OW');
+if (!defined('OW_DOC_PREFIX'))    define('OW_DOC_PREFIX', 'ER');
 if (!function_exists('owDocPrefix')) {
     function owDocPrefix(): string { $p = strtoupper(preg_replace('/[^A-Za-z]/', '', (string) OW_DOC_PREFIX)); return $p !== '' ? $p : 'OW'; }
 }

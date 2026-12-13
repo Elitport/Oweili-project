@@ -26,7 +26,7 @@ try {
          FROM artworks a
          JOIN users u ON u.id = a.artist_id
          WHERE a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0
-           AND a.type IN ($in)" . owNotDraftSql('a') . "
+           AND a.type IN ($in)" . owNotDraftSql('a') . owNoTestSql('u.id') . "
          ORDER BY a.created_at DESC, a.id DESC
          LIMIT 300"
     );

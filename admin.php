@@ -300,7 +300,7 @@ $activeSel = $hasLastActive ? 'last_active' : 'NULL AS last_active';
 $onlineCount = 0;
 if ($isAdmin && $hasLastActive) {
     $onlineCount = (int) getDB()->query(
-        "SELECT COUNT(*) FROM users WHERE last_active >= (NOW() - INTERVAL 15 MINUTE)"
+        "SELECT COUNT(*) FROM users WHERE last_active >= (NOW() - INTERVAL 15 MINUTE)" . owNoTestSql('id')
     )->fetchColumn();
 }
 
@@ -365,7 +365,7 @@ if ($isAdmin) {
     try {
         $db = getDB();
         $today['visitors'] = owVisitorsToday();
-        $today['signups']  = (int) $db->query("SELECT COUNT(*) FROM users WHERE role IN ('artist','collector') AND created_at >= CURDATE()")->fetchColumn();
+        $today['signups']  = (int) $db->query("SELECT COUNT(*) FROM users WHERE role IN ('artist','collector') AND created_at >= CURDATE()" . owNoTestSql('id'))->fetchColumn();
         $today['interest'] = owHasTable('artwork_inquiries') ? (int) $db->query('SELECT COUNT(*) FROM artwork_inquiries WHERE created_at >= CURDATE()')->fetchColumn() : 0;
         foreach ([1, 7, 30] as $d) $geo[$d] = owGeoStats($d);
     } catch (Throwable $e) { error_log('admin today: ' . $e->getMessage()); }

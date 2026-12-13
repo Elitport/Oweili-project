@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/ow_paths.php';   // owBase(): web address of the site's folder
 require_once __DIR__ . '/img_lib.php';    // small phone-friendly copies of photos
+require_once __DIR__ . '/test_lib.php';   // the owner's TEST accounts, hidden from visitors (13 Dec 2026)
 /* =====================================================================
  *  artwork_lib.php — shared helpers for the 3-stage proof-of-process upload
  *  Used by: upload_artwork.php, artist_dashboard.php, edit_artwork.php,

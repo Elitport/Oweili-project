@@ -24,13 +24,13 @@ function owCountLabel(int $n): string { return $n > 10 ? $n . '+' : (string) $n;
 $artistCount = 0; $artworkCount = 0; $inspo = [];
 try {
     $db = getDB();
-    $st = $db->prepare("SELECT COUNT(*) FROM users WHERE role = :role AND is_banned = 0");
+    $st = $db->prepare("SELECT COUNT(*) FROM users WHERE role = :role AND is_banned = 0" . owNoTestSql('id'));
     $st->execute([':role' => 'artist']);
     $artistCount = (int) $st->fetchColumn();
 
     /* the same artworks a visitor can see in the Gallery */
     $st = $db->prepare("SELECT COUNT(*) FROM artworks a JOIN users u ON u.id = a.artist_id
-                        WHERE a.is_approved = :ok AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a'));
+                        WHERE a.is_approved = :ok AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a') . owNoTestSql('u.id'));
     $st->execute([':ok' => 1]);
     $artworkCount = (int) $st->fetchColumn();
 
@@ -38,7 +38,7 @@ try {
         "SELECT a.id, a.title_en, a.title_ar, a.image_url, " . owArtistNameSql('u') . "
          FROM artworks a
          JOIN users u ON u.id = a.artist_id
-         WHERE a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a') . "
+         WHERE a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a') . owNoTestSql('u.id') . "
          ORDER BY a.created_at DESC, a.id DESC
          LIMIT :lim"
     );

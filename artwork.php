@@ -25,7 +25,7 @@ $aw = null;
 if ($id > 0) {
     require_once __DIR__ . '/gallery_lib.php';
     $st = getDB()->prepare("SELECT a.*, " . owArtistNameSql('u') . ", " . owVerifiedSql('u') . " AS artist_verified FROM artworks a JOIN users u ON u.id = a.artist_id
-                            WHERE a.id = :id AND a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a'));
+                            WHERE a.id = :id AND a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a') . owNoTestSql('u.id'));
     $st->execute([':id' => $id]);
     $aw = $st->fetch() ?: null;
 }

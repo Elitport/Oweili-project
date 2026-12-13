@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/test_lib.php';   // the owner's TEST accounts, hidden from visitors (13 Dec 2026)
 /* =====================================================================
  *  artmap_lib.php — Art Map («خريطة الفن» page, «وجهات» in the menu; owner,
  *  12 Nov 2026): museums, art galleries and art institutes in Saudi Arabia.
@@ -294,15 +295,17 @@ function owMapDirectory(): array {
 }
 /* Institutes that joined through the sign-up page (booking_lib.php, 14 Nov 2026) stay off the Art Map until the courses switch is on (split from museum tickets 15 Nov 2026) */
 function owSignupInstSql(string $a = ''): string {
-    if (!owHasColumn('institutes', 'via_signup')) return '1';
+    $test = owNoTestInstSql($a . 'id');   // the owner's TEST institute is never public (13 Dec 2026)
+    if (!owHasColumn('institutes', 'via_signup')) return '1' . $test;
     require_once __DIR__ . '/gallery_lib.php';
-    return owPartOn('courses') ? '1' : $a . 'via_signup = 0';
+    return (owPartOn('courses') ? '1' : $a . 'via_signup = 0') . $test;
 }
 /* Bookable courses (booking_lib.php) count only when approved and the courses switch is on */
 function owBookableCourseSql(string $c = 'c.'): string {
-    if (!owHasColumn('courses', 'bookable')) return '1';
+    $test = owNoTestInstSql($c . 'institute_id');   // courses of the owner's TEST institute are never public (13 Dec 2026)
+    if (!owHasColumn('courses', 'bookable')) return '1' . $test;
     require_once __DIR__ . '/gallery_lib.php';
-    return owPartOn('courses') ? "({$c}bookable = 0 OR {$c}status = 'approved')" : "{$c}bookable = 0";
+    return (owPartOn('courses') ? "({$c}bookable = 0 OR {$c}status = 'approved')" : "{$c}bookable = 0") . $test;
 }
 /* The Art Institutes page of one institute, while the courses switch is on (owner, 15 Nov 2026): 'i' = institutes, 'p' = art_places */
 function owInstCoursesUrl(string $src, int $id): string {
