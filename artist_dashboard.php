@@ -106,7 +106,7 @@ $artist = $stmt->fetch();
 
 /* Visitors can only see real, active artist profiles (not collectors, admins or banned accounts). */
 /* A new artist's profile stays hidden until the admin approves the account. */
-if ($artist && !$isSelf && (($artist['role'] ?? '') !== 'artist' || !empty($artist['is_banned']) || (int) ($artist['is_approved'] ?? 0) !== 1)) {
+if ($artist && !$isSelf && (($artist['role'] ?? '') !== 'artist' || !empty($artist['is_banned']) || (int) ($artist['is_approved'] ?? 0) !== 1 || owIsTestUser((int) $artist['id']))) {   // TEST accounts: only they see their page (13 Dec 2026)
     $artist = null;
 }
 if (!$artist) {

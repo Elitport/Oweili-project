@@ -131,7 +131,7 @@ $choices = [];
 try {
     $chosen = $f['artwork_id'] > 0 ? owInquiryArtwork($f['artwork_id']) : null;
     $st = getDB()->query("SELECT a.id, a.title_en, a.title_ar, a.price, a.image_url, " . owArtistNameSql('u') . " FROM artworks a JOIN users u ON u.id = a.artist_id
-                          WHERE a.is_approved = 1 AND a.status = 'available' AND u.is_banned = 0" . owNotDraftSql('a') . " ORDER BY a.created_at DESC, a.id DESC LIMIT 12");
+                          WHERE a.is_approved = 1 AND a.status = 'available' AND u.is_banned = 0" . owNotDraftSql('a') . owNoTestSql('u.id') . " ORDER BY a.created_at DESC, a.id DESC LIMIT 12");
     $choices = $st->fetchAll();
     if ($chosen && !in_array((int) $chosen['id'], array_map(fn($r) => (int) $r['id'], $choices), true)) {
         $one = getDB()->prepare('SELECT a.id, a.title_en, a.title_ar, a.price, a.image_url, ' . owArtistNameSql('u') . ' FROM artworks a JOIN users u ON u.id = a.artist_id WHERE a.id = :id');

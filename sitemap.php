@@ -47,10 +47,10 @@ $db = getDB();
 try {
     $upd = owHasColumn('artworks', 'updated_at') ? 'a.updated_at' : 'a.created_at';
     $st = $db->query("SELECT a.id, $upd AS changed FROM artworks a JOIN users u ON u.id = a.artist_id
-                      WHERE a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a') . " ORDER BY a.id DESC LIMIT 5000");
+                      WHERE a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a') . owNoTestSql('u.id') . " ORDER BY a.id DESC LIMIT 5000");
     foreach ($st as $r) $add('artwork.php?id=' . (int) $r['id'], $r['changed'], 'weekly', '0.8');
     $st = $db->query("SELECT u.id, MAX($upd) AS changed FROM users u JOIN artworks a ON a.artist_id = u.id
-                      WHERE u.role = 'artist' AND u.is_approved = 1 AND u.is_banned = 0 AND a.is_approved = 1" . owNotDraftSql('a') . " GROUP BY u.id LIMIT 5000");
+                      WHERE u.role = 'artist' AND u.is_approved = 1 AND u.is_banned = 0 AND a.is_approved = 1" . owNotDraftSql('a') . owNoTestSql('u.id') . " GROUP BY u.id LIMIT 5000");
     foreach ($st as $r) $add('artist_dashboard.php?id=' . (int) $r['id'], $r['changed'], 'weekly', '0.7');
 } catch (Throwable $e) { error_log('sitemap artworks: ' . $e->getMessage()); }
 try {
@@ -66,7 +66,7 @@ try {   // the Art Institutes page and the course pages (booking_lib.php): only 
         $add('institutes.php', null, 'weekly', '0.6');
         $add('register_institute.php', null, 'monthly', '0.4');   // Join as an art institute: public only while this switch is on (owner, 12 Dec 2026)
         $st = getDB()->query("SELECT c.id, c.updated_at FROM courses c JOIN institutes i ON i.id = c.institute_id
-                              WHERE c.bookable = 1 AND c.status = 'approved' AND c.is_active = 1 AND i.is_active = 1 AND (c.end_date IS NULL OR c.end_date >= CURDATE()) ORDER BY c.id");
+                              WHERE c.bookable = 1 AND c.status = 'approved' AND c.is_active = 1 AND i.is_active = 1 AND (c.end_date IS NULL OR c.end_date >= CURDATE())" . owNoTestInstSql('i.id') . " ORDER BY c.id");
         foreach ($st as $r) $add('course.php?id=' . (int) $r['id'], $r['updated_at'], 'weekly', '0.6');
     }
 } catch (Throwable $e) { error_log('sitemap courses: ' . $e->getMessage()); }

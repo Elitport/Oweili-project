@@ -24,6 +24,10 @@ if ($asked) {
     } else {
         owLog('cert_check', null, null, '', ['type' => 'guest', 'id' => null]);
         $cert  = owCertByNo($raw);
+        if ($cert && owIsTestUser((int) ($cert['artist_id'] ?? 0))) {   // a TEST account's certificate: only the owner and the test account see it (13 Dec 2026)
+            require_once __DIR__ . '/admin_shell.php';
+            if (!owActingAsTest() && !owIsAdmin()) $cert = null;
+        }
         $state = $cert ? ($cert['status'] === 'valid' ? 'valid' : 'cancelled') : 'notfound';
     }
 }
@@ -32,7 +36,7 @@ $typed = mb_substr(preg_replace('/[^A-Za-z0-9\- ]/', '', $raw), 0, 30);
 $live = false;
 if ($state === 'valid') {   // link to the artwork page while it is in the Gallery
     $st = getDB()->prepare("SELECT 1 FROM artworks a JOIN users u ON u.id = a.artist_id WHERE a.id = :id AND a.is_approved = 1
-                            AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a'));
+                            AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a') . owNoTestSql('u.id'));
     $st->execute([':id' => (int) $cert['artwork_id']]);
     $live = (bool) $st->fetchColumn();
 }

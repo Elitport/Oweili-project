@@ -128,6 +128,11 @@ if ($V && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['act'
         owLog('setting_change', 'setting', null, 'addr_keep_years ' . $y, $actor);
         $back('owner.php?p=settings#addrkeep', 'saved');
     }
+    if ($V['owner'] && $act === 'test_delete') {   // launch day: one click removes the four TEST accounts and everything they made (owner, 13 Dec 2026; test_lib.php)
+        if (empty($_POST['sure'])) $back('owner.php?p=settings#testacc', 'test_sure');
+        owTestDeleteAll();
+        $back('owner.php?p=settings#testacc', 'test_deleted');
+    }
     if ($V['owner'] && $act === 'subadmins') {
         $all = [];
         foreach (owQAll("SELECT id FROM users WHERE role = 'sub_admin'") as $s) {
@@ -323,7 +328,7 @@ $qs = function (array $set) { $q = array_merge($_GET, $set); foreach ($q as $k =
     </header>
     <main class="o-content" id="o-content">
       <?php if ($flash !== ''): ?>
-        <div class="o-flash<?= in_array($flash, ['notsaved', 'expired', 'vat_bad', 'years_bad', 'msg_missing', 'msg_nobody'], true) ? ' bad' : '' ?>" role="status"><?= [
+        <div class="o-flash<?= in_array($flash, ['notsaved', 'expired', 'vat_bad', 'years_bad', 'msg_missing', 'msg_nobody', 'test_sure'], true) ? ' bad' : '' ?>" role="status"><?= [
           'saved' => owBi('Saved', 'تم الحفظ'), 'notsaved' => owBi('Not saved. Please check the date and try again', 'لم يُحفظ. يرجى التحقق من التاريخ والمحاولة مرة أخرى'),
           'expired' => owBi('This page was open for a long time, so nothing was changed. Please try again', 'كانت هذه الصفحة مفتوحة لوقت طويل، فلم يتغير شيء. يرجى المحاولة مرة أخرى'),
           'years_bad' => owBi('Please write a number of years from 1 to 20', 'يرجى كتابة عدد سنوات من 1 إلى 20'),
@@ -332,6 +337,8 @@ $qs = function (array $set) { $q = array_merge($_GET, $set); foreach ($q as $k =
           'msg_nobody' => owBi('Nobody matches this choice', 'لا أحد يطابق هذا الاختيار'),
           'queued' => owBi('The message is on its way. It goes out in small groups, a few every 2 minutes', 'الرسالة في طريقها. تُرسل على دفعات صغيرة، بضع رسائل كل دقيقتين'),
           'stopped' => owBi('Stopped. Nothing more is sent from this message', 'تم الإيقاف. لن يُرسل شيء آخر من هذه الرسالة'),
+          'test_sure' => owBi('Nothing was deleted. Please tick the box to confirm first', 'لم يُحذف شيء. يرجى وضع علامة في المربع للتأكيد أولا'),
+          'test_deleted' => owBi('All test accounts are deleted', 'تم حذف كل الحسابات التجريبية'),
         ][$flash] ?? '' ?></div>
       <?php endif; ?>
       <?php require __DIR__ . '/owner_pages.php'; ?>

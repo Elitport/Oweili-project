@@ -99,13 +99,13 @@ function owAdminOverview(): array {
     $one = function (string $sql): int { try { return (int) getDB()->query($sql)->fetchColumn(); } catch (Throwable $e) { return 0; } };
     $draft = owHasColumn('artworks', 'is_draft') ? ' AND is_draft = 0' : '';
     return [
-        'artists'    => $one("SELECT COUNT(*) FROM users WHERE role = 'artist'"),
-        'buyers'     => $one("SELECT COUNT(*) FROM users WHERE role = 'collector'"),
-        'artworks'   => $one("SELECT COUNT(*) FROM artworks WHERE 1$draft"),
-        'in_gallery' => $one("SELECT COUNT(*) FROM artworks WHERE is_approved = 1 AND status IN ('available','auction')$draft"),
+        'artists'    => $one("SELECT COUNT(*) FROM users WHERE role = 'artist'" . owNoTestSql('id')),   // TEST accounts never counted (13 Dec 2026)
+        'buyers'     => $one("SELECT COUNT(*) FROM users WHERE role = 'collector'" . owNoTestSql('id')),
+        'artworks'   => $one("SELECT COUNT(*) FROM artworks WHERE 1$draft" . owNoTestSql('artist_id')),
+        'in_gallery' => $one("SELECT COUNT(*) FROM artworks WHERE is_approved = 1 AND status IN ('available','auction')$draft" . owNoTestSql('artist_id')),
         'inquiries'  => $one('SELECT COUNT(*) FROM artwork_inquiries'),
         'new_inq'    => owHasColumn('artwork_inquiries', 'status') ? $one("SELECT COUNT(*) FROM artwork_inquiries WHERE status = 'new'") : 0,
-        'week'       => $one('SELECT COUNT(*) FROM users WHERE created_at >= (NOW() - INTERVAL 7 DAY)'),
+        'week'       => $one('SELECT COUNT(*) FROM users WHERE created_at >= (NOW() - INTERVAL 7 DAY)' . owNoTestSql('id')),
     ];
 }
 

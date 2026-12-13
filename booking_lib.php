@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/test_lib.php';   // the owner's TEST accounts, hidden from visitors (13 Dec 2026)
 /* =====================================================================
  *  booking_lib.php — course booking (institutes) and ticket sales
  *  (partner museums). Owner, 14 Nov 2026.
@@ -171,7 +172,7 @@ function owCourseGet(int $id): ?array {
 }
 /* Can a visitor see this course page and book it? */
 function owCoursePublic(array $c): bool {
-    return (int) $c['bookable'] === 1 && $c['status'] === 'approved' && (int) $c['is_active'] === 1 && (int) $c['inst_active'] === 1;
+    return (int) $c['bookable'] === 1 && $c['status'] === 'approved' && (int) $c['is_active'] === 1 && (int) $c['inst_active'] === 1 && !owIsTestInstitute((int) $c['institute_id']);   // TEST institute: never public (13 Dec 2026)
 }
 function owCourseOpen(array $c): bool {   // registration open: public, not started, seats left
     return owCoursePublic($c) && ($c['start_date'] === null || $c['start_date'] > date('Y-m-d')) && (int) $c['seats_remaining'] > 0;

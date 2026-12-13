@@ -160,7 +160,7 @@ function owColorFamilyNames(string $family): array {
 function owGalleryCities(): array {
     try {
         $rows = getDB()->query("SELECT TRIM(u.city) AS city, COUNT(DISTINCT a.id) AS n FROM artworks a JOIN users u ON u.id = a.artist_id
-                                WHERE a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a') . "
+                                WHERE a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a') . owNoTestSql('u.id') . "
                                   AND TRIM(COALESCE(u.city, '')) <> '' GROUP BY TRIM(u.city) ORDER BY n DESC, city LIMIT 40")->fetchAll();
         return array_values(array_filter(array_map(fn($r) => (string) $r['city'], $rows), fn($c) => mb_strlen($c) <= 100));
     } catch (Throwable $e) { return []; }
@@ -199,12 +199,12 @@ function owCollectionCovers(array $cols, int $n = 3): array {
         try {
             [$cond, $p] = owCollectionCondition($c);
             $st = getDB()->prepare("SELECT a.id, a.image_url, a.title_en, a.title_ar FROM artworks a JOIN users u ON u.id = a.artist_id
-                                    WHERE a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a') . " AND $cond
+                                    WHERE a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a') . owNoTestSql('u.id') . " AND $cond
                                     ORDER BY a.created_at DESC, a.id DESC LIMIT " . (int) $n);
             $st->execute($p);
             $rows = $st->fetchAll();
             $cnt = getDB()->prepare("SELECT COUNT(*) FROM artworks a JOIN users u ON u.id = a.artist_id
-                                     WHERE a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a') . " AND $cond");
+                                     WHERE a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a') . owNoTestSql('u.id') . " AND $cond");
             $cnt->execute($p);
             $out[(int) $c['id']] = ['pics' => $rows, 'count' => (int) $cnt->fetchColumn()];
         } catch (Throwable $e) { $out[(int) $c['id']] = ['pics' => [], 'count' => 0]; }
@@ -221,7 +221,7 @@ function owArtistOfWeek(): ?array {
     if (!is_array($d) || empty($d['id'])) return null;
     try {
         $st = getDB()->prepare("SELECT u.id, u.city, u.profile_picture, " . owArtistNameSql('u') . ", " . owVerifiedSql('u') . " AS verified
-                                FROM users u WHERE u.id = :id AND u.role = 'artist' AND u.is_approved = 1 AND COALESCE(u.is_banned, 0) = 0");
+                                FROM users u WHERE u.id = :id AND u.role = 'artist' AND u.is_approved = 1 AND COALESCE(u.is_banned, 0) = 0" . owNoTestSql('u.id'));
         $st->execute([':id' => (int) $d['id']]);
         $u = $st->fetch();
         if (!$u) return null;

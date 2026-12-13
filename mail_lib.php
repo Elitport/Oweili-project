@@ -17,6 +17,7 @@
  * ===================================================================== */
 
 require_once __DIR__ . '/ow_paths.php';   // owContactEmail(): the one admin / contact address
+require_once __DIR__ . '/test_lib.php';   // the owner's TEST accounts never get email (13 Dec 2026)
 
 if (!function_exists('owMailSetting')) {
     function owMailSetting(string $name, string $default = ''): string {
@@ -275,6 +276,7 @@ function owSendMail(string $to, string $subject, string $body, bool $isHtml = fa
     $log = [];
     if (defined('OW_PREVIEW') && OW_PREVIEW) { $log[] = 'Preview: not sent'; return true; }   // the owner's Preview pages never send anything (27 Nov 2026)
     $to  = trim($to);
+    if (owIsTestEmail($to)) { $log[] = 'TEST account: not sent'; return true; }   // the owner's TEST accounts never get email (13 Dec 2026)
     if (!filter_var($to, FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/', $to . $subject)) {
         $log[] = 'Not a valid email address';
         return false;
