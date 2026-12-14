@@ -37,7 +37,7 @@ $backup = function () use ($db, $root, $walk): bool {
     /* files: everything except the backups folder itself and the picture copies (they are made again by themselves) */
     $tar = "$dir/files-$stamp.tar.gz"; $g = gzopen($tar, 'wb6'); if (!$g) { echo "files backup FAILED\n"; return false; }
     $n = 0; $bytes = 0;
-    foreach ($walk(['.backups']) as $rel) {
+    foreach ($walk(['.backups', '.git']) as $rel) {
         if (strpos($rel, 'uploads/thumbs/') === 0) continue;
         $path = "$root/$rel"; $size = (int) @filesize($path); $fh = @fopen($path, 'rb'); if (!$fh) { echo "cannot read $rel\n"; continue; }
         $name = $rel; $prefix = '';
