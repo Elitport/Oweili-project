@@ -302,6 +302,20 @@ html.m-lock{overflow:hidden;}
 </style>
 <style>
 /* the map above the cards (owner, 14 Nov 2026): short on phones so the cards still show soon */
+.m-mapnote{text-align:center;font-size:14px;color:var(--color-body);margin:calc(-1 * var(--space-md)) auto var(--space-lg);}
+.m-tab .t-s{display:none;}
+@media (max-width:768px){
+  .m-mapnote{margin-top:calc(-1 * var(--space-sm));}
+  .m-tab .t-l{display:none;}.m-tab .t-s{display:inline;}   /* phones: short tab names, so the chosen tab fits (owner, 15 Dec 2026) */
+  html body:not(.cert-page):not(.label-page) .d-wrap > .m-bar .m-tabs{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);padding-inline-end:24px;}
+  html[dir="rtl"] body:not(.cert-page):not(.label-page) .d-wrap > .m-bar .m-tabs{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent);}
+  /* phone cards: the photo credit goes to the end of the card, so the name comes right after the photo */
+  .m-grp .m-photo{display:contents;}
+  .m-grp .m-photo > picture{display:block;margin:calc(-1 * var(--space-md)) calc(-1 * var(--space-md)) 0;border-radius:var(--radius-card) var(--radius-card) 0 0;overflow:hidden;}
+  .m-grp .m-photo > figcaption{order:9;min-height:0;padding:4px 0 0;}
+  .m-map .leaflet-control-zoom a{width:44px;height:44px;line-height:44px;}   /* map zoom: a 44 px tap area */
+}
+.m-grp{justify-content:flex-start !important;}   /* a short row starts at the reading side, like the Gallery (owner, 15 Dec 2026) */
 .m-map{height:420px;padding:0;overflow:hidden;margin:0 auto var(--space-lg);max-width:1200px;border-radius:16px;z-index:0;}
 .m-map .leaflet-container{font-family:var(--font-sans);}
 .m-pop strong{display:block;font-size:15px;color:#23314A;margin-bottom:2px;}
@@ -337,7 +351,7 @@ html.dark-mode .m-map .leaflet-control-attribution a{color:#005f86;}
     <nav class="m-tabs" aria-label="Art Map · خريطة الفن"><?php /* #results: a tab keeps the visitor at the list (owner, 12 Dec 2026) */ ?>
       <a class="m-tab" href="<?= e($q('all', $city)) ?>#results"<?= $tab === 'all' ? ' aria-current="page"' : '' ?>><?= erBi('All', 'الكل') ?></a>
       <a class="m-tab" href="<?= e($q('museums', $city)) ?>#results"<?= $tab === 'museums' ? ' aria-current="page"' : '' ?>><?= erBi('Museums', 'المتاحف') ?></a>
-      <a class="m-tab" href="<?= e($q('galleries', $city)) ?>#results"<?= $tab === 'galleries' ? ' aria-current="page"' : '' ?>><?= erBi('Art Galleries', 'المعارض الفنية') ?></a>
+      <a class="m-tab" href="<?= e($q('galleries', $city)) ?>#results"<?= $tab === 'galleries' ? ' aria-current="page"' : '' ?>><span class="t-l"><?= erBi('Art Galleries', 'المعارض الفنية') ?></span><span class="t-s"><?= erBi('Galleries', 'المعارض') ?></span></a>
       <a class="m-tab" href="<?= e($q('institutes', $city)) ?>#results"<?= $tab === 'institutes' ? ' aria-current="page"' : '' ?>><?= erBi('Institutes', 'المعاهد') ?></a>
     </nav>
 
@@ -369,6 +383,7 @@ html.dark-mode .m-map .leaflet-control-attribution a{color:#005f86;}
     <div class="m-scrim" id="m-scrim" hidden></div>
     <?php if ($mapPins): ?>
     <div class="card m-map" id="m-map" role="region" aria-label="<?= e(erIsAr() ? 'خريطة الأماكن' : 'Map of the places') ?>" data-pins="<?= e(json_encode($mapPins, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>"></div>
+    <?php $pinN = count($mapPins); if ($pinN < $n): /* the map shows only the places with a saved location (owner, 15 Dec 2026) */ ?><p class="m-mapnote"><?= erBi('Showing ' . $pinN . ' of ' . $n . ' on the map. All are listed below', 'تظهر ' . $pinN . ' من ' . $n . ' على الخريطة، وكلها في القائمة أدناه') ?></p><?php endif; ?>
     <?php endif; ?>
 
 <?php if ($tab === 'institutes' || $tab === 'all'): ?>
@@ -643,6 +658,9 @@ html.dark-mode .m-map .leaflet-control-attribution a{color:#005f86;}
   }
 })();
 </script>
+<script>/* phones: the chosen tab is scrolled into view inside its row (owner, 15 Dec 2026) */
+(function(){ var r = document.querySelector('.m-bar .m-tabs'), t = r && r.querySelector('[aria-current="page"]'); if (!r || !t || r.scrollWidth <= r.clientWidth) return;
+  var rr = r.getBoundingClientRect(), tr = t.getBoundingClientRect(); r.scrollLeft += (tr.left + tr.width / 2) - (rr.left + rr.width / 2); })();</script>
 <?php include __DIR__ . '/footer.php'; ?>
 </body>
 </html>

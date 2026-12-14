@@ -163,6 +163,19 @@
 
 ## Features
 
+### Owner decisions and fixes from the live UX and UI reports (15 Dec 2026, night, owner)
+- Terms (terms.php, Buying an artwork): while payments are off the first line keeps "Before you pay, our team confirms the full total with you in writing…"; once payments are switched on (order_lib.php erArtworkBuyOn) it says "The full total, including VAT and delivery, is shown on the checkout page before you pay, and you receive a receipt by email after paying" (and the Arabic). "Last updated" not changed; the official E-Commerce Law links of the bookings section unchanged (the buying section has no link of its own)
+- "We'll contact you within 24 hours to arrange payment and delivery" (ER_BUY_NEXT) shows on the artwork page and in the Gallery window only while payments are OFF
+- The test-account password page (zz-ta-…) was removed from main unused (owner); it is prepared again only when the owner asks
+- Gallery: demo cards say "Example" / «مثال» (not "Available"); while there are only examples a line above the grid says "Our first artists are joining now. These examples show how the Gallery will look"; the heart really hides on demo windows (.fav-btn[hidden]); on short laptop screens the window picture is 42vh so price and buttons show; the page no longer jumps on load (main-content starts at its final width)
+- Art Institutes: while only example courses exist the card "Real courses are coming soon" / «الدورات الحقيقية قريبا» with Notify me sits ABOVE the examples (was "No courses right now" under them); clear space around it; on laptops the Filter button sits at the end of the filter row
+- Art Map: a line under the map "Showing X of Y on the map. All are listed below"; phones: short tab names (Galleries / «المعارض»), the chosen tab scrolled into view, a soft fade at the edge, 44 px zoom buttons, the photo credit at the end of the card; a short row starts at the reading side; region pages have jump links (Museums · Art Galleries · Institutes)
+- Art Events: running now first («يقام الآن» / "On now" badge), then the soonest; web addresses in article texts are links (http/https only, escaped, new tab)
+- Join: the hero buttons stay (owner, 11 Dec); a link "or see all the ways to join ↓" goes to the 4 cards
+- Smaller: date lists (Day / Month / Year) wider on phones; hero lines balanced (no single word alone); the verify label lines up with its box; Support uses outline icons instead of colour emoji; "Filter", "Example course" and "Read more" in capitals like the other buttons; 44 px tap areas for the Terms and Privacy contents, "Join Free", the Terms / Privacy links on the join forms, the article type link and the Support links
+- Not changed (owner's earlier decision, noted in the report only): the one-screen hero on list pages
+- Files: terms.php, marketplace.php, artwork.php, institutes.php, art_map.php, art_place.php, articles_list.php, article_lib.php, register.php, support.php, cert_verify.php, assets/css/ertssam.css, CLAUDE.md. Tables: none
+
 ### Security review, buying an artwork, shipping tracking, Google readiness (15 Dec 2026, owner) — on the test copy only, NOT live
 - Security review of the whole site (two independent read-only reviews, every finding checked in the code): no SQL injection, no stored or reflected XSS, no access to other people's data, every POST has its token. Fixed:
   - Links in emails always use ER_SITE_URL (reset password, confirm email, welcome, email change, admin and artist emails, the certificate QR), never the visitor's Host header (a forged Host could have put a reset link to another site in a real ERTSSAM email)

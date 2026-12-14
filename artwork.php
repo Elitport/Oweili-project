@@ -52,7 +52,8 @@ $descAr  = 'بواسطة ' . $aw['artist_ar'] . ' · ' . $price . ' ر.س' . ($t
 $share   = $img !== '' ? erImgSized($img, 800) : '';
 $cert = erCertForArtwork($id);
 require_once __DIR__ . '/order_lib.php';
-$canBuy = $aw['status'] === 'available' && (float) $aw['price'] > 0 && (!$viewer || (int) $viewer['id'] !== (int) $aw['artist_id']) && erArtworkBuyOn();   // "Buy": only once payments are on (owner, 15 Dec 2026)
+$canBuyOn = erArtworkBuyOn();
+$canBuy = $aw['status'] === 'available' && (float) $aw['price'] > 0 && (!$viewer || (int) $viewer['id'] !== (int) $aw['artist_id']) && $canBuyOn;   // "Buy": only once payments are on (owner, 15 Dec 2026)
 $galleryLink = 'marketplace.php?show=' . $id . ($ar ? '&lang=ar' : '') . '#artwork-' . $id;
 ?>
 <!DOCTYPE html>
@@ -108,7 +109,7 @@ $galleryLink = 'marketplace.php?show=' . $id . ($ar ? '&lang=ar' : '') . '#artwo
       <?php if ($aw['status'] === 'auction'): ?><span class="type-pill"><?= erBi('Auction', 'مزاد') ?></span><?php endif; ?>
     </div>
     <div class="price"><?= $price ?> <?= erBi('SAR', 'ر.س') ?><?= erVatTag() ?></div>
-    <p class="aw-next"><?= erBi(ER_BUY_NEXT[0], ER_BUY_NEXT[1]) ?></p>
+    <?php if (!$canBuyOn): /* only while payments are off (owner, 15 Dec 2026) */ ?><p class="aw-next"><?= erBi(ER_BUY_NEXT[0], ER_BUY_NEXT[1]) ?></p><?php endif; ?>
     <?php if (trim((string) ($aw['medium'] ?? '')) !== '' || (float) ($aw['width_cm'] ?? 0) > 0 || !empty($aw['edition_type'])): ?>
     <dl class="aw-facts">
       <?php if (trim((string) ($aw['medium'] ?? '')) !== ''): [$mE, $mA] = erMediumWords((string) $aw['medium']); ?><div><dt><?= erBi('Medium', 'الخامة') ?></dt><dd dir="auto"><?= erBi($mE, $mA) ?></dd></div><?php endif; ?>

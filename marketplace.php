@@ -229,7 +229,7 @@ foreach ($demoArt as $d) {   // demo: the window opens, but nothing can be bough
   <link rel="stylesheet" href="<?= erAsset('assets/css/proof.css') ?>">
   <style>
     /* Gallery (marketplace.php) layout only — colors, type sizes and buttons come from ertssam.css */
-    .main-content { position: relative; z-index: 10; width:100%; max-width: 1200px; margin: 0 auto; padding: calc(var(--nav-h) + var(--space-xl)) var(--space-lg) var(--space-2xl); }
+    .main-content { position: relative; z-index: 10; width:100%; max-width: 100%; margin: 0 auto; padding: calc(var(--nav-h) + var(--space-xl)) var(--space-lg) var(--space-2xl); }
     .page-header{margin-bottom:var(--space-md);animation:mpRise .15s ease-out both;}
     .page-header h1{font-size:var(--fs-section);margin:0 0 var(--space-xs);}
     .page-header p{font-size:var(--fs-body);max-width:600px;margin:0;}
@@ -751,6 +751,7 @@ function tgl(){ window.location.href = <?= json_encode(($u = mpUrl(['lang' => 'e
   </script>
 
   <?php if ($total > 0): ?>
+  <?php if (!$artworks && $demoArt): /* only examples so far (owner, 15 Dec 2026) */ ?><p class="mp-demo-intro"><?= $ar ? 'ينضم فنانونا الأوائل الآن. هذه أمثلة تُظهر كيف سيبدو المعرض' : 'Our first artists are joining now. These examples show how the Gallery will look' ?></p><?php endif; ?>
   <p class="mp-count"><?= $ar ? ('عدد الأعمال: ' . $total) : ($total === 1 ? '1 artwork' : $total . ' artworks') ?></p>
   <div class="art-grid" id="artGrid"<?= count($artworks) + count($demoArt) < 4 ? ' data-few' : '' ?>>
     <?php $cardNo = 0; foreach ($artworks as $aw):
@@ -780,7 +781,7 @@ function tgl(){ window.location.href = <?= json_encode(($u = mpUrl(['lang' => 'e
       <article class="aw-card mp-card is-demo" data-open="<?= e($d['id']) ?>">
         <div class="aw-img">
           <?= erArtImgHtml($d['image_s'], $d['title_en'] . ' · ' . $d['title_ar']) ?>
-          <span class="aw-status"><?= $ar ? 'متاح' : 'Available' ?></span>
+          <span class="aw-status"><?= $ar ? 'مثال' : 'Example' ?></span><?php /* a demo is an example, never "Available" (owner, 15 Dec 2026) */ ?>
           <?= erDemoBadge() ?>
         </div>
         <div class="aw-body">
@@ -831,7 +832,7 @@ function tgl(){ window.location.href = <?= json_encode(($u = mpUrl(['lang' => 'e
       <div class="m-price-row"><div class="m-price" id="m-price"></div>
         <?php if ($showFav): ?><button type="button" class="fav-btn fav-inline" id="m-fav" data-fav="" aria-pressed="false" aria-label="<?= e($favLbl['on']) ?>"><?= MP_HEART ?></button><?php endif; ?>
       </div>
-      <p class="m-next" id="m-next"><?= e(ER_BUY_NEXT[$ar ? 1 : 0]) ?></p>
+      <?php if (!$buyOn): /* only while payments are off; once Buy is on it hides itself (owner, 15 Dec 2026) */ ?><p class="m-next" id="m-next"><?= e(ER_BUY_NEXT[$ar ? 1 : 0]) ?></p><?php endif; ?>
       <div class="m-size" id="m-size" hidden><b><?= $ar ? 'المقاس' : 'Size' ?></b> <span id="m-size-v"></span></div>
       <div class="m-cert" id="m-cert" hidden></div>
       <a class="m-share" id="m-share" href="#" hidden onclick="return shareArtwork(this)"><?= $ar ? 'شارك هذا العمل' : 'Share this artwork' ?></a>

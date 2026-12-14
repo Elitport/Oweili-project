@@ -23,7 +23,7 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
 .contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:48px;animation:riseUp .15s ease-out both;}
 .contact-card{background:var(--color-surface);border:1px solid rgba(var(--rgb-ink),0.07);border-radius:var(--radius-card);padding:28px;text-align:center;cursor:pointer;transition:all 0.3s;text-decoration:none;display:block;box-shadow:var(--shadow-card);}
 .contact-card:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(var(--rgb-shadow),0.08);}
-.contact-icon{font-size:32px;margin-bottom:14px;}
+.contact-icon{font-size:32px;margin-bottom:14px;color:var(--color-dark);}
 .contact-card h3{font-size:var(--fs-subtitle);font-weight:700;color:var(--color-dark);margin-bottom:8px;}
 .contact-card p{font-size:var(--fs-body);color:var(--color-body);line-height:1.7;margin-bottom:14px;}
 .contact-link{font-size:12px;font-weight:700;color:var(--color-accent);letter-spacing:0.06em;text-transform:uppercase;}
@@ -86,7 +86,7 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
   <div class="contact-grid<?= $spOne ? ' one' : '' ?>">
     <?php /* "Write to Us" is a real form now (owner, 9 Nov 2026): support_send.php sends it to contact@ertssam.com and Bashro Customer Service */ ?>
     <div class="contact-card sp-form-card" id="write">
-      <div class="contact-icon">✉️</div>
+      <div class="contact-icon"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg></div><?php /* a thin outline icon like the rest of the site (owner, 15 Dec 2026; was a colour emoji) */ ?>
       <?php if ($spOne): ?><h2 class="sp-h" id="t-ct-title">Get in Touch</h2><?php else: ?><h3 id="t-c1">Write to Us</h3><?php endif; ?>
       <p id="t-c1d">Send us a message. We reply within 24 hours, usually sooner.</p>
       <form class="sp-form" id="sp-form" novalidate>
@@ -108,7 +108,7 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
     <?php /* "Join the Community" is hidden while the Community page is hidden (owner, 8 Nov 2026); it comes back by itself with Admin → Settings → Community */
     require_once __DIR__ . '/gallery_lib.php'; if (erCommunityPageOn()): ?>
     <a class="contact-card" href="register.php">
-      <div class="contact-icon">🎨</div>
+      <div class="contact-icon"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7h2.1A4.5 4.5 0 0 0 21 10.7C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16.5" cy="11" r="1.2"/></svg></div>
       <h3 id="t-c3">Join the Community</h3>
       <p id="t-c3d">Create your free account and meet artists who share your love of art</p>
       <span class="contact-link" id="t-c3l">Join Free →</span>
