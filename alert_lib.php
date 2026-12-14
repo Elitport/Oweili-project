@@ -1,6 +1,6 @@
 <?php
 /* =====================================================================
- *  alert_lib.php — email alerts to the ERTSSAM admin (owContactEmail(),
+ *  alert_lib.php — email alerts to the ERTSSAM admin (erContactEmail(),
  *  contact@ertssam.com), each item with a button that opens the right page
  *  of the admin panel:
  *    artwork  a new artwork (or one sent back after changes) waits for approval
@@ -23,16 +23,16 @@ require_once __DIR__ . '/er_paths.php';
 require_once __DIR__ . '/platform_lib.php';
 require_once __DIR__ . '/mail_lib.php';
 
-const OW_ALERT_GAP = 900;   // seconds between two alert emails (15 minutes)
-function owAlertDueFile(): string { return __DIR__ . '/.logs/admin_alerts_due'; }
+const ER_ALERT_GAP = 900;   // seconds between two alert emails (15 minutes)
+function erAlertDueFile(): string { return __DIR__ . '/.logs/admin_alerts_due'; }
 
 /* Queue one alert and send now if the last alert email was 15+ minutes ago */
-function owAdminAlert(string $kind, string $en, string $ar, string $link): void {
-    if (defined('OW_PREVIEW') && OW_PREVIEW) return;   // the owner's Preview pages never alert anyone
-    if (function_exists('owActingAsTest') && owActingAsTest()) return;   // nothing the owner's TEST accounts do sends an alert (13 Dec 2026)
+function erAdminAlert(string $kind, string $en, string $ar, string $link): void {
+    if (defined('ER_PREVIEW') && ER_PREVIEW) return;   // the owner's Preview pages never alert anyone
+    if (function_exists('erActingAsTest') && erActingAsTest()) return;   // nothing the owner's TEST accounts do sends an alert (13 Dec 2026)
     try {
-        if (!owHasTable('activity_log')) return;
-        owLog('admin_alert', $kind, null, json_encode(['en' => mb_substr($en, 0, 160), 'ar' => mb_substr($ar, 0, 160), 'link' => $link], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        if (!erHasTable('activity_log')) return;
+        erLog('admin_alert', $kind, null, json_encode(['en' => mb_substr($en, 0, 160), 'ar' => mb_substr($ar, 0, 160), 'link' => $link], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
               ['type' => 'system', 'id' => null]);
         /* Bashro: approvals waiting (switched off until Bashro accepts the kind; no personal details) */
         if (in_array($kind, ['artwork', 'change', 'artist'], true) && is_file(__DIR__ . '/bashro_send.php')) {
@@ -40,23 +40,23 @@ function owAdminAlert(string $kind, string $en, string $ar, string $link): void 
             $title = $kind === 'artist' ? 'New artist account waiting for approval' : trim(preg_replace(['/ by .*$/u', '/\s*\([^()]*\)\s*$/u'], '', $en));
             $type = $kind === 'artist' ? 'artist_new' : ($kind === 'artwork' ? (str_starts_with($en, 'New artwork') ? 'artwork_new' : 'artwork_changed')
                   : (str_starts_with($en, 'Profile') ? 'profile_change' : (str_starts_with($en, 'Artwork') ? 'artwork_changed' : '')));   // articles have no Bashro type: not sent
-            if ($type !== '') owBashroApproval($type, $title, $link, 'ertssam-alert-' . (int) getDB()->lastInsertId());
+            if ($type !== '') erBashroApproval($type, $title, $link, 'ertssam-alert-' . (int) getDB()->lastInsertId());
         }
         /* sent after the visitor's page has been delivered, so sign-up and upload never wait for the mail server */
         static $planned = false;
-        if (!$planned) { $planned = true; register_shutdown_function('owAlertsAfterRequest'); }
-    } catch (Throwable $e) { error_log('owAdminAlert: ' . $e->getMessage()); }
+        if (!$planned) { $planned = true; register_shutdown_function('erAlertsAfterRequest'); }
+    } catch (Throwable $e) { error_log('erAdminAlert: ' . $e->getMessage()); }
 }
-function owAlertsAfterRequest(): void {
+function erAlertsAfterRequest(): void {
     if (function_exists('litespeed_finish_request')) litespeed_finish_request();
     elseif (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
     ignore_user_abort(true);
     @set_time_limit(60);
-    owFlushAdminAlerts();
+    erFlushAdminAlerts();
 }
 
 /* Send the waiting alerts (one email for all of them) when it is time */
-function owFlushAdminAlerts(): void {
+function erFlushAdminAlerts(): void {
     $dir = __DIR__ . '/.logs';
     if (!is_dir($dir)) @mkdir($dir, 0700, true);
     $lock = @fopen($dir . '/admin_alerts.lock', 'c');
@@ -68,37 +68,37 @@ function owFlushAdminAlerts(): void {
         $st = $db->prepare("SELECT id, target_type, details, created_at FROM activity_log WHERE action = 'admin_alert' AND id > :a ORDER BY id LIMIT 200");
         $st->execute([':a' => $after]);
         $items = $st->fetchAll();
-        if (!$items) { @unlink(owAlertDueFile()); return; }
+        if (!$items) { @unlink(erAlertDueFile()); return; }
         $now = (int) $db->query('SELECT UNIX_TIMESTAMP()')->fetchColumn();
-        $due = (int) ($last['t'] ?? 0) + OW_ALERT_GAP;
+        $due = (int) ($last['t'] ?? 0) + ER_ALERT_GAP;
         if ($last && $now < $due) {                                  // too soon: hold them, send as one group later
-            @file_put_contents(owAlertDueFile(), (string) (time() + ($due - $now)));
+            @file_put_contents(erAlertDueFile(), (string) (time() + ($due - $now)));
             return;
         }
-        [$subject, $html] = owAlertEmail($items);
-        if (owSendMail(owContactEmail(), $subject, $html, true)) {
-            owLog('admin_alert_mail', 'admin', (int) end($items)['id'], count($items) . ' alert(s)', ['type' => 'system', 'id' => null]);
-            @unlink(owAlertDueFile());
+        [$subject, $html] = erAlertEmail($items);
+        if (erSendMail(erContactEmail(), $subject, $html, true)) {
+            erLog('admin_alert_mail', 'admin', (int) end($items)['id'], count($items) . ' alert(s)', ['type' => 'system', 'id' => null]);
+            @unlink(erAlertDueFile());
         } else {
-            @file_put_contents(owAlertDueFile(), (string) (time() + 300));   // mail server busy: try again in 5 minutes
+            @file_put_contents(erAlertDueFile(), (string) (time() + 300));   // mail server busy: try again in 5 minutes
         }
     } catch (Throwable $e) {
-        error_log('owFlushAdminAlerts: ' . $e->getMessage());
+        error_log('erFlushAdminAlerts: ' . $e->getMessage());
     } finally {
         if ($lock) { flock($lock, LOCK_UN); fclose($lock); }
     }
 }
 
 /* Called after any page is delivered (theme_head.php): sends a waiting group once it is due */
-function owAlertsTick(): void {
-    $f = owAlertDueFile();
+function erAlertsTick(): void {
+    $f = erAlertDueFile();
     if (!is_file($f) || (int) @file_get_contents($f) > time()) return;
-    owFlushAdminAlerts();
+    erFlushAdminAlerts();
 }
 
 /* The email: one item, or a list of items. Each item has its own button. */
-function owAlertEmail(array $items): array {
-    $base = OW_SITE_URL . owBase();   // always the real site, never the visitor's Host header
+function erAlertEmail(array $items): array {
+    $base = ER_SITE_URL . erBase();   // always the real site, never the visitor's Host header
     $kinds = ['artwork' => ['Waiting for approval', 'بانتظار الموافقة'], 'change' => ['Changes waiting for approval', 'تعديلات بانتظار الموافقة'],
               'artist' => ['New artist sign-up', 'فنان جديد'], 'buyer' => ['New collector sign-up', 'مقتن جديد'],
               'gift' => ['Gift request', 'طلب هدية'], 'commission' => ['Private commission', 'طلب عمل خاص'], 'order' => ['Order', 'طلب شراء'], 'auction' => ['Auctions waiting list', 'قائمة انتظار المزاد'], 'booking' => ['Courses and tickets', 'الدورات والتذاكر'], 'museum' => ['Museums', 'المتاحف'], 'payout' => ['Artist payout waiting for approval', 'دفعة فنان بانتظار الموافقة'], 'workshop' => ['Artist workshops', 'ورش الفنانين']];

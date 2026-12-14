@@ -32,17 +32,17 @@ $now  = time();
 $sent = array_values(array_filter((array) ($_SESSION['er_inquiries'] ?? []), fn($t) => is_int($t) && $t > $now - 3600));
 if (count($sent) >= 5) $reply(false, 'rate', 429);
 /* and by the visitor's real address (visitor_lib.php), so a new browser session does not reset it */
-if (function_exists('owRecentCount') && owRecentCount('inquiry_sent', 3600) >= 7) $reply(false, 'rate', 429);
+if (function_exists('erRecentCount') && erRecentCount('inquiry_sent', 3600) >= 7) $reply(false, 'rate', 429);
 
-[$v, $err] = owCheckInquiry($_POST);
+[$v, $err] = erCheckInquiry($_POST);
 if ($err !== '') $reply(false, $err, 422);
 
 try {
-    $aw = owInquiryArtwork((int) ($_POST['artwork_id'] ?? 0));
+    $aw = erInquiryArtwork((int) ($_POST['artwork_id'] ?? 0));
     if (!$aw) $reply(false, 'artwork', 404);
     /* a signed-in buyer: the request is linked to their account (their Buyer dashboard) */
     $buyer = isLoggedIn() ? currentUser() : null;
-    owSaveInquiry($aw, $v, ($buyer && ($buyer['role'] ?? '') === 'collector') ? (int) $buyer['id'] : 0);
+    erSaveInquiry($aw, $v, ($buyer && ($buyer['role'] ?? '') === 'collector') ? (int) $buyer['id'] : 0);
 } catch (Throwable $e) {
     error_log('inquire.php: ' . $e->getMessage());
     $reply(false, 'server', 500);

@@ -42,24 +42,24 @@ if ($name === '' || $email === '' || $msg === '')                          $repl
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/', $email)) $reply(false, 'email', 422);
 if ($phone !== '' && !preg_match('/^[0-9+()\-\s٠-٩]{6,30}$/u', $phone))     $reply(false, 'phone', 422);
 if (mb_strlen($msg) < 5)                                                    $reply(false, 'short', 422);
-if (owReqLimited('support_message', 3))                                     $reply(false, 'rate', 429);
+if (erReqLimited('support_message', 3))                                     $reply(false, 'rate', 429);
 
 try {
-    owLog('support_message', 'support', null, $lang, ['type' => isLoggedIn() ? 'user' : 'guest', 'id' => isLoggedIn() ? (int) (currentUser()['id'] ?? 0) : null]);
-    owReqCounted('support_message');
+    erLog('support_message', 'support', null, $lang, ['type' => isLoggedIn() ? 'user' : 'guest', 'id' => isLoggedIn() ? (int) (currentUser()['id'] ?? 0) : null]);
+    erReqCounted('support_message');
 
     /* 1. to ERTSSAM */
     $body = "A new message from the Support page.\r\n\r\n"
           . "Name: $name\r\nEmail: $email\r\n" . ($phone !== '' ? "Phone: $phone\r\n" : '') . "Language: " . ($lang === 'ar' ? 'Arabic' : 'English') . "\r\n\r\n"
           . "Message:\r\n$msg\r\n\r\n"
           . "Reply to the visitor at $email.\r\n";
-    if (!owSendMail(owContactEmail(), 'ERTSSAM - Support message from ' . $name, $body)) error_log('support_send: email to ERTSSAM failed');
+    if (!erSendMail(erContactEmail(), 'ERTSSAM - Support message from ' . $name, $body)) error_log('support_send: email to ERTSSAM failed');
 
     /* 2. to Bashro Customer Service (sent after the page, never waits) */
-    if (is_file(__DIR__ . '/bashro_send.php')) { require_once __DIR__ . '/bashro_send.php'; owBashroContact($name, $email, $phone, $msg, $lang); }
+    if (is_file(__DIR__ . '/bashro_send.php')) { require_once __DIR__ . '/bashro_send.php'; erBashroContact($name, $email, $phone, $msg, $lang); }
 
     /* 3. a short receipt to the visitor */
-    owReqTellBuyer($email, 'We received your message · وصلنا رسالتك',
+    erReqTellBuyer($email, 'We received your message · وصلنا رسالتك',
         "Thank you, $name. We received your message and will reply soon, usually within 24 hours.",
         "شكرا لك، $name. وصلتنا رسالتك وسنرد عليك قريبا، غالبا خلال 24 ساعة.");
 } catch (Throwable $e) {

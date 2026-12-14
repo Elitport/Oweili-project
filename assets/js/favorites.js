@@ -1,7 +1,7 @@
 /* =====================================================================
  *  favorites.js — the heart button, shared by the Gallery
  *  (marketplace.php) and the Buyer dashboard (collector_dashboard.php).
- *  The page sets window.OW_FAV first:
+ *  The page sets window.ER_FAV first:
  *    { buyer: true|false, csrf: '…', ids: ['12', …],
  *      labels: { on: 'Save to favorites', off: 'Remove from favorites' },
  *      login: function(id){ … },          // guests: where to sign in
@@ -9,7 +9,7 @@
  *  Any button with data-fav="ID" becomes a heart. Saves through favorite.php.
  * ===================================================================== */
 (function(){
-  var C = window.OW_FAV || {};
+  var C = window.ER_FAV || {};
   var favs = new Set((C.ids || []).map(String));
   var labels = C.labels || { on: 'Save to favorites', off: 'Remove from favorites' };
 
@@ -20,8 +20,8 @@
       b.setAttribute('aria-label', on ? labels.off : labels.on);
     });
   }
-  window.owFavSync = sync;
-  window.owFavHas = function(id){ return favs.has(String(id)); };
+  window.erFavSync = sync;
+  window.erFavHas = function(id){ return favs.has(String(id)); };
 
   document.addEventListener('click', function(ev){
     var b = ev.target.closest ? ev.target.closest('[data-fav]') : null;

@@ -10,31 +10,31 @@
  *  Tables: users (notify_news), site_settings, activity_log
  * ===================================================================== */
 require_once __DIR__ . '/platform_lib.php';
-require_once __DIR__ . '/gallery_lib.php';   // owSetting / owSetSetting
+require_once __DIR__ . '/gallery_lib.php';   // erSetting / erSetSetting
 
-function owNewsUnsubSecret(): string {
-    $s = (string) owSetting('news_unsub_secret', '');
-    if (strlen($s) < 32) { $s = bin2hex(random_bytes(32)); owSetSetting('news_unsub_secret', $s); }
+function erNewsUnsubSecret(): string {
+    $s = (string) erSetting('news_unsub_secret', '');
+    if (strlen($s) < 32) { $s = bin2hex(random_bytes(32)); erSetSetting('news_unsub_secret', $s); }
     return $s;
 }
-function owNewsUnsubToken(int $uid, string $email): string {
-    return substr(hash_hmac('sha256', 'news-unsub|' . $uid . '|' . strtolower(trim($email)), owNewsUnsubSecret()), 0, 40);
+function erNewsUnsubToken(int $uid, string $email): string {
+    return substr(hash_hmac('sha256', 'news-unsub|' . $uid . '|' . strtolower(trim($email)), erNewsUnsubSecret()), 0, 40);
 }
-function owNewsUnsubUrl(int $uid, string $email): string {
-    return OW_SITE_URL . '/unsubscribe.php?u=' . $uid . '&t=' . owNewsUnsubToken($uid, $email);
+function erNewsUnsubUrl(int $uid, string $email): string {
+    return ER_SITE_URL . '/unsubscribe.php?u=' . $uid . '&t=' . erNewsUnsubToken($uid, $email);
 }
 /* The person behind a link, or null when the link is wrong */
-function owNewsUnsubUser(int $uid, string $token): ?array {
+function erNewsUnsubUser(int $uid, string $token): ?array {
     if ($uid <= 0 || !preg_match('/^[a-f0-9]{40}$/', $token)) return null;
     try {
-        $st = getDB()->prepare('SELECT id, email' . (owHasColumn('users', 'notify_news') ? ', notify_news' : ', 1 AS notify_news') . ' FROM users WHERE id = ? LIMIT 1');
+        $st = getDB()->prepare('SELECT id, email' . (erHasColumn('users', 'notify_news') ? ', notify_news' : ', 1 AS notify_news') . ' FROM users WHERE id = ? LIMIT 1');
         $st->execute([$uid]); $u = $st->fetch();
     } catch (Throwable $e) { return null; }
-    if (!$u || !hash_equals(owNewsUnsubToken((int) $u['id'], (string) $u['email']), $token)) return null;
+    if (!$u || !hash_equals(erNewsUnsubToken((int) $u['id'], (string) $u['email']), $token)) return null;
     return $u;
 }
-function owNewsUnsubscribe(array $u, string $how): void {
-    if (!owHasColumn('users', 'notify_news')) return;
+function erNewsUnsubscribe(array $u, string $how): void {
+    if (!erHasColumn('users', 'notify_news')) return;
     getDB()->prepare('UPDATE users SET notify_news = 0 WHERE id = ?')->execute([(int) $u['id']]);
-    owLog('news_unsubscribe', 'user', (int) $u['id'], $how, ['type' => 'guest', 'id' => null]);
+    erLog('news_unsubscribe', 'user', (int) $u['id'], $how, ['type' => 'guest', 'id' => null]);
 }

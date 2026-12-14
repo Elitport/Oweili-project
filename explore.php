@@ -9,8 +9,8 @@
  *  read below uses a prepared statement.
  * ===================================================================== */
 require_once 'config.php';
-require_once __DIR__ . '/studio_lib.php'; require_once __DIR__ . '/page_cache.php'; owPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
-require_once __DIR__ . '/artwork_lib.php';   // owBi(): one text in both languages
+require_once __DIR__ . '/studio_lib.php'; require_once __DIR__ . '/page_cache.php'; erPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
+require_once __DIR__ . '/artwork_lib.php';   // erBi(): one text in both languages
 
 /* Newest approved artwork per Gallery type, for "From Our Gallery" in each style window.
    Only approved, finished, for-sale works by artists who are not banned. Prepared statement;
@@ -22,11 +22,11 @@ try {
     $types = array_keys($ART_TYPES);
     $in    = implode(',', array_fill(0, count($types), '?'));
     $st = getDB()->prepare(
-        "SELECT a.type, a.title_en, a.title_ar, a.image_url, " . owArtistNameSql('u') . "
+        "SELECT a.type, a.title_en, a.title_ar, a.image_url, " . erArtistNameSql('u') . "
          FROM artworks a
          JOIN users u ON u.id = a.artist_id
          WHERE a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0
-           AND a.type IN ($in)" . owNotDraftSql('a') . owNoTestSql('u.id') . "
+           AND a.type IN ($in)" . erNotDraftSql('a') . erNoTestSql('u.id') . "
          ORDER BY a.created_at DESC, a.id DESC
          LIMIT 300"
     );
@@ -36,8 +36,8 @@ try {
         $live[$r['type']] = [
             'title_en'  => (string) $r['title_en'],
             'title_ar'  => (string) ($r['title_ar'] ?: $r['title_en']),
-            'image'     => ($eBig = owImgSized($eOrig = owImgSrc($r['image_url']), 800)),
-            'image_fb'  => $eOrig === '' ? '' : owImgFallbacks($eOrig, $eBig),
+            'image'     => ($eBig = erImgSized($eOrig = erImgSrc($r['image_url']), 800)),
+            'image_fb'  => $eOrig === '' ? '' : erImgFallbacks($eOrig, $eBig),
             'artist_en' => (string) ($r['artist_en'] ?: $r['artist_ar']),
             'artist_ar' => (string) ($r['artist_ar'] ?: $r['artist_en']),
         ];
@@ -48,27 +48,27 @@ try {
 $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE;
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?> data-title-en="Art Styles · ERTSSAM" data-title-ar="الأساليب الفنية · ارتسام">
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(); ?> data-title-en="Art Styles · ERTSSAM" data-title-ar="الأساليب الفنية · ارتسام">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'Art Styles', 'ar' => 'الأساليب الفنية', 'desc_en' => 'Handmade art styles and their stories. Learn the story behind every style.', 'desc_ar' => 'أساليب الفن اليدوي وحكاياتها. تعرّف على قصة كل أسلوب.', 'path' => 'explore.php']); ?>
+<?php require_once __DIR__ . '/seo_lib.php'; erSeo(['en' => 'Art Styles', 'ar' => 'الأساليب الفنية', 'desc_en' => 'Handmade art styles and their stories. Learn the story behind every style.', 'desc_ar' => 'أساليب الفن اليدوي وحكاياتها. تعرّف على قصة كل أسلوب.', 'path' => 'explore.php']); ?>
 <meta property="og:title" content="Art Styles · الأساليب الفنية · ERTSSAM">
 <meta property="og:description" content="Learn the story behind every style. Know what you are looking at.">
 <meta property="og:type" content="website">
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
-<link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
-<link rel="stylesheet" href="<?= owAsset('assets/css/discover.css') ?>">
-<script>document.documentElement.classList.add('js')</script><script defer src="<?= owAsset('assets/js/discover.js') ?>"></script>
-<script>window.OW_LIVE = <?= json_encode((object) $live, $jsonFlags) ?>;window.OW_HIDDEN_STYLES = <?= json_encode(owMoreStylesOn() ? [] : array_values(array_diff(OW_MORE_STYLES, OW_MORE_SHOWN)), $jsonFlags) ?>;window.OW_MORE_SHOWN = <?= json_encode(owMoreStylesOn() ? [] : OW_MORE_SHOWN, $jsonFlags) ?>;</script>
-<script defer src="<?= owAsset('assets/js/art_styles.js') ?>"></script>
-<script defer src="<?= owAsset('assets/js/art_covers.js') ?>"></script>
-<script>window.OW_STYLE_IMG = <?= json_encode(owBase() . 'assets/img/styles/') ?>;</script>
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/nav.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/discover.css') ?>">
+<script>document.documentElement.classList.add('js')</script><script defer src="<?= erAsset('assets/js/discover.js') ?>"></script>
+<script>window.ER_LIVE = <?= json_encode((object) $live, $jsonFlags) ?>;window.ER_HIDDEN_STYLES = <?= json_encode(erMoreStylesOn() ? [] : array_values(array_diff(ER_MORE_STYLES, ER_MORE_SHOWN)), $jsonFlags) ?>;window.ER_MORE_SHOWN = <?= json_encode(erMoreStylesOn() ? [] : ER_MORE_SHOWN, $jsonFlags) ?>;</script>
+<script defer src="<?= erAsset('assets/js/art_styles.js') ?>"></script>
+<script defer src="<?= erAsset('assets/js/art_covers.js') ?>"></script>
+<script>window.ER_STYLE_IMG = <?= json_encode(erBase() . 'assets/img/styles/') ?>;</script>
 <?php require_once __DIR__ . '/gallery_lib.php'; /* "Courses in this art" in the Sculpture and Jewellery windows, only while Art Institutes is switched on (owner, 21 Nov 2026) */ ?>
-<script>window.OW_COURSES_ON = <?= owPartOn('courses') ? 'true' : 'false' ?>;</script>
-<script defer src="<?= owAsset('assets/js/art_photos.js') ?>"></script>
-<script defer src="<?= owAsset('assets/js/explore.js') ?>"></script>
+<script>window.ER_COURSES_ON = <?= erPartOn('courses') ? 'true' : 'false' ?>;</script>
+<script defer src="<?= erAsset('assets/js/art_photos.js') ?>"></script>
+<script defer src="<?= erAsset('assets/js/explore.js') ?>"></script>
 <style>
 /* Art Styles — layout only. Colors, type and buttons come from ertssam.css. */
 .ex-head { margin-bottom: var(--space-lg); }
@@ -247,28 +247,28 @@ a.live-card:focus-visible { outline: 2px solid var(--color-accent); outline-offs
 }
 </style>
 </head>
-<body class="ow">
-<?= owStudioBackdrop('pink-palette') /* the palette with brushes (owner, 6 Nov 2026) */ ?>
+<body class="er">
+<?= erStudioBackdrop('pink-palette') /* the palette with brushes (owner, 6 Nov 2026) */ ?>
 
 <?php include __DIR__ . '/nav.php'; ?>
 
 <main>
   <div class="d-wrap">
     <header class="d-head ex-head reveal">
-      <h1><?= owBi('Art Styles', 'الأساليب الفنية') ?></h1>
-      <p><?= owBi('Learn the story behind every style. Know what you are looking at.', 'تعرّف على قصة كل أسلوب. اعرف ما تراه.') ?></p>
+      <h1><?= erBi('Art Styles', 'الأساليب الفنية') ?></h1>
+      <p><?= erBi('Learn the story behind every style. Know what you are looking at.', 'تعرّف على قصة كل أسلوب. اعرف ما تراه.') ?></p>
     </header>
 
     <nav class="sc-filters" id="sc-filters" aria-label="Filter styles · تصفية الأساليب"></nav>
     <p class="sc-count" id="sc-count" aria-live="polite"></p>
     <ul class="sc-grid" id="sc-grid"></ul>
-    <noscript><p class="empty-state"><?= owBi('Please turn on JavaScript to explore the art styles', 'يرجى تفعيل جافاسكربت لاستكشاف الأساليب الفنية') ?></p></noscript>
+    <noscript><p class="empty-state"><?= erBi('Please turn on JavaScript to explore the art styles', 'يرجى تفعيل جافاسكربت لاستكشاف الأساليب الفنية') ?></p></noscript>
 
     <section class="ex-end reveal">
-      <p class="ex-end-line"><?= owBi('Every style here has a story. Every one began with a hand.', 'لكل أسلوب هنا حكاية. وكلها بدأت بيد.') ?></p>
+      <p class="ex-end-line"><?= erBi('Every style here has a story. Every one began with a hand.', 'لكل أسلوب هنا حكاية. وكلها بدأت بيد.') ?></p>
       <div class="btns">
-        <a class="btn btn-dark" href="marketplace.php"><?= owBi('Explore Gallery', 'استكشف المعرض') ?></a>
-        <a class="btn btn-secondary" href="mailto:<?= e(owContactEmail()) ?>?subject=Art%20Style%20Suggestion"><?= owBi('Suggest a Style', 'اقترح أسلوبا') ?></a>
+        <a class="btn btn-dark" href="marketplace.php"><?= erBi('Explore Gallery', 'استكشف المعرض') ?></a>
+        <a class="btn btn-secondary" href="mailto:<?= e(erContactEmail()) ?>?subject=Art%20Style%20Suggestion"><?= erBi('Suggest a Style', 'اقترح أسلوبا') ?></a>
       </div>
     </section>
   </div>

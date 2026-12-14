@@ -1,18 +1,18 @@
-<?php require_once 'config.php'; require_once __DIR__ . '/platform_lib.php'; require_once __DIR__ . '/studio_lib.php'; require_once __DIR__ . '/page_cache.php'; owPublicPage(); ?>
+<?php require_once 'config.php'; require_once __DIR__ . '/platform_lib.php'; require_once __DIR__ . '/studio_lib.php'; require_once __DIR__ . '/page_cache.php'; erPublicPage(); ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(true); ?> id="html">
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(true); ?> id="html">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'Help & Support', 'ar' => 'المساعدة والدعم', 'desc_en' => 'Questions about buying, selling or joining ERTSSAM? The answers are here.', 'desc_ar' => 'أسئلة عن الشراء أو البيع أو الانضمام إلى ارتسام؟ الإجابات هنا.', 'path' => 'support.php']); ?>
+<?php require_once __DIR__ . '/seo_lib.php'; erSeo(['en' => 'Help & Support', 'ar' => 'المساعدة والدعم', 'desc_en' => 'Questions about buying, selling or joining ERTSSAM? The answers are here.', 'desc_ar' => 'أسئلة عن الشراء أو البيع أو الانضمام إلى ارتسام؟ الإجابات هنا.', 'path' => 'support.php']); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
 html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var(--font-sans);overflow-x:hidden;}
 .page{position:relative;z-index:10;width:100%;max-width:1000px;margin:0 auto;padding:calc(var(--nav-h) + var(--space-xl)) var(--space-lg) var(--space-2xl);}
 .page-header{margin-bottom:48px;animation:riseUp .15s ease-out both;margin-inline:auto;text-align:center;}   /* the same centred title card as the other pages (owner, 13 Nov 2026) */
-.ow-backdrop ~ * .page-header h1#t-h1{font-size:clamp(28px,3vw,40px);}
+.er-backdrop ~ * .page-header h1#t-h1{font-size:clamp(28px,3vw,40px);}
 .page-header p{margin-inline:auto;}
 .page-badge{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:999px;margin-bottom:16px;background:rgba(var(--rgb-accent),0.05);border:1px solid rgba(var(--rgb-accent),0.15);font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:var(--color-accent);}
 .pulse-dot{width:6px;height:6px;border-radius:50%;background:var(--color-accent);box-shadow:0 0 8px rgba(var(--rgb-accent),0.5);animation:pulse 2s infinite;}
@@ -68,8 +68,8 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
 @media(max-width:768px){.contact-grid{grid-template-columns:1fr;}.legal-grid,.legal-grid.three{grid-template-columns:1fr;}.page{padding:calc(var(--nav-h) + var(--space-md)) var(--space-sm) var(--space-xl);}}
 </style>
 </head>
-<body class="ow-short-hero">
-<?= owStudioBackdrop('studio-table') ?>
+<body class="er-short-hero">
+<?= erStudioBackdrop('studio-table') ?>
 <div class="bg-wrap">
   
 </div>
@@ -81,7 +81,7 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
     <p id="t-desc">Got a question? Just ask. A real person on our team will help you.</p>
   </div>
 
-  <?php require_once __DIR__ . '/gallery_lib.php'; $spOne = !owCommunityPageOn(); /* one card: "Get in Touch" becomes its title, no separate card (owner, 11 Nov 2026) */ ?>
+  <?php require_once __DIR__ . '/gallery_lib.php'; $spOne = !erCommunityPageOn(); /* one card: "Get in Touch" becomes its title, no separate card (owner, 11 Nov 2026) */ ?>
   <?php if (!$spOne): ?><p class="section-title" id="t-ct-title">Get in Touch</p><?php endif; ?>
   <div class="contact-grid<?= $spOne ? ' one' : '' ?>">
     <?php /* "Write to Us" is a real form now (owner, 9 Nov 2026): support_send.php sends it to contact@ertssam.com and Bashro Customer Service */ ?>
@@ -103,10 +103,10 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
         <button type="submit" class="btn btn-primary btn-block" id="sp-send"><span class="bi-en">Send message</span><span class="bi-ar">أرسل الرسالة</span></button>
       </form>
       <div class="ok-box" id="sp-ok" role="status" hidden><span class="bi-en">Thank you! We received your message and will reply soon. We also sent you a short email.</span><span class="bi-ar">شكرا لك! وصلتنا رسالتك وسنرد عليك قريبا، وأرسلنا لك بريدا قصيرا.</span></div>
-      <p class="sp-alt"><span class="bi-en">Or write to</span><span class="bi-ar">أو راسلنا على</span> <a href="mailto:<?= e(owContactEmail()) ?>" dir="ltr"><?= e(owContactEmail()) ?></a></p>
+      <p class="sp-alt"><span class="bi-en">Or write to</span><span class="bi-ar">أو راسلنا على</span> <a href="mailto:<?= e(erContactEmail()) ?>" dir="ltr"><?= e(erContactEmail()) ?></a></p>
     </div>
     <?php /* "Join the Community" is hidden while the Community page is hidden (owner, 8 Nov 2026); it comes back by itself with Admin → Settings → Community */
-    require_once __DIR__ . '/gallery_lib.php'; if (owCommunityPageOn()): ?>
+    require_once __DIR__ . '/gallery_lib.php'; if (erCommunityPageOn()): ?>
     <a class="contact-card" href="register.php">
       <div class="contact-icon">🎨</div>
       <h3 id="t-c3">Join the Community</h3>
@@ -137,7 +137,7 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
       <h4 id="t-l3">Privacy</h4>
       <p id="t-l3d">We protect your personal data and your creative work. That is a promise.</p>
     </a>
-    <?php if ($spReportOn): ?><a class="legal-card" href="mailto:<?= e(owContactEmail()) ?>">
+    <?php if ($spReportOn): ?><a class="legal-card" href="mailto:<?= e(erContactEmail()) ?>">
       <span class="legal-arrow">→</span>
       <h4 id="t-l4">Report Misuse of Your Art</h4>
       <p id="t-l4d">Someone used your art without asking? Tell us right away.</p>
@@ -187,16 +187,16 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
 const FAQS={
   en:[
     {q:'How do I create an account?',a:'Tap "Join Free" at the top. Add your name, email, phone and a password. Then confirm your email, and you are in.'},
-    {q:'Does it cost anything to join?',a:'Joining ERTSSAM is free. When a piece sells, ERTSSAM keeps <?= owCommissionText() ?> before VAT. That covers shipping and advertising.'},
+    {q:'Does it cost anything to join?',a:'Joining ERTSSAM is free. When a piece sells, ERTSSAM keeps <?= erCommissionText() ?> before VAT. That covers shipping and advertising.'},
     {q:'Can I share my artwork on ERTSSAM?',a:'Yes, please do. Once our team approves your profile, add your work from your dashboard. Photograph it at 25%, 50% and 100%. Then it appears in the gallery and on your profile.'},
-    {q:'How do I report a problem?',a:'Write to us at <?= e(owContactEmail()) ?>. A real person on our team will help you.'},
+    {q:'How do I report a problem?',a:'Write to us at <?= e(erContactEmail()) ?>. A real person on our team will help you.'},
     {q:'Is ERTSSAM available in Arabic?',a:'Yes. ERTSSAM speaks Arabic and English. Tap the language button at the top to switch.'}
   ],
   ar:[
     {q:'كيف أنشئ حسابا؟',a:'اضغط «انضم مجانا» في الأعلى. أضف اسمك وبريدك وجوالك وكلمة مرور. ثم أكّد بريدك، وأهلا بك معنا.'},
-    {q:'هل الانضمام مجاني؟',a:'الانضمام إلى ارتسام مجاني. وعند بيع عمل، يأخذ ارتسام <?= owCommissionText() ?> قبل ضريبة القيمة المضافة. وهي تغطي الشحن والإعلان.'},
+    {q:'هل الانضمام مجاني؟',a:'الانضمام إلى ارتسام مجاني. وعند بيع عمل، يأخذ ارتسام <?= erCommissionText() ?> قبل ضريبة القيمة المضافة. وهي تغطي الشحن والإعلان.'},
     {q:'هل يمكنني مشاركة أعمالي على ارتسام؟',a:'نعم، ويسعدنا ذلك. بعد موافقة فريقنا على ملفك، أضف أعمالك من لوحة التحكم. صوّر العمل عند 25% و50% و100%. بعدها يظهر في المعرض وفي ملفك.'},
-    {q:'كيف أبلّغ عن مشكلة؟',a:'راسلنا على <?= e(owContactEmail()) ?>. سيساعدك شخص حقيقي من فريقنا.'},
+    {q:'كيف أبلّغ عن مشكلة؟',a:'راسلنا على <?= e(erContactEmail()) ?>. سيساعدك شخص حقيقي من فريقنا.'},
     {q:'هل ارتسام متاح بالعربية؟',a:'نعم. ارتسام يتحدث العربية والإنجليزية. اضغط زر اللغة في الأعلى للتبديل.'}
   ]
 };

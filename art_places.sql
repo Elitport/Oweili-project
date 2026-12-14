@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS `art_places` (
   `name_ar`       VARCHAR(200) NOT NULL DEFAULT '',
   `city_en`       VARCHAR(120) NOT NULL DEFAULT '',
   `city_ar`       VARCHAR(120) NOT NULL DEFAULT '',
-  `region`        VARCHAR(20)  NOT NULL DEFAULT '',         -- one of the 13 region keys (artmap_lib.php OW_MAP_REGIONS)
+  `region`        VARCHAR(20)  NOT NULL DEFAULT '',         -- one of the 13 region keys (artmap_lib.php ER_MAP_REGIONS)
   `desc_en`       TEXT NULL,
   `desc_ar`       TEXT NULL,
   `address`       VARCHAR(300) NOT NULL DEFAULT '',

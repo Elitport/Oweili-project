@@ -14,22 +14,22 @@ require_once 'config.php';
 require_once __DIR__ . '/commission_lib.php';
 require_once __DIR__ . '/admin_shell.php';
 $no = function () { http_response_code(404); header('Cache-Control: no-store'); exit('Not found'); };
-if (!owCommReady()) $no();
+if (!erCommReady()) $no();
 $st = getDB()->prepare('SELECT f.*, c.artist_id, c.status, c.ref_no, c.access_hash FROM commission_files f JOIN commissions c ON c.id = f.commission_id WHERE f.id = :id AND f.deleted_at IS NULL');
 $st->execute([':id' => (int) ($_GET['id'] ?? 0)]);
 $f = $st->fetch();
 if (!$f) $no();
 $who = '';
-if (owIsAdmin()) $who = 'admin';
+if (erIsAdmin()) $who = 'admin';
 elseif (isset($_GET['k'], $_GET['ref']) && (string) $_GET['ref'] === (string) $f['ref_no'] && preg_match('/^[a-f0-9]{48}$/', (string) $_GET['k'])
         && hash_equals((string) $f['access_hash'], hash('sha256', (string) $_GET['k']))) $who = 'buyer';
 elseif (isLoggedIn() && ($u = currentUser()) && ($u['role'] ?? '') === 'artist' && empty($u['is_banned']) && (int) $u['id'] === (int) $f['artist_id']
-        && $f['status'] !== 'cancelled' && owCommNdaOk((int) $f['commission_id'], (int) $u['id'])
-        && ($f['kind'] !== 'reference' || owCommPaid((int) $f['commission_id']))) $who = 'artist';   // reference photos only after the payment is confirmed
+        && $f['status'] !== 'cancelled' && erCommNdaOk((int) $f['commission_id'], (int) $u['id'])
+        && ($f['kind'] !== 'reference' || erCommPaid((int) $f['commission_id']))) $who = 'artist';   // reference photos only after the payment is confirmed
 if ($who === '') $no();
-$path = __DIR__ . '/' . OW_COMM_DIR . basename((string) $f['file_name']);
+$path = __DIR__ . '/' . ER_COMM_DIR . basename((string) $f['file_name']);
 if (!is_file($path)) $no();
-if ($who === 'artist' && $f['kind'] === 'reference') owLog('commission_photo_view', 'commission', (int) $f['commission_id'], 'file ' . (int) $f['id']);
+if ($who === 'artist' && $f['kind'] === 'reference') erLog('commission_photo_view', 'commission', (int) $f['commission_id'], 'file ' . (int) $f['id']);
 header('Content-Type: ' . (in_array($f['mime'], ['image/jpeg', 'image/png', 'image/webp'], true) ? $f['mime'] : 'application/octet-stream'));
 header('Content-Length: ' . filesize($path));
 header('Content-Disposition: inline; filename="ertssam-commission-' . (int) $f['id'] . '.' . pathinfo($path, PATHINFO_EXTENSION) . '"');

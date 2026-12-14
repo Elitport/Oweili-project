@@ -14,31 +14,31 @@
 require_once 'config.php';
 /* Hidden for now, to bring back later (owner, 6 Nov 2026): visitors get "page not found",
    a signed-in admin a preview. Switch: Admin → Settings → Community page (gallery_lib.php). */
-require_once __DIR__ . '/gallery_lib.php'; $owHidPrev = owHiddenPageGate('community');
-require_once __DIR__ . '/page_cache.php'; if (!$owHidPrev) owPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
-require_once __DIR__ . '/artwork_lib.php';   // owBi(), owNotDraftSql()
+require_once __DIR__ . '/gallery_lib.php'; $erHidPrev = erHiddenPageGate('community');
+require_once __DIR__ . '/page_cache.php'; if (!$erHidPrev) erPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
+require_once __DIR__ . '/artwork_lib.php';   // erBi(), erNotDraftSql()
 
 /* 54 → "54+", 7 → "7" (a "+" only once the number is over 10) */
-function owCountLabel(int $n): string { return $n > 10 ? $n . '+' : (string) $n; }
+function erCountLabel(int $n): string { return $n > 10 ? $n . '+' : (string) $n; }
 
 $artistCount = 0; $artworkCount = 0; $inspo = [];
 try {
     $db = getDB();
-    $st = $db->prepare("SELECT COUNT(*) FROM users WHERE role = :role AND is_banned = 0" . owNoTestSql('id'));
+    $st = $db->prepare("SELECT COUNT(*) FROM users WHERE role = :role AND is_banned = 0" . erNoTestSql('id'));
     $st->execute([':role' => 'artist']);
     $artistCount = (int) $st->fetchColumn();
 
     /* the same artworks a visitor can see in the Gallery */
     $st = $db->prepare("SELECT COUNT(*) FROM artworks a JOIN users u ON u.id = a.artist_id
-                        WHERE a.is_approved = :ok AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a') . owNoTestSql('u.id'));
+                        WHERE a.is_approved = :ok AND a.status IN ('available','auction') AND u.is_banned = 0" . erNotDraftSql('a') . erNoTestSql('u.id'));
     $st->execute([':ok' => 1]);
     $artworkCount = (int) $st->fetchColumn();
 
     $st = $db->prepare(
-        "SELECT a.id, a.title_en, a.title_ar, a.image_url, " . owArtistNameSql('u') . "
+        "SELECT a.id, a.title_en, a.title_ar, a.image_url, " . erArtistNameSql('u') . "
          FROM artworks a
          JOIN users u ON u.id = a.artist_id
-         WHERE a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a') . owNoTestSql('u.id') . "
+         WHERE a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . erNotDraftSql('a') . erNoTestSql('u.id') . "
          ORDER BY a.created_at DESC, a.id DESC
          LIMIT :lim"
     );
@@ -52,22 +52,22 @@ try {
 /* Art styles covered: counted from the shared style file, never typed in */
 $styleCount = 0;
 $stylesJs = @file_get_contents(__DIR__ . '/assets/js/art_styles.js');
-if ($stylesJs !== false && ($p = strpos($stylesJs, 'OW_ART_STYLES =')) !== false) {
-    $list = json_decode(rtrim(trim(substr($stylesJs, $p + strlen('OW_ART_STYLES ='))), ';'), true);
+if ($stylesJs !== false && ($p = strpos($stylesJs, 'ER_ART_STYLES =')) !== false) {
+    $list = json_decode(rtrim(trim(substr($stylesJs, $p + strlen('ER_ART_STYLES ='))), ';'), true);
     $styleCount = is_array($list) ? count($list) : 0;
 }
 
 /* pictures only from our own uploads folder (or a full https address) */
-$owSafeImg = 'owImgSrc';   // artwork_lib.php: cleans up saved picture paths
+$erSafeImg = 'erImgSrc';   // artwork_lib.php: cleans up saved picture paths
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(true); ?> id="html">
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(true); ?> id="html">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'Community', 'ar' => 'المجتمع', 'desc_en' => 'Meet the artists of ERTSSAM and the newest works made by hand', 'desc_ar' => 'تعرّف على فناني ارتسام وأحدث الأعمال المصنوعة باليد', 'path' => 'community.php']); ?>
+<?php require_once __DIR__ . '/seo_lib.php'; erSeo(['en' => 'Community', 'ar' => 'المجتمع', 'desc_en' => 'Meet the artists of ERTSSAM and the newest works made by hand', 'desc_ar' => 'تعرّف على فناني ارتسام وأحدث الأعمال المصنوعة باليد', 'path' => 'community.php']); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
 html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var(--font-sans);overflow-x:hidden;}
@@ -127,7 +127,7 @@ a.inspo-card:focus-visible{outline:2px solid var(--color-accent);outline-offset:
 </div>
 <div class="overlay"></div>
 <?php include __DIR__ . "/nav.php"; ?>
-<?php if ($owHidPrev) echo owHiddenNotice(); ?>
+<?php if ($erHidPrev) echo erHiddenNotice(); ?>
 <div class="page" id="pg">
   <div class="page-header">
     <div class="page-badge"><div class="pulse-dot"></div><span id="t-badge">Artists Together</span></div>
@@ -136,8 +136,8 @@ a.inspo-card:focus-visible{outline:2px solid var(--color-accent);outline-offset:
   </div>
 
   <div class="stats-row">
-    <div class="stat-card"><div class="stat-num" id="s-artists"><?= e(owCountLabel($artistCount)) ?></div><div class="stat-label" id="t-s1">Artists With Us</div></div>
-    <div class="stat-card"><a class="stat-link" href="marketplace.php"><div class="stat-num" id="s-artworks"><?= e(owCountLabel($artworkCount)) ?></div><div class="stat-label" id="t-s2">Artworks in Gallery</div></a></div>
+    <div class="stat-card"><div class="stat-num" id="s-artists"><?= e(erCountLabel($artistCount)) ?></div><div class="stat-label" id="t-s1">Artists With Us</div></div>
+    <div class="stat-card"><a class="stat-link" href="marketplace.php"><div class="stat-num" id="s-artworks"><?= e(erCountLabel($artworkCount)) ?></div><div class="stat-label" id="t-s2">Artworks in Gallery</div></a></div>
     <div class="stat-card"><a class="stat-link" href="explore.php"><div class="stat-num" id="s-styles"><?= (int) $styleCount ?></div><div class="stat-label" id="t-s3">Art Styles Covered</div></a></div>
     <div class="stat-card"><div class="stat-num">🇸🇦</div><div class="stat-label" id="t-s4">Saudi Community</div></div>
   </div>
@@ -167,15 +167,15 @@ a.inspo-card:focus-visible{outline:2px solid var(--color-accent);outline-offset:
   <p class="section-title" id="t-inspo-title">Daily Inspiration</p>
   <div class="inspo-grid">
     <?php foreach ($inspo as $aw):
-      $img = $owSafeImg((string) $aw['image_url']);
+      $img = $erSafeImg((string) $aw['image_url']);
       $tEn = (string) $aw['title_en']; $tAr = (string) ($aw['title_ar'] ?: $aw['title_en']);
       $nEn = (string) ($aw['artist_en'] ?: $aw['artist_ar']); $nAr = (string) ($aw['artist_ar'] ?: $aw['artist_en']); ?>
     <a class="inspo-card" href="marketplace.php?show=<?= (int) $aw['id'] ?>#artwork-<?= (int) $aw['id'] ?>">
-      <div class="inspo-img"><?php if ($img !== ''): $i8 = owImgSized($img, 800); ?><img src="<?= e($i8) ?>" alt="<?= e($tEn . ' · ' . $tAr) ?>" loading="lazy" decoding="async"<?= owImgFallbackAttrs($img, $i8) ?>><?= owImgPlaceholder() ?><?php endif; ?></div>
+      <div class="inspo-img"><?php if ($img !== ''): $i8 = erImgSized($img, 800); ?><img src="<?= e($i8) ?>" alt="<?= e($tEn . ' · ' . $tAr) ?>" loading="lazy" decoding="async"<?= erImgFallbackAttrs($img, $i8) ?>><?= erImgPlaceholder() ?><?php endif; ?></div>
       <div class="inspo-body">
-        <h4><?= owBi($tEn, $tAr) ?></h4>
-        <p><?= owBi('by ' . $nEn, 'بواسطة ' . $nAr) ?></p>
-        <span class="comm-link"><?= owBi('See it in the Gallery →', 'شاهده في المعرض ←') ?></span>
+        <h4><?= erBi($tEn, $tAr) ?></h4>
+        <p><?= erBi('by ' . $nEn, 'بواسطة ' . $nAr) ?></p>
+        <span class="comm-link"><?= erBi('See it in the Gallery →', 'شاهده في المعرض ←') ?></span>
       </div>
     </a>
     <?php endforeach; ?>
@@ -183,8 +183,8 @@ a.inspo-card:focus-visible{outline:2px solid var(--color-accent);outline-offset:
     <div class="inspo-card inspo-empty">
       <div class="inspo-img" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.6"/></svg></div>
       <div class="inspo-body">
-        <h4><?= owBi('Be the first to share your work here', 'كن أول من يشارك عمله هنا') ?></h4>
-        <a class="btn btn-primary btn-sm" href="register_artist.php"><?= owBi('Join as Artist', 'انضم كفنان') ?></a>
+        <h4><?= erBi('Be the first to share your work here', 'كن أول من يشارك عمله هنا') ?></h4>
+        <a class="btn btn-primary btn-sm" href="register_artist.php"><?= erBi('Join as Artist', 'انضم كفنان') ?></a>
       </div>
     </div>
     <?php endfor; ?>

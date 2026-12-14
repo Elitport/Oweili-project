@@ -17,22 +17,22 @@
  *  Tables: activity_log (signature_set / signature_remove)
  * ===================================================================== */
 
-const OW_SIG_DIR = __DIR__ . '/.private/signatures';
+const ER_SIG_DIR = __DIR__ . '/.private/signatures';
 
-function owSigKey(string $who): string {
+function erSigKey(string $who): string {
     return 'artist-' . (int) $who;
 }
-function owSigPath(string $who, bool $pending = false): string { return OW_SIG_DIR . '/' . owSigKey($who) . ($pending ? '.pending' : '') . '.png'; }
-function owSigExists(string $who, bool $pending = false): bool { return is_file(owSigPath($who, $pending)); }
+function erSigPath(string $who, bool $pending = false): string { return ER_SIG_DIR . '/' . erSigKey($who) . ($pending ? '.pending' : '') . '.png'; }
+function erSigExists(string $who, bool $pending = false): bool { return is_file(erSigPath($who, $pending)); }
 
 /* The signature as an embedded picture for the certificate ('' when none) */
-function owSigDataUri(string $who, bool $pending = false): string {
-    $f = owSigPath($who, $pending);
+function erSigDataUri(string $who, bool $pending = false): string {
+    $f = erSigPath($who, $pending);
     return is_file($f) ? 'data:image/png;base64,' . base64_encode((string) file_get_contents($f)) : '';
 }
 
 /* Save picture bytes (PNG drawn on the page, or an uploaded PNG / JPG). Returns '' or an error code. */
-function owSigSave(string $who, string $bytes, bool $pending = false): string {
+function erSigSave(string $who, string $bytes, bool $pending = false): string {
     if ($bytes === '' || strlen($bytes) > 2 * 1024 * 1024) return 'size';
     if (!function_exists('imagecreatefromstring')) return 'server';
     $info = @getimagesizefromstring($bytes);
@@ -48,8 +48,8 @@ function owSigSave(string $who, string $bytes, bool $pending = false): string {
     imagefill($dst, 0, 0, imagecolorallocatealpha($dst, 255, 255, 255, 127));
     imagecopyresampled($dst, $src, 0, 0, 0, 0, $nw, $nh, $w, $h);
     imagedestroy($src);
-    if (!is_dir(OW_SIG_DIR)) { @mkdir(OW_SIG_DIR, 0700, true); @file_put_contents(OW_SIG_DIR . '/.htaccess', "Require all denied\n"); }
-    $to = owSigPath($who, $pending);
+    if (!is_dir(ER_SIG_DIR)) { @mkdir(ER_SIG_DIR, 0700, true); @file_put_contents(ER_SIG_DIR . '/.htaccess', "Require all denied\n"); }
+    $to = erSigPath($who, $pending);
     $ok = imagepng($dst, $to . '.tmp', 9);
     imagedestroy($dst);
     if (!$ok || !@rename($to . '.tmp', $to)) return 'server';
@@ -57,17 +57,17 @@ function owSigSave(string $who, string $bytes, bool $pending = false): string {
     return '';
 }
 
-function owSigRemove(string $who, bool $pending = false): void { @unlink(owSigPath($who, $pending)); }
+function erSigRemove(string $who, bool $pending = false): void { @unlink(erSigPath($who, $pending)); }
 
 /* The admin approved the waiting signature: it goes on the certificates ('new'), or the old one is removed ('remove') */
-function owSigApprovePending(int $uid, string $what): void {
-    if ($what === 'remove') { owSigRemove((string) $uid); owSigRemove((string) $uid, true); return; }
-    $from = owSigPath((string) $uid, true);
-    if (is_file($from) && @rename($from, owSigPath((string) $uid))) @chmod(owSigPath((string) $uid), 0600);
+function erSigApprovePending(int $uid, string $what): void {
+    if ($what === 'remove') { erSigRemove((string) $uid); erSigRemove((string) $uid, true); return; }
+    $from = erSigPath((string) $uid, true);
+    if (is_file($from) && @rename($from, erSigPath((string) $uid))) @chmod(erSigPath((string) $uid), 0600);
 }
 
 /* Error words for the forms */
-function owSigError(string $code): array {
+function erSigError(string $code): array {
     return [
         'size'   => ['The signature is too large. Please try again.', 'التوقيع كبير جدا. حاول مرة أخرى.'],
         'type'   => ['Please use a PNG or JPG picture', 'يرجى استخدام صورة PNG أو JPG'],

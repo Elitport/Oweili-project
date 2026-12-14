@@ -3,36 +3,36 @@ require_once __DIR__ . '/studio_lib.php';   // the studio photo behind the page
 /* =====================================================================
  *  article.php — one published article, for everyone
  *  article.php?slug=arabic-calligraphy
- *  ?preview=1: the team (owArticleStaff) can see an article that is not
+ *  ?preview=1: the team (erArticleStaff) can see an article that is not
  *  public yet (an artist's article waiting for approval), never indexed.
  *  Articles written by an artist show "Written by <artist>" with a link.
  *  Tables: articles, article_images, photo_consents (see article_lib.php)
  * ===================================================================== */
 require_once 'config.php';
-require_once __DIR__ . '/page_cache.php'; if (empty($_GET['preview'])) owPublicPage();   // staff previews stay private
+require_once __DIR__ . '/page_cache.php'; if (empty($_GET['preview'])) erPublicPage();   // staff previews stay private
 require_once __DIR__ . '/article_lib.php';
 
-$TYPES = owArticleTypes();
+$TYPES = erArticleTypes();
 require_once __DIR__ . '/gallery_lib.php';
 require_once __DIR__ . '/admin_shell.php';
-if (!owSpotlightsOn() && !owIsAdmin()) unset($TYPES['artist_spotlight']);   // hidden for now (6 Nov 2026): no type button to it; visitors never reach a spotlight (404)
+if (!erSpotlightsOn() && !erIsAdmin()) unset($TYPES['artist_spotlight']);   // hidden for now (6 Nov 2026): no type button to it; visitors never reach a spotlight (404)
 $slug  = (string) ($_GET['slug'] ?? '');
 $a = null;
 $images = [];
 $byArtist = null;
-$preview = !empty($_GET['preview']) && owArticleStaff() !== null;
-if ($slug !== '' && strlen($slug) <= 190 && preg_match('/^[a-z0-9-]+$/', $slug) && owArticlesReady()) {
+$preview = !empty($_GET['preview']) && erArticleStaff() !== null;
+if ($slug !== '' && strlen($slug) <= 190 && preg_match('/^[a-z0-9-]+$/', $slug) && erArticlesReady()) {
     try {
-        $st = getDB()->prepare('SELECT a.* FROM articles a WHERE a.slug = :s' . ($preview ? '' : ' AND ' . owArticlePublicSql('a')));
+        $st = getDB()->prepare('SELECT a.* FROM articles a WHERE a.slug = :s' . ($preview ? '' : ' AND ' . erArticlePublicSql('a')));
         $st->execute([':s' => $slug]);
         $a = $st->fetch() ?: null;
         if ($a && $a['author_user_id']) {   // an artist or an institute (owner, 16 Nov 2026); team articles show no author
-            $byArtist = owArticleAuthors([(int) $a['author_user_id']])[(int) $a['author_user_id']] ?? null;
+            $byArtist = erArticleAuthors([(int) $a['author_user_id']])[(int) $a['author_user_id']] ?? null;
         }
         if ($a) {
             $st = getDB()->prepare('SELECT image_path, alt_en, alt_ar FROM article_images WHERE article_id = :id ORDER BY sort_order, id');
             $st->execute([':id' => $a['id']]);
-            $images = array_values(array_filter($st->fetchAll(), fn($im) => owSafeArticlePath((string) $im['image_path'])));
+            $images = array_values(array_filter($st->fetchAll(), fn($im) => erSafeArticlePath((string) $im['image_path'])));
         }
     } catch (Throwable $e) {
         error_log('article: ' . $e->getMessage());
@@ -42,28 +42,28 @@ if ($slug !== '' && strlen($slug) <= 190 && preg_match('/^[a-z0-9-]+$/', $slug) 
 /* DEMO article (owner, 20 Nov 2026): only for the signed-in admin, never in the database (demo_lib.php) */
 require_once __DIR__ . '/demo_lib.php';
 $isDemoArt = false;
-if (!$a && owDemoOn() && ($d = owDemoArticle($slug))) { $a = $d; $isDemoArt = true; }
+if (!$a && erDemoOn() && ($d = erDemoArticle($slug))) { $a = $d; $isDemoArt = true; }
 if (!$a) http_response_code(404);
 
 $type    = $a['type'] ?? 'event';
-$cover   = $a && ($isDemoArt || owSafeArticlePath((string) $a['cover_image_path'])) ? $a['cover_image_path'] : '';
+$cover   = $a && ($isDemoArt || erSafeArticlePath((string) $a['cover_image_path'])) ? $a['cover_image_path'] : '';
 $titleEn = $a ? $a['title_en'] . ' · ERTSSAM' : 'Article not found · ERTSSAM';
 $titleAr = $a ? $a['title_ar'] . ' · ارتسام' : 'المقال غير موجود · ارتسام';
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?> data-title-en="<?= e($titleEn) ?>" data-title-ar="<?= e($titleAr) ?>">
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(); ?> data-title-en="<?= e($titleEn) ?>" data-title-ar="<?= e($titleAr) ?>">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <?php require_once __DIR__ . '/seo_lib.php';
-if ($a) owSeo(['en' => (string) $a['title_en'], 'ar' => (string) $a['title_ar'], 'desc_en' => owExcerpt((string) $a['body_en'], 150), 'desc_ar' => owExcerpt((string) $a['body_ar'], 150),
+if ($a) erSeo(['en' => (string) $a['title_en'], 'ar' => (string) $a['title_ar'], 'desc_en' => erExcerpt((string) $a['body_en'], 150), 'desc_ar' => erExcerpt((string) $a['body_ar'], 150),
                'image' => (string) ($cover ?? ''), 'path' => 'article.php?slug=' . rawurlencode((string) $a['slug']), 'type' => 'article'] + ($preview || $isDemoArt ? ['noindex' => true] : []));
-else owSeo(['en' => 'Article not found', 'ar' => 'المقال غير موجود', 'path' => 'articles_list.php', 'noindex' => true]); ?>
+else erSeo(['en' => 'Article not found', 'ar' => 'المقال غير موجود', 'path' => 'articles_list.php', 'noindex' => true]); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
-<link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
-<link rel="stylesheet" href="<?= owAsset('assets/css/discover.css') ?>">
-<script>document.documentElement.classList.add('js')</script><script defer src="<?= owAsset('assets/js/discover.js') ?>"></script>
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/nav.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/discover.css') ?>">
+<script>document.documentElement.classList.add('js')</script><script defer src="<?= erAsset('assets/js/discover.js') ?>"></script>
 <style>
 /* One article — reading layout only; type, colors, buttons and cards come from ertssam.css */
 .cover{position:relative;z-index:2;margin-top:var(--nav-h);height:clamp(220px,52vh,520px);background:var(--color-surface-2);overflow:hidden;}
@@ -101,8 +101,8 @@ html.dark-mode .article-body p{color:var(--color-light);}   /* dark mode: a litt
 }
 </style>
 </head>
-<body class="ow">
-<?= $cover !== '' ? '' /* an article with its own cover photo gets a calm plain background, not a second photo (owner, 13 Nov 2026) */ : owStudioBackdrop($type === 'art_education' ? 'open-books' : ($type === 'event' ? 'events-hall' : 'museum-walk')) /* the owner's wide photos: Art Education the open books (6 Nov 2026), Art Events the hall with posters (7 Nov 2026), the hidden Spotlights still the museum hall */ ?>
+<body class="er">
+<?= $cover !== '' ? '' /* an article with its own cover photo gets a calm plain background, not a second photo (owner, 13 Nov 2026) */ : erStudioBackdrop($type === 'art_education' ? 'open-books' : ($type === 'event' ? 'events-hall' : 'museum-walk')) /* the owner's wide photos: Art Education the open books (6 Nov 2026), Art Events the hall with posters (7 Nov 2026), the hidden Spotlights still the museum hall */ ?>
 <div class="bg-wrap" aria-hidden="true"></div>
 <div class="veil strong" aria-hidden="true"></div>
 
@@ -113,11 +113,11 @@ html.dark-mode .article-body p{color:var(--color-light);}   /* dark mode: a litt
   <div class="d-wrap a-nf">
     <div class="card empty-state d-empty">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-      <h1 style="font-size:var(--fs-card);margin:0 0 var(--space-xs);"><?= owBi('We could not find this article', 'لم نجد هذا المقال') ?></h1>
-      <?= owBi('It may have been moved or is not published yet', 'ربما نُقل أو لم يُنشر بعد') ?>
+      <h1 style="font-size:var(--fs-card);margin:0 0 var(--space-xs);"><?= erBi('We could not find this article', 'لم نجد هذا المقال') ?></h1>
+      <?= erBi('It may have been moved or is not published yet', 'ربما نُقل أو لم يُنشر بعد') ?>
       <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;">
         <?php foreach ($TYPES as $k => [$en, $ar]): ?>
-          <a class="btn btn-secondary" href="articles_list.php?type=<?= e($k) ?>"><?= owBi($en, $ar) ?></a>
+          <a class="btn btn-secondary" href="articles_list.php?type=<?= e($k) ?>"><?= erBi($en, $ar) ?></a>
         <?php endforeach; ?>
       </div>
     </div>
@@ -125,7 +125,7 @@ html.dark-mode .article-body p{color:var(--color-light);}   /* dark mode: a litt
 </main>
 <?php else:
   [$typeEn, $typeAr] = $TYPES[$type];
-  [$pEn, $pAr] = owDateBi($a['published_at']);
+  [$pEn, $pAr] = erDateBi($a['published_at']);
 ?>
 <?php if ($cover): ?>
 <div class="cover"><img src="<?= e($cover) ?>" alt="<?= e($a['title_en'] . ' · ' . $a['title_ar']) ?>"></div>
@@ -134,24 +134,24 @@ html.dark-mode .article-body p{color:var(--color-light);}   /* dark mode: a litt
   <div class="art-wrap<?= $cover ? '' : ' no-cover' ?>">
     <article class="card art-card">
       <header class="art-hd">
-      <a class="art-type" href="articles_list.php?type=<?= e($type) ?>"><?= owBi($typeEn, $typeAr) ?></a><?php if ($isDemoArt): ?> <?= owDemoBadge() ?><?php endif; ?>
-      <h1><?= owBi($a['title_en'], $a['title_ar']) ?></h1>
-      <?php if ($preview && $a['status'] !== 'published'): ?><p class="alert alert-error" role="status"><?= owBi('Preview for the team: visitors cannot see this article yet', 'معاينة للفريق: لا يرى الزوار هذا المقال بعد') ?></p><?php endif; ?>
-      <p class="art-date"><?php if ($a['published_at']): ?><?= owBi('Published ' . $pEn, 'نُشر في ' . $pAr) ?><?php endif; ?><?php if ($byArtist): ?><?= $a['published_at'] ? ' · ' : '' ?><?= owBi('Written by', 'بقلم') ?> <?= $byArtist['url'] !== '' ? '<a href="' . e(owBase() . $byArtist['url']) . '">' . owBiName($byArtist['en'], $byArtist['ar']) . '</a>' : owBiName($byArtist['en'], $byArtist['ar']) ?><?php endif; ?></p>
+      <a class="art-type" href="articles_list.php?type=<?= e($type) ?>"><?= erBi($typeEn, $typeAr) ?></a><?php if ($isDemoArt): ?> <?= erDemoBadge() ?><?php endif; ?>
+      <h1><?= erBi($a['title_en'], $a['title_ar']) ?></h1>
+      <?php if ($preview && $a['status'] !== 'published'): ?><p class="alert alert-error" role="status"><?= erBi('Preview for the team: visitors cannot see this article yet', 'معاينة للفريق: لا يرى الزوار هذا المقال بعد') ?></p><?php endif; ?>
+      <p class="art-date"><?php if ($a['published_at']): ?><?= erBi('Published ' . $pEn, 'نُشر في ' . $pAr) ?><?php endif; ?><?php if ($byArtist): ?><?= $a['published_at'] ? ' · ' : '' ?><?= erBi('Written by', 'بقلم') ?> <?= $byArtist['url'] !== '' ? '<a href="' . e(erBase() . $byArtist['url']) . '">' . erBiName($byArtist['en'], $byArtist['ar']) . '</a>' : erBiName($byArtist['en'], $byArtist['ar']) ?><?php endif; ?></p>
       </header>
 
-      <?php if ($type === 'event'): [$dEn, $dAr] = owDateRangeBi($a['event_start_date'], $a['event_end_date']); ?>
+      <?php if ($type === 'event'): [$dEn, $dAr] = erDateRangeBi($a['event_start_date'], $a['event_end_date']); ?>
         <div class="event-box">
-          <div class="event-row"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><?= owBi($dEn, $dAr) ?></div>
+          <div class="event-row"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><?= erBi($dEn, $dAr) ?></div>
           <?php if ($a['event_location_en'] !== '' || $a['event_location_ar'] !== ''): ?>
-            <div class="event-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><?= owBi($a['event_location_en'] ?: $a['event_location_ar'], $a['event_location_ar'] ?: $a['event_location_en']) ?></div>
+            <div class="event-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><?= erBi($a['event_location_en'] ?: $a['event_location_ar'], $a['event_location_ar'] ?: $a['event_location_en']) ?></div>
           <?php endif; ?>
-          <div class="event-note"><?= $byArtist ? ($byArtist['kind'] === 'institute' ? owBi('Shared by an art institute, checked by the ERTSSAM team', 'شاركه معهد فني، وراجعه فريق ارتسام') : owBi('Shared by an ERTSSAM artist, checked by the ERTSSAM team', 'شاركه فنان من ارتسام، وراجعه فريق ارتسام')) : owBi('Added by the ERTSSAM team', 'أضافه فريق ارتسام') ?></div>
+          <div class="event-note"><?= $byArtist ? ($byArtist['kind'] === 'institute' ? erBi('Shared by an art institute, checked by the ERTSSAM team', 'شاركه معهد فني، وراجعه فريق ارتسام') : erBi('Shared by an ERTSSAM artist, checked by the ERTSSAM team', 'شاركه فنان من ارتسام، وراجعه فريق ارتسام')) : erBi('Added by the ERTSSAM team', 'أضافه فريق ارتسام') ?></div>
         </div>
       <?php endif; ?>
 
-      <?= owBodyHtml((string) $a['body_en'], 'en') ?>
-      <?= owBodyHtml((string) $a['body_ar'], 'ar') ?>
+      <?= erBodyHtml((string) $a['body_en'], 'en') ?>
+      <?= erBodyHtml((string) $a['body_ar'], 'ar') ?>
 
       <?php if ($images): ?>
         <div class="gallery">
@@ -161,10 +161,10 @@ html.dark-mode .article-body p{color:var(--color-light);}   /* dark mode: a litt
         </div>
       <?php endif; ?>
 
-      <?php if ($isDemoArt): ?><p class="demo-note"><?= owDemoNoteHtml() ?></p><?php endif; ?>
+      <?php if ($isDemoArt): ?><p class="demo-note"><?= erDemoNoteHtml() ?></p><?php endif; ?>
       <div class="art-actions">
-        <a class="btn btn-secondary" href="articles_list.php?type=<?= e($type) ?>"><?= owBi('← Back to ' . $typeEn, '→ العودة إلى ' . $typeAr) ?></a>
-        <a class="btn btn-primary" href="marketplace.php"><?= owBi('Explore Gallery', 'استكشف المعرض') ?></a>
+        <a class="btn btn-secondary" href="articles_list.php?type=<?= e($type) ?>"><?= erBi('← Back to ' . $typeEn, '→ العودة إلى ' . $typeAr) ?></a>
+        <a class="btn btn-primary" href="marketplace.php"><?= erBi('Explore Gallery', 'استكشف المعرض') ?></a>
       </div>
     </article>
   </div>

@@ -19,8 +19,8 @@ if (($me['role'] ?? '') !== 'collector' || !empty($me['is_banned'])) { header('L
 if (!verifyCsrf($_POST['csrf_token'] ?? null)) { header('Location: ' . $from . (str_contains($from, '?') ? '&' : '?') . 'fw=expired#follow'); exit; }
 
 $on = ($_POST['do'] ?? '') === 'follow';
-if (owFollowSet((int) $me['id'], $aid, $on)) {
-    owLog($on ? 'artist_follow' : 'artist_unfollow', 'user', $aid, '', ['type' => 'buyer', 'id' => (int) $me['id']]);
+if (erFollowSet((int) $me['id'], $aid, $on)) {
+    erLog($on ? 'artist_follow' : 'artist_unfollow', 'user', $aid, '', ['type' => 'buyer', 'id' => (int) $me['id']]);
 }
 header('Location: ' . $from . ($from === 'collector_dashboard.php?tab=following' ? '&done=' . ($on ? 'follow' : 'unfollow') : '#follow'));
 exit;

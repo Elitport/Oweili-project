@@ -3,7 +3,7 @@
    iPad and phone: the menu button opens the full menu; Escape, a tap outside or a link closes it.
    While a group message is going out, an open owner page asks the server every minute,
    so the next small group of emails can go. */
-function owLang() {
+function erLang() {
   var ar = document.documentElement.getAttribute('dir') !== 'rtl';
   try { var u = new URL(location.href); u.searchParams.set('lang', ar ? 'ar' : 'en'); location.href = u.toString(); } catch (e) { location.reload(); }
 }

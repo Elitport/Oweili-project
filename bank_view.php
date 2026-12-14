@@ -15,10 +15,10 @@ header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: no-referrer');
 $nf = function () { http_response_code(404); require __DIR__ . '/404.php'; exit; };
 $id = (int) ($_GET['b'] ?? 0);
-if ($id <= 0 || !owBankReady() || !owIsAdmin()) $nf();
-$r = owBankRow($id); if (!$r) $nf();
-$iban = owBankFullIban($r); if ($iban === null) $nf();
-owLog('bank_open', 'bank_details', $id, '', owAdminActor());
+if ($id <= 0 || !erBankReady() || !erIsAdmin()) $nf();
+$r = erBankRow($id); if (!$r) $nf();
+$iban = erBankFullIban($r); if ($iban === null) $nf();
+erLog('bank_open', 'bank_details', $id, '', erAdminActor());
 $h = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>IBAN · ERTSSAM</title>'
    . '<style>body{font-family:Tahoma,Arial,sans-serif;color:#23314A;background:#fff;display:grid;place-items:center;min-height:90vh;margin:0;padding:16px}p{font-size:15px;margin:6px 0;text-align:center}b{font-size:22px;letter-spacing:1px;overflow-wrap:anywhere}@media(prefers-color-scheme:dark){body{background:#1A2538;color:#F0F4F8}}</style></head><body><div>'

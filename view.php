@@ -10,11 +10,11 @@
 require_once 'config.php';
 require_once __DIR__ . '/platform_lib.php';
 require_once __DIR__ . '/mail_lib.php';
-require_once __DIR__ . '/inquiry_lib.php';     // owInquiryArtwork(): artworks visitors can see
+require_once __DIR__ . '/inquiry_lib.php';     // erInquiryArtwork(): artworks visitors can see
 
 header('Cache-Control: no-store');
 $done = function (): void { http_response_code(204); exit; };
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST' || !owHasColumn('artworks', 'view_count')) $done();
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST' || !erHasColumn('artworks', 'view_count')) $done();
 
 $aid = (int) ($_POST['artwork_id'] ?? 0);
 if ($aid <= 0) $done();
@@ -24,7 +24,7 @@ if (($seen[$aid] ?? '') === $day) $done();
 if (count($seen) > 300) $seen = array_slice($seen, -200, null, true);     // keep the session small
 
 try {
-    $aw = owInquiryArtwork($aid);
+    $aw = erInquiryArtwork($aid);
     if (!$aw) $done();
     if (!empty($_SESSION['user_id']) && (int) $_SESSION['user_id'] === (int) $aw['artist_id']) $done();
     getDB()->prepare('UPDATE artworks SET view_count = view_count + 1, updated_at = updated_at WHERE id = :id')->execute([':id' => $aid]);

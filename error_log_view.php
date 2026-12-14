@@ -5,8 +5,8 @@
  *  written by error_guard.php). Opened only from admin.php after the admin
  *  password check; opening this file directly shows nothing.
  * ===================================================================== */
-if (!defined('OW_ADMIN_OK')) { http_response_code(404); exit; }
-$logFile = defined('OW_ERROR_LOG') ? OW_ERROR_LOG : __DIR__ . '/.logs/php-errors.log';
+if (!defined('ER_ADMIN_OK')) { http_response_code(404); exit; }
+$logFile = defined('ER_ERROR_LOG') ? ER_ERROR_LOG : __DIR__ . '/.logs/php-errors.log';
 $lines = [];
 if (is_file($logFile) && ($fh = @fopen($logFile, 'r'))) {
     $size = filesize($logFile);
@@ -17,14 +17,14 @@ if (is_file($logFile) && ($fh = @fopen($logFile, 'r'))) {
 }
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?>>
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(); ?>>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>Error log · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <style>
 .wrap{max-width:1100px;margin:0 auto;padding:var(--space-lg);}
 .el-list{font-size:var(--fs-label);line-height:1.6;white-space:pre-wrap;word-break:break-word;margin:0;padding:0;list-style:none;}
@@ -36,17 +36,17 @@ if (is_file($logFile) && ($fh = @fopen($logFile, 'r'))) {
 <div class="wrap dash role-admin">
   <div class="top">
     <div>
-      <h1><?= owBi('Error log', 'سجل الأخطاء') ?></h1>
-      <div class="sub"><?= owBi('Private. Visitors never see these. Newest first.', 'خاص. لا يراه الزوار أبدا. الأحدث أولا.') ?></div>
+      <h1><?= erBi('Error log', 'سجل الأخطاء') ?></h1>
+      <div class="sub"><?= erBi('Private. Visitors never see these. Newest first.', 'خاص. لا يراه الزوار أبدا. الأحدث أولا.') ?></div>
     </div>
     <div class="top-actions">
-      <?php owCornerControls('tgl()'); ?>
-      <a class="btn btn-dark btn-sm" href="admin.php"><?= owBi('Back to Admin', 'العودة للوحة') ?></a>
+      <?php erCornerControls('tgl()'); ?>
+      <a class="btn btn-dark btn-sm" href="admin.php"><?= erBi('Back to Admin', 'العودة للوحة') ?></a>
     </div>
   </div>
   <div class="card">
     <?php if (!$lines): ?>
-      <p><?= owBi('No errors have been written yet', 'لم تُسجَّل أي أخطاء حتى الآن') ?></p>
+      <p><?= erBi('No errors have been written yet', 'لم تُسجَّل أي أخطاء حتى الآن') ?></p>
     <?php else: ?>
       <ul class="el-list"><?php foreach ($lines as $l): ?><li><?= e($l) ?></li><?php endforeach; ?></ul>
     <?php endif; ?>

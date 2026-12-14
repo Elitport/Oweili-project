@@ -5,7 +5,7 @@
    no internet address. Each thing is counted once per browser per day (the list of what was
    already counted today stays in this browser only). Nothing is sent by a browser that opened
    Admin (cookie er_nostat), on staff pages, or by test and robot software (navigator.webdriver).
-   Other pages call window.owStat(kind, item) for things that open inside a page. */
+   Other pages call window.erStat(kind, item) for things that open inside a page. */
 (function () {
   'use strict';
   var me = document.currentScript, END = (me && me.getAttribute('data-end')) || '/stat.php';
@@ -47,7 +47,7 @@
       navigator.sendBeacon(END, f);
     } catch (e) {}
   }
-  window.owStat = send;
+  window.erStat = send;
   function page() {
     var p = location.pathname, q = new URLSearchParams(location.search);
     var m = p.match(/\/art-map\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?\/?$/);

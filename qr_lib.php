@@ -3,8 +3,8 @@
  *  qr_lib.php — a small QR code maker, written for ERTSSAM (no outside
  *  service, no library). Used for the QR code on each Certificate of
  *  Authenticity, which opens the public verification page.
- *    owQrMatrix($text)  → square grid of true (dark) / false (light)
- *    owQrSvg($text, $px) → the same grid as a crisp SVG picture
+ *    erQrMatrix($text)  → square grid of true (dark) / false (light)
+ *    erQrSvg($text, $px) → the same grid as a crisp SVG picture
  *  Standard QR code (ISO/IEC 18004): byte mode, error level M (about 15%
  *  of the code can be damaged and it still reads), versions 1 to 6, i.e.
  *  up to 106 characters, which is plenty for a verification link.
@@ -12,10 +12,10 @@
  * ===================================================================== */
 
 /* Error level M, versions 1–6: [data codewords per block, number of blocks, EC codewords per block] */
-const OW_QR_BLOCKS = [1 => [16, 1, 10], 2 => [28, 1, 16], 3 => [44, 1, 26], 4 => [32, 2, 18], 5 => [43, 2, 24], 6 => [27, 4, 16]];
-const OW_QR_ALIGN  = [1 => [], 2 => [6, 18], 3 => [6, 22], 4 => [6, 26], 5 => [6, 30], 6 => [6, 34]];
+const ER_QR_BLOCKS = [1 => [16, 1, 10], 2 => [28, 1, 16], 3 => [44, 1, 26], 4 => [32, 2, 18], 5 => [43, 2, 24], 6 => [27, 4, 16]];
+const ER_QR_ALIGN  = [1 => [], 2 => [6, 18], 3 => [6, 22], 4 => [6, 26], 5 => [6, 30], 6 => [6, 34]];
 
-function owQrGfMul(int $x, int $y): int {
+function erQrGfMul(int $x, int $y): int {
     $z = 0;
     for ($i = 7; $i >= 0; $i--) {
         $z = ($z << 1) ^ (($z >> 7) * 0x11D);
@@ -25,35 +25,35 @@ function owQrGfMul(int $x, int $y): int {
 }
 
 /* Reed–Solomon: the error-correction codewords for one block */
-function owQrEcc(array $data, int $degree): array {
+function erQrEcc(array $data, int $degree): array {
     $div = array_fill(0, $degree, 0);
     $div[$degree - 1] = 1;
     $root = 1;
     for ($i = 0; $i < $degree; $i++) {
         for ($j = 0; $j < $degree; $j++) {
-            $div[$j] = owQrGfMul($div[$j], $root);
+            $div[$j] = erQrGfMul($div[$j], $root);
             if ($j + 1 < $degree) $div[$j] ^= $div[$j + 1];
         }
-        $root = owQrGfMul($root, 2);
+        $root = erQrGfMul($root, 2);
     }
     $res = array_fill(0, $degree, 0);
     foreach ($data as $b) {
         $f = $b ^ array_shift($res);
         $res[] = 0;
-        for ($i = 0; $i < $degree; $i++) $res[$i] ^= owQrGfMul($div[$i], $f);
+        for ($i = 0; $i < $degree; $i++) $res[$i] ^= erQrGfMul($div[$i], $f);
     }
     return $res;
 }
 
 /* The 15 format bits (error level M = 00 + mask), with their check bits */
-function owQrFormatBits(int $mask): int {
+function erQrFormatBits(int $mask): int {
     $data = (0 << 3) | $mask;          // M = 00
     $rem = $data;
     for ($i = 0; $i < 10; $i++) $rem = ($rem << 1) ^ (($rem >> 9) * 0x537);
     return (($data << 10) | ($rem & 0x3FF)) ^ 0x5412;
 }
 
-function owQrMaskOn(int $mask, int $x, int $y): bool {
+function erQrMaskOn(int $mask, int $x, int $y): bool {
     switch ($mask) {
         case 0: return ($x + $y) % 2 === 0;
         case 1: return $y % 2 === 0;
@@ -67,14 +67,14 @@ function owQrMaskOn(int $mask, int $x, int $y): bool {
 }
 
 /* All the codewords (data + error correction, interleaved) for $text */
-function owQrCodewords(string $text, int &$version): array {
+function erQrCodewords(string $text, int &$version): array {
     $len = strlen($text);
     $version = 0;
-    foreach (OW_QR_BLOCKS as $v => [$d, $n]) {
+    foreach (ER_QR_BLOCKS as $v => [$d, $n]) {
         if ($len <= intdiv($d * $n * 8 - 12, 8)) { $version = $v; break; }
     }
     if ($version === 0) throw new InvalidArgumentException('QR text too long');
-    [$dPer, $nBlocks, $ecPer] = OW_QR_BLOCKS[$version];
+    [$dPer, $nBlocks, $ecPer] = ER_QR_BLOCKS[$version];
     $cap = $dPer * $nBlocks * 8;
     $bits = '0100' . str_pad(decbin($len), 8, '0', STR_PAD_LEFT);
     for ($i = 0; $i < $len; $i++) $bits .= str_pad(decbin(ord($text[$i])), 8, '0', STR_PAD_LEFT);
@@ -83,7 +83,7 @@ function owQrCodewords(string $text, int &$version): array {
     $data = array_map('bindec', str_split($bits, 8));
     for ($pad = 0xEC; count($data) < $dPer * $nBlocks; $pad ^= 0xEC ^ 0x11) $data[] = $pad;
     $blocks = array_chunk($data, $dPer);
-    $ecs = array_map(fn($b) => owQrEcc($b, $ecPer), $blocks);
+    $ecs = array_map(fn($b) => erQrEcc($b, $ecPer), $blocks);
     $out = [];
     for ($i = 0; $i < $dPer; $i++) foreach ($blocks as $b) $out[] = $b[$i];
     for ($i = 0; $i < $ecPer; $i++) foreach ($ecs as $e) $out[] = $e[$i];
@@ -91,7 +91,7 @@ function owQrCodewords(string $text, int &$version): array {
 }
 
 /* Penalty score of one finished grid (lower reads more easily) */
-function owQrPenalty(array $m): int {
+function erQrPenalty(array $m): int {
     $n = count($m); $p = 0;
     for ($pass = 0; $pass < 2; $pass++) {
         for ($a = 0; $a < $n; $a++) {
@@ -117,9 +117,9 @@ function owQrPenalty(array $m): int {
 }
 
 /* The finished grid: $grid[row][column] = true for a dark square */
-function owQrMatrix(string $text): array {
+function erQrMatrix(string $text): array {
     $version = 0;
-    $cw = owQrCodewords($text, $version);
+    $cw = erQrCodewords($text, $version);
     $n = 17 + 4 * $version;
     $mod = array_fill(0, $n, array_fill(0, $n, false));
     $fn  = array_fill(0, $n, array_fill(0, $n, false));
@@ -131,13 +131,13 @@ function owQrMatrix(string $text): array {
             if ($x >= 0 && $x < $n && $y >= 0 && $y < $n) { $d = max(abs($dx), abs($dy)); $set($x, $y, $d !== 2 && $d !== 4); }
         }
     }
-    $al = OW_QR_ALIGN[$version]; $last = count($al) - 1;                                       // small alignment squares
+    $al = ER_QR_ALIGN[$version]; $last = count($al) - 1;                                       // small alignment squares
     foreach ($al as $i => $ay) foreach ($al as $j => $ax) {
         if (($i === 0 && $j === 0) || ($i === 0 && $j === $last) || ($i === $last && $j === 0)) continue;
         for ($dy = -2; $dy <= 2; $dy++) for ($dx = -2; $dx <= 2; $dx++) $set($ax + $dx, $ay + $dy, max(abs($dx), abs($dy)) !== 1);
     }
     $drawFormat = function (int $mask) use ($set, $n) {
-        $b = owQrFormatBits($mask);
+        $b = erQrFormatBits($mask);
         $bit = fn(int $i) => (($b >> $i) & 1) === 1;
         for ($i = 0; $i <= 5; $i++) $set(8, $i, $bit($i));
         $set(8, 7, $bit(6)); $set(8, 8, $bit(7)); $set(7, 8, $bit(8));
@@ -159,17 +159,17 @@ function owQrMatrix(string $text): array {
     $best = null; $bestScore = PHP_INT_MAX;                                                  // pick the clearest of the 8 masks
     for ($mask = 0; $mask < 8; $mask++) {
         $try = $mod;
-        for ($y = 0; $y < $n; $y++) for ($x = 0; $x < $n; $x++) if (!$fn[$y][$x] && owQrMaskOn($mask, $x, $y)) $try[$y][$x] = !$try[$y][$x];
+        for ($y = 0; $y < $n; $y++) for ($x = 0; $x < $n; $x++) if (!$fn[$y][$x] && erQrMaskOn($mask, $x, $y)) $try[$y][$x] = !$try[$y][$x];
         $keep = $mod; $mod = $try; $drawFormat($mask); $try = $mod; $mod = $keep;
-        $score = owQrPenalty($try);
+        $score = erQrPenalty($try);
         if ($score < $bestScore) { $bestScore = $score; $best = $try; }
     }
     return $best;
 }
 
 /* The QR code as an SVG picture (black on white, with the 4-square quiet edge) */
-function owQrSvg(string $text, int $px = 160, string $label = 'QR code'): string {
-    $m = owQrMatrix($text);
+function erQrSvg(string $text, int $px = 160, string $label = 'QR code'): string {
+    $m = erQrMatrix($text);
     $n = count($m); $q = 4; $s = $n + 2 * $q;
     $d = '';
     foreach ($m as $y => $row) foreach ($row as $x => $dark) if ($dark) $d .= 'M' . ($x + $q) . ' ' . ($y + $q) . 'h1v1h-1z';

@@ -7,28 +7,28 @@
  *  readable by admins at admin.php?error_log=1). Visitors get a short,
  *  friendly page in English and Arabic instead.
  * ===================================================================== */
-if (defined('OW_ERROR_GUARD')) return;
-define('OW_ERROR_GUARD', true);
+if (defined('ER_ERROR_GUARD')) return;
+define('ER_ERROR_GUARD', true);
 
 @ini_set('display_errors', '0');
 @ini_set('display_startup_errors', '0');
 @ini_set('log_errors', '1');
 error_reporting(E_ALL);
 
-const OW_ERROR_LOG = __DIR__ . '/.logs/php-errors.log';
+const ER_ERROR_LOG = __DIR__ . '/.logs/php-errors.log';
 (function () {
-    $dir = dirname(OW_ERROR_LOG);
+    $dir = dirname(ER_ERROR_LOG);
     if (!is_dir($dir)) @mkdir($dir, 0700, true);
     if (!is_dir($dir)) return;
     if (!is_file($dir . '/.htaccess')) @file_put_contents($dir . '/.htaccess', "Require all denied\nDeny from all\n");
-    if (is_file(OW_ERROR_LOG) && @filesize(OW_ERROR_LOG) > 5 * 1024 * 1024) {      // keep the log small: start a new one at 5 MB
-        @rename(OW_ERROR_LOG, OW_ERROR_LOG . '.old');
+    if (is_file(ER_ERROR_LOG) && @filesize(ER_ERROR_LOG) > 5 * 1024 * 1024) {      // keep the log small: start a new one at 5 MB
+        @rename(ER_ERROR_LOG, ER_ERROR_LOG . '.old');
     }
-    @ini_set('error_log', OW_ERROR_LOG);
+    @ini_set('error_log', ER_ERROR_LOG);
 })();
 
 /* The friendly page. Plain HTML with no database, so it always works. */
-function owFriendlyError(int $code = 500): void {
+function erFriendlyError(int $code = 500): void {
     if (PHP_SAPI === 'cli') { fwrite(STDERR, "Error $code (see the error log)\n"); exit(1); }
     while (ob_get_level() > 0) @ob_end_clean();
     if (!headers_sent()) {
@@ -55,11 +55,11 @@ function owFriendlyError(int $code = 500): void {
 /* Anything a page does not catch: log it privately, show the friendly page */
 set_exception_handler(function (Throwable $e) {
     error_log('Uncaught ' . get_class($e) . ': ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
-    owFriendlyError(500);
+    erFriendlyError(500);
 });
 register_shutdown_function(function () {
     $e = error_get_last();
     if ($e && in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR, E_USER_ERROR], true)) {
-        owFriendlyError(500);
+        erFriendlyError(500);
     }
 });

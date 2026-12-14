@@ -8,12 +8,12 @@
  * ===================================================================== */
 require_once __DIR__ . '/artwork_lib.php';
 
-const OW_ARTICLE_DIR = 'uploads/articles/';
-const OW_CONSENT_DIR = 'uploads/consents/';   // private: blocked from the public (see .htaccess)
-const OW_ARTICLE_MAX_IMAGES = 12;
+const ER_ARTICLE_DIR = 'uploads/articles/';
+const ER_CONSENT_DIR = 'uploads/consents/';   // private: blocked from the public (see .htaccess)
+const ER_ARTICLE_MAX_IMAGES = 12;
 
 /* The three article types: [english name, arabic name] */
-function owArticleTypes(): array {
+function erArticleTypes(): array {
     return [
         'event'            => ['Art Events', 'الملتقيات الفنية'],
         'artist_spotlight' => ['Artist Spotlights', 'أضواء على الفنانين'],
@@ -22,7 +22,7 @@ function owArticleTypes(): array {
 }
 
 /* How the artist gave photo consent: [english, arabic] */
-function owConsentMethods(): array {
+function erConsentMethods(): array {
     return [
         'email'       => ['Email', 'البريد الإلكتروني'],
         'whatsapp'    => ['WhatsApp', 'واتساب'],
@@ -33,7 +33,7 @@ function owConsentMethods(): array {
 }
 
 /* True once database_update.sql has created the article tables. */
-function owArticlesReady(): bool {
+function erArticlesReady(): bool {
     static $ok = null;
     if ($ok !== null) return $ok;
     try {
@@ -50,7 +50,7 @@ function owArticlesReady(): bool {
 /* Who may manage articles: sub-admins and admins (logged in with that role),
    or an admin signed in through the admin.php password gate.
    Returns ['user_id' => int|null] or null for everyone else. */
-function owArticleStaff(): ?array {
+function erArticleStaff(): ?array {
     if (function_exists('isLoggedIn') && isLoggedIn()) {
         $u = currentUser();
         if ($u && in_array($u['role'] ?? '', ['admin', 'sub_admin'], true) && empty($u['is_banned'])) {
@@ -66,7 +66,7 @@ function owArticleStaff(): ?array {
 }
 
 /* Clean web address from the English title: lowercase, spaces to hyphens. */
-function owSlugify(string $title): string {
+function erSlugify(string $title): string {
     $s = trim($title);
     if (function_exists('iconv')) {
         $t = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $s);
@@ -79,9 +79,9 @@ function owSlugify(string $title): string {
     return $s !== '' ? $s : 'article';
 }
 
-/* Same as owSlugify, plus -2, -3 … when the address is already taken. */
-function owUniqueSlug(string $title, int $exceptId = 0): string {
-    $base = owSlugify($title);
+/* Same as erSlugify, plus -2, -3 … when the address is already taken. */
+function erUniqueSlug(string $title, int $exceptId = 0): string {
+    $base = erSlugify($title);
     $slug = $base;
     $st = getDB()->prepare('SELECT COUNT(*) FROM articles WHERE slug = :s AND id <> :id');
     for ($n = 2; ; $n++) {
@@ -97,59 +97,59 @@ function owUniqueSlug(string $title, int $exceptId = 0): string {
 /* Who wrote an article, for visitors (owner, 16 Nov 2026): an approved artist (public name, link to their
    public page) or an approved, shown institute (its name, link to its Art Map page; never its own website).
    Team articles (and anyone else) give nothing. $ids = author_user_id values; returns [user id => author] */
-function owArticleAuthors(array $ids): array {
+function erArticleAuthors(array $ids): array {
     $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
     if (!$ids) return [];
     $out = [];
     try {
         $in = implode(',', array_fill(0, count($ids), '?'));
-        $st = getDB()->prepare("SELECT u.id, " . owArtistNameSql('u') . " FROM users u
+        $st = getDB()->prepare("SELECT u.id, " . erArtistNameSql('u') . " FROM users u
                                 WHERE u.id IN ($in) AND u.role = 'artist' AND u.is_approved = 1 AND COALESCE(u.is_banned, 0) = 0");
         $st->execute($ids);
         foreach ($st->fetchAll() as $r)
             $out[(int) $r['id']] = ['kind' => 'artist', 'en' => (string) $r['artist_en'], 'ar' => (string) $r['artist_ar'], 'url' => 'artist_dashboard.php?id=' . (int) $r['id']];
-        if (owHasColumn('institutes', 'via_signup')) {
+        if (erHasColumn('institutes', 'via_signup')) {
             $st = getDB()->prepare("SELECT u.id AS uid, i.id, i.name_en, i.name_ar FROM users u JOIN institutes i ON i.user_id = u.id
                                     WHERE u.id IN ($in) AND u.role = 'institute' AND u.is_approved = 1 AND COALESCE(u.is_banned, 0) = 0 AND i.is_active = 1 ORDER BY i.id");
             $st->execute($ids);
             require_once __DIR__ . '/artmap_lib.php';
             foreach ($st->fetchAll() as $r) {
                 if (isset($out[(int) $r['uid']])) continue;
-                $u = owMapPlaceUrl('i', (int) $r['id']);
+                $u = erMapPlaceUrl('i', (int) $r['id']);
                 $out[(int) $r['uid']] = ['kind' => 'institute', 'en' => (string) ($r['name_en'] ?: $r['name_ar']), 'ar' => (string) ($r['name_ar'] ?: $r['name_en']),
                                          'url' => $u !== '' ? ltrim($u, '/') : ''];
             }
         }
-    } catch (Throwable $e) { error_log('owArticleAuthors: ' . $e->getMessage()); }
+    } catch (Throwable $e) { error_log('erArticleAuthors: ' . $e->getMessage()); }
     return $out;
 }
 
-function owArticlePublicSql(string $a = 'a'): string {
+function erArticlePublicSql(string $a = 'a'): string {
     /* Artist Spotlights are hidden for now, to bring back later (6 Nov 2026): while hidden, no
        spotlight is listed, opened or in the sitemap for visitors; a signed-in admin still sees them */
     $hide = '';
     try {
         require_once __DIR__ . '/gallery_lib.php'; require_once __DIR__ . '/admin_shell.php';
-        if (!owSpotlightsOn() && !owIsAdmin()) $hide = "$a.type <> 'artist_spotlight' AND ";
+        if (!erSpotlightsOn() && !erIsAdmin()) $hide = "$a.type <> 'artist_spotlight' AND ";
     } catch (Throwable $e) {}
     /* articles written by the owner's TEST accounts are never public (13 Dec 2026) */
-    if (owTestUserIds() && owHasColumn('articles', 'author_user_id')) $hide .= "($a.author_user_id IS NULL OR $a.author_user_id NOT IN (" . implode(',', owTestUserIds()) . ")) AND ";
+    if (erTestUserIds() && erHasColumn('articles', 'author_user_id')) $hide .= "($a.author_user_id IS NULL OR $a.author_user_id NOT IN (" . implode(',', erTestUserIds()) . ")) AND ";
     return $hide . "$a.status = 'published' AND ($a.type <> 'artist_spotlight'
         OR ($a.cover_image_path = '' AND NOT EXISTS (SELECT 1 FROM article_images ai WHERE ai.article_id = $a.id))
         OR EXISTS (SELECT 1 FROM photo_consents pc WHERE pc.article_id = $a.id AND pc.withdrawn_at IS NULL))";
 }
 
 /* Only show photos we saved ourselves. */
-function owSafeArticlePath(string $p): bool {
+function erSafeArticlePath(string $p): bool {
     return (bool) preg_match('#^uploads/articles/[a-f0-9]{32}\.(jpg|png|webp)$#', $p);
 }
 
-function owDeleteArticleFile(string $p): void {
-    if (owSafeArticlePath($p) && is_file(__DIR__ . '/' . $p)) { @unlink(__DIR__ . '/' . $p); }
+function erDeleteArticleFile(string $p): void {
+    if (erSafeArticlePath($p) && is_file(__DIR__ . '/' . $p)) { @unlink(__DIR__ . '/' . $p); }
 }
 
 /* Body text → safe paragraphs (no HTML from the editor is ever printed). */
-function owBodyHtml(string $text, string $lang): string {
+function erBodyHtml(string $text, string $lang): string {
     $out = '';
     foreach (preg_split('/\R{2,}/u', trim($text)) as $para) {
         if (trim($para) === '') continue;
@@ -159,22 +159,22 @@ function owBodyHtml(string $text, string $lang): string {
 }
 
 /* Short plain-text summary, e.g. for the page description. */
-function owExcerpt(string $text, int $len = 155): string {
+function erExcerpt(string $text, int $len = 155): string {
     $t = trim(preg_replace('/\s+/u', ' ', $text));
     return mb_strlen($t) > $len ? rtrim(mb_substr($t, 0, $len - 1)) . '…' : $t;
 }
 
 /* "12 Nov 2026" or "12 Nov – 20 Dec 2026" style range, in both languages. */
-function owDateRangeBi(?string $start, ?string $end): array {
+function erDateRangeBi(?string $start, ?string $end): array {
     if (!$start) return ['Dates to be announced', 'المواعيد تُعلن لاحقا'];
-    [$sEn, $sAr] = owDateBi($start);
+    [$sEn, $sAr] = erDateBi($start);
     if (!$end || $end === $start) return [$sEn, $sAr];
-    [$eEn, $eAr] = owDateBi($end);
+    [$eEn, $eAr] = erDateBi($end);
     return [$sEn . ' – ' . $eEn, $sAr . ' – ' . $eAr];
 }
 
 /* A date typed into a form (YYYY-MM-DD), or null if it is not a real date. */
-function owFormDate(string $v): ?string {
+function erFormDate(string $v): ?string {
     $d = DateTime::createFromFormat('!Y-m-d', $v);
     return ($d && $d->format('Y-m-d') === $v) ? $v : null;
 }
@@ -184,36 +184,36 @@ function owFormDate(string $v): ?string {
  *  only staff can open it, through admin_articles.php?proof=ID.
  *  Photos are re-saved (hidden data removed); PDFs are kept as they are.
  * ------------------------------------------------------------------- */
-function owStoreConsentProof(array $file): array {
-    owProtectConsentDir();
+function erStoreConsentProof(array $file): array {
+    erProtectConsentDir();
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK && is_uploaded_file($file['tmp_name'] ?? '')
         && strtolower(pathinfo((string) ($file['name'] ?? ''), PATHINFO_EXTENSION)) === 'pdf') {
-        if ((int) $file['size'] <= 0 || (int) $file['size'] > OW_STAGE_MAX_SIZE) return ['ok' => false, 'err' => 'size'];
+        if ((int) $file['size'] <= 0 || (int) $file['size'] > ER_STAGE_MAX_SIZE) return ['ok' => false, 'err' => 'size'];
         $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
         $head = (string) file_get_contents($file['tmp_name'], false, null, 0, 5);
         if ($mime !== 'application/pdf' || $head !== '%PDF-') return ['ok' => false, 'err' => 'type'];
         $name = bin2hex(random_bytes(16)) . '.pdf';
-        if (!move_uploaded_file($file['tmp_name'], __DIR__ . '/' . OW_CONSENT_DIR . $name)) return ['ok' => false, 'err' => 'save'];
-        return ['ok' => true, 'path' => OW_CONSENT_DIR . $name];
+        if (!move_uploaded_file($file['tmp_name'], __DIR__ . '/' . ER_CONSENT_DIR . $name)) return ['ok' => false, 'err' => 'save'];
+        return ['ok' => true, 'path' => ER_CONSENT_DIR . $name];
     }
-    return owStoreImage($file, OW_CONSENT_DIR);
+    return erStoreImage($file, ER_CONSENT_DIR);
 }
 
 /* Second lock on the private folder, in case the main .htaccess is changed. */
-function owProtectConsentDir(): void {
-    $dir = __DIR__ . '/' . OW_CONSENT_DIR;
+function erProtectConsentDir(): void {
+    $dir = __DIR__ . '/' . ER_CONSENT_DIR;
     if (!is_dir($dir)) @mkdir($dir, 0755, true);
     if (is_dir($dir) && !is_file($dir . '.htaccess')) {
         @file_put_contents($dir . '.htaccess', "# Private consent records - staff open them through admin_articles.php\n<IfModule mod_authz_core.c>\n  Require all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n  Order allow,deny\n  Deny from all\n</IfModule>\n");
     }
 }
 
-function owSafeConsentPath(string $p): bool {
+function erSafeConsentPath(string $p): bool {
     return (bool) preg_match('#^uploads/consents/[a-f0-9]{32}\.(jpg|png|webp|pdf)$#', $p);
 }
 
-/* Bilingual message for an upload problem code from owStoreImage. */
-function owUploadErrBi(string $code, string $whatEn, string $whatAr): array {
+/* Bilingual message for an upload problem code from erStoreImage. */
+function erUploadErrBi(string $code, string $whatEn, string $whatAr): array {
     switch ($code) {
         case 'size': return [$whatEn . ': the file is too large (10MB maximum).', $whatAr . ': الملف كبير جدا (الحد الأقصى 10 ميغابايت).'];
         case 'type': return [$whatEn . ': please choose a JPG, PNG or WEBP photo.', $whatAr . ': يرجى اختيار صورة بصيغة JPG أو PNG أو WEBP.'];
@@ -222,12 +222,12 @@ function owUploadErrBi(string $code, string $whatEn, string $whatAr): array {
 }
 
 /* Institute logos: our own uploads folder or a secure web address only. */
-function owSafeLogo(string $p): bool {
+function erSafeLogo(string $p): bool {
     return (bool) preg_match('#^(uploads/[A-Za-z0-9/_-]+\.(png|jpe?g|webp|svg)|https://[^\s"\'<>]+)$#i', $p) && strpos($p, '..') === false;
 }
 
 /* "3 active courses" with correct Arabic counting words. */
-function owCourseCountBi(int $n): array {
+function erCourseCountBi(int $n): array {
     $en = $n === 1 ? '1 active course' : $n . ' active courses';
     if ($n === 0)      $ar = 'لا توجد دورات متاحة';
     elseif ($n === 1)  $ar = 'دورة واحدة متاحة';

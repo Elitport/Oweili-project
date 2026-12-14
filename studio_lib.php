@@ -10,15 +10,15 @@
  *  FULL-SCREEN photos (owner, 6 Nov 2026, second version): every photo fills
  *  the whole screen again (object-fit: cover), but the layer is the size of
  *  the SCREEN, never the page, so a long page never zooms it in; and each
- *  photo keeps its main subject in view (OW_STUDIO_FOCUS). No blurred fill.
+ *  photo keeps its main subject in view (ER_STUDIO_FOCUS). No blurred fill.
  *  Files: assets/img/studio/<key>-<width>.<avif|webp|jpg>, made once from the
  *  owner's originals in their own shape (compressed, hidden data removed).
  *  The browser picks the width it needs for the screen, and the lightest
  *  format it can show (AVIF, then WebP, then JPEG).
  *
- *    owStudioPhoto($key, $eager)   the <picture> (lazy unless $eager)
- *    owStudioHas($key)             true when the files exist
- *    owStudioBackdrop(...$keys)    the photo as the background of the WHOLE
+ *    erStudioPhoto($key, $eager)   the <picture> (lazy unless $eager)
+ *    erStudioHas($key)             true when the files exist
+ *    erStudioBackdrop(...$keys)    the photo as the background of the WHOLE
  *                                  page (the first key whose files exist):
  *                                  a still layer behind everything with a soft
  *                                  veil (light and dark mode). It is a fixed
@@ -34,7 +34,7 @@
  * ===================================================================== */
 require_once __DIR__ . '/er_paths.php';
 
-const OW_STUDIO = [
+const ER_STUDIO = [
     // key => [widths made, original width, original height, alt EN, alt AR, tiny copy (for the blurred fill)]
     'pink-palette' => [[640, 960, 1280, 1500], 1500, 1125,
         'A wooden palette with pink and orange paint beside paint brushes',
@@ -102,7 +102,7 @@ const OW_STUDIO = [
 /* The part of each photo that always stays in view when the photo fills the screen (owner,
    6 Nov 2026): "x% y%" of the photo, aimed at its main subject. A phone (tall screen) keeps the
    middle of a wide photo around this point; a computer (wide screen) keeps the band around it. */
-const OW_STUDIO_FOCUS = [
+const ER_STUDIO_FOCUS = [
     'pink-palette'  => '58% 30%',   // the palette (top) and the brushes
     'studio-table'  => '55% 75%',   // the studio table with its brushes and jars (lower part of the photo)
     'easels-class'  => '42% 55%',
@@ -117,44 +117,44 @@ const OW_STUDIO_FOCUS = [
 /* Where the page title card (and an empty-list card) sits on computers, so it stays away from the photo's
    main subject (owner, 6 Nov 2026): 'start' = the reading side (right in Arabic, left in English),
    'left' / 'right' = that side of the screen. Not listed = the middle */
-const OW_STUDIO_SIDE = [];   // none for now: every page uses the same centred column as Art Institutes (owner, 6 Nov 2026)
+const ER_STUDIO_SIDE = [];   // none for now: every page uses the same centred column as Art Institutes (owner, 6 Nov 2026)
 /* The tiny first frames of the homepage videos (their blurred fill, index.php) */
-const OW_HERO_TINY = [
+const ER_HERO_TINY = [
     'paint' => 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAASACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCXTfCdq1q/mPJ5jHAbPT8O9crqul3lvqksEsRZ+zRqSpHY+3FdI13PZTMLZFgErcrHJu2n3qKR5bmbcsxVmOSASu4+p65o5Lj2OWsrKeQnMMgAPJKGtlLEpEYmnMCpEZJfUkngD8K0bqWcskEazh2XAUAgfUDjvU0q3vk+VPpayKgyWljAA992aXKDN3T7a3MYJgiz67BV0qqD5AF+gxRRVSJRDIxxuyd3TOeapTyyBTh2H40UVIz/2Q==',   /* the home video since 20 Nov 2026 (owner): a hand painting an abstract canvas (Pexels 5008852) */
     'blue' => 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAYACsDASIAAhEBAxEB/8QAGAAAAwEBAAAAAAAAAAAAAAAAAAQFBgH/xAAqEAACAgIABAUEAwEAAAAAAAABAgMRAAQFEiExEyJBUWEGgaGxMkJSwf/EABcBAQADAAAAAAAAAAAAAAAAAAQCAwX/xAAhEQEAAgIBAwUAAAAAAAAAAAABAAIDESEEgcESMVGhsf/aAAwDAQACEQMRAD8Azm3MX4gmyZD4kjHnu7u7B/GaqLk2+Hh5VpyLs/6HUEff/uQX1ojsLMjh0Leax/HNHuBORFiBaOx2F2AMQXo4tHPvKb4slMmrcSRLyzrsTT2spQEkC+ZifKOnb0GU5YJOHaEewdVN4EKXBUiiooEA9v3k7WjMwkiD8rtsleayD8X+MucK1pNOXZXbL+HNKfNI9+wUj0ArpXvhuqs1AHtL+k02VO8W4grLowbOqGSVgsnKOwPeqxeD6ijMKmaIK/qF6j7Xlrf1q12ROnlIHxmDl150kZTGRWFw5F3tjMuMtrROcO29DXtdjYZXK9f69b7XlMfUOpNJHBAXKAUGINhienX2wwx1h9SrBiaOI/peGnEVUx2Wk53PyfXFN/dk3Nbldm8NyrA3SsCW/QrDDIlS1i6cgeZKlmtLVH58Sto8RkSODX3G5hKKjaj5a6AEnvfe/nG5OHwSOXINn2OGGZduOZonH1+T/9k=',
 ];
 
-function owStudioFile(string $key, int $w, string $ext): string {
+function erStudioFile(string $key, int $w, string $ext): string {
     return 'assets/img/studio/' . $key . '-' . $w . '.' . $ext;
 }
 
-function owStudioHas(string $key): bool {
-    return isset(OW_STUDIO[$key]) && is_file(__DIR__ . '/' . owStudioFile($key, OW_STUDIO[$key][0][0], 'jpg'));
+function erStudioHas(string $key): bool {
+    return isset(ER_STUDIO[$key]) && is_file(__DIR__ . '/' . erStudioFile($key, ER_STUDIO[$key][0][0], 'jpg'));
 }
 
 /* The whole photo, fitted inside the screen. The browser is told how wide it really shows:
    the screen width, or less when the screen is wider than the photo's shape (sizes). */
-function owStudioPhoto(string $key, bool $eager = false, string $class = 'ow-studio'): string {
-    if (!owStudioHas($key)) return '';
-    [$widths, $W, $H, $altEn, $altAr] = OW_STUDIO[$key];
-    $b = owBase();
-    $set = fn(string $ext): string => implode(', ', array_map(fn($w) => $b . owStudioFile($key, $w, $ext) . ' ' . $w . 'w', $widths));
+function erStudioPhoto(string $key, bool $eager = false, string $class = 'er-studio'): string {
+    if (!erStudioHas($key)) return '';
+    [$widths, $W, $H, $altEn, $altAr] = ER_STUDIO[$key];
+    $b = erBase();
+    $set = fn(string $ext): string => implode(', ', array_map(fn($w) => $b . erStudioFile($key, $w, $ext) . ' ' . $w . 'w', $widths));
     /* the photo fills the screen (cover): it is as wide as the screen, or wider on a tall screen */
-    $sizes = ($class === 'ow-studio' ? '(max-width: 768px) 100vw, ' : '') . 'max(100vw, ' . round(100 * $W / $H, 1) . 'vh)';
-    $focus = OW_STUDIO_FOCUS[$key] ?? '50% 50%';
+    $sizes = ($class === 'er-studio' ? '(max-width: 768px) 100vw, ' : '') . 'max(100vw, ' . round(100 * $W / $H, 1) . 'vh)';
+    $focus = ER_STUDIO_FOCUS[$key] ?? '50% 50%';
     $h = '<picture class="' . htmlspecialchars($class, ENT_QUOTES, 'UTF-8') . '">';
     foreach (['avif' => 'image/avif', 'webp' => 'image/webp'] as $ext => $mime) $h .= '<source type="' . $mime . '" srcset="' . $set($ext) . '" sizes="' . $sizes . '">';
-    $h .= '<img src="' . $b . owStudioFile($key, $widths[0], 'jpg') . '" srcset="' . $set('jpg') . '" sizes="' . $sizes . '"'
+    $h .= '<img src="' . $b . erStudioFile($key, $widths[0], 'jpg') . '" srcset="' . $set('jpg') . '" sizes="' . $sizes . '"'
         . ' width="' . $W . '" height="' . $H . '" style="object-position:' . $focus . '" decoding="' . ($eager ? 'sync' : 'async') . '"'
         . ($eager ? ' fetchpriority="high"' : ' loading="lazy"')
         . ' alt="' . htmlspecialchars($altEn . ' · ' . $altAr, ENT_QUOTES, 'UTF-8') . '">';
     return $h . '</picture>';
 }
 
-/* The blurred fill: the photo's tiny copy as a CSS value (--ow-tiny), blurred by ertssam.css */
-function owStudioTinyVar(string $key): string {
-    $t = OW_STUDIO[$key][5] ?? (OW_HERO_TINY[$key] ?? '');
-    return $t === '' ? '' : '--ow-tiny:url(' . $t . ')';
+/* The blurred fill: the photo's tiny copy as a CSS value (--er-tiny), blurred by ertssam.css */
+function erStudioTinyVar(string $key): string {
+    $t = ER_STUDIO[$key][5] ?? (ER_HERO_TINY[$key] ?? '');
+    return $t === '' ? '' : '--er-tiny:url(' . $t . ')';
 }
 
 /* The photo behind the whole page. Printed right after <body>. A layer the size of the screen,
@@ -162,24 +162,24 @@ function owStudioTinyVar(string $key): string {
    The body becomes see-through so the layer shows behind every section. */
 /* Phones (owner, 7 Nov 2026): the whole photo sits at the top of the page at full width and fades into this colour,
    the average of the photo's own bottom edge, which then fills the rest of the page (ertssam.css, 768 px and narrower) */
-const OW_STUDIO_UNDER = [
+const ER_STUDIO_UNDER = [
     'easels-class' => '#7c9ca7', 'gallery-arch' => '#020202', 'museum-walk' => '#633f1b', 'events-hall' => '#4b6b6c', 'gallery-hall' => '#404040', 'easels-corridor' => '#8b7f73', 'open-books' => '#4f4f4f', 'pink-palette' => '#827d73',
     'studio-table' => '#8c8572',
     'art-supplies' => '#947f74', 'cert-ribbons' => '#67381d', 'pen-paper' => '#c6c6c8', 'wax-seal' => '#544a43', 'envelopes' => '#b7ada7',
 ];
-function owStudioBackdrop(string ...$keys): string {
+function erStudioBackdrop(string ...$keys): string {
     foreach ($keys as $k) {
-        if (!owStudioHas($k)) continue;
+        if (!erStudioHas($k)) continue;
         /* the tiny copy sits behind the photo only until it has loaded (no white flash), never as a frame */
-        $t = OW_STUDIO[$k][5] ?? '';
-        $vars = '--ow-pos:' . (OW_STUDIO_FOCUS[$k] ?? '50% 50%')
-              . ($t !== '' ? ';--ow-tiny:url(' . $t . ')' : '');
-        $side = OW_STUDIO_SIDE[$k] ?? '';
-        $under = OW_STUDIO_UNDER[$k] ?? '';
-        $ratio = round(OW_STUDIO[$k][2] / OW_STUDIO[$k][1], 4);   // the photo's height for its width (phones keep the page below it)
-        return '<style>html body{background:transparent!important}:root{' . ($under !== '' ? '--ow-under:' . $under . ';' : '') . '--ow-ratio:' . $ratio . '}</style><div class="ow-backdrop" style="' . $vars . '"'
+        $t = ER_STUDIO[$k][5] ?? '';
+        $vars = '--er-pos:' . (ER_STUDIO_FOCUS[$k] ?? '50% 50%')
+              . ($t !== '' ? ';--er-tiny:url(' . $t . ')' : '');
+        $side = ER_STUDIO_SIDE[$k] ?? '';
+        $under = ER_STUDIO_UNDER[$k] ?? '';
+        $ratio = round(ER_STUDIO[$k][2] / ER_STUDIO[$k][1], 4);   // the photo's height for its width (phones keep the page below it)
+        return '<style>html body{background:transparent!important}:root{' . ($under !== '' ? '--er-under:' . $under . ';' : '') . '--er-ratio:' . $ratio . '}</style><div class="er-backdrop" style="' . $vars . '"'
              . ($side !== '' ? ' data-side="' . $side . '"' : '') . '>'
-             . owStudioPhoto($k, true, 'ow-studio') . '</div>';
+             . erStudioPhoto($k, true, 'er-studio') . '</div>';
     }
     return '';
 }

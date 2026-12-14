@@ -5,7 +5,7 @@
    - the background video fades in once it can play */
 document.documentElement.classList.add('js');
 
-function owSetTitle(){
+function erSetTitle(){
   var h = document.documentElement;
   var t = h.getAttribute('dir') === 'rtl' ? h.dataset.titleAr : h.dataset.titleEn;
   if (t) document.title = t;
@@ -15,11 +15,11 @@ function tgl(){
   h.setAttribute('dir', ar ? 'rtl' : 'ltr');
   h.setAttribute('lang', ar ? 'ar' : 'en');
   try { localStorage.setItem('lang', ar ? 'ar' : 'en'); } catch (e) {}
-  owSetTitle();
+  erSetTitle();
 }
 
 document.addEventListener('DOMContentLoaded', function(){
-  owSetTitle();
+  erSetTitle();
 
   var els = document.querySelectorAll('.reveal');
   if (!('IntersectionObserver' in window)) {

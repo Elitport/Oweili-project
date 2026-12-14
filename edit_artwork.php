@@ -2,7 +2,7 @@
 require_once 'config.php';
 require_once __DIR__ . '/artwork_lib.php';
 require_once __DIR__ . '/platform_lib.php';
-require_once __DIR__ . '/admin_lib.php';     // owPhotoChanged(): the team is told when a live artwork's photo changes
+require_once __DIR__ . '/admin_lib.php';     // erPhotoChanged(): the team is told when a live artwork's photo changes
 require_once __DIR__ . '/approval_lib.php';  // changes to a live artwork wait for the admin's approval
 require_once __DIR__ . '/cert_lib.php';      // details for the Certificate of Authenticity + the declaration
 
@@ -22,11 +22,11 @@ if (!empty($aw['is_draft'])) { header('Location: upload_artwork.php?id=' . (int)
 
 /* Artworks verified through the 3-stage process keep their main photo:
    swapping it would break the proof that collectors and reviewers rely on. */
-$photoLocked = owGetStages((int) $aw['id']) !== [];
+$photoLocked = erGetStages((int) $aw['id']) !== [];
 
 $err = '';
 /* A change already waiting for the admin: show it in the form, so the artist edits that version */
-$pendingAw = (int) $aw['is_approved'] === 1 ? owPendingChange('artwork', (int) $aw['id']) : null;
+$pendingAw = (int) $aw['is_approved'] === 1 ? erPendingChange('artwork', (int) $aw['id']) : null;
 $liveAw = $aw;
 
 /* ---- Handle save ---- */
@@ -40,12 +40,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $price  = $_POST['price'] ?? '';
     $pType  = (string) ($_POST['type'] ?? '');
     // one of the 9 topics (owner, 6 Nov 2026), or the type this artwork already has
-    $type   = ((owTopicOfStore($pType) !== '' && isset(owArtTopicsShown((string) $aw['type'])[owTopicOfStore($pType)])) || ($pType !== '' && $pType === (string) $aw['type'] && isset($ART_TYPES[$pType]))) ? $pType : '';   // hidden topics only for an artwork that already has one (owner, 8 Nov 2026)
+    $type   = ((erTopicOfStore($pType) !== '' && isset(erArtTopicsShown((string) $aw['type'])[erTopicOfStore($pType)])) || ($pType !== '' && $pType === (string) $aw['type'] && isset($ART_TYPES[$pType]))) ? $pType : '';   // hidden topics only for an artwork that already has one (owner, 8 Nov 2026)
     $status = in_array($_POST['status'] ?? '', ['available','sold','auction'], true) ? $_POST['status'] : $aw['status'];
 
     /* Certificate details (asked when the database has them); the declaration only if it was never given */
-    $certOn = owCertReady();
-    [$dv, $detailErr] = $certOn ? owCertDetailsFromPost($_POST) : [[], ''];
+    $certOn = erCertReady();
+    [$dv, $detailErr] = $certOn ? erCertDetailsFromPost($_POST) : [[], ''];
     $needDeclare = $certOn && empty($aw['declared_at']);
 
     // Descriptions are optional (same as the 3-stage upload); titles, type and price are required.
@@ -59,7 +59,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         /* the declaration is the artist's own statement, not public content: saved straight away */
         if ($needDeclare) {
             getDB()->prepare('UPDATE artworks SET declared_at = NOW() WHERE id = :id AND artist_id = :uid')->execute([':id' => $artId, ':uid' => $viewerId]);
-            owLog('artwork_declare', 'artwork', $artId, OW_CERT_DECLARATION[0], ['type' => 'artist', 'id' => $viewerId]);
+            erLog('artwork_declare', 'artwork', $artId, ER_CERT_DECLARATION[0], ['type' => 'artist', 'id' => $viewerId]);
             $aw['declared_at'] = date('Y-m-d H:i:s');
         }
         $imageUrl = $aw['image_url'];
@@ -85,7 +85,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                     }
                     $imageUrl = 'uploads/artworks/' . $fname;
                     $photoChanged = true;
-                    owMakeCardThumbs($imageUrl);   // phone-sized copies, ready for the Gallery
+                    erMakeCardThumbs($imageUrl);   // phone-sized copies, ready for the Gallery
                 } else {
                     $err = 'image';
                 }
@@ -94,7 +94,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
         /* Live artwork: the new photo, text, price, type and status wait for the admin.
            Visitors keep seeing the approved version until then (the photo too, since 16 Nov 2026). */
-        if ($err === '' && $isLive && owApprovalsReady()) {
+        if ($err === '' && $isLive && erApprovalsReady()) {
             $want = ['title_en' => $tEn, 'title_ar' => $tAr, 'description_en' => $dEn, 'description_ar' => $dAr,
                      'price' => (string) (float) $price, 'type' => $type, 'status' => $status];
             $diff = [];
@@ -108,16 +108,16 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 if (!$same) $diff[$k] = $v;
             }
             if ($photoChanged) $diff['image_url'] = $imageUrl;   // the new photo waits too (owner, 16 Nov 2026)
-            elseif (($pend0 = owPendingChange('artwork', $artId)) && !empty($pend0['data']['image_url'])) $diff['image_url'] = (string) $pend0['data']['image_url'];   // a photo already waiting stays with the request
+            elseif (($pend0 = erPendingChange('artwork', $artId)) && !empty($pend0['data']['image_url'])) $diff['image_url'] = (string) $pend0['data']['image_url'];   // a photo already waiting stays with the request
             $sent = false;
             if ($diff) {
-                $sent = owSubmitChange($viewerId, 'artwork', $artId, $diff);
-            } elseif (($pend = owPendingChange('artwork', $artId)) && (int) $pend['user_id'] === $viewerId) {
+                $sent = erSubmitChange($viewerId, 'artwork', $artId, $diff);
+            } elseif (($pend = erPendingChange('artwork', $artId)) && (int) $pend['user_id'] === $viewerId) {
                 /* the artist put everything back as it was: nothing left to approve */
                 getDB()->prepare("UPDATE pending_changes SET status = 'replaced', decided_at = NOW() WHERE id = :id")->execute([':id' => (int) $pend['id']]);
             }
-            owLog('artwork_edit', 'artwork', $artId, $sent ? 'waiting' : '', ['type' => 'artist', 'id' => $viewerId]);
-            if ($needDeclare) { try { owIssueCertificate($artId); } catch (Throwable $e) { error_log('owIssueCertificate: ' . $e->getMessage()); } }
+            erLog('artwork_edit', 'artwork', $artId, $sent ? 'waiting' : '', ['type' => 'artist', 'id' => $viewerId]);
+            if ($needDeclare) { try { erIssueCertificate($artId); } catch (Throwable $e) { error_log('erIssueCertificate: ' . $e->getMessage()); } }
             header('Location: artist_studio.php?done=' . ($sent ? 'waiting' : 'saved'));
             exit;
         }
@@ -129,7 +129,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 ? 'sold_at = COALESCE(sold_at, NOW())'
                 : 'sold_at = NULL';
             /* a work that was not approved goes back to review once the artist edits it */
-            if (owHasColumn('artworks', 'rejected_at')) $soldSql .= ', rejected_at = NULL, rejected_reason = NULL';
+            if (erHasColumn('artworks', 'rejected_at')) $soldSql .= ', rejected_at = NULL, rejected_reason = NULL';
             $upd = getDB()->prepare(
                 'UPDATE artworks
                  SET title_en=:ten, title_ar=:tar, description_en=:den, description_ar=:dar,
@@ -146,12 +146,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                                          edition_number = :en, edition_size = :es WHERE id = :id AND artist_id = :uid')
                        ->execute([':m' => $dv['medium'], ':w' => $dv['width_cm'], ':h' => $dv['height_cm'], ':y' => $dv['year_made'], ':t' => $dv['edition_type'],
                                   ':en' => $dv['edition_number'], ':es' => $dv['edition_size'], ':id' => $artId, ':uid' => $viewerId]);
-                owSaveArtworkSize($artId, $dv, $viewerId);   // the standard size (size_lib.php)
+                erSaveArtworkSize($artId, $dv, $viewerId);   // the standard size (size_lib.php)
             }
-            owLog('artwork_edit', 'artwork', $artId, '', ['type' => 'artist', 'id' => $viewerId]);
+            erLog('artwork_edit', 'artwork', $artId, '', ['type' => 'artist', 'id' => $viewerId]);
             if (!empty($aw['rejected_at'])) {   // a work that was not approved is back for review: tell the admin (grouped)
                 require_once __DIR__ . '/alert_lib.php';
-                owAdminAlert('artwork', 'Artwork sent back for review after changes: ' . $tEn, 'عمل أُعيد للمراجعة بعد التعديل: ' . ($tAr ?: $tEn), 'admin.php#pending');
+                erAdminAlert('artwork', 'Artwork sent back for review after changes: ' . $tEn, 'عمل أُعيد للمراجعة بعد التعديل: ' . ($tAr ?: $tEn), 'admin.php#pending');
             }
             /* "Photo changed, needs a look" is switched off (owner, 16 Nov 2026): a live artwork's new photo waits for approval above */
             header('Location: artist_studio.php?done=saved');   // My Studio is the artist's home (11 Nov 2026)
@@ -166,17 +166,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         'price' => $price, 'type' => $type ?: $aw['type'], 'status' => $status,
     ]);
 }
-if ($pendingAw) $aw = array_merge($aw, array_intersect_key($pendingAw['data'], array_flip(OW_ARTWORK_FIELDS)));
-$waitNote = (int) $liveAw['is_approved'] === 1 && owApprovalsReady();
+if ($pendingAw) $aw = array_merge($aw, array_intersect_key($pendingAw['data'], array_flip(ER_ARTWORK_FIELDS)));
+$waitNote = (int) $liveAw['is_approved'] === 1 && erApprovalsReady();
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(true); ?> id="html">
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(true); ?> id="html">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Edit Artwork · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <style>
 /* Edit artwork — layout only; card, fields, buttons and messages come from ertssam.css */
 .page{position:relative;z-index:10;width:100%;max-width:760px;margin:0 auto;padding:calc(var(--nav-h) + var(--space-xl)) var(--space-lg) var(--space-2xl);}
@@ -204,8 +204,8 @@ $waitNote = (int) $liveAw['is_approved'] === 1 && owApprovalsReady();
     <h1 id="t-title">Edit Artwork</h1>
     <div class="sub" id="t-sub">Update the details of your artwork</div>
 
-    <?php $CERT_ERR = owCertDetailErrors(); if ($err && isset($CERT_ERR[$err])): ?>
-      <div class="err-box" role="alert"><?= owBi($CERT_ERR[$err][0], $CERT_ERR[$err][1]) ?></div>
+    <?php $CERT_ERR = erCertDetailErrors(); if ($err && isset($CERT_ERR[$err])): ?>
+      <div class="err-box" role="alert"><?= erBi($CERT_ERR[$err][0], $CERT_ERR[$err][1]) ?></div>
     <?php elseif ($err): ?>
       <div class="err-box"
            data-en="<?= $err === 'image' ? 'The image must be a valid JPG/PNG/WEBP under 5MB' : 'Both titles are required and the price must be a number' ?>"
@@ -214,12 +214,12 @@ $waitNote = (int) $liveAw['is_approved'] === 1 && owApprovalsReady();
     <?php endif; ?>
 
     <?php if ($pendingAw): ?>
-      <div class="ok-box" role="status"><?= owBi('Your last changes are waiting for approval. Visitors still see the approved version. Saving again replaces the waiting changes.', 'تعديلاتك الأخيرة بانتظار الموافقة. ما زال الزوار يرون النسخة المعتمدة. الحفظ مرة أخرى يستبدل التعديلات المنتظرة.') ?></div>
+      <div class="ok-box" role="status"><?= erBi('Your last changes are waiting for approval. Visitors still see the approved version. Saving again replaces the waiting changes.', 'تعديلاتك الأخيرة بانتظار الموافقة. ما زال الزوار يرون النسخة المعتمدة. الحفظ مرة أخرى يستبدل التعديلات المنتظرة.') ?></div>
     <?php elseif ($waitNote): ?>
-      <div class="lock-note wait-note" role="note"><?= owBi('This artwork is in the Gallery. Changes to its photo, text, price, type or status wait for the team’s approval before visitors see them.', 'هذا العمل في المعرض. التعديلات على الصورة أو النص أو السعر أو النوع أو الحالة تنتظر موافقة الفريق قبل أن يراها الزوار.') ?></div>
+      <div class="lock-note wait-note" role="note"><?= erBi('This artwork is in the Gallery. Changes to its photo, text, price, type or status wait for the team’s approval before visitors see them.', 'هذا العمل في المعرض. التعديلات على الصورة أو النص أو السعر أو النوع أو الحالة تنتظر موافقة الفريق قبل أن يراها الزوار.') ?></div>
     <?php endif; ?>
 
-    <?php if (($curImg = owImgSrc($aw['image_url'])) !== ''): ?>
+    <?php if (($curImg = erImgSrc($aw['image_url'])) !== ''): ?>
       <img class="cur-img" src="<?= e($curImg) ?>" alt="<?= e($aw['title_en'] . ' · ' . $aw['title_ar']) ?>">
     <?php endif; ?>
 
@@ -244,10 +244,10 @@ $waitNote = (int) $liveAw['is_approved'] === 1 && owApprovalsReady();
           <input type="number" name="price" min="0" step="0.01" value="<?= e($aw['price']) ?>" required></div>
         <div class="field"><label id="t-l-type">Type</label>
           <select name="type" class="type-select" required>
-            <?php if (owTopicOfStore((string) $aw['type']) === '' && isset($ART_TYPES[$aw['type']])): $lbl = $ART_TYPES[$aw['type']]; /* its own earlier type stays offered */ ?>
+            <?php if (erTopicOfStore((string) $aw['type']) === '' && isset($ART_TYPES[$aw['type']])): $lbl = $ART_TYPES[$aw['type']]; /* its own earlier type stays offered */ ?>
               <option value="<?= e($aw['type']) ?>" data-en="<?= e($lbl['en']) ?>" data-ar="<?= e($lbl['ar']) ?>" selected><?= e($lbl['en']) ?></option>
             <?php endif; ?>
-            <?php foreach (owArtTopicsShown((string) $aw['type']) as $tk => $tp): $slug = $tp['store']; /* hidden topics left out, the artwork's own kept (owner, 8 Nov 2026) */ ?>
+            <?php foreach (erArtTopicsShown((string) $aw['type']) as $tk => $tp): $slug = $tp['store']; /* hidden topics left out, the artwork's own kept (owner, 8 Nov 2026) */ ?>
               <option value="<?= e($slug) ?>" data-en="<?= e($tp['en']) ?>" data-ar="<?= e($tp['ar']) ?>" <?= $aw['type'] === $slug ? 'selected' : '' ?>><?= e($tp['en']) ?></option>
             <?php endforeach; ?>
           </select></div>
@@ -270,15 +270,15 @@ $waitNote = (int) $liveAw['is_approved'] === 1 && owApprovalsReady();
         <?php endif; ?>
       </div>
 
-      <?php if (owCertReady()): $cv = fn($k) => e((string) ($_POST[$k] ?? ($aw[$k] ?? ''))); $etype = (string) ($_POST['edition_type'] ?? ($aw['edition_type'] ?? '')); ?>
+      <?php if (erCertReady()): $cv = fn($k) => e((string) ($_POST[$k] ?? ($aw[$k] ?? ''))); $etype = (string) ($_POST['edition_type'] ?? ($aw['edition_type'] ?? '')); ?>
         <?php include __DIR__ . '/cert_fields.php'; ?>
         <?php if (empty($liveAw['declared_at'])): ?>
         <label class="declare">
           <input type="checkbox" name="declare" value="1" required<?= !empty($_POST['declare']) ? ' checked' : '' ?>>
-          <span><?= owBi(OW_CERT_DECLARATION[0], OW_CERT_DECLARATION[1]) ?></span>
+          <span><?= erBi(ER_CERT_DECLARATION[0], ER_CERT_DECLARATION[1]) ?></span>
         </label>
-        <?php else: [$dE, $dA] = owDateBi((string) $liveAw['declared_at'], true); ?>
-        <p class="cert-hint">✓ <?= owBi('You confirmed this is your original work, made by your own hand, on ' . $dE . '.', 'أكدت أن هذا العمل من إبداعك الأصلي وصنع يدك بتاريخ ' . $dA . '.') ?></p>
+        <?php else: [$dE, $dA] = erDateBi((string) $liveAw['declared_at'], true); ?>
+        <p class="cert-hint">✓ <?= erBi('You confirmed this is your original work, made by your own hand, on ' . $dE . '.', 'أكدت أن هذا العمل من إبداعك الأصلي وصنع يدك بتاريخ ' . $dA . '.') ?></p>
         <?php endif; ?>
       <?php endif; ?>
 

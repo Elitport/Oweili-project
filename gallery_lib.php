@@ -1,7 +1,7 @@
 <?php
 /* =====================================================================
  *  gallery_lib.php — shared pieces for a rich, varied Gallery (2 Nov 2026)
- *    owSetting / owSetSetting   small site settings (site_settings table)
+ *    erSetting / erSetSetting   small site settings (site_settings table)
  *    Gallery filters            medium, price range, size, city, color
  *    Curated collections        made by the admin in admin_gallery.php
  *    Artist of the week         picked by the admin, shown on the homepage
@@ -16,13 +16,13 @@ require_once __DIR__ . '/platform_lib.php';
 require_once __DIR__ . '/artwork_lib.php';
 
 /* ---------------- Settings ---------------- */
-function owSetting(string $key, ?string $default = null): ?string {
-    $cache = &$GLOBALS['OW_SETTINGS_CACHE'];
+function erSetting(string $key, ?string $default = null): ?string {
+    $cache = &$GLOBALS['ER_SETTINGS_CACHE'];
     if (!is_array($cache)) $cache = [];
     if (array_key_exists($key, $cache)) return $cache[$key] ?? $default;
     $val = null;
     try {
-        if (owHasTable('site_settings')) {
+        if (erHasTable('site_settings')) {
             $st = getDB()->prepare('SELECT setting_value FROM site_settings WHERE setting_key = :k');
             $st->execute([':k' => $key]);
             $v = $st->fetchColumn();
@@ -36,16 +36,16 @@ function owSetting(string $key, ?string $default = null): ?string {
    turns it on in Admin → Settings. Off = no menu item, no sitemap entry, and
    auctions.php answers "page not found" to everyone except a signed-in admin.
    The page, its code, the auction_waitlist table and the sign-ups are all kept. */
-function owAuctionsPageOn(): bool { return owSetting('auctions_page_on', '0') === '1'; }
+function erAuctionsPageOn(): bool { return erSetting('auctions_page_on', '0') === '1'; }
 /* Hidden for now, to bring back later (owner, 6 Nov 2026): Community, Gifts and the
    "Coming soon" workshop cards. Missing or '0' = hidden; '1' = shown (Admin → Settings). */
-if (!defined('OW_HIDDEN_PARTS')) define('OW_HIDDEN_PARTS', [
+if (!defined('ER_HIDDEN_PARTS')) define('ER_HIDDEN_PARTS', [
     'community' => ['community_page_on', 'Community page', 'صفحة المجتمع', 'community.php'],
     'gifts'     => ['gifts_page_on', 'Gifts page', 'صفحة الهدايا', 'gifts.php'],
     'commissions' => ['commissions_page_on', 'Commissions page (private commissions)', 'صفحة طلب لوحة خاصة (الأعمال الخاصة)', 'commission.php'],
     'spotlights'  => ['spotlights_on', 'Artist Spotlights', 'أضواء على الفنانين', 'articles_list.php?type=artist_spotlight'],
     /* Art Styles is painting and drawing only for now (owner, 8 Nov 2026): the 15 other styles listed in
-       art_types.php (OW_MORE_STYLES) are hidden everywhere, never deleted. One switch brings them all back */
+       art_types.php (ER_MORE_STYLES) are hidden everywhere, never deleted. One switch brings them all back */
     'more_styles' => ['more_styles_on', 'Other art styles (the 15 that are not painting or drawing: stained glass, mosaic, calligraphy…)', 'أساليب فنية أخرى (الخمسة عشر غير الرسم والتلوين: الزجاج المعشّق، الفسيفساء، الخط…)', 'explore.php'],
     /* Course booking for institutes and ticket sales for partner museums (owner, 14 Nov 2026; booking_lib.php) */
     'bookings'  => ['bookings_on', 'Museum tickets (museum accounts, ticket sales, the ticket rules in the Terms)', 'تذاكر المتاحف (حسابات المتاحف، بيع التذاكر، قواعد التذاكر في الشروط)', 'art_map.php'],
@@ -55,54 +55,54 @@ if (!defined('OW_HIDDEN_PARTS')) define('OW_HIDDEN_PARTS', [
     /* Artist workshops (owner, 25 Nov 2026; workshop_lib.php): artists ask to teach, the owner approves each request and each workshop */
     'artist_workshops' => ['artist_workshops_on', 'Artist workshops (artists ask to teach, the workshop pages and "Book your seat")', 'ورش الفنانين (طلب الفنان تقديم الورش، صفحات الورش و«احجز مقعدك»)', 'workshops.php'],
 ]);
-function owPartOn(string $part): bool { $k = OW_HIDDEN_PARTS[$part][0] ?? ''; return $k !== '' && owSetting($k, '0') === '1'; }
-function owCommunityPageOn(): bool { return owPartOn('community'); }
-function owGiftsPageOn(): bool { return owPartOn('gifts'); }
-function owWorkshopsOn(): bool { return owPartOn('workshops'); }
-function owCommissionsPageOn(): bool { return owPartOn('commissions'); }
-function owSpotlightsOn(): bool { return owPartOn('spotlights'); }
+function erPartOn(string $part): bool { $k = ER_HIDDEN_PARTS[$part][0] ?? ''; return $k !== '' && erSetting($k, '0') === '1'; }
+function erCommunityPageOn(): bool { return erPartOn('community'); }
+function erGiftsPageOn(): bool { return erPartOn('gifts'); }
+function erWorkshopsOn(): bool { return erPartOn('workshops'); }
+function erCommissionsPageOn(): bool { return erPartOn('commissions'); }
+function erSpotlightsOn(): bool { return erPartOn('spotlights'); }
 /* A hidden page answers the normal 404 to visitors; a signed-in admin sees a preview (returns true) */
-function owHiddenPageGate(string $part): bool {
-    if (owPartOn($part)) return false;
+function erHiddenPageGate(string $part): bool {
+    if (erPartOn($part)) return false;
     require_once __DIR__ . '/admin_shell.php';
-    if (!owIsAdmin()) { require_once __DIR__ . '/page_cache.php'; http_response_code(404); require __DIR__ . '/404.php'; exit; }
+    if (!erIsAdmin()) { require_once __DIR__ . '/page_cache.php'; http_response_code(404); require __DIR__ . '/404.php'; exit; }
     return true;
 }
 /* The small notice an admin sees on the preview of a hidden page */
-function owHiddenNotice(): string {
-    return '<div class="alert alert-error" role="status" style="position:relative;z-index:5;max-width:1100px;margin:84px auto 0;">' . owBi('Preview for the admin: this page is hidden from visitors (Admin → Settings)', 'معاينة للإدارة: هذه الصفحة مخفية عن الزوار (الإدارة ← الإعدادات)') . '</div>';
+function erHiddenNotice(): string {
+    return '<div class="alert alert-error" role="status" style="position:relative;z-index:5;max-width:1100px;margin:84px auto 0;">' . erBi('Preview for the admin: this page is hidden from visitors (Admin → Settings)', 'معاينة للإدارة: هذه الصفحة مخفية عن الزوار (الإدارة ← الإعدادات)') . '</div>';
 }
-function owSetSetting(string $key, ?string $value): bool {
-    unset($GLOBALS['OW_SETTINGS_CACHE'][$key]);
+function erSetSetting(string $key, ?string $value): bool {
+    unset($GLOBALS['ER_SETTINGS_CACHE'][$key]);
     try {
-        if (!owHasTable('site_settings')) return false;
+        if (!erHasTable('site_settings')) return false;
         if ($value === null) { getDB()->prepare('DELETE FROM site_settings WHERE setting_key = :k')->execute([':k' => $key]); return true; }
         getDB()->prepare('INSERT INTO site_settings (setting_key, setting_value) VALUES (:k, :v) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)')
                ->execute([':k' => $key, ':v' => $value]);
         return true;
-    } catch (Throwable $e) { error_log('owSetSetting: ' . $e->getMessage()); return false; }
+    } catch (Throwable $e) { error_log('erSetSetting: ' . $e->getMessage()); return false; }
 }
 
 /* ---------------- Verified artist ---------------- */
-function owVerifiedReady(): bool { return owHasColumn('users', 'is_verified_artist'); }
+function erVerifiedReady(): bool { return erHasColumn('users', 'is_verified_artist'); }
 /* SQL for "this artist is verified" (0 before the database update) */
-function owVerifiedSql(string $u = 'u'): string { return owVerifiedReady() ? "COALESCE($u.is_verified_artist, 0)" : '0'; }
+function erVerifiedSql(string $u = 'u'): string { return erVerifiedReady() ? "COALESCE($u.is_verified_artist, 0)" : '0'; }
 /* The small badge next to an artist name */
-function owVerifiedBadge(bool $small = false): string {
+function erVerifiedBadge(bool $small = false): string {
     return '<span class="vf-badge' . ($small ? ' sm' : '') . '" title="Verified artist · فنان موثّق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 2.1 3.2-.4.9 3.1 2.8 1.6-1.2 3 1.2 3-2.8 1.6-.9 3.1-3.2-.4L12 22l-2.4-2.1-3.2.4-.9-3.1L2.7 15.6l1.2-3-1.2-3 2.8-1.6.9-3.1 3.2.4z"/><path class="vf-tick" d="M8.5 12.2l2.4 2.4 4.6-4.8"/></svg>'
-         . ($small ? '<span class="vf-sr">' . owBi('Verified artist', 'فنان موثّق') . '</span>' : owBi('Verified artist', 'فنان موثّق')) . '</span>';
+         . ($small ? '<span class="vf-sr">' . erBi('Verified artist', 'فنان موثّق') . '</span>' : erBi('Verified artist', 'فنان موثّق')) . '</span>';
 }
-function owSetVerifiedArtist(int $userId, bool $on): bool {
-    if (!owVerifiedReady()) return false;
+function erSetVerifiedArtist(int $userId, bool $on): bool {
+    if (!erVerifiedReady()) return false;
     $st = getDB()->prepare("UPDATE users SET is_verified_artist = :v, verified_artist_at = " . ($on ? 'NOW()' : 'NULL') . " WHERE id = :id AND role = 'artist'");
     $st->execute([':v' => $on ? 1 : 0, ':id' => $userId]);
-    if ($st->rowCount() > 0) { owLog($on ? 'artist_verify' : 'artist_unverify', 'user', $userId, ''); return true; }
+    if ($st->rowCount() > 0) { erLog($on ? 'artist_verify' : 'artist_unverify', 'user', $userId, ''); return true; }
     return false;
 }
 
 /* ---------------- Filters ---------------- */
 /* Medium: matched against the medium the artist typed (English or Arabic words) */
-function owMediumFilters(): array {
+function erMediumFilters(): array {
     return [
         'oil'         => ['en' => 'Oil',           'ar' => 'زيت',           'words' => ['oil', 'زيت']],
         'acrylic'     => ['en' => 'Acrylic',       'ar' => 'أكريليك',       'words' => ['acrylic', 'أكريليك', 'اكريليك']],
@@ -114,7 +114,7 @@ function owMediumFilters(): array {
     ];
 }
 /* Price range presets (SAR) */
-function owPriceFilters(): array {
+function erPriceFilters(): array {
     return [
         'u500'   => ['en' => 'Under 500 SAR',        'ar' => 'أقل من 500 ر.س',          'min' => null, 'max' => 499.99],
         '500'    => ['en' => '500 to 1,000 SAR',     'ar' => 'من 500 إلى 1,000 ر.س',     'min' => 500,  'max' => 1000],
@@ -123,7 +123,7 @@ function owPriceFilters(): array {
     ];
 }
 /* Size by the longest side (cm) */
-function owSizeFilters(): array {
+function erSizeFilters(): array {
     /* the 5 standard size groups (size_lib.php, 5 Nov 2026) */
     return [
         'xs' => ['en' => 'Extra small (20 to 30 cm)',  'ar' => 'صغير جدا (20 إلى 30 سم)'],
@@ -133,11 +133,11 @@ function owSizeFilters(): array {
         'xl' => ['en' => 'Extra large (100 to 180 cm)', 'ar' => 'كبير جدا (100 إلى 180 سم)'],
     ];
 }
-function owOrientFilters(): array {
+function erOrientFilters(): array {
     return ['portrait' => ['en' => 'Portrait (tall)', 'ar' => 'طولي'], 'landscape' => ['en' => 'Landscape (wide)', 'ar' => 'عرضي'], 'square' => ['en' => 'Square', 'ar' => 'مربع']];
 }
 /* Color families, built from the paint list the artists pick in the upload */
-function owColorFamilies(): array {
+function erColorFamilies(): array {
     return [
         'red'    => ['en' => 'Red',    'ar' => 'أحمر',  'hex' => '#C8102E', 'paints' => ['cadmium_red', 'crimson']],
         'yellow' => ['en' => 'Yellow', 'ar' => 'أصفر',  'hex' => '#E8B400', 'paints' => ['yellow_ochre', 'cadmium_yellow', 'naples_yellow']],
@@ -150,39 +150,39 @@ function owColorFamilies(): array {
     ];
 }
 /* The English paint names of one color family (artwork_colors.color_name_en) */
-function owColorFamilyNames(string $family): array {
-    $fam = owColorFamilies()[$family] ?? null;
+function erColorFamilyNames(string $family): array {
+    $fam = erColorFamilies()[$family] ?? null;
     if (!$fam) return [];
-    $all = owColors();
+    $all = erColors();
     return array_values(array_filter(array_map(fn($k) => $all[$k]['en'] ?? '', $fam['paints'])));
 }
 /* Cities of artists who have artworks in the Gallery (for the City filter) */
-function owGalleryCities(): array {
+function erGalleryCities(): array {
     try {
         $rows = getDB()->query("SELECT TRIM(u.city) AS city, COUNT(DISTINCT a.id) AS n FROM artworks a JOIN users u ON u.id = a.artist_id
-                                WHERE a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a') . owNoTestSql('u.id') . "
+                                WHERE a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . erNotDraftSql('a') . erNoTestSql('u.id') . "
                                   AND TRIM(COALESCE(u.city, '')) <> '' GROUP BY TRIM(u.city) ORDER BY n DESC, city LIMIT 40")->fetchAll();
         return array_values(array_filter(array_map(fn($r) => (string) $r['city'], $rows), fn($c) => mb_strlen($c) <= 100));
     } catch (Throwable $e) { return []; }
 }
 
 /* ---------------- Collections ---------------- */
-function owCollectionsReady(): bool { return owHasTable('collections') && owHasTable('collection_items'); }
-function owCollections(bool $activeOnly = true): array {
-    if (!owCollectionsReady()) return [];
+function erCollectionsReady(): bool { return erHasTable('collections') && erHasTable('collection_items'); }
+function erCollections(bool $activeOnly = true): array {
+    if (!erCollectionsReady()) return [];
     try {
         return getDB()->query('SELECT * FROM collections' . ($activeOnly ? ' WHERE is_active = 1' : '') . ' ORDER BY sort_order, id')->fetchAll();
     } catch (Throwable $e) { return []; }
 }
-function owCollectionBySlug(string $slug): ?array {
-    if (!owCollectionsReady() || !preg_match('/^[a-z0-9-]{1,120}$/', $slug)) return null;
+function erCollectionBySlug(string $slug): ?array {
+    if (!erCollectionsReady() || !preg_match('/^[a-z0-9-]{1,120}$/', $slug)) return null;
     $st = getDB()->prepare('SELECT * FROM collections WHERE slug = :s AND is_active = 1');
     $st->execute([':s' => $slug]);
     return $st->fetch() ?: null;
 }
 /* SQL condition (with its parameters) for "this artwork is in the collection":
    picked by hand, OR (when the collection has a rule) matching the rule */
-function owCollectionCondition(array $c, string $a = 'a'): array {
+function erCollectionCondition(array $c, string $a = 'a'): array {
     $p = [':colid' => (int) $c['id']];
     $hand = "$a.id IN (SELECT ci.artwork_id FROM collection_items ci WHERE ci.collection_id = :colid)";
     $rule = [];
@@ -193,18 +193,18 @@ function owCollectionCondition(array $c, string $a = 'a'): array {
     return [$sql, $p];
 }
 /* Up to $n cover pictures per collection (for the collection cards) */
-function owCollectionCovers(array $cols, int $n = 3): array {
+function erCollectionCovers(array $cols, int $n = 3): array {
     $out = [];
     foreach ($cols as $c) {
         try {
-            [$cond, $p] = owCollectionCondition($c);
+            [$cond, $p] = erCollectionCondition($c);
             $st = getDB()->prepare("SELECT a.id, a.image_url, a.title_en, a.title_ar FROM artworks a JOIN users u ON u.id = a.artist_id
-                                    WHERE a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a') . owNoTestSql('u.id') . " AND $cond
+                                    WHERE a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . erNotDraftSql('a') . erNoTestSql('u.id') . " AND $cond
                                     ORDER BY a.created_at DESC, a.id DESC LIMIT " . (int) $n);
             $st->execute($p);
             $rows = $st->fetchAll();
             $cnt = getDB()->prepare("SELECT COUNT(*) FROM artworks a JOIN users u ON u.id = a.artist_id
-                                     WHERE a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a') . owNoTestSql('u.id') . " AND $cond");
+                                     WHERE a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . erNotDraftSql('a') . erNoTestSql('u.id') . " AND $cond");
             $cnt->execute($p);
             $out[(int) $c['id']] = ['pics' => $rows, 'count' => (int) $cnt->fetchColumn()];
         } catch (Throwable $e) { $out[(int) $c['id']] = ['pics' => [], 'count' => 0]; }
@@ -214,19 +214,19 @@ function owCollectionCovers(array $cols, int $n = 3): array {
 
 /* ---------------- Artist of the week ---------------- */
 /* ['id','artist_en','artist_ar','city','picture','note_en','note_ar','art' => [one artwork]] or null */
-function owArtistOfWeek(): ?array {
-    $raw = owSetting('artist_of_week');
+function erArtistOfWeek(): ?array {
+    $raw = erSetting('artist_of_week');
     if (!$raw) return null;
     $d = json_decode($raw, true);
     if (!is_array($d) || empty($d['id'])) return null;
     try {
-        $st = getDB()->prepare("SELECT u.id, u.city, u.profile_picture, " . owArtistNameSql('u') . ", " . owVerifiedSql('u') . " AS verified
-                                FROM users u WHERE u.id = :id AND u.role = 'artist' AND u.is_approved = 1 AND COALESCE(u.is_banned, 0) = 0" . owNoTestSql('u.id'));
+        $st = getDB()->prepare("SELECT u.id, u.city, u.profile_picture, " . erArtistNameSql('u') . ", " . erVerifiedSql('u') . " AS verified
+                                FROM users u WHERE u.id = :id AND u.role = 'artist' AND u.is_approved = 1 AND COALESCE(u.is_banned, 0) = 0" . erNoTestSql('u.id'));
         $st->execute([':id' => (int) $d['id']]);
         $u = $st->fetch();
         if (!$u) return null;
         $aw = getDB()->prepare("SELECT a.id, a.title_en, a.title_ar, a.image_url FROM artworks a
-                                WHERE a.artist_id = :id AND a.is_approved = 1 AND a.status IN ('available','auction')" . owNotDraftSql('a') . "
+                                WHERE a.artist_id = :id AND a.is_approved = 1 AND a.status IN ('available','auction')" . erNotDraftSql('a') . "
                                 ORDER BY a.created_at DESC, a.id DESC LIMIT 1");
         $aw->execute([':id' => (int) $u['id']]);
         $u['art'] = $aw->fetch() ?: null;
@@ -237,7 +237,7 @@ function owArtistOfWeek(): ?array {
 }
 
 /* A clean web address from a title (collections) */
-function owCollectionSlug(string $title, int $exceptId = 0): string {
+function erCollectionSlug(string $title, int $exceptId = 0): string {
     $base = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($title)), '-');
     if ($base === '') $base = 'collection';
     $base = substr($base, 0, 100);

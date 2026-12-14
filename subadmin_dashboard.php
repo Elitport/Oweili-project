@@ -28,15 +28,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['action']))
     $awId   = (int) ($_POST['artwork_id'] ?? 0);
     if ($awId > 0 && ($action === 'approve_art' || $action === 'reject_art')) {
         if ($action === 'approve_art') {
-            owApproveArtwork($awId);
-        } elseif (owHasColumn('artworks', 'rejected_at')) {
+            erApproveArtwork($awId);
+        } elseif (erHasColumn('artworks', 'rejected_at')) {
             /* Not approved: kept with the reason, so the artist can fix it */
-            if (!owRejectArtwork($awId, (string) ($_POST['reason'] ?? ''))) { header('Location: subadmin_dashboard.php?need_reason=1'); exit; }
+            if (!erRejectArtwork($awId, (string) ($_POST['reason'] ?? ''))) { header('Location: subadmin_dashboard.php?need_reason=1'); exit; }
         } else {
             $row = getDB()->prepare('SELECT image_url FROM artworks WHERE id = :id');
             $row->execute([':id' => $awId]);
             $img = $row->fetchColumn();
-            owDeleteAllStageFiles($awId);
+            erDeleteAllStageFiles($awId);
             getDB()->prepare('DELETE FROM artworks WHERE id = :id')->execute([':id' => $awId]);
             if ($img && strpos($img, 'uploads/') === 0) {
                 $path = __DIR__ . '/' . $img;
@@ -54,25 +54,25 @@ $pendingArt = getDB()->query(
             u.full_name_en AS artist_name
      FROM artworks a
      LEFT JOIN users u ON u.id = a.artist_id
-     WHERE a.is_approved = 0" . owNotDraftSql('a') . (owHasColumn('artworks', 'rejected_at') ? ' AND a.rejected_at IS NULL' : '') . "
+     WHERE a.is_approved = 0" . erNotDraftSql('a') . (erHasColumn('artworks', 'rejected_at') ? ' AND a.rejected_at IS NULL' : '') . "
      ORDER BY a.created_at DESC"
 )->fetchAll();
 /* Proof of Process for each pending artwork (stage photos + colors) */
 $ART_TYPES     = require __DIR__ . '/art_types.php';
 $pendingIds    = array_map(fn($r) => (int) $r['id'], $pendingArt);
-$pendingStages = owGetStagesFor($pendingIds);
-$pendingColors = owGetColorsFor($pendingIds);
+$pendingStages = erGetStagesFor($pendingIds);
+$pendingColors = erGetColorsFor($pendingIds);
 
 $firstName = trim((string) ($me['full_name_en'] ?: $me['email']));
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?>>
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(); ?>>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sub-admin · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <style>
 .rej-box{display:inline-block;}.rej-box summary{list-style:none;cursor:pointer;}.rej-box summary::-webkit-details-marker{display:none;}
 .rej-box[open]{display:block;width:100%;margin-top:var(--space-xs);padding:var(--space-sm);border:1px solid var(--color-border);border-radius:var(--radius-input);background:var(--color-surface);}
@@ -99,7 +99,7 @@ $firstName = trim((string) ($me['full_name_en'] ?: $me['email']));
 .empty{padding:var(--space-lg);text-align:center;color:var(--color-body);}
 @media(max-width:768px){.wrap{padding:var(--space-sm);}.stat-grid{grid-template-columns:1fr 1fr;}}
 </style>
-<link rel="stylesheet" href="<?= owAsset('assets/css/proof.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/proof.css') ?>">
 </head>
 <body class="staff-page">
 <div class="wrap dash role-subadmin">
@@ -109,10 +109,10 @@ $firstName = trim((string) ($me['full_name_en'] ?: $me['email']));
       <div class="sub">Review and approve or reject pending artwork submissions</div>
     </div>
     <div class="top-actions">
-      <?php owCornerControls('tglLang()'); ?>
-      <a class="btn btn-primary btn-sm" href="owner.php"><?= owBi('Dashboard', 'لوحة التحكم') ?></a>
+      <?php erCornerControls('tglLang()'); ?>
+      <a class="btn btn-primary btn-sm" href="owner.php"><?= erBi('Dashboard', 'لوحة التحكم') ?></a>
       <a class="btn btn-dark btn-sm" href="admin_articles.php">Articles</a>
-      <a class="btn btn-dark btn-sm" href="admin_institutes.php"><?= owBi('Institutes', 'المعاهد') ?></a>
+      <a class="btn btn-dark btn-sm" href="admin_institutes.php"><?= erBi('Institutes', 'المعاهد') ?></a>
       <a class="btn btn-ghost btn-sm" href="logout.php">Log out</a>
     </div>
   </div>
@@ -137,24 +137,24 @@ $firstName = trim((string) ($me['full_name_en'] ?: $me['email']));
             <?php if (!empty($art['title_ar'])): ?><div class="name-ar" dir="rtl"><?= e($art['title_ar']) ?></div><?php endif; ?>
             <div class="art-info">
               <?= e($art['artist_name'] ?: 'Unknown artist') ?> ·
-              <?php $tl = $ART_TYPES[(string) $art['type']] ?? null; ?><?= $tl ? owBi($tl['en'], $tl['ar']) : e(ucfirst((string) $art['type'])) ?> ·
+              <?php $tl = $ART_TYPES[(string) $art['type']] ?? null; ?><?= $tl ? erBi($tl['en'], $tl['ar']) : e(ucfirst((string) $art['type'])) ?> ·
               <?= $art['price'] !== null ? e(number_format((float)$art['price'])) . ' SAR' : 'N/A' ?>
             </div>
           </div>
           <div class="acts">
             <form method="post" action="subadmin_dashboard.php"><?= csrfField() ?><input type="hidden" name="artwork_id" value="<?= (int)$art['id'] ?>"><button class="btn btn-accent btn-sm" name="action" value="approve_art">Approve</button></form>
-            <?php if (owHasColumn('artworks', 'rejected_at')): ?>
-            <details class="rej-box"><summary class="btn btn-danger btn-sm"><?= owBi('Not approve…', 'عدم الموافقة…') ?></summary>
+            <?php if (erHasColumn('artworks', 'rejected_at')): ?>
+            <details class="rej-box"><summary class="btn btn-danger btn-sm"><?= erBi('Not approve…', 'عدم الموافقة…') ?></summary>
               <form method="post" action="subadmin_dashboard.php"><?= csrfField() ?><input type="hidden" name="artwork_id" value="<?= (int)$art['id'] ?>">
-                <div class="field"><label for="rr-<?= (int)$art['id'] ?>"><?= owBi('Reason (the artist sees it)', 'السبب (يراه الفنان)') ?></label>
+                <div class="field"><label for="rr-<?= (int)$art['id'] ?>"><?= erBi('Reason (the artist sees it)', 'السبب (يراه الفنان)') ?></label>
                   <textarea id="rr-<?= (int)$art['id'] ?>" name="reason" required maxlength="500" rows="3"></textarea></div>
-                <button class="btn btn-danger btn-sm" name="action" value="reject_art"><?= owBi('Send to the artist', 'أرسل إلى الفنان') ?></button>
+                <button class="btn btn-danger btn-sm" name="action" value="reject_art"><?= erBi('Send to the artist', 'أرسل إلى الفنان') ?></button>
               </form></details>
             <?php else: ?>
             <form method="post" action="subadmin_dashboard.php" onsubmit="return confirm('Reject and permanently delete this artwork?');"><?= csrfField() ?><input type="hidden" name="artwork_id" value="<?= (int)$art['id'] ?>"><button class="btn btn-danger btn-sm" name="action" value="reject_art">Reject</button></form>
             <?php endif; ?>
           </div>
-          <div class="art-proof"><?= owProofPanelHtml($pendingStages[(int)$art['id']] ?? [], $pendingColors[(int)$art['id']] ?? [], (string)$art['type'], $ART_TYPES) ?></div>
+          <div class="art-proof"><?= erProofPanelHtml($pendingStages[(int)$art['id']] ?? [], $pendingColors[(int)$art['id']] ?? [], (string)$art['type'], $ART_TYPES) ?></div>
         </div>
       <?php endforeach; ?>
       </div>
@@ -162,28 +162,28 @@ $firstName = trim((string) ($me['full_name_en'] ?: $me['email']));
   </div>
   <?php /* Art institutes waiting, with their private documents: only for the sub-admins the owner allowed (owner, 25 Nov 2026; inst_lib.php). The owner decides */
   require_once __DIR__ . '/inst_lib.php';
-  if (owInstDocsReady() && owInstDocsAllowed()): $instWait = owInstWaiting(); ?>
+  if (erInstDocsReady() && erInstDocsAllowed()): $instWait = erInstWaiting(); ?>
   <div class="card" style="margin-top:var(--space-md)">
-    <div class="sec-head"><h2><?= owBi('Art institutes waiting (documents)', 'معاهد فنية بالانتظار (المستندات)') ?> <span class="count"><?= count($instWait) ?></span></h2></div>
-    <p class="mini"><?= owBi('You may open their documents. The owner approves or refuses each institute', 'يمكنك فتح مستنداتهم. يعتمد المالك كل معهد أو يرفضه') ?></p>
-    <?php if (!$instWait): ?><p class="mini"><?= owBi('No institute is waiting', 'لا يوجد معهد بالانتظار') ?></p><?php endif; ?>
+    <div class="sec-head"><h2><?= erBi('Art institutes waiting (documents)', 'معاهد فنية بالانتظار (المستندات)') ?> <span class="count"><?= count($instWait) ?></span></h2></div>
+    <p class="mini"><?= erBi('You may open their documents. The owner approves or refuses each institute', 'يمكنك فتح مستنداتهم. يعتمد المالك كل معهد أو يرفضه') ?></p>
+    <?php if (!$instWait): ?><p class="mini"><?= erBi('No institute is waiting', 'لا يوجد معهد بالانتظار') ?></p><?php endif; ?>
     <?php foreach ($instWait as $iw): ?><div style="border-top:1px solid var(--color-border);padding-top:var(--space-sm);margin-top:var(--space-sm)">
-      <strong><?= owBi((string) $iw['name_en'], (string) $iw['name_ar']) ?></strong> <span class="mini">· <?= e((string) ($iw['legal_name'] ?? '')) ?> · <?= owBi((string) $iw['city_en'], (string) $iw['city_ar']) ?></span>
-      <?= owInstDocsHtml($iw) ?>
-      <?php require_once __DIR__ . '/identity_lib.php'; if (owIdReady() && !empty($iw['user_id'])) echo owIdHtml(owIdForUser((int) $iw['user_id'])); ?></div><?php endforeach; ?>
+      <strong><?= erBi((string) $iw['name_en'], (string) $iw['name_ar']) ?></strong> <span class="mini">· <?= e((string) ($iw['legal_name'] ?? '')) ?> · <?= erBi((string) $iw['city_en'], (string) $iw['city_ar']) ?></span>
+      <?= erInstDocsHtml($iw) ?>
+      <?php require_once __DIR__ . '/identity_lib.php'; if (erIdReady() && !empty($iw['user_id'])) echo erIdHtml(erIdForUser((int) $iw['user_id'])); ?></div><?php endforeach; ?>
   </div>
   <?php endif; ?>
   <?php /* Museums waiting, with their private documents: only for the sub-admins the owner allowed ("Museum documents", owner 11 Dec 2026). The owner decides */
   require_once __DIR__ . '/museum_lib.php';
-  if (owMuseumSignupReady() && owMuseumDocsAllowed()): $musWait = owMuseumWaiting(); ?>
+  if (erMuseumSignupReady() && erMuseumDocsAllowed()): $musWait = erMuseumWaiting(); ?>
   <div class="card" style="margin-top:var(--space-md)">
-    <div class="sec-head"><h2><?= owBi('Museums waiting (documents)', 'متاحف بالانتظار (المستندات)') ?> <span class="count"><?= count($musWait) ?></span></h2></div>
-    <p class="mini"><?= owBi('You may open their documents. The owner approves or refuses each museum', 'يمكنك فتح مستنداتهم. يعتمد المالك كل متحف أو يرفضه') ?></p>
-    <?php if (!$musWait): ?><p class="mini"><?= owBi('No museum is waiting', 'لا يوجد متحف بالانتظار') ?></p><?php endif; ?>
+    <div class="sec-head"><h2><?= erBi('Museums waiting (documents)', 'متاحف بالانتظار (المستندات)') ?> <span class="count"><?= count($musWait) ?></span></h2></div>
+    <p class="mini"><?= erBi('You may open their documents. The owner approves or refuses each museum', 'يمكنك فتح مستنداتهم. يعتمد المالك كل متحف أو يرفضه') ?></p>
+    <?php if (!$musWait): ?><p class="mini"><?= erBi('No museum is waiting', 'لا يوجد متحف بالانتظار') ?></p><?php endif; ?>
     <?php foreach ($musWait as $mw): ?><div style="border-top:1px solid var(--color-border);padding-top:var(--space-sm);margin-top:var(--space-sm)">
-      <strong><?= owBi((string) $mw['name_en'], (string) $mw['name_ar']) ?></strong> <span class="mini">· <?= e((string) $mw['legal_name']) ?> · <?= owBi((string) $mw['city_en'], (string) $mw['city_ar']) ?></span>
-      <?= owMuseumDocsHtml($mw) ?>
-      <?php require_once __DIR__ . '/identity_lib.php'; if (owIdReady()) echo owIdHtml(owIdForUser((int) $mw['user_id'])); ?></div><?php endforeach; ?>
+      <strong><?= erBi((string) $mw['name_en'], (string) $mw['name_ar']) ?></strong> <span class="mini">· <?= e((string) $mw['legal_name']) ?> · <?= erBi((string) $mw['city_en'], (string) $mw['city_ar']) ?></span>
+      <?= erMuseumDocsHtml($mw) ?>
+      <?php require_once __DIR__ . '/identity_lib.php'; if (erIdReady()) echo erIdHtml(erIdForUser((int) $mw['user_id'])); ?></div><?php endforeach; ?>
   </div>
   <?php endif; ?>
 </div>

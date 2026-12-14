@@ -14,10 +14,10 @@
  *  show WEBP, and JPG is the lightest choice for paintings and photos.
  * ===================================================================== */
 
-const OW_THUMB_WIDTHS = [400, 800, 1600];
+const ER_THUMB_WIDTHS = [400, 800, 1600];
 
 /* "uploads/…/x.jpg" when it is a real photo inside uploads/ we may resize, otherwise '' */
-function owThumbSource(string $rel): string {
+function erThumbSource(string $rel): string {
     $rel = ltrim($rel, '/');
     if ($rel === '' || strpos($rel, '..') !== false || strpos($rel, "\0") !== false || strpos($rel, '\\') !== false
         || !preg_match('#^uploads/(?!consents/|thumbs/)[^/][^?\#]*\.(jpe?g|png|webp)$#i', $rel)) return '';
@@ -29,12 +29,12 @@ function owThumbSource(string $rel): string {
 }
 
 /* Where the copy of $rel at width $w lives (it may not exist yet) */
-function owThumbFile(string $rel, int $w, string $src): string {
+function erThumbFile(string $rel, int $w, string $src): string {
     return __DIR__ . '/uploads/thumbs/' . sha1(ltrim($rel, '/') . '|' . (int) filemtime($src) . '|' . $w) . '.jpg';
 }
 
 /* Memory in bytes PHP may use now (after asking for 384M) */
-function owMemLimitBytes(): int {
+function erMemLimitBytes(): int {
     if (function_exists('ini_set')) @ini_set('memory_limit', '384M');
     $lim = trim((string) ini_get('memory_limit'));
     if ($lim === '-1' || $lim === '') return PHP_INT_MAX;
@@ -42,7 +42,7 @@ function owMemLimitBytes(): int {
 }
 
 /* Opens a photo with GD straight from the file (no extra copy in memory) */
-function owGdOpen(string $src, int $type) {
+function erGdOpen(string $src, int $type) {
     if ($type === IMAGETYPE_JPEG && function_exists('imagecreatefromjpeg')) return @imagecreatefromjpeg($src);
     if ($type === IMAGETYPE_PNG  && function_exists('imagecreatefrompng'))  return @imagecreatefrompng($src);
     if ($type === IMAGETYPE_WEBP && function_exists('imagecreatefromwebp')) return @imagecreatefromwebp($src);
@@ -51,11 +51,11 @@ function owGdOpen(string $src, int $type) {
 
 /* Makes (or finds) the copy of $rel at width $w.
    Returns the full path of the JPG copy, or '' if it cannot be made. */
-function owMakeThumb(string $rel, int $w): string {
-    if (!in_array($w, OW_THUMB_WIDTHS, true)) return '';
-    $src = owThumbSource($rel);
+function erMakeThumb(string $rel, int $w): string {
+    if (!in_array($w, ER_THUMB_WIDTHS, true)) return '';
+    $src = erThumbSource($rel);
     if ($src === '') return '';
-    $cache = owThumbFile($rel, $w, $src);
+    $cache = erThumbFile($rel, $w, $src);
     if (is_file($cache)) return $cache;
 
     $info = @getimagesize($src);
@@ -90,10 +90,10 @@ function owMakeThumb(string $rel, int $w): string {
 
     /* GD needs about 5 bytes per pixel for the open photo, plus room for the copy */
     $gdFits = function_exists('imagecreatetruecolor')
-        && ($ow * $oh * 5 * 1.3 + $tw * $tw * 5 + memory_get_usage()) < owMemLimitBytes();
+        && ($ow * $oh * 5 * 1.3 + $tw * $tw * 5 + memory_get_usage()) < erMemLimitBytes();
 
     if ($gdFits) {
-        $img = owGdOpen($src, (int) $info[2]);
+        $img = erGdOpen($src, (int) $info[2]);
         if ($img !== false) {
             if ($orient === 3) $img = imagerotate($img, 180, 0);
             elseif ($orient === 6) { $img = imagerotate($img, -90, 0); [$ow, $oh] = [$oh, $ow]; }
@@ -133,6 +133,6 @@ function owMakeThumb(string $rel, int $w): string {
 }
 
 /* Makes the two copies the Gallery uses (400 and 800) right after a photo is saved */
-function owMakeCardThumbs(string $rel): void {
-    foreach ([400, 800] as $w) { owMakeThumb($rel, $w); }
+function erMakeCardThumbs(string $rel): void {
+    foreach ([400, 800] as $w) { erMakeThumb($rel, $w); }
 }

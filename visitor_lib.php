@@ -7,38 +7,38 @@
  *  visitor address is REMOTE_ADDR (checked on the live server, 3 Nov 2026:
  *  a faked X-Forwarded-For was ignored by REMOTE_ADDR, and X-Real-IP was
  *  equal to it). Every ERTSSAM rate limit, log code and sign-in record uses
- *  owVisitorIp() from this file. Never call clientIp() in new code.
+ *  erVisitorIp() from this file. Never call clientIp() in new code.
  *
- *    owVisitorIp()          the real visitor address (never a header)
- *    owLoginBlocked()       too many wrong sign-ins from this address
- *    owLoginRecord()        writes one sign-in try (login_attempts)
- *    owLoginStart($uid)     signs in (config.php loginUser) and saves the
+ *    erVisitorIp()          the real visitor address (never a header)
+ *    erLoginBlocked()       too many wrong sign-ins from this address
+ *    erLoginRecord()        writes one sign-in try (login_attempts)
+ *    erLoginStart($uid)     signs in (config.php loginUser) and saves the
  *                           real address on the new session row
- *    owAdminGateBlocked()   too many wrong admin passwords (admin.php)
- *    owAdminGateRecord()    writes one admin password try
+ *    erAdminGateBlocked()   too many wrong admin passwords (admin.php)
+ *    erAdminGateRecord()    writes one admin password try
  *  Tables: login_attempts, sessions
  * ===================================================================== */
 
-if (!function_exists('owVisitorIp')) {
+if (!function_exists('erVisitorIp')) {
 
-function owVisitorIp(): string {
+function erVisitorIp(): string {
     $ip = trim((string) ($_SERVER['REMOTE_ADDR'] ?? ''));
     return filter_var($ip, FILTER_VALIDATE_IP) !== false ? substr($ip, 0, 45) : '';
 }
 
-function owLoginMax(): int    { return defined('LOGIN_MAX_ATTEMPTS') ? (int) LOGIN_MAX_ATTEMPTS : 5; }
-function owLoginWindow(): int { return defined('LOGIN_WINDOW_SECONDS') ? (int) LOGIN_WINDOW_SECONDS : 600; }
+function erLoginMax(): int    { return defined('LOGIN_MAX_ATTEMPTS') ? (int) LOGIN_MAX_ATTEMPTS : 5; }
+function erLoginWindow(): int { return defined('LOGIN_WINDOW_SECONDS') ? (int) LOGIN_WINDOW_SECONDS : 600; }
 
 /* Wrong tries from this address in the window; $email = '' counts sign-in tries, a tag counts that tag only */
-function owAttemptFails(?string $only = null, ?string $not = null): int {
+function erAttemptFails(?string $only = null, ?string $not = null): int {
     try {
         $sql = 'SELECT COUNT(*) FROM login_attempts WHERE ip_address = :ip AND success = 0
                 AND created_at > (NOW() - INTERVAL :win SECOND)';
         if ($only !== null) $sql .= ' AND email = :only';
         if ($not !== null)  $sql .= ' AND email <> :not';
         $st = getDB()->prepare($sql);
-        $st->bindValue(':ip', owVisitorIp());
-        $st->bindValue(':win', owLoginWindow(), PDO::PARAM_INT);
+        $st->bindValue(':ip', erVisitorIp());
+        $st->bindValue(':win', erLoginWindow(), PDO::PARAM_INT);
         if ($only !== null) $st->bindValue(':only', $only);
         if ($not !== null)  $st->bindValue(':not', $not);
         $st->execute();
@@ -46,28 +46,28 @@ function owAttemptFails(?string $only = null, ?string $not = null): int {
     } catch (Throwable $e) { error_log('visitor_lib: ' . $e->getMessage()); return 0; }
 }
 
-function owAttemptWrite(string $email, bool $ok): void {
+function erAttemptWrite(string $email, bool $ok): void {
     try {
         getDB()->prepare('INSERT INTO login_attempts (ip_address, email, success) VALUES (:ip, :e, :ok)')
-               ->execute([':ip' => owVisitorIp(), ':e' => mb_substr($email, 0, 190), ':ok' => $ok ? 1 : 0]);
+               ->execute([':ip' => erVisitorIp(), ':e' => mb_substr($email, 0, 190), ':ok' => $ok ? 1 : 0]);
     } catch (Throwable $e) { error_log('visitor_lib: ' . $e->getMessage()); }
 }
 
-if (!defined('OW_ADMIN_GATE_TAG')) define('OW_ADMIN_GATE_TAG', '(admin.php password)');
+if (!defined('ER_ADMIN_GATE_TAG')) define('ER_ADMIN_GATE_TAG', '(admin.php password)');
 
-function owLoginBlocked(): bool { return owAttemptFails(null, OW_ADMIN_GATE_TAG) >= owLoginMax(); }
-function owLoginRecord(string $email, bool $ok): void { owAttemptWrite($email, $ok); }
+function erLoginBlocked(): bool { return erAttemptFails(null, ER_ADMIN_GATE_TAG) >= erLoginMax(); }
+function erLoginRecord(string $email, bool $ok): void { erAttemptWrite($email, $ok); }
 
-function owLoginStart(int $userId): string {
+function erLoginStart(int $userId): string {
     $token = loginUser($userId);
     try {
         getDB()->prepare('UPDATE sessions SET ip_address = :ip WHERE session_token = :t')
-               ->execute([':ip' => owVisitorIp(), ':t' => $token]);
+               ->execute([':ip' => erVisitorIp(), ':t' => $token]);
     } catch (Throwable $e) { error_log('visitor_lib: ' . $e->getMessage()); }
     return $token;
 }
 
-function owAdminGateBlocked(): bool { return owAttemptFails(OW_ADMIN_GATE_TAG) >= owLoginMax(); }
-function owAdminGateRecord(bool $ok): void { owAttemptWrite(OW_ADMIN_GATE_TAG, $ok); }
+function erAdminGateBlocked(): bool { return erAttemptFails(ER_ADMIN_GATE_TAG) >= erLoginMax(); }
+function erAdminGateRecord(bool $ok): void { erAttemptWrite(ER_ADMIN_GATE_TAG, $ok); }
 
 }

@@ -1,6 +1,6 @@
 <?php
 require_once 'config.php';
-require_once __DIR__ . '/page_cache.php'; owPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
+require_once __DIR__ . '/page_cache.php'; erPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
 require_once __DIR__ . '/mail_lib.php';
 require_once __DIR__ . '/platform_lib.php';
 
@@ -17,17 +17,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $pass    = (string) ($_POST['password'] ?? '');
     $confirm = (string) ($_POST['confirm'] ?? '');
 
-    $strong = owPasswordStrong($pass);
+    $strong = erPasswordStrong($pass);
     $lang   = (string) ($_POST['lang'] ?? '') === 'ar' ? 'ar' : 'en';        // the language the page was in
     $fullName = trim($old['first'] . ' ' . $old['last']);
 
     if (!verifyCsrf($_POST['csrf_token'] ?? null)) {
         $errCode = 'csrf';
-    } elseif (owSignupLimited()) {
+    } elseif (erSignupLimited()) {
         $errCode = 'rate';
     } elseif ($old['first'] === '' || $old['email'] === '' || $old['phone'] === '') {
         $errCode = 'required';
-    } elseif (owNameProblem($old['first'], true) !== '' || owNameProblem($old['last'], false) !== '' || owNameProblem($old['nameAr'], false) !== '') {
+    } elseif (erNameProblem($old['first'], true) !== '' || erNameProblem($old['last'], false) !== '' || erNameProblem($old['nameAr'], false) !== '') {
         $errCode = 'name_letters';
     } elseif (!filter_var($old['email'], FILTER_VALIDATE_EMAIL)) {
         $errCode = 'email';
@@ -45,7 +45,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         } else {
             $token   = bin2hex(random_bytes(32));
             $expires = date('Y-m-d H:i:s', time() + 48 * 60 * 60);   // the confirm link works for 48 hours (owner, 9 Nov 2026)
-            $withLang = owHasColumn('users', 'preferred_lang');
+            $withLang = erHasColumn('users', 'preferred_lang');
             getDB()->prepare(
                 'INSERT INTO users (email, password, full_name_en, full_name_ar, phone, role, is_verified, is_approved, verification_token, verification_expires' . ($withLang ? ', preferred_lang' : '') . ')
                  VALUES (:email,:pass,:name,:nar,:phone,"collector",0,0,:tok,:exp' . ($withLang ? ',:lang' : '') . ')'
@@ -54,13 +54,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 ':phone' => $old['phone'], ':tok' => $token, ':exp' => $expires,
             ] + ($withLang ? [':lang' => $lang] : []));
             $newBuyer = (int) getDB()->lastInsertId();
-            owSignupCounted($newBuyer, 'collector');
+            erSignupCounted($newBuyer, 'collector');
             require_once __DIR__ . '/alert_lib.php';   // tell the admin (grouped, see alert_lib.php)
-            owAdminAlert('buyer', 'New collector sign-up: ' . $fullName, 'مقتن جديد: ' . $fullName, 'admin.php?person=' . $newBuyer);
-            if (is_file(__DIR__ . '/bashro_send.php')) { require_once __DIR__ . '/bashro_send.php'; owBashroSignup($newBuyer, 'buyer'); }   // off until Bashro accepts sign-ups
+            erAdminAlert('buyer', 'New collector sign-up: ' . $fullName, 'مقتن جديد: ' . $fullName, 'admin.php?person=' . $newBuyer);
+            if (is_file(__DIR__ . '/bashro_send.php')) { require_once __DIR__ . '/bashro_send.php'; erBashroSignup($newBuyer, 'buyer'); }   // off until Bashro accepts sign-ups
 
-            $verifyUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? OW_SITE_HOST) . '/verify.php?token=' . $token;
-            if (!owSendMail($old['email'], 'Confirm your email · تأكيد بريدك الإلكتروني', owVerifyEmailBody($verifyUrl), true)) {
+            $verifyUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? ER_SITE_HOST) . '/verify.php?token=' . $token;
+            if (!erSendMail($old['email'], 'Confirm your email · تأكيد بريدك الإلكتروني', erVerifyEmailBody($verifyUrl), true)) {
                 error_log('register_collector: verification email failed to ' . $old['email']);
             }
             $okCode = 'check_email';
@@ -80,11 +80,11 @@ $ERR = [
     'mismatch'=>['en'=>'Passwords do not match','ar'=>'كلمتا المرور غير متطابقتين'],
     'exists'=>['en'=>'An account with this email already exists','ar'=>'يوجد حساب بهذا البريد الإلكتروني بالفعل'],
 ];
-$OK = ['check_email'=>['en'=>'Please check your email to verify your account.' . ' ' . OW_JUNK_HINT[0],'ar'=>'يرجى مراجعة بريدك لتفعيل حسابك.' . ' ' . OW_JUNK_HINT[1]]];
+$OK = ['check_email'=>['en'=>'Please check your email to verify your account.' . ' ' . ER_JUNK_HINT[0],'ar'=>'يرجى مراجعة بريدك لتفعيل حسابك.' . ' ' . ER_JUNK_HINT[1]]];
 /* The exact boxes that are wrong (marked on the form) */
 $bad = match ($errCode) {
     'required'        => array_keys(array_filter(['first_name' => $old['first'], 'email' => $old['email'], 'phone' => $old['phone']], fn($v) => $v === '')),
-    'name_letters'    => array_keys(array_filter(['first_name' => owNameProblem($old['first'], true), 'last_name' => owNameProblem($old['last'], false), 'full_name_ar' => owNameProblem($old['nameAr'], false)], fn($v) => $v !== '')),
+    'name_letters'    => array_keys(array_filter(['first_name' => erNameProblem($old['first'], true), 'last_name' => erNameProblem($old['last'], false), 'full_name_ar' => erNameProblem($old['nameAr'], false)], fn($v) => $v !== '')),
     'email', 'exists' => ['email'],
     'phone'           => ['phone'],
     'weak'            => ['password'],
@@ -95,20 +95,20 @@ $errEn = $errCode ? $ERR[$errCode]['en'] : ''; $errAr = $errCode ? $ERR[$errCode
 $okEn = $okCode ? $OK[$okCode]['en'] : ''; $okAr = $okCode ? $OK[$okCode]['ar'] : '';
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(true); ?> id="html">
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(true); ?> id="html">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'Join as a Collector', 'ar' => 'انضم كمقتن', 'desc_en' => 'Welcome. Real art made by real hands is waiting for you.', 'desc_ar' => 'أهلا بك. فن حقيقي بأيد حقيقية بانتظارك.', 'path' => 'register_collector.php']); ?>
+<?php require_once __DIR__ . '/seo_lib.php'; erSeo(['en' => 'Join as a Collector', 'ar' => 'انضم كمقتن', 'desc_en' => 'Welcome. Real art made by real hands is waiting for you.', 'desc_ar' => 'أهلا بك. فن حقيقي بأيد حقيقية بانتظارك.', 'path' => 'register_collector.php']); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
 html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var(--font-sans);overflow-x:hidden;}
 </style>
 </head>
-<body class="ow-short-hero ow-join-form">
-<?php require_once __DIR__ . '/studio_lib.php'; echo owStudioBackdrop('pink-palette');   /* the pink palette, whole (owner, 6 Nov 2026) */ ?>
+<body class="er-short-hero er-join-form">
+<?php require_once __DIR__ . '/studio_lib.php'; echo erStudioBackdrop('pink-palette');   /* the pink palette, whole (owner, 6 Nov 2026) */ ?>
 <div class="bg-wrap"></div>
 <div class="overlay"></div>
 <?php include __DIR__ . "/nav.php"; ?>
@@ -122,13 +122,13 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
       <?= csrfField() ?>
       <input type="hidden" name="lang" id="f-lang" value="en">
       <div class="grid2">
-        <div class="field<?= owBadField($bad, 'first_name') ?>"><label id="t-l-first" for="first_name">First name</label><input type="text" id="first_name" name="first_name"<?= owBadAttr($bad, 'first_name') ?> required value="<?= e($old['first']) ?>"></div>
-        <div class="field<?= owBadField($bad, 'last_name') ?>"><label id="t-l-last" for="last_name">Last name</label><input type="text" id="last_name" name="last_name"<?= owBadAttr($bad, 'last_name') ?> value="<?= e($old['last']) ?>"></div>
+        <div class="field<?= erBadField($bad, 'first_name') ?>"><label id="t-l-first" for="first_name">First name</label><input type="text" id="first_name" name="first_name"<?= erBadAttr($bad, 'first_name') ?> required value="<?= e($old['first']) ?>"></div>
+        <div class="field<?= erBadField($bad, 'last_name') ?>"><label id="t-l-last" for="last_name">Last name</label><input type="text" id="last_name" name="last_name"<?= erBadAttr($bad, 'last_name') ?> value="<?= e($old['last']) ?>"></div>
       </div>
-      <div class="field<?= owBadField($bad, 'full_name_ar') ?>"><label for="full_name_ar"><?= owBi('Your name in Arabic (optional)', 'اسمك بالعربية (اختياري)') ?></label><input type="text" id="full_name_ar" name="full_name_ar"<?= owBadAttr($bad, 'full_name_ar') ?> dir="rtl" maxlength="150" autocomplete="off" value="<?= e($old['nameAr']) ?>"></div>
-      <div class="field<?= owBadField($bad, 'email') ?>"><label id="t-l-email" for="email">Email</label><input type="email" id="email" name="email"<?= owBadAttr($bad, 'email') ?> required value="<?= e($old['email']) ?>"></div>
-      <div class="field<?= owBadField($bad, 'phone') ?>"><label id="t-l-phone" for="phone">Mobile number</label><input type="tel" id="phone" name="phone"<?= owBadAttr($bad, 'phone') ?> dir="ltr" required value="<?= e($old['phone']) ?>" placeholder="+966 5X XXX XXXX"></div>
-      <div class="field<?= owBadField($bad, 'password') ?>"><label id="t-l-pass" for="password">Password</label><input type="password" id="password" name="password"<?= owBadAttr($bad, 'password') ?> required oninput="checkRules()">
+      <div class="field<?= erBadField($bad, 'full_name_ar') ?>"><label for="full_name_ar"><?= erBi('Your name in Arabic (optional)', 'اسمك بالعربية (اختياري)') ?></label><input type="text" id="full_name_ar" name="full_name_ar"<?= erBadAttr($bad, 'full_name_ar') ?> dir="rtl" maxlength="150" autocomplete="off" value="<?= e($old['nameAr']) ?>"></div>
+      <div class="field<?= erBadField($bad, 'email') ?>"><label id="t-l-email" for="email">Email</label><input type="email" id="email" name="email"<?= erBadAttr($bad, 'email') ?> required value="<?= e($old['email']) ?>"></div>
+      <div class="field<?= erBadField($bad, 'phone') ?>"><label id="t-l-phone" for="phone">Mobile number</label><input type="tel" id="phone" name="phone"<?= erBadAttr($bad, 'phone') ?> dir="ltr" required value="<?= e($old['phone']) ?>" placeholder="+966 5X XXX XXXX"></div>
+      <div class="field<?= erBadField($bad, 'password') ?>"><label id="t-l-pass" for="password">Password</label><input type="password" id="password" name="password"<?= erBadAttr($bad, 'password') ?> required oninput="checkRules()">
         <ul class="pw-rules">
           <li id="r-len"><span class="mark">✓</span><span id="t-r-len">Minimum 8 characters</span></li>
           <li id="r-upper"><span class="mark">✓</span><span id="t-r-upper">At least one uppercase letter</span></li>
@@ -136,8 +136,8 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
           <li id="r-spec"><span class="mark">✓</span><span id="t-r-spec">At least one special character (!@#$%^&*)</span></li>
         </ul>
       </div>
-      <div class="field<?= owBadField($bad, 'confirm') ?>"><label id="t-l-confirm" for="confirm">Confirm password</label><input type="password" id="confirm" name="confirm"<?= owBadAttr($bad, 'confirm') ?> required></div>
-      <p class="agree-note"><?= owBi('By joining you agree to our', 'بانضمامك فإنك توافق على') ?> <a href="terms.php" target="_blank" rel="noopener"><?= owBi('Terms of Use', 'شروط الاستخدام') ?></a> <?= owBi('and', 'و') ?> <a href="privacy.php" target="_blank" rel="noopener"><?= owBi('Privacy Policy', 'سياسة الخصوصية') ?></a>.</p>
+      <div class="field<?= erBadField($bad, 'confirm') ?>"><label id="t-l-confirm" for="confirm">Confirm password</label><input type="password" id="confirm" name="confirm"<?= erBadAttr($bad, 'confirm') ?> required></div>
+      <p class="agree-note"><?= erBi('By joining you agree to our', 'بانضمامك فإنك توافق على') ?> <a href="terms.php" target="_blank" rel="noopener"><?= erBi('Terms of Use', 'شروط الاستخدام') ?></a> <?= erBi('and', 'و') ?> <a href="privacy.php" target="_blank" rel="noopener"><?= erBi('Privacy Policy', 'سياسة الخصوصية') ?></a>.</p>
       <button type="submit" class="btn btn-accent btn-block btn-submit" id="t-submit">Create My Account</button>
     </form>
     <div class="auth-foot"><span id="t-have">Already one of us?</span> <a class="link" href="login.php" id="t-login">Sign In</a></div>
@@ -188,7 +188,7 @@ apply(L);
 const v=document.getElementById('vid');
 if(v){{const on=()=>v.classList.add('on');if(v.readyState>=3)on();v.addEventListener('canplay',on,{once:true});v.addEventListener('playing',on,{once:true});}v.play().catch(()=>{});}
 </script>
-<?= owBadScript() ?>
+<?= erBadScript() ?>
 <?php include __DIR__ . '/footer.php'; ?>
 </body>
 </html>

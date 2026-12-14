@@ -20,11 +20,11 @@ $me = currentUser();
 if (!$me) { header('Location: login.php'); exit; }
 if (($me['role'] ?? '') !== 'artist') { header('Location: ' . dashboardUrl($me['role'] ?? '')); exit; }
 $uid = (int) $me['id'];
-$needsOk = owApprovalsReady();   // always true on the live site; without the table it saves straight away as before
+$needsOk = erApprovalsReady();   // always true on the live site; without the table it saves straight away as before
 
 /* Take a waiting signature out of the waiting profile change (other waiting profile changes stay) */
 $withdraw = function () use ($uid): void {
-    $p = owPendingChange('profile', $uid);
+    $p = erPendingChange('profile', $uid);
     if (!$p || !array_key_exists('signature', $p['data'])) return;
     $d = $p['data']; unset($d['signature']);
     if ($d) getDB()->prepare('UPDATE pending_changes SET data = :d WHERE id = :id')->execute([':d' => json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ':id' => (int) $p['id']]);
@@ -36,31 +36,31 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     if (!verifyCsrf($_POST['csrf_token'] ?? null)) {
         $err = 'server';
     } elseif (($_POST['do'] ?? '') === 'cancel') {   // take back a signature that is still waiting
-        $withdraw(); owSigRemove((string) $uid, true);
+        $withdraw(); erSigRemove((string) $uid, true);
         header('Location: signature.php?done=cancelled'); exit;
     } elseif (($_POST['do'] ?? '') === 'remove') {
         if ($needsOk) {
-            $withdraw(); owSigRemove((string) $uid, true);
-            if (owSigExists((string) $uid)) owSubmitChange($uid, 'profile', $uid, ['signature' => 'remove']);
-        } else owSigRemove((string) $uid);
-        owLog('signature_remove', 'user', $uid, '', ['type' => 'artist', 'id' => $uid]);
+            $withdraw(); erSigRemove((string) $uid, true);
+            if (erSigExists((string) $uid)) erSubmitChange($uid, 'profile', $uid, ['signature' => 'remove']);
+        } else erSigRemove((string) $uid);
+        erLog('signature_remove', 'user', $uid, '', ['type' => 'artist', 'id' => $uid]);
         header('Location: signature.php?done=' . ($needsOk ? 'remove_wait' : 'removed')); exit;
     } else {
         $d = (string) ($_POST['sig_data'] ?? '');
         if (!preg_match('#^data:image/png;base64,([A-Za-z0-9+/=]+)$#', $d, $m)) {
             $err = 'empty';
         } else {
-            $err = owSigSave((string) $uid, (string) base64_decode($m[1], true), $needsOk);
-            if ($err === '' && $needsOk && !owSubmitChange($uid, 'profile', $uid, ['signature' => 'new'])) { owSigRemove((string) $uid, true); $err = 'server'; }
+            $err = erSigSave((string) $uid, (string) base64_decode($m[1], true), $needsOk);
+            if ($err === '' && $needsOk && !erSubmitChange($uid, 'profile', $uid, ['signature' => 'new'])) { erSigRemove((string) $uid, true); $err = 'server'; }
             if ($err === '') {
-                owLog('signature_set', 'user', $uid, '', ['type' => 'artist', 'id' => $uid]);
+                erLog('signature_set', 'user', $uid, '', ['type' => 'artist', 'id' => $uid]);
                 header('Location: signature.php?done=' . ($needsOk ? 'wait' : 'saved')); exit;
             }
         }
     }
 }
-$have = owSigExists((string) $uid);
-$waitP = $needsOk ? owPendingChange('profile', $uid) : null;
+$have = erSigExists((string) $uid);
+$waitP = $needsOk ? erPendingChange('profile', $uid) : null;
 $waiting = $waitP && array_key_exists('signature', $waitP['data']) ? (string) $waitP['data']['signature'] : '';   // 'new', 'remove' or ''
 $lastNo = '';   // the reason, when the last signature decision was "not approved"
 if ($needsOk && $waiting === '') {
@@ -70,14 +70,14 @@ if ($needsOk && $waiting === '') {
 }
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?>>
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(); ?>>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>My signature · توقيعي · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <style>
 .page{position:relative;z-index:10;max-width:760px;margin:0 auto;padding:calc(64px + var(--space-lg)) var(--space-sm) var(--space-xl);}
 .sig-card{padding:var(--space-lg);}
@@ -93,45 +93,45 @@ if ($needsOk && $waiting === '') {
 <?php include __DIR__ . '/nav.php'; ?>
 <main class="page dash role-artist">
   <div class="card sig-card">
-    <h1><?= owBi('My signature', 'توقيعي') ?></h1>
-    <p><?= owBi('Draw your signature once. It appears on the Certificate of Authenticity of every artwork you sell on ERTSSAM. Only you and the ERTSSAM team see it.', 'ارسم توقيعك مرة واحدة. يظهر على شهادة الأصالة لكل عمل تبيعه في ارتسام. لا يراه إلا أنت وفريق ارتسام.') ?></p>
-    <?php if ($needsOk): ?><p class="sig-line"><?= owBi('A new or changed signature is checked by the ERTSSAM team first. Your certificates show it once it is approved.', 'يراجع فريق ارتسام التوقيع الجديد أو المعدّل أولا، ويظهر على شهاداتك بعد الموافقة عليه') ?></p><?php endif; ?>
-    <?php if ($done === 'wait'): ?><div class="ok-box" style="display:block"><?= owBi('Sent. Your signature is waiting for approval by the ERTSSAM team.', 'تم الإرسال. توقيعك بانتظار موافقة فريق ارتسام.') ?></div><?php endif; ?>
-    <?php if ($done === 'remove_wait'): ?><div class="ok-box" style="display:block"><?= owBi('Sent. Removing your signature is waiting for approval by the ERTSSAM team.', 'تم الإرسال. حذف توقيعك بانتظار موافقة فريق ارتسام.') ?></div><?php endif; ?>
-    <?php if ($done === 'cancelled'): ?><div class="ok-box" style="display:block"><?= owBi('Done. Nothing is waiting any more.', 'تم. لا شيء بانتظار الموافقة الآن.') ?></div><?php endif; ?>
-    <?php if ($lastNo !== ''): ?><div class="err-box" style="display:block"><?= owBi('Your last signature was not approved. The reason: ', 'لم تتم الموافقة على توقيعك الأخير. السبب: ') ?><?= e($lastNo) ?></div><?php endif; ?>
-    <?php if ($done === 'saved'): ?><div class="ok-box" style="display:block"><?= owBi('Saved. Your signature is now on your certificates.', 'تم الحفظ. توقيعك الآن على شهاداتك.') ?></div><?php endif; ?>
-    <?php if ($done === 'removed'): ?><div class="ok-box" style="display:block"><?= owBi('Your signature was removed', 'تم حذف توقيعك') ?></div><?php endif; ?>
-    <?php if ($err !== ''): [$ee, $ea] = owSigError($err); ?><div class="err-box" style="display:block"><?= owBi($ee, $ea) ?></div><?php endif; ?>
+    <h1><?= erBi('My signature', 'توقيعي') ?></h1>
+    <p><?= erBi('Draw your signature once. It appears on the Certificate of Authenticity of every artwork you sell on ERTSSAM. Only you and the ERTSSAM team see it.', 'ارسم توقيعك مرة واحدة. يظهر على شهادة الأصالة لكل عمل تبيعه في ارتسام. لا يراه إلا أنت وفريق ارتسام.') ?></p>
+    <?php if ($needsOk): ?><p class="sig-line"><?= erBi('A new or changed signature is checked by the ERTSSAM team first. Your certificates show it once it is approved.', 'يراجع فريق ارتسام التوقيع الجديد أو المعدّل أولا، ويظهر على شهاداتك بعد الموافقة عليه') ?></p><?php endif; ?>
+    <?php if ($done === 'wait'): ?><div class="ok-box" style="display:block"><?= erBi('Sent. Your signature is waiting for approval by the ERTSSAM team.', 'تم الإرسال. توقيعك بانتظار موافقة فريق ارتسام.') ?></div><?php endif; ?>
+    <?php if ($done === 'remove_wait'): ?><div class="ok-box" style="display:block"><?= erBi('Sent. Removing your signature is waiting for approval by the ERTSSAM team.', 'تم الإرسال. حذف توقيعك بانتظار موافقة فريق ارتسام.') ?></div><?php endif; ?>
+    <?php if ($done === 'cancelled'): ?><div class="ok-box" style="display:block"><?= erBi('Done. Nothing is waiting any more.', 'تم. لا شيء بانتظار الموافقة الآن.') ?></div><?php endif; ?>
+    <?php if ($lastNo !== ''): ?><div class="err-box" style="display:block"><?= erBi('Your last signature was not approved. The reason: ', 'لم تتم الموافقة على توقيعك الأخير. السبب: ') ?><?= e($lastNo) ?></div><?php endif; ?>
+    <?php if ($done === 'saved'): ?><div class="ok-box" style="display:block"><?= erBi('Saved. Your signature is now on your certificates.', 'تم الحفظ. توقيعك الآن على شهاداتك.') ?></div><?php endif; ?>
+    <?php if ($done === 'removed'): ?><div class="ok-box" style="display:block"><?= erBi('Your signature was removed', 'تم حذف توقيعك') ?></div><?php endif; ?>
+    <?php if ($err !== ''): [$ee, $ea] = erSigError($err); ?><div class="err-box" style="display:block"><?= erBi($ee, $ea) ?></div><?php endif; ?>
     <form method="post" action="signature.php" id="sig-form">
       <?= csrfField() ?>
       <input type="hidden" name="sig_data" id="sig-data">
       <canvas class="sig-pad" id="sig-pad" aria-label="Signature pad · لوحة التوقيع"></canvas>
-      <p class="sig-line"><?= owBi('Sign inside the box with your finger or mouse', 'وقّع داخل المربع بإصبعك أو بالفأرة') ?></p>
+      <p class="sig-line"><?= erBi('Sign inside the box with your finger or mouse', 'وقّع داخل المربع بإصبعك أو بالفأرة') ?></p>
       <div class="sig-acts">
-        <button type="submit" class="btn btn-primary"><?= owBi('Save signature', 'احفظ التوقيع') ?></button>
-        <button type="button" class="btn btn-secondary" id="sig-clear"><?= owBi('Clear', 'امسح') ?></button>
-        <a class="btn btn-ghost" href="artist_studio.php"><?= owBi('Back to My Studio', 'العودة إلى مرسمي') ?></a>
+        <button type="submit" class="btn btn-primary"><?= erBi('Save signature', 'احفظ التوقيع') ?></button>
+        <button type="button" class="btn btn-secondary" id="sig-clear"><?= erBi('Clear', 'امسح') ?></button>
+        <a class="btn btn-ghost" href="artist_studio.php"><?= erBi('Back to My Studio', 'العودة إلى مرسمي') ?></a>
       </div>
     </form>
     <?php if ($waiting !== ''): ?>
     <div class="sig-now">
-      <p><b><?= owBi('Waiting for approval', 'بانتظار الموافقة') ?></b> <span class="pill off"><?= owBi('Not on your certificates yet', 'ليس على شهاداتك بعد') ?></span></p>
-      <?php if ($waiting === 'new' && owSigExists((string) $uid, true)): ?><img src="<?= e(owSigDataUri((string) $uid, true)) ?>" alt="Your waiting signature · توقيعك بانتظار الموافقة">
-      <?php else: ?><p class="sig-line"><?= owBi('You asked to remove your signature', 'طلبت حذف توقيعك') ?></p><?php endif; ?>
+      <p><b><?= erBi('Waiting for approval', 'بانتظار الموافقة') ?></b> <span class="pill off"><?= erBi('Not on your certificates yet', 'ليس على شهاداتك بعد') ?></span></p>
+      <?php if ($waiting === 'new' && erSigExists((string) $uid, true)): ?><img src="<?= e(erSigDataUri((string) $uid, true)) ?>" alt="Your waiting signature · توقيعك بانتظار الموافقة">
+      <?php else: ?><p class="sig-line"><?= erBi('You asked to remove your signature', 'طلبت حذف توقيعك') ?></p><?php endif; ?>
       <form method="post" action="signature.php" style="margin-top:var(--space-xs)">
         <?= csrfField() ?><input type="hidden" name="do" value="cancel">
-        <button class="btn btn-secondary btn-sm"><?= owBi('Cancel this request', 'ألغِ هذا الطلب') ?></button>
+        <button class="btn btn-secondary btn-sm"><?= erBi('Cancel this request', 'ألغِ هذا الطلب') ?></button>
       </form>
     </div>
     <?php endif; ?>
     <?php if ($have): ?>
     <div class="sig-now">
-      <p><b><?= $needsOk ? owBi('On your certificates now', 'على شهاداتك الآن') : owBi('Your signature now', 'توقيعك الحالي') ?></b></p>
-      <img src="<?= e(owSigDataUri((string) $uid)) ?>" alt="Your signature · توقيعك">
+      <p><b><?= $needsOk ? erBi('On your certificates now', 'على شهاداتك الآن') : erBi('Your signature now', 'توقيعك الحالي') ?></b></p>
+      <img src="<?= e(erSigDataUri((string) $uid)) ?>" alt="Your signature · توقيعك">
       <form method="post" action="signature.php" style="margin-top:var(--space-xs)" onsubmit="return confirm(document.documentElement.dir==='rtl'?'حذف التوقيع؟':'Remove your signature?');">
         <?= csrfField() ?><input type="hidden" name="do" value="remove">
-        <button class="btn btn-danger btn-sm"><?= owBi('Remove signature', 'احذف التوقيع') ?></button>
+        <button class="btn btn-danger btn-sm"><?= erBi('Remove signature', 'احذف التوقيع') ?></button>
       </form>
     </div>
     <?php endif; ?>

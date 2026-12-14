@@ -15,8 +15,8 @@ $stmt->execute([':id' => $uid]);
 $u = $stmt->fetch();
 if (!$u) { header('Location: login.php'); exit; }
 /* An approved artist's profile is public: changes to it wait for the admin's approval */
-$holdForApproval = ($u['role'] ?? '') === 'artist' && (int) ($u['is_approved'] ?? 0) === 1 && owApprovalsReady();
-$pendingProfile  = $holdForApproval ? owPendingChange('profile', $uid) : null;
+$holdForApproval = ($u['role'] ?? '') === 'artist' && (int) ($u['is_approved'] ?? 0) === 1 && erApprovalsReady();
+$pendingProfile  = $holdForApproval ? erPendingChange('profile', $uid) : null;
 if ($pendingProfile && array_keys($pendingProfile['data']) === ['signature']) $pendingProfile = null;   // only a certificate signature waits (signature.php), not a profile change
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
@@ -32,15 +32,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $city   = sanitize($_POST['city'] ?? '');
     $phone  = sanitize($_POST['phone'] ?? '');
     /* links: only real web addresses (a bare @name becomes the full address) */
-    [$ig, $igOk]   = owSafeLink((string) ($_POST['instagram'] ?? ''), 'instagram');
-    [$tw, $twOk]   = owSafeLink((string) ($_POST['twitter'] ?? ''), 'twitter');
-    [$web, $webOk] = owSafeLink((string) ($_POST['website'] ?? ''), 'web');
+    [$ig, $igOk]   = erSafeLink((string) ($_POST['instagram'] ?? ''), 'instagram');
+    [$tw, $twOk]   = erSafeLink((string) ($_POST['twitter'] ?? ''), 'twitter');
+    [$web, $webOk] = erSafeLink((string) ($_POST['website'] ?? ''), 'web');
     $country = mb_substr(trim(preg_replace('/[\x00-\x1F\x7F<>"]/u', ' ', (string) ($_POST['country'] ?? ''))), 0, 80);
-    $country = owCountryEn($country);   // an Arabic country name from the list is saved in English, like before
-    $styleChoices = owStyleChoices();
+    $country = erCountryEn($country);   // an Arabic country name from the list is saved in English, like before
+    $styleChoices = erStyleChoices();
     $styles = array_slice(array_values(array_filter((array) ($_POST['art_styles'] ?? []), fn($x) => is_string($x) && isset($styleChoices[$x]))), 0, 8);
     /* a style the artist chose before it was hidden (owner, 8 Nov 2026) is kept, not lost on save */
-    if (!owMoreStylesOn()) $styles = array_slice(array_values(array_unique(array_merge($styles, array_intersect(explode(',', (string) ($u['art_styles'] ?? '')), OW_MORE_STYLES)))), 0, 8);
+    if (!erMoreStylesOn()) $styles = array_slice(array_values(array_unique(array_merge($styles, array_intersect(explode(',', (string) ($u['art_styles'] ?? '')), ER_MORE_STYLES)))), 0, 8);
 
     $hasPhoto = !empty($_FILES['profile_picture']['name']);
 
@@ -48,7 +48,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $err = 'pubname';
     } elseif ($nameEn === '') {
         $err = 'name';
-    } elseif (($isArtist && owNameProblem($pubName, true) !== '') || owNameProblem($nameEn, true) !== '' || owNameProblem($nameAr, false) !== '') {
+    } elseif (($isArtist && erNameProblem($pubName, true) !== '') || erNameProblem($nameEn, true) !== '' || erNameProblem($nameAr, false) !== '') {
         $err = 'name_letters';
     } elseif (!$igOk || !$twOk || !$webOk) {
         $err = 'link';
@@ -70,7 +70,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             }
             $want = ['full_name_en' => $nameEn, 'full_name_ar' => $nameAr, 'artist_name' => $pubName, 'bio_en' => $bioEn, 'bio_ar' => $bioAr,
                      'city' => $city, 'instagram' => $ig, 'twitter' => $tw, 'website' => $web];
-            if (owHasColumn('users', 'country')) { $want['country'] = $country !== '' ? $country : null; $want['art_styles'] = $styles ? implode(',', $styles) : null; }
+            if (erHasColumn('users', 'country')) { $want['country'] = $country !== '' ? $country : null; $want['art_styles'] = $styles ? implode(',', $styles) : null; }
             if ($newPic !== '' && $newPic !== (string) $u['profile_picture']) $want['profile_picture'] = $newPic;
             $diff = [];
             foreach ($want as $k => $v) if ((string) $v !== (string) ($u[$k] ?? '')) $diff[$k] = $v;
@@ -78,15 +78,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             getDB()->prepare('UPDATE users SET phone = :p WHERE id = :id')->execute([':p' => $phone, ':id' => $uid]);
             $sent = false;
             if ($diff) {
-                $sent = owSubmitChange($uid, 'profile', $uid, $diff);
+                $sent = erSubmitChange($uid, 'profile', $uid, $diff);
             } elseif ($pendingProfile && array_key_exists('signature', $pendingProfile['data'])) {   // the waiting signature stays waiting
                 getDB()->prepare('UPDATE pending_changes SET data = :d WHERE id = :id')->execute([':d' => json_encode(['signature' => $pendingProfile['data']['signature']]), ':id' => (int) $pendingProfile['id']]);
-                if (!empty($pendingProfile['data']['profile_picture'])) owDeletePendingFile((string) $pendingProfile['data']['profile_picture']);
+                if (!empty($pendingProfile['data']['profile_picture'])) erDeletePendingFile((string) $pendingProfile['data']['profile_picture']);
             } elseif ($pendingProfile) {
                 getDB()->prepare("UPDATE pending_changes SET status = 'replaced', decided_at = NOW() WHERE id = :id")->execute([':id' => (int) $pendingProfile['id']]);
-                if (!empty($pendingProfile['data']['profile_picture'])) owDeletePendingFile((string) $pendingProfile['data']['profile_picture']);
+                if (!empty($pendingProfile['data']['profile_picture'])) erDeletePendingFile((string) $pendingProfile['data']['profile_picture']);
             }
-            owLog('profile_update', 'user', $uid, $sent ? 'waiting' : '', ['type' => 'artist', 'id' => $uid]);
+            erLog('profile_update', 'user', $uid, $sent ? 'waiting' : '', ['type' => 'artist', 'id' => $uid]);
             header('Location: artist_studio.php?done=' . ($sent ? 'waiting' : 'saved'));
             exit;
         }
@@ -118,11 +118,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             ':id' => $uid,
         ]);
 
-        if (owHasColumn('users', 'country')) {
+        if (erHasColumn('users', 'country')) {
             getDB()->prepare('UPDATE users SET country = :c, art_styles = :s WHERE id = :id')
                    ->execute([':c' => $country !== '' ? $country : null, ':s' => $styles ? implode(',', $styles) : null, ':id' => $uid]);
         }
-        owLog('profile_update', 'user', $uid, '', ['type' => owActorType($u['role'] ?? ''), 'id' => $uid]);
+        erLog('profile_update', 'user', $uid, '', ['type' => erActorType($u['role'] ?? ''), 'id' => $uid]);
         $dash = dashboardUrl($u['role'] ?? '');
         $sep  = strpos($dash, '?') !== false ? '&' : '?';
         header('Location: ' . $dash . $sep . 'saved=1');
@@ -135,13 +135,13 @@ if ($pendingProfile && ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') $u = ar
 $val = fn($k) => e((string) ($u[$k] ?? ''));
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(true); ?> id="html">
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(true); ?> id="html">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Edit Profile · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <style>
 /* Edit profile — layout only; card, fields, buttons and messages come from ertssam.css */
 .page{position:relative;z-index:10;width:100%;max-width:760px;margin:0 auto;padding:calc(var(--nav-h) + var(--space-xl)) var(--space-lg) var(--space-2xl);}
@@ -184,9 +184,9 @@ $val = fn($k) => e((string) ($u[$k] ?? ''));
     <?php endif; ?>
 
     <?php if ($pendingProfile): ?>
-      <div class="ok-box" role="status"><?= owBi('Your last profile changes are waiting for approval. Visitors still see your approved profile. Saving again replaces the waiting changes.', 'تعديلات ملفك الأخيرة بانتظار الموافقة. ما زال الزوار يرون ملفك المعتمد. الحفظ مرة أخرى يستبدل التعديلات المنتظرة.') ?></div>
+      <div class="ok-box" role="status"><?= erBi('Your last profile changes are waiting for approval. Visitors still see your approved profile. Saving again replaces the waiting changes.', 'تعديلات ملفك الأخيرة بانتظار الموافقة. ما زال الزوار يرون ملفك المعتمد. الحفظ مرة أخرى يستبدل التعديلات المنتظرة.') ?></div>
     <?php elseif ($holdForApproval): ?>
-      <p class="wait-note">⏳ <?= owBi('Your profile is public. Changes to your photo, names, bio, city, styles or links wait for the team’s approval before visitors see them. Your phone number is private and saves straight away.', 'ملفك ظاهر للزوار. التعديلات على الصورة أو الاسم أو النبذة أو المدينة أو الأساليب أو الروابط تنتظر موافقة الفريق قبل أن يراها الزوار. رقم هاتفك خاص ويُحفظ فورا.') ?></p>
+      <p class="wait-note">⏳ <?= erBi('Your profile is public. Changes to your photo, names, bio, city, styles or links wait for the team’s approval before visitors see them. Your phone number is private and saves straight away.', 'ملفك ظاهر للزوار. التعديلات على الصورة أو الاسم أو النبذة أو المدينة أو الأساليب أو الروابط تنتظر موافقة الفريق قبل أن يراها الزوار. رقم هاتفك خاص ويُحفظ فورا.') ?></p>
     <?php endif; ?>
 
     <form method="post" action="edit_profile.php" enctype="multipart/form-data">
@@ -209,7 +209,7 @@ $val = fn($k) => e((string) ($u[$k] ?? ''));
       <?php endif; ?>
       <div class="grid2">
         <div class="field"><label id="t-l-nen"><?= ($u['role'] ?? '') === 'artist' ? 'Full name in English: private' : 'Artist name (English)' ?></label><input type="text" name="full_name_en" required value="<?= $val('full_name_en') ?>"></div>
-        <div class="field"><label id="t-l-nar"><?= ($u['role'] ?? '') === 'artist' ? 'Full name in Arabic: private' : 'Artist name (Arabic)' ?></label><input type="text" name="full_name_ar" dir="rtl" autocomplete="off" value="<?= e(owRealName($u['full_name_ar'] ?? '')) ?>"></div>
+        <div class="field"><label id="t-l-nar"><?= ($u['role'] ?? '') === 'artist' ? 'Full name in Arabic: private' : 'Artist name (Arabic)' ?></label><input type="text" name="full_name_ar" dir="rtl" autocomplete="off" value="<?= e(erRealName($u['full_name_ar'] ?? '')) ?>"></div>
       </div>
 
       <div class="grid2">
@@ -217,15 +217,15 @@ $val = fn($k) => e((string) ($u[$k] ?? ''));
         <div class="field"><label id="t-l-phone">Phone number</label><input type="tel" name="phone" dir="ltr" value="<?= $val('phone') ?>"></div>
       </div>
 
-      <?php if (owHasColumn('users', 'country')): $myStyles = array_filter(explode(',', (string) ($u['art_styles'] ?? ''))); ?>
-      <div class="field"><label for="p-country"><?= owBi('Country', 'الدولة') ?></label>
+      <?php if (erHasColumn('users', 'country')): $myStyles = array_filter(explode(',', (string) ($u['art_styles'] ?? ''))); ?>
+      <div class="field"><label for="p-country"><?= erBi('Country', 'الدولة') ?></label>
         <input id="p-country" type="text" name="country" maxlength="80" list="countries" autocomplete="country-name" value="<?= $val('country') ?>">
-        <datalist id="countries"><?php require_once __DIR__ . '/lang_lib.php'; foreach (OW_COUNTRIES as $cEn => $cAr): ?><option value="<?= e(owIsAr() ? $cAr : $cEn) ?>"><?php endforeach; ?></datalist></div>
+        <datalist id="countries"><?php require_once __DIR__ . '/lang_lib.php'; foreach (ER_COUNTRIES as $cEn => $cAr): ?><option value="<?= e(erIsAr() ? $cAr : $cEn) ?>"><?php endforeach; ?></datalist></div>
       <?php if (($u['role'] ?? '') === 'artist'): ?>
-      <fieldset class="field style-pick"><legend><?= owBi('My art styles (up to 8)', 'أساليبي الفنية (حتى 8)') ?></legend>
+      <fieldset class="field style-pick"><legend><?= erBi('My art styles (up to 8)', 'أساليبي الفنية (حتى 8)') ?></legend>
         <div class="style-chips">
-        <?php foreach (owStyleChoices() as $sid => $sl): ?>
-          <label class="style-chip"><input type="checkbox" name="art_styles[]" value="<?= e($sid) ?>"<?= in_array($sid, $myStyles, true) ? ' checked' : '' ?>><span><?= owBi($sl['en'], $sl['ar']) ?></span></label>
+        <?php foreach (erStyleChoices() as $sid => $sl): ?>
+          <label class="style-chip"><input type="checkbox" name="art_styles[]" value="<?= e($sid) ?>"<?= in_array($sid, $myStyles, true) ? ' checked' : '' ?>><span><?= erBi($sl['en'], $sl['ar']) ?></span></label>
         <?php endforeach; ?>
         </div></fieldset>
       <?php endif; ?>
@@ -247,8 +247,8 @@ $val = fn($k) => e((string) ($u[$k] ?? ''));
     </form>
     <?php if (($u['role'] ?? '') === 'artist'): require_once __DIR__ . '/sig_lib.php'; ?>
     <div class="sig-link" style="margin-top:var(--space-md);padding-top:var(--space-md);border-top:1px solid var(--color-border);display:flex;flex-wrap:wrap;gap:var(--space-xs);align-items:center;justify-content:space-between">
-      <span><b><span class="bi-en">My signature for certificates</span><span class="bi-ar">توقيعي على الشهادات</span></b><br><span class="bi-en"><?= owSigExists((string) $u['id']) ? 'Saved. It appears on all your certificates.' : 'Not drawn yet. Draw it once with your finger or mouse.' ?></span><span class="bi-ar"><?= owSigExists((string) $u['id']) ? 'محفوظ، ويظهر على كل شهاداتك' : 'لم يُرسم بعد. ارسمه مرة واحدة بإصبعك أو بالفأرة.' ?></span></span>
-      <a class="btn btn-secondary btn-sm" href="signature.php"><span class="bi-en"><?= owSigExists((string) $u['id']) ? 'Change signature' : 'Draw my signature' ?></span><span class="bi-ar"><?= owSigExists((string) $u['id']) ? 'غيّر التوقيع' : 'ارسم توقيعي' ?></span></a>
+      <span><b><span class="bi-en">My signature for certificates</span><span class="bi-ar">توقيعي على الشهادات</span></b><br><span class="bi-en"><?= erSigExists((string) $u['id']) ? 'Saved. It appears on all your certificates.' : 'Not drawn yet. Draw it once with your finger or mouse.' ?></span><span class="bi-ar"><?= erSigExists((string) $u['id']) ? 'محفوظ، ويظهر على كل شهاداتك' : 'لم يُرسم بعد. ارسمه مرة واحدة بإصبعك أو بالفأرة.' ?></span></span>
+      <a class="btn btn-secondary btn-sm" href="signature.php"><span class="bi-en"><?= erSigExists((string) $u['id']) ? 'Change signature' : 'Draw my signature' ?></span><span class="bi-ar"><?= erSigExists((string) $u['id']) ? 'غيّر التوقيع' : 'ارسم توقيعي' ?></span></a>
     </div>
     <?php endif; ?>
   </div>

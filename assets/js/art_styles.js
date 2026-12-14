@@ -1,5 +1,5 @@
 /* =====================================================================
- *  art_styles.js: the single source for all art style content (124 styles; the Digital and Photography styles and the 15 listed in art_types.php OW_MORE_STYLES are hidden for now; the Sculpture, Handmade jewellery, Pottery & ceramics and Textiles styles and the 6 painting styles in art_types.php OW_STYLES_ONLY, 21 and 22 Nov 2026, are on Art Styles only, never Gallery types).
+ *  art_styles.js: the single source for all art style content (124 styles; the Digital and Photography styles and the 15 listed in art_types.php ER_MORE_STYLES are hidden for now; the Sculpture, Handmade jewellery, Pottery & ceramics and Textiles styles and the 6 painting styles in art_types.php ER_STYLES_ONLY, 21 and 22 Nov 2026, are on Art Styles only, never Gallery types).
  *  Used by explore.php (cards + the style window), and read by
  *  art_types.php for the art type names. Never copy this data into a
  *  page: load this file instead.
@@ -15,7 +15,7 @@
  *           tools [tool, purpose], time, bestFor,
  *           artists [name, nationality and dates, contribution], guide (3 tips)
  * ===================================================================== */
-window.OW_ART_STYLES = [
+window.ER_ART_STYLES = [
  {
   "id": "watercolor",
   "cat": "traditional",

@@ -14,22 +14,22 @@
  *  - Not counted: robots (user agent), browsers run by test or robot
  *    software (navigator.webdriver), visits from data centers and cloud
  *    servers (DB-IP's free "IP to ASN Lite" file, same folder, CC BY 4.0,
- *    matched against OW_DC_ASN / OW_DC_WORDS below), staff (admin password
+ *    matched against ER_DC_ASN / ER_DC_WORDS below), staff (admin password
  *    session, admin / sub-admin accounts) and any browser that once opened
  *    Admin (cookie er_nostat).
  *  - The database files are refreshed once a month by the site itself, after
- *    a visitor's page has been sent (owGeoMaybeUpdate).
+ *    a visitor's page has been sent (erGeoMaybeUpdate).
  *  Tables: visitor_stats (visitor_stats.sql)
  * ===================================================================== */
 
-const OW_GEO_DIR  = __DIR__ . '/.private/geo';
-const OW_GEO_FILE = OW_GEO_DIR . '/dbip-city-lite.mmdb';
-const OW_GEO_ASN_FILE = OW_GEO_DIR . '/dbip-asn-lite.mmdb';   // which network an address belongs to
+const ER_GEO_DIR  = __DIR__ . '/.private/geo';
+const ER_GEO_FILE = ER_GEO_DIR . '/dbip-city-lite.mmdb';
+const ER_GEO_ASN_FILE = ER_GEO_DIR . '/dbip-asn-lite.mmdb';   // which network an address belongs to
 
-function owGeoReady(): bool { return is_file(OW_GEO_FILE) && filesize(OW_GEO_FILE) > 1000; }
+function erGeoReady(): bool { return is_file(ER_GEO_FILE) && filesize(ER_GEO_FILE) > 1000; }
 
 /* MaxMind's open reader for one of our files (kept open for the request) */
-function owGeoReader(string $file): ?\MaxMind\Db\Reader {
+function erGeoReader(string $file): ?\MaxMind\Db\Reader {
     static $readers = [], $auto = false;
     if (isset($readers[$file])) return $readers[$file];
     if (!$auto) {
@@ -42,7 +42,7 @@ function owGeoReader(string $file): ?\MaxMind\Db\Reader {
     }
     if (!is_file($file) || filesize($file) <= 1000) return null;
     try { return $readers[$file] = new \MaxMind\Db\Reader($file); }
-    catch (\Throwable $e) { error_log('owGeoReader: ' . $e->getMessage()); return null; }
+    catch (\Throwable $e) { error_log('erGeoReader: ' . $e->getMessage()); return null; }
 }
 
 /* Data centers and cloud servers (owner, 9 Nov 2026). A real person browses from a
@@ -51,7 +51,7 @@ function owGeoReader(string $file): ?\MaxMind\Db\Reader {
    Not on the list on purpose: Cloudflare (13335), Fastly (54113) and Akamai's
    relay network (36183), because Apple's iCloud Private Relay and Cloudflare WARP
    send real people's visits through them. */
-const OW_DC_ASN = [
+const ER_DC_ASN = [
     16509, 14618, 8987, 38895, 7224,          // Amazon (AWS)
     15169, 396982, 19527, 36040, 139070,      // Google, Google Cloud
     8075, 8068, 12076, 3598,                  // Microsoft, Azure
@@ -63,13 +63,13 @@ const OW_DC_ASN = [
     46664, 62567, 40065, 32097, 53667,        // VolumeDrive, DigitalOcean, CNSERVERS, WholeSale Internet, FranTech / BuyVM
     212238, 200651, 60068,                    // Datacamp, Flokinet, CDN77
 ];
-const OW_DC_WORDS = '/\b(amazon|aws|google cloud|microsoft|azure|digitalocean|digital ocean|ovh|hetzner|linode|vultr|choopa|oracle|alibaba|aliyun|tencent|huawei cloud|contabo|scaleway|leaseweb|m247|hostinger|godaddy|ionos|hostwinds|colocrossing|datacamp|cdn77|psychz|quadranet|zenlayer|g-core|gcore|kamatera|upcloud|hivelocity|worldstream|nforce|frantech|buyvm|racknerd|servers\.com|data ?cent(er|re)|hosting|colocation|vps|dedicated server|server farm)\b/i';
-const OW_DC_KEEP = [13335, 54113, 36183];   // relays real people use (see above)
+const ER_DC_WORDS = '/\b(amazon|aws|google cloud|microsoft|azure|digitalocean|digital ocean|ovh|hetzner|linode|vultr|choopa|oracle|alibaba|aliyun|tencent|huawei cloud|contabo|scaleway|leaseweb|m247|hostinger|godaddy|ionos|hostwinds|colocrossing|datacamp|cdn77|psychz|quadranet|zenlayer|g-core|gcore|kamatera|upcloud|hivelocity|worldstream|nforce|frantech|buyvm|racknerd|servers\.com|data ?cent(er|re)|hosting|colocation|vps|dedicated server|server farm)\b/i';
+const ER_DC_KEEP = [13335, 54113, 36183];   // relays real people use (see above)
 
 /* Network number and name for an address, or null when the file is missing */
-function owGeoAsn(string $ip): ?array {
+function erGeoAsn(string $ip): ?array {
     if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) return null;
-    $r = owGeoReader(OW_GEO_ASN_FILE);
+    $r = erGeoReader(ER_GEO_ASN_FILE);
     if (!$r) return null;
     try { $a = $r->get($ip); } catch (\Throwable $e) { return null; }
     if (!is_array($a)) return null;
@@ -77,28 +77,28 @@ function owGeoAsn(string $ip): ?array {
 }
 
 /* True when the address belongs to a data center or cloud server */
-function owIsDataCenter(string $ip): bool {
-    $a = owGeoAsn($ip);
+function erIsDataCenter(string $ip): bool {
+    $a = erGeoAsn($ip);
     if (!$a || $a['asn'] <= 0) return false;            // unknown: counted (never guessed away)
-    if (in_array($a['asn'], OW_DC_KEEP, true)) return false;
-    if (in_array($a['asn'], OW_DC_ASN, true)) return true;
-    return (bool) preg_match(OW_DC_WORDS, $a['org']);
+    if (in_array($a['asn'], ER_DC_KEEP, true)) return false;
+    if (in_array($a['asn'], ER_DC_ASN, true)) return true;
+    return (bool) preg_match(ER_DC_WORDS, $a['org']);
 }
 
 /* Robots, link previews, monitors and empty user agents */
-function owIsBot(string $ua): bool {
+function erIsBot(string $ua): bool {
     if (trim($ua) === '') return true;
     return (bool) preg_match('/bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|discord|skype|embedly|quora|pinterest|bingpreview|headless|lighthouse|pagespeed|gtmetrix|pingdom|uptime|monitor|curl|wget|python|java\/|go-http|okhttp|axios|node-fetch|php\/|scrapy|httpclient|feed|validator|playwright|puppeteer|selenium|phantom/i', $ua);
 }
 
 /* Country code + city for an address, or null */
-function owGeoLookup(string $ip): ?array {
-    if (!owGeoReady() || !filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) return null;
-    $reader = owGeoReader(OW_GEO_FILE);
+function erGeoLookup(string $ip): ?array {
+    if (!erGeoReady() || !filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) return null;
+    $reader = erGeoReader(ER_GEO_FILE);
     if (!$reader) return null;
     try {
         $r = $reader->get($ip);
-    } catch (\Throwable $e) { error_log('owGeoLookup: ' . $e->getMessage()); return null; }
+    } catch (\Throwable $e) { error_log('erGeoLookup: ' . $e->getMessage()); return null; }
     if (!is_array($r)) return null;
     $cc   = strtoupper((string) ($r['country']['iso_code'] ?? ''));
     $city = trim((string) ($r['city']['names']['en'] ?? ''));
@@ -107,9 +107,9 @@ function owGeoLookup(string $ip): ?array {
 }
 
 /* Add one visit (date, country, city). Nothing else is written. */
-function owGeoCount(string $ip): bool {
-    if (!function_exists('owHasTable') || !owHasTable('visitor_stats')) return false;
-    $g = owGeoLookup($ip);
+function erGeoCount(string $ip): bool {
+    if (!function_exists('erHasTable') || !erHasTable('visitor_stats')) return false;
+    $g = erGeoLookup($ip);
     $cc = $g['cc'] ?? 'ZZ';                 // ZZ = unknown
     $city = $g['city'] ?? '';
     getDB()->prepare('INSERT INTO visitor_stats (day, country, city, visits) VALUES (CURDATE(), :c, :t, 1)
@@ -119,7 +119,7 @@ function owGeoCount(string $ip): bool {
 }
 
 /* Names in the page language (country names from PHP's own list) */
-function owCountryName(string $cc, bool $ar): string {
+function erCountryName(string $cc, bool $ar): string {
     if ($cc === 'ZZ' || $cc === '') return $ar ? 'غير معروف' : 'Unknown';
     if (class_exists('Locale')) { $n = \Locale::getDisplayRegion('-' . $cc, $ar ? 'ar' : 'en'); if ($n !== '' && $n !== $cc) return $n; }
     return $cc;
@@ -128,7 +128,7 @@ function owCountryName(string $cc, bool $ar): string {
 /* Arabic names for the main Saudi and Gulf cities (owner, 9 Nov 2026). The location
    file gives city names in English only; other cities stay in English. Several
    spellings of the same city are listed, because the file is not always the same. */
-const OW_CITY_AR = [
+const ER_CITY_AR = [
     // Saudi Arabia
     'riyadh' => 'الرياض', 'jeddah' => 'جدة', 'jiddah' => 'جدة', 'mecca' => 'مكة المكرمة', 'makkah' => 'مكة المكرمة',
     'medina' => 'المدينة المنورة', 'madinah' => 'المدينة المنورة', 'dammam' => 'الدمام', 'khobar' => 'الخبر', 'dhahran' => 'الظهران',
@@ -150,18 +150,18 @@ const OW_CITY_AR = [
     // Oman
     'muscat' => 'مسقط', 'salalah' => 'صلالة', 'sohar' => 'صحار', 'nizwa' => 'نزوى', 'seeb' => 'السيب', 'sur' => 'صور', 'ibri' => 'عبري',
 ];
-function owCityName(string $city, bool $ar): string {
+function erCityName(string $city, bool $ar): string {
     if (!$ar || $city === '') return $city;
     $k = strtolower(trim(preg_replace('/\s*\(.*\)\s*$/u', '', $city)));   // "Riyadh (Al Olaya)" → riyadh
-    if (isset(OW_CITY_AR[$k])) return OW_CITY_AR[$k];
+    if (isset(ER_CITY_AR[$k])) return ER_CITY_AR[$k];
     $k2 = preg_replace('/^(al|ar|ad|as|ash|az)[\s\-]+/', '', $k);     // "Al Khobar", "Al-Ain", "Ar Rayyan" …
-    return OW_CITY_AR[$k2] ?? $city;
+    return ER_CITY_AR[$k2] ?? $city;
 }
 
 /* Statistics for Admin: totals, by country, by city, for 1 / 7 / 30 days */
-function owGeoStats(int $days): array {
+function erGeoStats(int $days): array {
     $out = ['total' => 0, 'countries' => [], 'cities' => []];
-    if (!function_exists('owHasTable') || !owHasTable('visitor_stats')) return $out;
+    if (!function_exists('erHasTable') || !erHasTable('visitor_stats')) return $out;
     $db = getDB();
     $since = 'day > CURDATE() - INTERVAL ' . max(1, min(366, $days)) . ' DAY';
     $out['total'] = (int) $db->query("SELECT COALESCE(SUM(visits),0) FROM visitor_stats WHERE $since")->fetchColumn();
@@ -169,48 +169,48 @@ function owGeoStats(int $days): array {
     $out['cities'] = $db->query("SELECT country, city, SUM(visits) v FROM visitor_stats WHERE $since AND city <> '' GROUP BY country, city ORDER BY v DESC, city LIMIT 50")->fetchAll();
     return $out;
 }
-function owVisitorsToday(): int {
-    if (!function_exists('owHasTable') || !owHasTable('visitor_stats')) return 0;
+function erVisitorsToday(): int {
+    if (!function_exists('erHasTable') || !erHasTable('visitor_stats')) return 0;
     return (int) getDB()->query('SELECT COALESCE(SUM(visits),0) FROM visitor_stats WHERE day = CURDATE()')->fetchColumn();
 }
 
 /* The monthly refresh of the two files (city, network). Runs after a page has
    been sent, at most one try every 6 hours per file, only when a file is missing
    or older than 32 days. A new file is checked before it replaces the old. */
-function owGeoMaybeUpdate(): void {
+function erGeoMaybeUpdate(): void {
     $files = [
-        ['file' => OW_GEO_FILE,     'name' => 'dbip-city-lite', 'try' => 'last_try',     'version' => 'version'],
-        ['file' => OW_GEO_ASN_FILE, 'name' => 'dbip-asn-lite',  'try' => 'last_try_asn', 'version' => 'version_asn'],
+        ['file' => ER_GEO_FILE,     'name' => 'dbip-city-lite', 'try' => 'last_try',     'version' => 'version'],
+        ['file' => ER_GEO_ASN_FILE, 'name' => 'dbip-asn-lite',  'try' => 'last_try_asn', 'version' => 'version_asn'],
     ];
     foreach ($files as $g) {
         if (is_file($g['file']) && filesize($g['file']) > 1000 && filemtime($g['file']) > time() - 32 * 86400) continue;
-        if (!is_dir(OW_GEO_DIR)) { @mkdir(OW_GEO_DIR, 0700, true); @file_put_contents(OW_GEO_DIR . '/.htaccess', "Require all denied\n"); }
-        $try = OW_GEO_DIR . '/' . $g['try'];
+        if (!is_dir(ER_GEO_DIR)) { @mkdir(ER_GEO_DIR, 0700, true); @file_put_contents(ER_GEO_DIR . '/.htaccess', "Require all denied\n"); }
+        $try = ER_GEO_DIR . '/' . $g['try'];
         if (is_file($try) && filemtime($try) > time() - 6 * 3600) continue;
         @touch($try);
         @set_time_limit(300);
-        owGeoFetch($g);
+        erGeoFetch($g);
         return;   // one download per page at most
     }
 }
-function owGeoFetch(array $g): bool {
+function erGeoFetch(array $g): bool {
     foreach ([gmdate('Y-m'), gmdate('Y-m', strtotime('first day of last month'))] as $ym) {
         $url = 'https://download.db-ip.com/free/' . $g['name'] . '-' . $ym . '.mmdb.gz';
-        $tmp = OW_GEO_DIR . '/new-' . $g['name'] . '.mmdb';
+        $tmp = ER_GEO_DIR . '/new-' . $g['name'] . '.mmdb';
         $in = @gzopen($url, 'rb');
         if (!$in) continue;
         $out = @fopen($tmp, 'wb');
         if (!$out) { gzclose($in); return false; }
         while (!gzeof($in)) { $chunk = gzread($in, 1 << 20); if ($chunk === false) break; fwrite($out, $chunk); }
         gzclose($in); fclose($out);
-        owGeoReader(OW_GEO_DIR . '/__none__');   // makes sure the reader code is loaded
+        erGeoReader(ER_GEO_DIR . '/__none__');   // makes sure the reader code is loaded
         try {
             $r = new \MaxMind\Db\Reader($tmp);
             $ok = is_array($r->get('8.8.8.8')); $r->close();
         } catch (\Throwable $e) { $ok = false; }
         if ($ok && filesize($tmp) > 1000) {
             @rename($tmp, $g['file']);
-            @file_put_contents(OW_GEO_DIR . '/' . $g['version'], $ym);
+            @file_put_contents(ER_GEO_DIR . '/' . $g['version'], $ym);
             return true;
         }
         @unlink($tmp);

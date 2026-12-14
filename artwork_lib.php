@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/er_paths.php';   // owBase(): web address of the site's folder
+require_once __DIR__ . '/er_paths.php';   // erBase(): web address of the site's folder
 require_once __DIR__ . '/img_lib.php';    // small phone-friendly copies of photos
 require_once __DIR__ . '/test_lib.php';   // the owner's TEST accounts, hidden from visitors (13 Dec 2026)
 /* =====================================================================
@@ -10,12 +10,12 @@ require_once __DIR__ . '/test_lib.php';   // the owner's TEST accounts, hidden f
  *           — created by database_update.sql
  * ===================================================================== */
 
-const OW_STAGE_DIR      = 'uploads/artworks/stages/';
-const OW_STAGE_MAX_SIZE = 10 * 1024 * 1024;   // 10MB per photo
-const OW_STAGES         = [25, 50, 100];
+const ER_STAGE_DIR      = 'uploads/artworks/stages/';
+const ER_STAGE_MAX_SIZE = 10 * 1024 * 1024;   // 10MB per photo
+const ER_STAGES         = [25, 50, 100];
 
 /* Colors artists can pick during upload (hex is only used for the swatch). */
-function owColors(): array {
+function erColors(): array {
     return [
         'titanium_white'  => ['en' => 'Titanium White',   'ar' => 'أبيض التيتانيوم', 'hex' => '#F4F4F0'],
         'ivory_black'     => ['en' => 'Ivory Black',      'ar' => 'أسود العاج',      'hex' => '#1B1B1B'],
@@ -38,7 +38,7 @@ function owColors(): array {
 
 /* The groups of the style lists (Gallery "More filters", profile styles), in the same order and
    words as Art Styles. Digital and Photography are hidden (owner, 6 Nov 2026: handmade only). */
-function owStyleGroups(): array {
+function erStyleGroups(): array {
     return [
         'traditional'  => ['en' => 'Traditional',             'ar' => 'تقليدي'],
         'heritage'     => ['en' => 'Islamic & Arab Heritage', 'ar' => 'تراث إسلامي وعربي'],
@@ -50,7 +50,7 @@ function owStyleGroups(): array {
 /* The 9 topics (owner, 6 Nov 2026), the one list for the Gallery filter and the upload form.
    key => en, ar, store (the art type saved for a new artwork), cover (the drawn example picture,
    art_covers.js), types (every art type the Gallery shows under this topic) */
-function owArtTopics(): array {
+function erArtTopics(): array {
     return [
         'oil'              => ['en' => 'Oil',                   'ar' => 'الرسم الزيتي',         'store' => 'oil',              'cover' => 'oil',              'types' => ['oil', 'tempera', 'encaustic']],
         'acrylic'          => ['en' => 'Acrylic',               'ar' => 'الأكريليك',            'store' => 'acrylic',          'cover' => 'acrylic',          'types' => ['acrylic']],
@@ -65,23 +65,23 @@ function owArtTopics(): array {
 }
 
 /* The topics offered to visitors and artists: while the "Other art styles" switch is off (owner, 8 Nov 2026)
-   Arabic calligraphy and Islamic ornament are left out (art_types.php OW_MORE_TOPICS). $keepStore keeps the
-   topic an artwork already has, so it keeps its label. owArtTopics() itself stays complete. */
-function owArtTopicsShown(string $keepStore = ''): array {
+   Arabic calligraphy and Islamic ornament are left out (art_types.php ER_MORE_TOPICS). $keepStore keeps the
+   topic an artwork already has, so it keeps its label. erArtTopics() itself stays complete. */
+function erArtTopicsShown(string $keepStore = ''): array {
     require_once __DIR__ . '/art_types.php';
-    $all = owArtTopics();
-    if (owMoreStylesOn()) return $all;
-    return array_filter($all, fn($t, $k) => !in_array($k, OW_MORE_TOPICS, true) || ($keepStore !== '' && $t['store'] === $keepStore), ARRAY_FILTER_USE_BOTH);
+    $all = erArtTopics();
+    if (erMoreStylesOn()) return $all;
+    return array_filter($all, fn($t, $k) => !in_array($k, ER_MORE_TOPICS, true) || ($keepStore !== '' && $t['store'] === $keepStore), ARRAY_FILTER_USE_BOTH);
 }
 
 /* The topic key whose saved art type is $type ('' when none) */
-function owTopicOfStore(string $type): string {
-    foreach (owArtTopics() as $k => $t) { if ($t['store'] === $type) return $k; }
+function erTopicOfStore(string $type): string {
+    foreach (erArtTopics() as $k => $t) { if ($t['store'] === $type) return $k; }
     return '';
 }
 
 /* Stage messages shown to the artist (Steps 2–4). */
-function owStageText(int $stage): array {
+function erStageText(int $stage): array {
     $t = [
         25  => ['en' => 'Photograph your artwork at its beginning — first strokes, first layer, first marks',
                 'ar' => 'صوّر عملك في بدايته — أول ضربات الريشة، أول طبقة، أول علامة'],
@@ -94,7 +94,7 @@ function owStageText(int $stage): array {
 }
 
 /* Has database_update.sql been run? (new tables + artworks.is_draft) */
-function owStagesReady(): bool {
+function erStagesReady(): bool {
     static $ready = null;
     if ($ready !== null) return $ready;
     try {
@@ -111,8 +111,8 @@ function owStagesReady(): bool {
 
 /* SQL snippet that hides unfinished drafts — empty until the column exists,
    so older pages keep working before database_update.sql is run. */
-function owNotDraftSql(string $alias = ''): string {
-    if (!owStagesReady()) return '';
+function erNotDraftSql(string $alias = ''): string {
+    if (!erStagesReady()) return '';
     return ' AND ' . ($alias !== '' ? $alias . '.' : '') . 'is_draft = 0';
 }
 
@@ -120,7 +120,7 @@ function owNotDraftSql(string $alias = ''): string {
    English: the artist name chosen at sign-up, else the full name.
    Arabic: the Arabic name if filled in, else the English one.
    Names made only of digits are skipped; with no name at all: "ERTSSAM Artist" / «فنان ارتسام». */
-function owArtistNameSql(string $u = 'u'): string {
+function erArtistNameSql(string $u = 'u'): string {
     // a name made only of digits (e.g. "82") is never shown: the next name is used
     $nm = fn(string $col): string => "CASE WHEN TRIM($u.$col) = '' OR TRIM($u.$col) REGEXP '^[0-9]+$' THEN NULL ELSE TRIM($u.$col) END";
     $en = "COALESCE(" . $nm('artist_name') . ", " . $nm('full_name_en') . ", " . $nm('full_name_ar') . ", 'ERTSSAM Artist')";
@@ -130,8 +130,8 @@ function owArtistNameSql(string $u = 'u'): string {
 }
 
 /* Stage photos for one artwork, keyed by stage (25 / 50 / 100). */
-function owGetStages(int $artworkId): array {
-    if (!owStagesReady()) return [];
+function erGetStages(int $artworkId): array {
+    if (!erStagesReady()) return [];
     $st = getDB()->prepare('SELECT stage, photo_path, taken_at FROM artwork_stages WHERE artwork_id = :id ORDER BY stage');
     $st->execute([':id' => $artworkId]);
     $out = [];
@@ -140,9 +140,9 @@ function owGetStages(int $artworkId): array {
 }
 
 /* Stage photos for many artworks at once: [artwork_id => [stage => row]]. */
-function owGetStagesFor(array $artworkIds): array {
+function erGetStagesFor(array $artworkIds): array {
     $ids = array_values(array_unique(array_filter(array_map('intval', $artworkIds))));
-    if (!$ids || !owStagesReady()) return [];
+    if (!$ids || !erStagesReady()) return [];
     $in = implode(',', array_fill(0, count($ids), '?'));
     $st = getDB()->prepare("SELECT artwork_id, stage, photo_path, taken_at FROM artwork_stages WHERE artwork_id IN ($in) ORDER BY stage");
     $st->execute($ids);
@@ -152,34 +152,34 @@ function owGetStagesFor(array $artworkIds): array {
 }
 
 /* Remove a stored stage photo file (only inside the stages folder). */
-function owDeleteStageFile(string $relPath): void {
-    if (strpos($relPath, OW_STAGE_DIR) !== 0 || strpos($relPath, '..') !== false) return;
+function erDeleteStageFile(string $relPath): void {
+    if (strpos($relPath, ER_STAGE_DIR) !== 0 || strpos($relPath, '..') !== false) return;
     $abs = __DIR__ . '/' . $relPath;
     if (is_file($abs)) @unlink($abs);
 }
 
 /* Remove every stage photo file of an artwork (rows go by ON DELETE CASCADE). */
-function owDeleteAllStageFiles(int $artworkId): void {
-    foreach (owGetStages($artworkId) as $row) { owDeleteStageFile((string) $row['photo_path']); }
+function erDeleteAllStageFiles(int $artworkId): void {
+    foreach (erGetStages($artworkId) as $row) { erDeleteStageFile((string) $row['photo_path']); }
 }
 
 /* ---------------------------------------------------------------------
- *  Validate and store one stage photo (owStoreImage does the same for any
+ *  Validate and store one stage photo (erStoreImage does the same for any
  *  folder, e.g. article photos in uploads/articles/).
  *  Returns ['ok'=>true,'path'=>..., 'taken_at'=>...] or ['ok'=>false,'err'=>code]
  *  Error codes: none | size | type | save
  *  The photo is re-saved with GD when available: this applies the phone's
  *  rotation and strips hidden data such as GPS location (privacy / PDPL).
  * ------------------------------------------------------------------- */
-function owStoreStagePhoto(array $file): array {
-    $r = owStoreImage($file, OW_STAGE_DIR);
-    if ($r['ok']) owMakeCardThumbs($r['path']);   // phone-sized copies ready before anyone opens the Gallery
+function erStoreStagePhoto(array $file): array {
+    $r = erStoreImage($file, ER_STAGE_DIR);
+    if ($r['ok']) erMakeCardThumbs($r['path']);   // phone-sized copies ready before anyone opens the Gallery
     return $r;
 }
 
 /* $strict: the photo MUST be re-saved (hidden data such as GPS removed); never keep the original file.
    WEBP is saved as JPG when the server cannot write WEBP. Used for private commission photos. */
-function owStoreImage(array $file, string $relDir, bool $strict = false): array {
+function erStoreImage(array $file, string $relDir, bool $strict = false): array {
     if (empty($file['tmp_name']) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
         return ['ok' => false, 'err' => 'none'];
     }
@@ -189,7 +189,7 @@ function owStoreImage(array $file, string $relDir, bool $strict = false): array 
     if ($file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
         return ['ok' => false, 'err' => 'save'];
     }
-    if ((int) $file['size'] <= 0 || (int) $file['size'] > OW_STAGE_MAX_SIZE) {
+    if ((int) $file['size'] <= 0 || (int) $file['size'] > ER_STAGE_MAX_SIZE) {
         return ['ok' => false, 'err' => 'size'];
     }
 
@@ -268,9 +268,9 @@ function owStoreImage(array $file, string $relDir, bool $strict = false): array 
  * ===================================================================== */
 
 /* Colors used, for many artworks at once: [artwork_id => [rows]]. */
-function owGetColorsFor(array $artworkIds): array {
+function erGetColorsFor(array $artworkIds): array {
     $ids = array_values(array_unique(array_filter(array_map('intval', $artworkIds))));
-    if (!$ids || !owStagesReady()) return [];
+    if (!$ids || !erStagesReady()) return [];
     $in = implode(',', array_fill(0, count($ids), '?'));
     $st = getDB()->prepare("SELECT artwork_id, color_name_en, color_name_ar, hex_code FROM artwork_colors WHERE artwork_id IN ($in) ORDER BY id");
     $st->execute($ids);
@@ -283,61 +283,61 @@ function owGetColorsFor(array $artworkIds): array {
 /* A safe picture address for an artwork photo, or '' when nothing usable is saved.
    Saved values are cleaned up so they work wherever the site lives:
    - "uploads/x.jpg", "/uploads/x.jpg", "./uploads/x.jpg" or a full server path
-     ".../public_html/uploads/x.jpg"            -> "/uploads/x.jpg" (from owBase())
+     ".../public_html/uploads/x.jpg"            -> "/uploads/x.jpg" (from erBase())
    - "https://ertssam.com/uploads/x.jpg" or http://  -> "/uploads/x.jpg"
    - a picture on another site                       -> kept, http upgraded to https
    - a bare file name "x.jpg"                        -> uploads/artworks/x.jpg when that file is there
-   The browser always tries the real photo; owArtImgHtml() swaps in a drawn
+   The browser always tries the real photo; erArtImgHtml() swaps in a drawn
    placeholder only if it truly fails to load. */
-function owImgSrc(?string $u): string {
+function erImgSrc(?string $u): string {
     $u = str_replace('\\', '/', trim((string) $u));
     if ($u === '' || preg_match('/["\'<>\s]/', $u) || strpos($u, '..') !== false) return '';
     if (preg_match('#^(https?:)?//([^/]+)(/.*)?$#i', $u, $m)) {
         $host = strtolower($m[2]);
-        if (in_array(preg_replace('/^www\./', '', $host), [defined('OW_SITE_HOST') ? OW_SITE_HOST : 'ertssam.com'], true)) {   // our own address
+        if (in_array(preg_replace('/^www\./', '', $host), [defined('ER_SITE_HOST') ? ER_SITE_HOST : 'ertssam.com'], true)) {   // our own address
             $path = ltrim($m[3] ?? '', '/');
-            return $path === '' ? '' : owBase() . $path;
+            return $path === '' ? '' : erBase() . $path;
         }
         return 'https://' . $m[2] . ($m[3] ?? '');
     }
     if (preg_match('#^[a-z][a-z0-9+.-]*:#i', $u)) return '';           // data:, javascript: and the like
     $p = strpos($u, 'uploads/');
-    if ($p !== false && ($p === 0 || $u[$p - 1] === '/')) return owBase() . substr($u, $p);
+    if ($p !== false && ($p === 0 || $u[$p - 1] === '/')) return erBase() . substr($u, $p);
     $u = ltrim(preg_replace('#^(\./)+#', '', $u), '/');
-    if (strpos($u, '/') === false && is_file(__DIR__ . '/uploads/artworks/' . $u)) return owBase() . 'uploads/artworks/' . $u;
-    return owBase() . $u;
+    if (strpos($u, '/') === false && is_file(__DIR__ . '/uploads/artworks/' . $u)) return erBase() . 'uploads/artworks/' . $u;
+    return erBase() . $u;
 }
 
 /* The address of a smaller copy of one of our uploaded photos ($w pixels wide: 400, 800
    or 1600). When the copy already exists it is linked directly as a normal picture file
    (fast, nothing for the server to do). When it does not exist yet, img.php makes it on
    first view, and the copy is also made in the background right after the page is sent
-   (owMakeQueuedThumbs). Photos on other sites and anything else are returned as is.
+   (erMakeQueuedThumbs). Photos on other sites and anything else are returned as is.
    $direct = false always gives the img.php address (used as a fallback). */
-function owImgSized(string $src, int $w, bool $direct = true): string {
-    $base = owBase();
+function erImgSized(string $src, int $w, bool $direct = true): string {
+    $base = erBase();
     if ($src === '' || strpos($src, $base . 'uploads/') !== 0) return $src;
     $rel = rawurldecode(substr($src, strlen($base)));
     if (preg_match('#^uploads/(consents|thumbs)/#', $rel)) return $src;
     $viaPhp = $base . 'img.php?' . http_build_query(['f' => $rel, 'w' => $w]);
     if (!$direct) return $viaPhp;
-    $real = owThumbSource($rel);
+    $real = erThumbSource($rel);
     if ($real === '') return $viaPhp;
-    if (is_file($copy = owThumbFile($rel, $w, $real))) return $base . 'uploads/thumbs/' . basename($copy);
-    owQueueThumb($rel, $w);
+    if (is_file($copy = erThumbFile($rel, $w, $real))) return $base . 'uploads/thumbs/' . basename($copy);
+    erQueueThumb($rel, $w);
     return $viaPhp;
 }
 
 /* Copies a page needed but did not have yet: made after the page has been sent,
    so the next visitor (and the next phone) gets plain picture files. */
-function owQueueThumb(string $rel, int $w): void {
+function erQueueThumb(string $rel, int $w): void {
     static $started = false;
     $GLOBALS['er_thumb_queue'][$rel . '|' . $w] = [$rel, $w];
     if ($started) return;
     $started = true;
-    register_shutdown_function('owMakeQueuedThumbs');
+    register_shutdown_function('erMakeQueuedThumbs');
 }
-function owMakeQueuedThumbs(): void {
+function erMakeQueuedThumbs(): void {
     $queue = $GLOBALS['er_thumb_queue'] ?? [];
     if (!$queue) return;
     /* only when the server can finish sending the page first, so no visitor ever waits */
@@ -349,32 +349,32 @@ function owMakeQueuedThumbs(): void {
     $stop = microtime(true) + 45;
     foreach ($queue as [$rel, $w]) {
         if (microtime(true) > $stop) break;
-        owMakeThumb($rel, $w);
+        erMakeThumb($rel, $w);
     }
 }
 
 /* The pictures to try, in order, when one fails to load: the 400 copy, the same
    copy made fresh by img.php, then the original photo. */
-function owImgFallbacks(string $src, string $tried): string {
+function erImgFallbacks(string $src, string $tried): string {
     $list = [];
-    foreach ([owImgSized($src, 400), owImgSized($src, 400, false), $src] as $u) {
+    foreach ([erImgSized($src, 400), erImgSized($src, 400, false), $src] as $u) {
         if ($u !== '' && $u !== $tried && !in_array($u, $list, true)) $list[] = $u;
     }
     return implode('|', $list);
 }
 
 /* The two attributes that give any <img> of an uploaded photo its fallbacks */
-function owImgFallbackAttrs(string $src, string $tried): string {
-    return ' data-fb="' . e(owImgFallbacks($src, $tried)) . '" onerror="' . e(OW_IMG_ONERROR) . '"';
+function erImgFallbackAttrs(string $src, string $tried): string {
+    return ' data-fb="' . e(erImgFallbacks($src, $tried)) . '" onerror="' . e(ER_IMG_ONERROR) . '"';
 }
 
 /* The drawn picture shown when no photo can be loaded at all */
-function owImgPlaceholder(bool $hidden = true): string {
+function erImgPlaceholder(bool $hidden = true): string {
     return '<div class="aw-img-noimg"' . ($hidden ? ' hidden' : '') . ' aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.6"/></svg></div>';
 }
 
 /* Runs when a picture fails: try the next address; when none is left, show the drawing */
-const OW_IMG_ONERROR = "var l=(this.dataset.fb||'').split('|').filter(Boolean);"
+const ER_IMG_ONERROR = "var l=(this.dataset.fb||'').split('|').filter(Boolean);"
     . "if(l.length){this.removeAttribute('srcset');this.dataset.fb=l.slice(1).join('|');this.src=l[0];return;}"
     . "this.hidden=true;if(this.nextElementSibling)this.nextElementSibling.hidden=false";
 
@@ -383,33 +383,33 @@ const OW_IMG_ONERROR = "var l=(this.dataset.fb||'').split('|').filter(Boolean);"
    the photo is missing or fails to load (no broken "?" picture).
    $eager: the first cards on screen load straight away; cards further down wait (lazy).
    If the sized copy fails, the original photo is tried once before the placeholder shows. */
-function owArtImgHtml(string $src, string $alt, bool $eager = false): string {
-    $ph = owImgPlaceholder($src !== '');
+function erArtImgHtml(string $src, string $alt, bool $eager = false): string {
+    $ph = erImgPlaceholder($src !== '');
     if ($src === '') return $ph;
-    $small  = owImgSized($src, 400);
-    $medium = owImgSized($src, 800);
+    $small  = erImgSized($src, 400);
+    $medium = erImgSized($src, 800);
     $set    = $medium !== $src ? ' srcset="' . e($small) . ' 400w, ' . e($medium) . ' 800w" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"' : '';
     return '<img ' . ($eager ? 'fetchpriority="high"' : 'loading="lazy"') . ' decoding="async" src="' . e($medium) . '"' . $set
-         . ' data-full="' . e($src) . '" alt="' . e($alt) . '"' . owImgFallbackAttrs($src, $medium) . '>' . $ph;
+         . ' data-full="' . e($src) . '" alt="' . e($alt) . '"' . erImgFallbackAttrs($src, $medium) . '>' . $ph;
 }
 
-function owBi(string $en, string $ar, string $tag = 'span'): string {
+function erBi(string $en, string $ar, string $tag = 'span'): string {
     return '<' . $tag . ' class="bi-en" lang="en">' . e($en) . '</' . $tag . '><' . $tag . ' class="bi-ar" lang="ar">' . e($ar) . '</' . $tag . '>';
 }
-/* The small "Free" badge (owner, 27 Nov 2026): free-entry places and events, free courses (style .ow-free in ertssam.css) */
-function owFreeBadge(string $en = 'Free entry', string $ar = 'دخول مجاني'): string {
-    return '<span class="ow-free">' . owBi($en, $ar) . '</span>';
+/* The small "Free" badge (owner, 27 Nov 2026): free-entry places and events, free courses (style .er-free in ertssam.css) */
+function erFreeBadge(string $en = 'Free entry', string $ar = 'دخول مجاني'): string {
+    return '<span class="er-free">' . erBi($en, $ar) . '</span>';
 }
 
 /* An artist's public name in English and Arabic, each kept whole with <bdi>, so a Latin name such as "Sara A."
    reads correctly on an Arabic page (owner, 13 Nov 2026). $preEn / $preAr: a word before it, e.g. "by" / "بواسطة". */
-function owBiName(string $en, string $ar, string $preEn = '', string $preAr = ''): string {
+function erBiName(string $en, string $ar, string $preEn = '', string $preAr = ''): string {
     return '<span class="bi-en" lang="en">' . ($preEn !== '' ? e($preEn) . ' ' : '') . '<bdi>' . e($en) . '</bdi></span>'
          . '<span class="bi-ar" lang="ar">' . ($preAr !== '' ? e($preAr) . ' ' : '') . '<bdi>' . e($ar) . '</bdi></span>';
 }
 
 /* A date (and optional time) in English and Arabic. */
-function owDateBi(?string $when, bool $withTime = false): array {
+function erDateBi(?string $when, bool $withTime = false): array {
     if (!$when || !($ts = strtotime($when))) return ['Date unknown', 'التاريخ غير معروف'];
     $arMonths = [1 => 'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
     $en = date('j M Y', $ts);
@@ -422,7 +422,7 @@ function owDateBi(?string $when, bool $withTime = false): array {
 }
 
 /* "3 days after stage 25%" in both languages, with correct Arabic counting words. */
-function owGapBi(int $seconds, int $fromStage): array {
+function erGapBi(int $seconds, int $fromStage): array {
     $ar = function (int $n, array $w): string {   // [one, two, few (3–10), many (11+)]
         if ($n === 1) return $w[0];
         if ($n === 2) return $w[1];
@@ -445,32 +445,32 @@ function owGapBi(int $seconds, int $fromStage): array {
 }
 
 /* Stage labels shown to buyers. */
-function owStageLabel(int $stage): array {
+function erStageLabel(int $stage): array {
     return [25 => ['The Beginning', 'البداية'], 50 => ['Taking Shape', 'يأخذ شكله'], 100 => ['The Finished Piece', 'العمل المكتمل']][$stage];
 }
 
 /* Only paths this system created are shown. */
-function owSafeStagePath(string $p): bool {
-    return strpos($p, OW_STAGE_DIR) === 0 && strpos($p, '..') === false;
+function erSafeStagePath(string $p): bool {
+    return strpos($p, ER_STAGE_DIR) === 0 && strpos($p, '..') === false;
 }
 
 /* Does this artwork carry a full proof of process (25% and 100%)? */
-function owHasJourney(array $stages): bool {
+function erHasJourney(array $stages): bool {
     return isset($stages[25], $stages[100]);
 }
 
 /* Colors + art type (shared by both views). */
-function owMetaHtml(string $type, array $colors, array $artTypes): string {
+function erMetaHtml(string $type, array $colors, array $artTypes): string {
     $h = '';
     if ($type !== '' && isset($artTypes[$type])) {
-        $h .= '<div class="pj-meta"><span class="pj-meta-label">' . owBi('Art type', 'نوع الفن') . '</span> <span class="pj-type">'
-            . owBi($artTypes[$type]['en'], $artTypes[$type]['ar']) . '</span></div>';
+        $h .= '<div class="pj-meta"><span class="pj-meta-label">' . erBi('Art type', 'نوع الفن') . '</span> <span class="pj-type">'
+            . erBi($artTypes[$type]['en'], $artTypes[$type]['ar']) . '</span></div>';
     }
     if ($colors) {
-        $h .= '<div class="pj-meta"><span class="pj-meta-label">' . owBi('Colors used', 'الألوان المستخدمة') . '</span><span class="pj-chips">';
+        $h .= '<div class="pj-meta"><span class="pj-meta-label">' . erBi('Colors used', 'الألوان المستخدمة') . '</span><span class="pj-chips">';
         foreach ($colors as $c) {
             $hex = preg_match('/^#[0-9A-Fa-f]{6}$/', (string) $c['hex_code']) ? $c['hex_code'] : '#cccccc';
-            $h .= '<span class="pj-chip"><i style="background:' . $hex . '"></i>' . owBi($c['color_name_en'], $c['color_name_ar']) . '</span>';
+            $h .= '<span class="pj-chip"><i style="background:' . $hex . '"></i>' . erBi($c['color_name_en'], $c['color_name_ar']) . '</span>';
         }
         $h .= '</span></div>';
     }
@@ -484,43 +484,43 @@ function owMetaHtml(string $type, array $colors, array $artTypes): string {
  *         'journey' — + stage name and date (buyers)
  *         'proof'   — + date, time gap and warnings; photos open full size (reviewers)
  * ------------------------------------------------------------------- */
-function owStagesHtml(array $stages, string $mode = 'strip'): string {
+function erStagesHtml(array $stages, string $mode = 'strip'): string {
     $missingIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>';
     $h = '<div class="stages stages-' . $mode . '">';
     $prevTs = null; $prevStage = null; $first = true;
-    foreach (OW_STAGES as $stg) {
+    foreach (ER_STAGES as $stg) {
         if (!$first) $h .= '<span class="stage-line" aria-hidden="true"></span>';
         $first = false;
-        [$lEn, $lAr] = owStageLabel($stg);
+        [$lEn, $lAr] = erStageLabel($stg);
         $row = $stages[$stg] ?? null;
-        $ok  = $row && owSafeStagePath((string) $row['photo_path']);
+        $ok  = $row && erSafeStagePath((string) $row['photo_path']);
         if (!$ok) {
             [$mEn, $mAr] = $stg === 50 ? ['Skipped', 'تم التخطي'] : ['Not yet', 'لم تُضف بعد'];
             if ($mode === 'proof') [$mEn, $mAr] = $stg === 50 ? ['Artist skipped middle stage', 'تخطى الفنان المرحلة الوسطى'] : ['Photo missing', 'الصورة مفقودة'];
             $h .= '<div class="stage missing"><span class="stage-img">' . $missingIcon . '</span><span class="stage-label">' . $stg . '%</span>'
-                . ($mode === 'strip' ? '' : '<span class="stage-note">' . owBi($mEn, $mAr) . '</span>') . '</div>';
+                . ($mode === 'strip' ? '' : '<span class="stage-note">' . erBi($mEn, $mAr) . '</span>') . '</div>';
             continue;
         }
-        $sp  = owBase() . ltrim((string) $row['photo_path'], '/');
-        $s4  = owImgSized($sp, 400);
-        $img = '<span class="stage-img"><img loading="lazy" decoding="async" src="' . e($s4) . '" alt="' . e($lEn . ' (' . $stg . '%) · ' . $lAr) . '"' . owImgFallbackAttrs($sp, $s4) . '></span>';
+        $sp  = erBase() . ltrim((string) $row['photo_path'], '/');
+        $s4  = erImgSized($sp, 400);
+        $img = '<span class="stage-img"><img loading="lazy" decoding="async" src="' . e($s4) . '" alt="' . e($lEn . ' (' . $stg . '%) · ' . $lAr) . '"' . erImgFallbackAttrs($sp, $s4) . '></span>';
         $cap = '<span class="stage-label">' . $stg . '%</span>';
         if ($mode === 'journey') {
-            [$dEn, $dAr] = owDateBi($row['taken_at']);
-            $cap .= '<span class="stage-note">' . owBi($lEn, $lAr) . '</span><span class="pj-date">' . owBi($dEn, $dAr) . '</span>';
+            [$dEn, $dAr] = erDateBi($row['taken_at']);
+            $cap .= '<span class="stage-note">' . erBi($lEn, $lAr) . '</span><span class="pj-date">' . erBi($dEn, $dAr) . '</span>';
         } elseif ($mode === 'proof') {
             $ts = $row['taken_at'] ? strtotime($row['taken_at']) : null;
-            [$dEn, $dAr] = owDateBi($row['taken_at'], true);
-            $cap .= '<span class="pj-date">' . owBi($dEn, $dAr) . '</span>';
+            [$dEn, $dAr] = erDateBi($row['taken_at'], true);
+            $cap .= '<span class="pj-date">' . erBi($dEn, $dAr) . '</span>';
             if ($prevTs !== null && $ts !== null) {
                 $gap = $ts - $prevTs;
                 if ($gap < 0) {
-                    $cap .= '<span class="pj-warn">' . owBi('⚠ Dated before stage ' . $prevStage . '%', '⚠ تاريخها أقدم من مرحلة ' . $prevStage . '%') . '</span>';
+                    $cap .= '<span class="pj-warn">' . erBi('⚠ Dated before stage ' . $prevStage . '%', '⚠ تاريخها أقدم من مرحلة ' . $prevStage . '%') . '</span>';
                 } else {
-                    [$gEn, $gAr] = owGapBi($gap, $prevStage);
-                    $cap .= '<span class="pj-gap">' . owBi($gEn, $gAr) . '</span>';
+                    [$gEn, $gAr] = erGapBi($gap, $prevStage);
+                    $cap .= '<span class="pj-gap">' . erBi($gEn, $gAr) . '</span>';
                     if ($gap < 3600) {
-                        $cap .= '<span class="pj-warn">' . owBi('⚠ Less than an hour after the previous stage', '⚠ بعد أقل من ساعة من المرحلة السابقة') . '</span>';
+                        $cap .= '<span class="pj-warn">' . erBi('⚠ Less than an hour after the previous stage', '⚠ بعد أقل من ساعة من المرحلة السابقة') . '</span>';
                     }
                 }
             }
@@ -528,26 +528,26 @@ function owStagesHtml(array $stages, string $mode = 'strip'): string {
         }
         $h .= $mode === 'strip'
             ? '<div class="stage">' . $img . $cap . '</div>'
-            : '<a class="stage" href="' . e(owBase() . ltrim((string) $row['photo_path'], '/')) . '" target="_blank" rel="noopener" aria-label="' . e($stg . '% — ' . $lEn . ' · ' . $lAr . ' (opens full size)') . '">' . $img . $cap . '</a>';
+            : '<a class="stage" href="' . e(erBase() . ltrim((string) $row['photo_path'], '/')) . '" target="_blank" rel="noopener" aria-label="' . e($stg . '% — ' . $lEn . ' · ' . $lAr . ' (opens full size)') . '">' . $img . $cap . '</a>';
     }
     return $h . '</div>';
 }
 
 /* Buyer view: "Creation Journey · Proof It Was Made by Hand". Empty string if no journey. */
-function owJourneyHtml(array $stages, array $colors, string $type, array $artTypes): string {
-    if (!owHasJourney($stages)) return '';
+function erJourneyHtml(array $stages, array $colors, string $type, array $artTypes): string {
+    if (!erHasJourney($stages)) return '';
     return '<section class="pj" aria-label="Creation Journey · رحلة الإبداع">'
-       . '<h3 class="pj-title">' . owBi('Creation Journey · Proof It Was Made by Hand', 'رحلة الإبداع · دليل الصنع اليدوي') . '</h3>'
-       . owStagesHtml($stages, 'journey') . owMetaHtml($type, $colors, $artTypes) . '</section>';
+       . '<h3 class="pj-title">' . erBi('Creation Journey · Proof It Was Made by Hand', 'رحلة الإبداع · دليل الصنع اليدوي') . '</h3>'
+       . erStagesHtml($stages, 'journey') . erMetaHtml($type, $colors, $artTypes) . '</section>';
 }
 
 /* Admin / sub-admin view: "Proof of Process" with dates, gaps and warnings. */
-function owProofPanelHtml(array $stages, array $colors, string $type, array $artTypes): string {
-    $h = '<section class="pj pj-admin"><h3 class="pj-title">' . owBi('Proof of Process', 'دليل المراحل') . '</h3>';
+function erProofPanelHtml(array $stages, array $colors, string $type, array $artTypes): string {
+    $h = '<section class="pj pj-admin"><h3 class="pj-title">' . erBi('Proof of Process', 'دليل المراحل') . '</h3>';
     if (!$stages) {
-        return $h . '<p class="pj-note">' . owBi('No stage photos — this artwork was uploaded before the 3-stage system', 'لا توجد صور مراحل — رُفع هذا العمل قبل نظام المراحل الثلاث') . '</p></section>';
+        return $h . '<p class="pj-note">' . erBi('No stage photos — this artwork was uploaded before the 3-stage system', 'لا توجد صور مراحل — رُفع هذا العمل قبل نظام المراحل الثلاث') . '</p></section>';
     }
-    return $h . owStagesHtml($stages, 'proof') . owMetaHtml($type, $colors, $artTypes)
-        . '<p class="pj-note">' . owBi('Check that the photos show real progress. The dates should make sense for this type of artwork.', 'تحقق أن الصور تظهر تقدما حقيقيا. يجب أن تكون التواريخ منطقية لهذا النوع من الفن.') . '</p>'
+    return $h . erStagesHtml($stages, 'proof') . erMetaHtml($type, $colors, $artTypes)
+        . '<p class="pj-note">' . erBi('Check that the photos show real progress. The dates should make sense for this type of artwork.', 'تحقق أن الصور تظهر تقدما حقيقيا. يجب أن تكون التواريخ منطقية لهذا النوع من الفن.') . '</p>'
         . '</section>';
 }

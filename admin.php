@@ -2,8 +2,8 @@
 require_once 'config.php';
 require_once __DIR__ . '/artwork_lib.php';
 /* An article title for the admin: the page's language big, the other language small under it (owner, 13 Nov 2026) */
-if (!function_exists('owTitleStack')) {
-function owTitleStack(string $en, string $ar): string {
+if (!function_exists('erTitleStack')) {
+function erTitleStack(string $en, string $ar): string {
     $en = $en !== '' ? $en : $ar; $ar = $ar !== '' ? $ar : $en;
     return '<span class="bi-en" lang="en"><span class="ttl-big">' . e($en) . '</span><span class="ttl-sub" lang="ar" dir="rtl">' . e($ar) . '</span></span>'
          . '<span class="bi-ar" lang="ar"><span class="ttl-big">' . e($ar) . '</span><span class="ttl-sub" lang="en" dir="ltr">' . e($en) . '</span></span>';
@@ -33,17 +33,17 @@ $loginError = '';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['admin_pass'])) {
     if ($adminHash === '') {
         $loginError = 'Admin password is not set up yet. Add ADMIN_HASH to config.php.';
-    } elseif (owAdminGateBlocked()) {
+    } elseif (erAdminGateBlocked()) {
         /* 5 wrong passwords in 10 minutes from one real address (visitor_lib.php) */
         $loginError = 'Too many attempts. Please wait 10 minutes.';
     } elseif (verifyCsrf($_POST['csrf_token'] ?? null) && password_verify((string) $_POST['admin_pass'], $adminHash)) {
-        owAdminGateRecord(true);
+        erAdminGateRecord(true);
         session_regenerate_id(true);
         $_SESSION['is_admin'] = true;
         $_SESSION['admin_sig'] = $adminSig;   // ties the login to the current password
-        owLog('admin_login', null, null, '', ['type' => 'admin', 'id' => null]);
+        erLog('admin_login', null, null, '', ['type' => 'admin', 'id' => null]);
     } else {
-        if (verifyCsrf($_POST['csrf_token'] ?? null)) owAdminGateRecord(false);
+        if (verifyCsrf($_POST['csrf_token'] ?? null)) erAdminGateRecord(false);
         $loginError = 'Incorrect password';
     }
 }
@@ -64,7 +64,7 @@ if ($isAdmin && empty($_COOKIE['er_nostat']) && !headers_sent()) setcookie('er_n
 /* ---- Auctions waiting list as a CSV file (opens in Excel; admin only) ---- */
 if ($isAdmin && isset($_GET['auctions_csv'])) {
     require_once __DIR__ . '/auction_lib.php';
-    owLog('auction_export', 'auction_waitlist', null, owAuctionCount() . ' rows', ['type' => 'admin', 'id' => null]);
+    erLog('auction_export', 'auction_waitlist', null, erAuctionCount() . ' rows', ['type' => 'admin', 'id' => null]);
     header('Content-Type: text/csv; charset=UTF-8');
     header('Content-Disposition: attachment; filename="ertssam-auctions-waiting-list-' . gmdate('Y-m-d') . '.csv"');
     header('Cache-Control: private, no-store');
@@ -72,37 +72,37 @@ if ($isAdmin && isset($_GET['auctions_csv'])) {
     fwrite($out, "\xEF\xBB\xBF");   // so Excel reads Arabic names correctly
     $cell = fn($v) => preg_match('/^[=+\-@\t\r]/', (string) $v) ? "'" . $v : (string) $v;   // never a formula
     fputcsv($out, ['Signed up (UTC)', 'Email', 'Name', 'Language', 'Account']);
-    foreach (owAuctionList() as $r) fputcsv($out, [$r['created_at'], $cell($r['email']), $cell($r['name']), $r['lang'], $r['user_id'] ? '#' . $r['user_id'] : '']);
+    foreach (erAuctionList() as $r) fputcsv($out, [$r['created_at'], $cell($r['email']), $cell($r['name']), $r['lang'], $r['user_id'] ? '#' . $r['user_id'] : '']);
     fclose($out);
     exit;
 }
 /* ---- Photo check: can the server make the phone-sized photo copies? ---- */
 if ($isAdmin && isset($_GET['photo_check'])) {
-    define('OW_ADMIN_OK', true);
+    define('ER_ADMIN_OK', true);
     require __DIR__ . '/photo_check.php';
     exit;
 }
 /* ---- Error log: the private PHP error log (visitors never see errors) ---- */
 if ($isAdmin && isset($_GET['error_log'])) {
-    define('OW_ADMIN_OK', true);
+    define('ER_ADMIN_OK', true);
     require __DIR__ . '/error_log_view.php';
     exit;
 }
 /* ---- One person (artist or buyer): profile, works, requests, favorites, activity ---- */
 if ($isAdmin && isset($_GET['person'])) {
-    define('OW_ADMIN_OK', true);
+    define('ER_ADMIN_OK', true);
     require __DIR__ . '/admin_person.php';
     exit;
 }
 /* ---- Settings: what is switched on, checks, the Bashro connection ---- */
 if ($isAdmin && isset($_GET['settings'])) {
-    define('OW_ADMIN_OK', true);
+    define('ER_ADMIN_OK', true);
     require __DIR__ . '/admin_settings.php';
     exit;
 }
 /* ---- Email check: can the site send reset / welcome emails? ---- */
 if ($isAdmin && isset($_GET['mail_check'])) {
-    define('OW_ADMIN_OK', true);
+    define('ER_ADMIN_OK', true);
     require __DIR__ . '/mail_check.php';
     exit;
 }
@@ -122,10 +122,10 @@ if ($isAdmin && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST
         $awId = (int) ($_POST['artwork_id'] ?? 0);
         if ($awId > 0) {
             if ($action === 'approve_art') {
-                owApproveArtwork($awId);
-            } elseif (owHasColumn('artworks', 'rejected_at')) {
+                erApproveArtwork($awId);
+            } elseif (erHasColumn('artworks', 'rejected_at')) {
                 /* Not approved: kept with the reason, so the artist can fix it */
-                if (!owRejectArtwork($awId, (string) ($_POST['reason'] ?? ''))) {
+                if (!erRejectArtwork($awId, (string) ($_POST['reason'] ?? ''))) {
                     $_SESSION['admin_err'] = 'Please write the reason, so the artist knows what to fix';
                 }
             } else {
@@ -133,7 +133,7 @@ if ($isAdmin && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST
                 $row = getDB()->prepare('SELECT image_url FROM artworks WHERE id = :id');
                 $row->execute([':id' => $awId]);
                 $img = $row->fetchColumn();
-                owDeleteAllStageFiles($awId);
+                erDeleteAllStageFiles($awId);
                 getDB()->prepare('DELETE FROM artworks WHERE id = :id')->execute([':id' => $awId]);
                 if ($img && strpos($img, 'uploads/') === 0) {
                     $path = __DIR__ . '/' . $img;
@@ -150,13 +150,13 @@ if ($isAdmin && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST
         $actor = ['type' => 'admin', 'id' => null];
         $cid = (int) ($_POST['change_id'] ?? 0);
         $ok = match ($action) {
-            'approve_change'  => owApproveChange($cid, $actor),
-            'reject_change'   => owRejectChange($cid, (string) ($_POST['reason'] ?? ''), $actor),
-            'approve_account' => owApproveArtistAccount($uid, $actor),
-            'reject_account'  => owRejectArtistAccount($uid, (string) ($_POST['reason'] ?? ''), $actor),
+            'approve_change'  => erApproveChange($cid, $actor),
+            'reject_change'   => erRejectChange($cid, (string) ($_POST['reason'] ?? ''), $actor),
+            'approve_account' => erApproveArtistAccount($uid, $actor),
+            'reject_account'  => erRejectArtistAccount($uid, (string) ($_POST['reason'] ?? ''), $actor),
         };
         if (!$ok) {
-            $_SESSION['admin_err'] = ($GLOBALS['OW_APPROVE_ERR'] ?? '') === 'consent'
+            $_SESSION['admin_err'] = ($GLOBALS['ER_APPROVE_ERR'] ?? '') === 'consent'
                 ? 'This spotlight has photos but no active photo consent. Add the consent in Articles first, then approve.'
                 : (str_starts_with($action, 'reject') && trim((string) ($_POST['reason'] ?? '')) === ''
                     ? 'Please write the reason, so the artist knows what to fix' : 'This was already decided or no longer exists');
@@ -167,28 +167,28 @@ if ($isAdmin && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST
 
     /* --- Certificate of Authenticity: cancel (with a reason), or make one now --- */
     if ($action === 'cert_cancel') {
-        if (!owCancelCertificate((int) ($_POST['cert_id'] ?? 0), (string) ($_POST['reason'] ?? ''), null)) {
+        if (!erCancelCertificate((int) ($_POST['cert_id'] ?? 0), (string) ($_POST['reason'] ?? ''), null)) {
             $_SESSION['admin_err'] = trim((string) ($_POST['reason'] ?? '')) === '' ? 'Please write the reason for cancelling the certificate' : 'This certificate was already cancelled';
         }
         header('Location: admin.php' . (empty($_SESSION['admin_err']) ? '?ok=1' : '') . '#certs');
         exit;
     }
     if ($action === 'cert_issue') {
-        if (owIssueCertificate((int) ($_POST['artwork_id'] ?? 0)) === '') $_SESSION['admin_err'] = 'No certificate yet: the artwork must be approved and have all its details and the artist’s declaration';
+        if (erIssueCertificate((int) ($_POST['artwork_id'] ?? 0)) === '') $_SESSION['admin_err'] = 'No certificate yet: the artwork must be approved and have all its details and the artist’s declaration';
         header('Location: admin.php' . (empty($_SESSION['admin_err']) ? '?ok=1' : '') . '#certs');
         exit;
     }
 
     /* --- "Photo changed, needs a look": the new photo is fine --- */
     if ($action === 'photo_ok') {
-        owPhotoOk((int) ($_POST['artwork_id'] ?? 0));
+        erPhotoOk((int) ($_POST['artwork_id'] ?? 0));
         header('Location: admin.php?ok=1#photos');
         exit;
     }
 
     /* --- The owner's name on a certificate (after a sale or a resale) --- */
     if ($action === 'cert_owner') {
-        owSetCertificateOwner((int) ($_POST['cert_id'] ?? 0), (string) ($_POST['owner_name'] ?? ''));
+        erSetCertificateOwner((int) ($_POST['cert_id'] ?? 0), (string) ($_POST['owner_name'] ?? ''));
         header('Location: admin.php?ok=1#certs');
         exit;
     }
@@ -198,7 +198,7 @@ if ($isAdmin && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST
         $aid = (int) ($_POST['article_id'] ?? 0);
         $st = getDB()->prepare("UPDATE articles SET status = 'published', published_at = COALESCE(published_at, NOW()) WHERE id = :id AND status = 'draft' AND author_user_id IS NULL");
         $st->execute([':id' => $aid]);
-        if ($st->rowCount() > 0) owLog('article_publish', 'article', $aid, 'team draft', ['type' => 'admin', 'id' => null]);
+        if ($st->rowCount() > 0) erLog('article_publish', 'article', $aid, 'team draft', ['type' => 'admin', 'id' => null]);
         header('Location: admin.php?ok=1#pending');
         exit;
     }
@@ -206,24 +206,24 @@ if ($isAdmin && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST
     /* --- Mark an artwork as sold / back to available --- */
     if ($action === 'sell_art' || $action === 'unsell_art') {
         $saleId = (int) ($_POST['artwork_id'] ?? 0);
-        owSetArtworkSale($saleId, $action === 'sell_art');
+        erSetArtworkSale($saleId, $action === 'sell_art');
         /* the buyer's name goes on the certificate as "Owner" (never on the public verify page) */
         $buyer = trim((string) ($_POST['buyer_name'] ?? ''));
-        if ($action === 'sell_art' && $buyer !== '' && ($sc = owCertForArtwork($saleId))) owSetCertificateOwner((int) $sc['id'], $buyer);
+        if ($action === 'sell_art' && $buyer !== '' && ($sc = erCertForArtwork($saleId))) erSetCertificateOwner((int) $sc['id'], $buyer);
         header('Location: admin.php?ok=1#artworks');
         exit;
     }
 
     /* --- "I'm Interested" request: status + private note --- */
     if ($action === 'inquiry_update') {
-        owSetInquiry((int) ($_POST['inquiry_id'] ?? 0), (string) ($_POST['status'] ?? ''), isset($_POST['admin_notes']) ? (string) $_POST['admin_notes'] : null);
+        erSetInquiry((int) ($_POST['inquiry_id'] ?? 0), (string) ($_POST['status'] ?? ''), isset($_POST['admin_notes']) ? (string) $_POST['admin_notes'] : null);
         header('Location: admin.php?ok=1#inquiries');
         exit;
     }
 
     /* --- Delete a test or spam account / one "I'm Interested" request (owner, 8 Nov 2026; the page asks "Are you sure?" first) --- */
     if ($action === 'delete_user' && $uid > 0) {
-        $why = owAdminDeleteUser($uid);
+        $why = erAdminDeleteUser($uid);
         if ($why !== '') {
             $_SESSION['admin_err'] = ['staff' => 'Staff accounts cannot be deleted here. · لا يمكن حذف حسابات الفريق من هنا.',
                                       'linked' => 'This account is part of real records (gifts, commissions, orders, articles…), so it was not deleted. Suspend it instead. · هذا الحساب مرتبط بسجلات حقيقية، لذا لم يُحذف. أوقفه بدلا من ذلك.',
@@ -235,7 +235,7 @@ if ($isAdmin && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST
         exit;
     }
     if ($action === 'delete_inquiry') {
-        owAdminDeleteInquiry((int) ($_POST['inquiry_id'] ?? 0));
+        erAdminDeleteInquiry((int) ($_POST['inquiry_id'] ?? 0));
         header('Location: admin.php?ok=1#inquiries');
         exit;
     }
@@ -258,8 +258,8 @@ if ($isAdmin && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST
     ];
     if (isset($map[$action]) && $uid > 0) {
         getDB()->prepare($map[$action])->execute([':id' => $uid]);
-        owLog(['approve' => 'user_approve', 'unapprove' => 'user_unapprove', 'ban' => 'user_suspend', 'unban' => 'user_unsuspend'][$action], 'user', $uid, '', ['type' => 'admin', 'id' => null]);
-        if ($action === 'approve') { require_once __DIR__ . '/identity_lib.php'; owIdDecide($uid, 'approved'); }
+        erLog(['approve' => 'user_approve', 'unapprove' => 'user_unapprove', 'ban' => 'user_suspend', 'unban' => 'user_unsuspend'][$action], 'user', $uid, '', ['type' => 'admin', 'id' => null]);
+        if ($action === 'approve') { require_once __DIR__ . '/identity_lib.php'; erIdDecide($uid, 'approved'); }
         $flash = 'Updated';
     }
     $backTo = in_array($_POST['back'] ?? '', ['collectors', 'artists'], true) ? '#' . $_POST['back'] : '';
@@ -276,14 +276,14 @@ if ($isAdmin) {
                 u.full_name_en AS artist_name
          FROM artworks a
          LEFT JOIN users u ON u.id = a.artist_id
-         WHERE a.is_approved = 0" . owNotDraftSql('a') . (owHasColumn('artworks', 'rejected_at') ? ' AND a.rejected_at IS NULL' : '') . "
+         WHERE a.is_approved = 0" . erNotDraftSql('a') . (erHasColumn('artworks', 'rejected_at') ? ' AND a.rejected_at IS NULL' : '') . "
          ORDER BY a.created_at DESC"
     )->fetchAll();
 /* Proof of Process for each pending artwork (stage photos + colors) */
 $ART_TYPES     = require __DIR__ . '/art_types.php';
 $pendingIds    = array_map(fn($r) => (int) $r['id'], $pendingArt);
-$pendingStages = owGetStagesFor($pendingIds);
-$pendingColors = owGetColorsFor($pendingIds);
+$pendingStages = erGetStagesFor($pendingIds);
+$pendingColors = erGetColorsFor($pendingIds);
 }
 
 /* Older schemas may lack last_active — detect once so queries don't fatal. */
@@ -300,7 +300,7 @@ $activeSel = $hasLastActive ? 'last_active' : 'NULL AS last_active';
 $onlineCount = 0;
 if ($isAdmin && $hasLastActive) {
     $onlineCount = (int) getDB()->query(
-        "SELECT COUNT(*) FROM users WHERE last_active >= (NOW() - INTERVAL 15 MINUTE)" . owNoTestSql('id')
+        "SELECT COUNT(*) FROM users WHERE last_active >= (NOW() - INTERVAL 15 MINUTE)" . erNoTestSql('id')
     )->fetchColumn();
 }
 
@@ -350,12 +350,12 @@ function fmtDateTime(?string $v): string {
 /* ---- Load "I'm Interested" inquiries, newest first (only when authed) ---- */
 $inquiries = [];
 if ($isAdmin) {
-    try { $inquiries = owListInquiries(); } catch (\Throwable $e) { error_log('admin inquiries: ' . $e->getMessage()); }
+    try { $inquiries = erListInquiries(); } catch (\Throwable $e) { error_log('admin inquiries: ' . $e->getMessage()); }
 }
 
 
 /* ---- Overview numbers and every artwork (with its status) ---- */
-$overview = $isAdmin ? owAdminOverview() : [];
+$overview = $isAdmin ? erAdminOverview() : [];
 /* Today summary and visitor statistics (owner, 9 Nov 2026) */
 $today = ['visitors' => 0, 'signups' => 0, 'interest' => 0];
 $geo = [];
@@ -364,10 +364,10 @@ if ($isAdmin) {
     require_once __DIR__ . '/gallery_lib.php';
     try {
         $db = getDB();
-        $today['visitors'] = owVisitorsToday();
-        $today['signups']  = (int) $db->query("SELECT COUNT(*) FROM users WHERE role IN ('artist','collector') AND created_at >= CURDATE()" . owNoTestSql('id'))->fetchColumn();
-        $today['interest'] = owHasTable('artwork_inquiries') ? (int) $db->query('SELECT COUNT(*) FROM artwork_inquiries WHERE created_at >= CURDATE()')->fetchColumn() : 0;
-        foreach ([1, 7, 30] as $d) $geo[$d] = owGeoStats($d);
+        $today['visitors'] = erVisitorsToday();
+        $today['signups']  = (int) $db->query("SELECT COUNT(*) FROM users WHERE role IN ('artist','collector') AND created_at >= CURDATE()" . erNoTestSql('id'))->fetchColumn();
+        $today['interest'] = erHasTable('artwork_inquiries') ? (int) $db->query('SELECT COUNT(*) FROM artwork_inquiries WHERE created_at >= CURDATE()')->fetchColumn() : 0;
+        foreach ([1, 7, 30] as $d) $geo[$d] = erGeoStats($d);
     } catch (Throwable $e) { error_log('admin today: ' . $e->getMessage()); }
 }
 $allArt = [];
@@ -375,70 +375,70 @@ if ($isAdmin) {
     try {
         $allArt = getDB()->query(
             "SELECT a.id, a.title_en, a.title_ar, a.price, a.status, a.image_url, a.created_at, a.artist_id,
-                    " . owArtworkStatusSql('a') . " AS state, " . (owHasColumn('artworks', 'rejected_reason') ? 'a.rejected_reason' : 'NULL') . " AS reason,
-                    " . (owHasColumn('artworks', 'view_count') ? 'a.view_count' : '0') . " AS views, " . owArtistNameSql('u') . "
+                    " . erArtworkStatusSql('a') . " AS state, " . (erHasColumn('artworks', 'rejected_reason') ? 'a.rejected_reason' : 'NULL') . " AS reason,
+                    " . (erHasColumn('artworks', 'view_count') ? 'a.view_count' : '0') . " AS views, " . erArtistNameSql('u') . "
              FROM artworks a LEFT JOIN users u ON u.id = a.artist_id
-             WHERE 1" . owNotDraftSql('a') . " ORDER BY a.created_at DESC, a.id DESC LIMIT 1000")->fetchAll();
+             WHERE 1" . erNotDraftSql('a') . " ORDER BY a.created_at DESC, a.id DESC LIMIT 1000")->fetchAll();
     } catch (Throwable $e) { error_log('admin all artworks: ' . $e->getMessage()); }
 }
 /* "Photo changed, needs a look" is switched off (owner, 16 Nov 2026): a live artwork's new photo now waits in
-   Waiting for approval like every other change. The code is kept; set OW_PHOTO_CHANGES_ON to true to bring it back */
-if (!defined('OW_PHOTO_CHANGES_ON')) define('OW_PHOTO_CHANGES_ON', false);
-$photoChanges = $isAdmin && OW_PHOTO_CHANGES_ON ? owPhotoChangesPending() : [];
+   Waiting for approval like every other change. The code is kept; set ER_PHOTO_CHANGES_ON to true to bring it back */
+if (!defined('ER_PHOTO_CHANGES_ON')) define('ER_PHOTO_CHANGES_ON', false);
+$photoChanges = $isAdmin && ER_PHOTO_CHANGES_ON ? erPhotoChangesPending() : [];
 /* "Waiting for approval": changes to public things + new artist accounts */
 /* Certificates of Authenticity, and approved artworks still waiting for theirs */
-$allCerts = $isAdmin ? owAllCerts() : [];
+$allCerts = $isAdmin ? erAllCerts() : [];
 $noCertYet = [];
-if ($isAdmin && owCertReady()) {
-    $q = getDB()->query("SELECT a.*, " . owArtistNameSql('u') . " FROM artworks a JOIN users u ON u.id = a.artist_id
-                          WHERE a.is_approved = 1" . owNotDraftSql('a') . " AND NOT EXISTS (SELECT 1 FROM certificates c WHERE c.artwork_id = a.id AND c.status = 'valid')
+if ($isAdmin && erCertReady()) {
+    $q = getDB()->query("SELECT a.*, " . erArtistNameSql('u') . " FROM artworks a JOIN users u ON u.id = a.artist_id
+                          WHERE a.is_approved = 1" . erNotDraftSql('a') . " AND NOT EXISTS (SELECT 1 FROM certificates c WHERE c.artwork_id = a.id AND c.status = 'valid')
                           ORDER BY a.id DESC LIMIT 200");
     $noCertYet = $q->fetchAll();
 }
-$waitChanges  = $isAdmin ? owWaitingChanges() : [];
-$waitArtists  = $isAdmin ? owWaitingArtists() : [];
+$waitChanges  = $isAdmin ? erWaitingChanges() : [];
+$waitArtists  = $isAdmin ? erWaitingArtists() : [];
 /* Article drafts written for the ERTSSAM team (no author account), waiting for the owner to read and publish (owner, 9 Nov 2026) */
 $teamDrafts = [];
-if ($isAdmin && owHasTable('articles')) {
+if ($isAdmin && erHasTable('articles')) {
     try { $teamDrafts = getDB()->query("SELECT id, type, slug, title_en, title_ar, created_at FROM articles WHERE status = 'draft' AND author_user_id IS NULL ORDER BY id")->fetchAll(); }
     catch (Throwable $e) { error_log('team drafts: ' . $e->getMessage()); }
 }
 /* Art Map museums and galleries saved as drafts, waiting for the owner to publish (owner, 12 Nov 2026) */
 $mapDrafts = 0;
 $mapClaims = 0;   // "Is this your place?" messages from the Art Map (owner, 13 Nov 2026)
-if ($isAdmin) { require_once __DIR__ . '/artmap_lib.php'; $mapDrafts = owArtPlacesDrafts(); $mapClaims = owClaimsWaiting(); }
+if ($isAdmin) { require_once __DIR__ . '/artmap_lib.php'; $mapDrafts = erArtPlacesDrafts(); $mapClaims = erClaimsWaiting(); }
 /* Institutes and courses waiting for approval (course booking, owner, 14 Nov 2026; booking_lib.php) */
 $bookWait = 0;
-if ($isAdmin && owHasColumn('courses', 'bookable') && owHasColumn('institutes', 'via_signup')) {
+if ($isAdmin && erHasColumn('courses', 'bookable') && erHasColumn('institutes', 'via_signup')) {
     try { $bookWait = (int) getDB()->query("SELECT COUNT(*) FROM courses WHERE bookable = 1 AND status = 'pending'")->fetchColumn(); }
     catch (Throwable $e) { $bookWait = 0; }
 }
 /* Institutes that signed themselves up, with their documents (owner, 25 Nov 2026; inst_lib.php). Refused ones no longer wait */
 $instWait = [];
-if ($isAdmin) { require_once __DIR__ . '/inst_lib.php'; $instWait = owInstWaiting(); }
-/* Artist payouts waiting for the owner's approval (owner, 14 Nov 2026; order_lib.php owOrderPayoutWaiting). Empty while payments are off */
+if ($isAdmin) { require_once __DIR__ . '/inst_lib.php'; $instWait = erInstWaiting(); }
+/* Artist payouts waiting for the owner's approval (owner, 14 Nov 2026; order_lib.php erOrderPayoutWaiting). Empty while payments are off */
 $payWait = [];
-if ($isAdmin) { try { require_once __DIR__ . '/order_lib.php'; $payWait = owOrderPayoutWaiting(); } catch (Throwable $e) { $payWait = []; } }
+if ($isAdmin) { try { require_once __DIR__ . '/order_lib.php'; $payWait = erOrderPayoutWaiting(); } catch (Throwable $e) { $payWait = []; } }
 /* Bank details for payouts waiting for the owner's approval (owner, 29 Nov 2026; bank_lib.php). Owner only: the full IBAN opens on its own page and the opening is recorded */
 $bankWait = [];
-if ($isAdmin) { try { require_once __DIR__ . '/bank_lib.php'; $bankWait = owBankWaiting(); } catch (Throwable $e) { $bankWait = []; } }
+if ($isAdmin) { try { require_once __DIR__ . '/bank_lib.php'; $bankWait = erBankWaiting(); } catch (Throwable $e) { $bankWait = []; } }
 /* Museums that joined themselves, with their documents (owner, 11 Dec 2026; museum_lib.php) */
 $musWait = [];
-if ($isAdmin) { require_once __DIR__ . '/museum_lib.php'; $musWait = owMuseumWaiting(); }
+if ($isAdmin) { require_once __DIR__ . '/museum_lib.php'; $musWait = erMuseumWaiting(); }
 $waitTotal    = count($pendingArt) + count($waitChanges) + count($waitArtists) + count($teamDrafts) + $mapDrafts + $mapClaims + $bookWait + count($instWait) + count($payWait) + count($bankWait) + count($musWait);
 $SALE_WORDS   = ['available' => ['Available', 'متاح'], 'sold' => ['Sold', 'مباع'], 'auction' => ['Auction', 'مزاد']];
 /* one value, as the admin should read it */
 $showVal = function (string $field, $v) use ($SALE_WORDS): string {
     $ART_TYPES = $GLOBALS['ART_TYPES'] ?? [];
     $v = (string) ($v ?? '');
-    if ($v === '') return '<span class="mini">' . owBi('(empty)', '(فارغ)') . '</span>';
-    if ($field === 'type') { $t = $ART_TYPES[$v] ?? null; return $t ? owBi($t['en'], $t['ar']) : e($v); }
-    if ($field === 'status') { $w = $SALE_WORDS[$v] ?? null; return $w ? owBi($w[0], $w[1]) : e($v); }
-    if ($field === 'price') return e(number_format((float) $v)) . ' ' . owBi('SAR', 'ر.س');
-    if ($field === 'edition_type') { [$a1, $a2] = owCertEdition($v); return owBi($v === 'limited' ? 'Limited print' : $a1, $v === 'limited' ? 'نسخة مطبوعة محدودة' : $a2); }
-    if ($field === 'image_url') { $src = owImgSrc($v); return $src !== '' ? '<a href="' . e($src) . '" target="_blank" rel="noopener"><img class="wc-pic" src="' . e($src) . '" alt="Artwork photo · صورة العمل"></a>' : e($v); }   /* a live artwork's new photo (16 Nov 2026) */
+    if ($v === '') return '<span class="mini">' . erBi('(empty)', '(فارغ)') . '</span>';
+    if ($field === 'type') { $t = $ART_TYPES[$v] ?? null; return $t ? erBi($t['en'], $t['ar']) : e($v); }
+    if ($field === 'status') { $w = $SALE_WORDS[$v] ?? null; return $w ? erBi($w[0], $w[1]) : e($v); }
+    if ($field === 'price') return e(number_format((float) $v)) . ' ' . erBi('SAR', 'ر.س');
+    if ($field === 'edition_type') { [$a1, $a2] = erCertEdition($v); return erBi($v === 'limited' ? 'Limited print' : $a1, $v === 'limited' ? 'نسخة مطبوعة محدودة' : $a2); }
+    if ($field === 'image_url') { $src = erImgSrc($v); return $src !== '' ? '<a href="' . e($src) . '" target="_blank" rel="noopener"><img class="wc-pic" src="' . e($src) . '" alt="Artwork photo · صورة العمل"></a>' : e($v); }   /* a live artwork's new photo (16 Nov 2026) */
     if (in_array($field, ['website_url'], true)) return '<span dir="ltr">' . e($v) . '</span>';
-    if ($field === 'profile_picture') { $src = owImgSrc($v); return $src !== '' ? '<a href="' . e($src) . '" target="_blank" rel="noopener"><img class="wc-pic" src="' . e($src) . '" alt="Photo · صورة"></a>' : e($v); }
+    if ($field === 'profile_picture') { $src = erImgSrc($v); return $src !== '' ? '<a href="' . e($src) . '" target="_blank" rel="noopener"><img class="wc-pic" src="' . e($src) . '" alt="Photo · صورة"></a>' : e($v); }
     if (in_array($field, ['instagram', 'twitter', 'website'], true)) return '<span dir="ltr">' . e($v) . '</span>';
     return '<span dir="auto">' . nl2br(e(mb_strimwidth($v, 0, 600, '…'))) . '</span>';
 };
@@ -446,13 +446,13 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
               'rejected' => ['Not approved', 'لم تتم الموافقة'], 'sold' => ['Sold', 'مباع']];
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?>>
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(); ?>>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <style>
 .ov-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
 .adm-sec{margin:var(--space-md) 0 var(--space-xs);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--color-body);}
@@ -623,19 +623,19 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
 @media(max-width:768px){.wrap{padding:var(--space-sm);}}
 @media(max-width:640px){.style-item{flex-direction:column;}.acards{grid-template-columns:1fr;}}
 </style>
-<link rel="stylesheet" href="<?= owAsset('assets/css/proof.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/proof.css') ?>">
 </head>
 <body class="staff-page">
 <!-- Staff bar: brand on one side; language, dark mode and Log out in the corner, apart from the tools (like the site menu) -->
 <header class="adm-bar">
-  <a class="adm-brand" href="admin.php" aria-label="ERTSSAM admin · إدارة ارتسام"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g style="fill:var(--color-primary)"><path d="M11 1A10 10 0 0 0 1 11h10z"/><path d="M13 1v10h10A10 10 0 0 0 13 1z"/><path d="M1 13a10 10 0 0 0 10 10V13z"/><path d="M13 13v10a10 10 0 0 0 10-10z"/></g></svg><span class="adm-word">ERTSSAM</span> <span class="adm-brand-sub"><?= owBi('Admin', 'الإدارة') ?></span></a>
+  <a class="adm-brand" href="admin.php" aria-label="ERTSSAM admin · إدارة ارتسام"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g style="fill:var(--color-primary)"><path d="M11 1A10 10 0 0 0 1 11h10z"/><path d="M13 1v10h10A10 10 0 0 0 13 1z"/><path d="M1 13a10 10 0 0 0 10 10V13z"/><path d="M13 13v10a10 10 0 0 0 10-10z"/></g></svg><span class="adm-word">ERTSSAM</span> <span class="adm-brand-sub"><?= erBi('Admin', 'الإدارة') ?></span></a>
   <div class="adm-corner">
-    <?php owCornerControls('tglLang()'); ?>
-    <?php if ($isAdmin): ?><span class="adm-sep" aria-hidden="true"></span><a class="btn btn-primary btn-sm" href="owner.php"><?= owBi('Owner dashboard', 'لوحة المالك') ?></a><a class="btn btn-secondary btn-sm" href="admin.php?logout=1"><?= owBi('Log out', 'تسجيل الخروج') ?></a><?php endif; ?>
+    <?php erCornerControls('tglLang()'); ?>
+    <?php if ($isAdmin): ?><span class="adm-sep" aria-hidden="true"></span><a class="btn btn-primary btn-sm" href="owner.php"><?= erBi('Owner dashboard', 'لوحة المالك') ?></a><a class="btn btn-secondary btn-sm" href="admin.php?logout=1"><?= erBi('Log out', 'تسجيل الخروج') ?></a><?php endif; ?>
   </div>
 </header>
 <div class="wrap">
-<?php if ($isAdmin) { require_once __DIR__ . '/identity_lib.php'; echo owIdKeyAlertHtml(); } ?>
+<?php if ($isAdmin) { require_once __DIR__ . '/identity_lib.php'; echo erIdKeyAlertHtml(); } ?>
 <?php if (!$isAdmin): ?>
 
   <?php /* after signing in, open the page an alert email pointed to (admin.php?person=N or admin.php#pending) */ ?>
@@ -658,21 +658,21 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
       <div class="sub">Manage artists, collectors, artworks and requests</div>
     </div>
   </div>
-  <p class="adm-sec"><?= owBi('Today', 'اليوم') ?></p>
+  <p class="adm-sec"><?= erBi('Today', 'اليوم') ?></p>
   <div class="stat-grid today-grid">
-    <a class="stat-card" href="#stats" onclick="showTab('stats');return false;"><span class="stat-num"><?= (int) $today['visitors'] ?></span><span class="stat-lbl"><?= owBi('Visitors', 'الزوار') ?></span></a>
-    <a class="stat-card" href="#artists" onclick="showTab('artists');return false;"><span class="stat-num"><?= (int) $today['signups'] ?></span><span class="stat-lbl"><?= owBi('New sign-ups', 'تسجيلات جديدة') ?></span></a>
-    <a class="stat-card" href="#inquiries" onclick="showTab('inquiries');return false;"><span class="stat-num"><?= (int) $today['interest'] ?></span><span class="stat-lbl"><?= owBi('“I’m interested” requests', 'طلبات «أنا مهتم»') ?></span></a>
-    <a class="stat-card stat-wait<?= $waitTotal ? ' has' : '' ?>" href="#pending" onclick="showTab('pending');return false;"><span class="stat-num"><?= (int) $waitTotal ?></span><span class="stat-lbl"><?= owBi('Waiting for my approval', 'بانتظار موافقتي') ?></span></a>
+    <a class="stat-card" href="#stats" onclick="showTab('stats');return false;"><span class="stat-num"><?= (int) $today['visitors'] ?></span><span class="stat-lbl"><?= erBi('Visitors', 'الزوار') ?></span></a>
+    <a class="stat-card" href="#artists" onclick="showTab('artists');return false;"><span class="stat-num"><?= (int) $today['signups'] ?></span><span class="stat-lbl"><?= erBi('New sign-ups', 'تسجيلات جديدة') ?></span></a>
+    <a class="stat-card" href="#inquiries" onclick="showTab('inquiries');return false;"><span class="stat-num"><?= (int) $today['interest'] ?></span><span class="stat-lbl"><?= erBi('“I’m interested” requests', 'طلبات «أنا مهتم»') ?></span></a>
+    <a class="stat-card stat-wait<?= $waitTotal ? ' has' : '' ?>" href="#pending" onclick="showTab('pending');return false;"><span class="stat-num"><?= (int) $waitTotal ?></span><span class="stat-lbl"><?= erBi('Waiting for my approval', 'بانتظار موافقتي') ?></span></a>
   </div>
-  <p class="adm-sec"><?= owBi('All time', 'منذ البداية') ?></p>
+  <p class="adm-sec"><?= erBi('All time', 'منذ البداية') ?></p>
   <div class="stat-grid ov-grid ov-small">
-    <div class="stat-card"><span class="stat-num"><?= (int) $overview['artists'] ?></span><span class="stat-lbl"><?= owBi('Artists', 'الفنانون') ?></span></div>
-    <div class="stat-card"><span class="stat-num"><?= (int) $overview['buyers'] ?></span><span class="stat-lbl"><?= owBi('Collectors', 'المقتنون') ?></span></div>
-    <div class="stat-card"><span class="stat-num"><?= (int) $overview['artworks'] ?></span><span class="stat-lbl"><?= owBi('Artworks (' . (int) $overview['in_gallery'] . ' in the Gallery)', 'الأعمال (' . (int) $overview['in_gallery'] . ' في المعرض)') ?></span></div>
-    <div class="stat-card"><span class="stat-num"><?= (int) $overview['inquiries'] ?></span><span class="stat-lbl"><?= owBi('Interest requests (' . (int) $overview['new_inq'] . ' new)', 'طلبات الاهتمام (' . (int) $overview['new_inq'] . ' جديد)') ?></span></div>
-    <div class="stat-card"><span class="stat-num"><?= (int) $overview['week'] ?></span><span class="stat-lbl"><?= owBi('New sign-ups this week', 'تسجيلات هذا الأسبوع') ?></span></div>
-    <?php if ($photoChanges): ?><a class="stat-card" href="#photos" onclick="showTab('photos',document.querySelector('.tab-btn[data-tab=photos]'));return false;" style="text-decoration:none"><span class="stat-num"><?= count($photoChanges) ?></span><span class="stat-lbl"><?= owBi('Photo changed, needs a look', 'صورة تغيّرت، تحتاج نظرة') ?></span></a><?php endif; ?>
+    <div class="stat-card"><span class="stat-num"><?= (int) $overview['artists'] ?></span><span class="stat-lbl"><?= erBi('Artists', 'الفنانون') ?></span></div>
+    <div class="stat-card"><span class="stat-num"><?= (int) $overview['buyers'] ?></span><span class="stat-lbl"><?= erBi('Collectors', 'المقتنون') ?></span></div>
+    <div class="stat-card"><span class="stat-num"><?= (int) $overview['artworks'] ?></span><span class="stat-lbl"><?= erBi('Artworks (' . (int) $overview['in_gallery'] . ' in the Gallery)', 'الأعمال (' . (int) $overview['in_gallery'] . ' في المعرض)') ?></span></div>
+    <div class="stat-card"><span class="stat-num"><?= (int) $overview['inquiries'] ?></span><span class="stat-lbl"><?= erBi('Interest requests (' . (int) $overview['new_inq'] . ' new)', 'طلبات الاهتمام (' . (int) $overview['new_inq'] . ' جديد)') ?></span></div>
+    <div class="stat-card"><span class="stat-num"><?= (int) $overview['week'] ?></span><span class="stat-lbl"><?= erBi('New sign-ups this week', 'تسجيلات هذا الأسبوع') ?></span></div>
+    <?php if ($photoChanges): ?><a class="stat-card" href="#photos" onclick="showTab('photos',document.querySelector('.tab-btn[data-tab=photos]'));return false;" style="text-decoration:none"><span class="stat-num"><?= count($photoChanges) ?></span><span class="stat-lbl"><?= erBi('Photo changed, needs a look', 'صورة تغيّرت، تحتاج نظرة') ?></span></a><?php endif; ?>
     <div class="stat-card"><span class="stat-num"><span class="online-dot on" aria-hidden="true"></span> <?= (int) $onlineCount ?></span><span class="stat-lbl">Online Now</span></div>
   </div>
   </div>
@@ -688,100 +688,100 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
   <?php endif; ?>
 
   <!-- TABS (owner, 9 Nov 2026): Waiting for approval first, then grouped -->
-  <?php require_once __DIR__ . '/auction_lib.php'; $auOn = function_exists('owAuctionsPageOn') && owAuctionsPageOn(); $auList = owAuctionList();
-        $giftsOn = function_exists('owGiftsPageOn') && owGiftsPageOn(); $commOn = function_exists('owCommissionsPageOn') && owCommissionsPageOn(); ?>
+  <?php require_once __DIR__ . '/auction_lib.php'; $auOn = function_exists('erAuctionsPageOn') && erAuctionsPageOn(); $auList = erAuctionList();
+        $giftsOn = function_exists('erGiftsPageOn') && erGiftsPageOn(); $commOn = function_exists('erCommissionsPageOn') && erCommissionsPageOn(); ?>
   <div class="tabs adm-main" role="tablist">
-    <button class="tab tab-btn active" data-tab="pending" onclick="showTab('pending')"><?= owBi('Waiting for approval', 'بانتظار الموافقة') ?> <span class="pill count<?= $waitTotal ? ' hot' : '' ?>"><?= (int) $waitTotal ?></span></button>
-    <button class="tab tab-btn" data-tab="g-people" onclick="showTab('artists')"><?= owBi('Artists', 'الفنانون') ?></button>
-    <button class="tab tab-btn" data-tab="g-art" onclick="showTab('artworks')"><?= owBi('Artworks', 'الأعمال') ?><?php if ($photoChanges): ?> <span class="pill count hot"><?= count($photoChanges) ?></span><?php endif; ?></button>
-    <button class="tab tab-btn" data-tab="g-req" onclick="showTab('inquiries')"><?= owBi('Requests', 'الطلبات') ?></button>
-    <button class="tab tab-btn" data-tab="articles" onclick="showTab('articles')"><?= owBi('Articles', 'المقالات') ?></button>
-    <button class="tab tab-btn" data-tab="stats" onclick="showTab('stats')"><?= owBi('Statistics', 'الإحصاءات') ?></button>
-    <button class="tab tab-btn" data-tab="settings" onclick="showTab('settings')"><?= owBi('Settings', 'الإعدادات') ?></button>
+    <button class="tab tab-btn active" data-tab="pending" onclick="showTab('pending')"><?= erBi('Waiting for approval', 'بانتظار الموافقة') ?> <span class="pill count<?= $waitTotal ? ' hot' : '' ?>"><?= (int) $waitTotal ?></span></button>
+    <button class="tab tab-btn" data-tab="g-people" onclick="showTab('artists')"><?= erBi('Artists', 'الفنانون') ?></button>
+    <button class="tab tab-btn" data-tab="g-art" onclick="showTab('artworks')"><?= erBi('Artworks', 'الأعمال') ?><?php if ($photoChanges): ?> <span class="pill count hot"><?= count($photoChanges) ?></span><?php endif; ?></button>
+    <button class="tab tab-btn" data-tab="g-req" onclick="showTab('inquiries')"><?= erBi('Requests', 'الطلبات') ?></button>
+    <button class="tab tab-btn" data-tab="articles" onclick="showTab('articles')"><?= erBi('Articles', 'المقالات') ?></button>
+    <button class="tab tab-btn" data-tab="stats" onclick="showTab('stats')"><?= erBi('Statistics', 'الإحصاءات') ?></button>
+    <button class="tab tab-btn" data-tab="settings" onclick="showTab('settings')"><?= erBi('Settings', 'الإعدادات') ?></button>
   </div>
   <div class="adm-sub" data-group="g-people">
-    <button class="sub-btn" data-tab="artists" onclick="showTab('artists')"><?= owBi('Artists', 'الفنانون') ?> <span class="pill count"><?= count($artists) ?></span></button>
-    <button class="sub-btn" data-tab="collectors" onclick="showTab('collectors')"><?= owBi('Collectors', 'المقتنون') ?> <span class="pill count"><?= count($collectors) ?></span></button>
+    <button class="sub-btn" data-tab="artists" onclick="showTab('artists')"><?= erBi('Artists', 'الفنانون') ?> <span class="pill count"><?= count($artists) ?></span></button>
+    <button class="sub-btn" data-tab="collectors" onclick="showTab('collectors')"><?= erBi('Collectors', 'المقتنون') ?> <span class="pill count"><?= count($collectors) ?></span></button>
   </div>
   <div class="adm-sub" data-group="g-art">
-    <button class="sub-btn" data-tab="artworks" onclick="showTab('artworks')"><?= owBi('All artworks', 'كل الأعمال') ?> <span class="pill count"><?= count($allArt) ?></span></button>
-    <?php if (OW_PHOTO_CHANGES_ON): ?><button class="sub-btn" data-tab="photos" onclick="showTab('photos')"><?= owBi('Photo changes', 'تغيير الصور') ?> <span class="pill count"><?= count($photoChanges) ?></span></button><?php endif; ?>
-    <button class="sub-btn" data-tab="certs" onclick="showTab('certs')"><?= owBi('Certificates', 'الشهادات') ?> <span class="pill count"><?= count($allCerts) ?></span></button>
+    <button class="sub-btn" data-tab="artworks" onclick="showTab('artworks')"><?= erBi('All artworks', 'كل الأعمال') ?> <span class="pill count"><?= count($allArt) ?></span></button>
+    <?php if (ER_PHOTO_CHANGES_ON): ?><button class="sub-btn" data-tab="photos" onclick="showTab('photos')"><?= erBi('Photo changes', 'تغيير الصور') ?> <span class="pill count"><?= count($photoChanges) ?></span></button><?php endif; ?>
+    <button class="sub-btn" data-tab="certs" onclick="showTab('certs')"><?= erBi('Certificates', 'الشهادات') ?> <span class="pill count"><?= count($allCerts) ?></span></button>
   </div>
   <div class="adm-sub" data-group="g-req">
-    <button class="sub-btn" data-tab="inquiries" onclick="showTab('inquiries')"><?= owBi('“I’m interested”', '«أنا مهتم»') ?> <span class="pill count"><?= count($inquiries) ?></span></button>
-    <?php if ($auOn): ?><button class="sub-btn" data-tab="auctions" onclick="showTab('auctions')"><?= owBi('Auctions', 'المزاد') ?> <span class="pill count"><?= count($auList) ?></span></button><?php endif; ?>
-    <?php if ($giftsOn): ?><a class="sub-btn" href="admin_gifts.php"><?= owBi('Gifts', 'الهدايا') ?></a><?php endif; ?>
-    <?php if ($commOn): ?><a class="sub-btn" href="admin_commissions.php"><?= owBi('Commissions', 'الأعمال الخاصة') ?></a><?php endif; ?>
+    <button class="sub-btn" data-tab="inquiries" onclick="showTab('inquiries')"><?= erBi('“I’m interested”', '«أنا مهتم»') ?> <span class="pill count"><?= count($inquiries) ?></span></button>
+    <?php if ($auOn): ?><button class="sub-btn" data-tab="auctions" onclick="showTab('auctions')"><?= erBi('Auctions', 'المزاد') ?> <span class="pill count"><?= count($auList) ?></span></button><?php endif; ?>
+    <?php if ($giftsOn): ?><a class="sub-btn" href="admin_gifts.php"><?= erBi('Gifts', 'الهدايا') ?></a><?php endif; ?>
+    <?php if ($commOn): ?><a class="sub-btn" href="admin_commissions.php"><?= erBi('Commissions', 'الأعمال الخاصة') ?></a><?php endif; ?>
   </div>
 
   <!-- ===== TAB: ARTICLES (links to the team tools) ===== -->
   <div class="tab-panel" id="tab-articles">
     <div class="adm-cards">
-      <a class="card card-hover" href="admin_articles.php"><b><?= owBi('Articles & events', 'المقالات والملتقيات') ?></b><span><?= owBi('Write and publish Art Events and Art Education', 'اكتب وانشر الملتقيات والتثقيف الفني') ?></span></a>
-      <a class="card card-hover" href="admin_gallery.php"><b><?= owBi('Gallery', 'المعرض') ?></b><span><?= owBi('Collections, Artist of the week, verified artists', 'المجموعات، فنان الأسبوع، الفنانون الموثّقون') ?></span></a>
-      <a class="card card-hover" href="admin_institutes.php"><b><?= owBi('Institutes', 'المعاهد') ?></b><span><?= owBi('Art institutes and their courses', 'المعاهد الفنية ودوراتها') ?></span></a>
-      <a class="card card-hover" href="admin_art_map.php"><b><?= owBi('Art Map', 'خريطة الفن') ?></b><span><?= owBi('Museums and art galleries: drafts and published', 'المتاحف والمعارض الفنية: المسودات والمنشور') ?></span></a>
-      <a class="card card-hover" href="admin_bookings.php"><b><?= owBi('Courses and tickets', 'الدورات والتذاكر') ?></b><span><?= owBi('Institutes, courses, registrations, partner museums, tickets and payouts (hidden from visitors until switched on)', 'المعاهد والدورات والتسجيلات والمتاحف الشريكة والتذاكر والمستحقات (مخفية عن الزوار حتى التفعيل)') ?></span></a>
+      <a class="card card-hover" href="admin_articles.php"><b><?= erBi('Articles & events', 'المقالات والملتقيات') ?></b><span><?= erBi('Write and publish Art Events and Art Education', 'اكتب وانشر الملتقيات والتثقيف الفني') ?></span></a>
+      <a class="card card-hover" href="admin_gallery.php"><b><?= erBi('Gallery', 'المعرض') ?></b><span><?= erBi('Collections, Artist of the week, verified artists', 'المجموعات، فنان الأسبوع، الفنانون الموثّقون') ?></span></a>
+      <a class="card card-hover" href="admin_institutes.php"><b><?= erBi('Institutes', 'المعاهد') ?></b><span><?= erBi('Art institutes and their courses', 'المعاهد الفنية ودوراتها') ?></span></a>
+      <a class="card card-hover" href="admin_art_map.php"><b><?= erBi('Art Map', 'خريطة الفن') ?></b><span><?= erBi('Museums and art galleries: drafts and published', 'المتاحف والمعارض الفنية: المسودات والمنشور') ?></span></a>
+      <a class="card card-hover" href="admin_bookings.php"><b><?= erBi('Courses and tickets', 'الدورات والتذاكر') ?></b><span><?= erBi('Institutes, courses, registrations, partner museums, tickets and payouts (hidden from visitors until switched on)', 'المعاهد والدورات والتسجيلات والمتاحف الشريكة والتذاكر والمستحقات (مخفية عن الزوار حتى التفعيل)') ?></span></a>
     </div>
   </div>
 
   <!-- ===== TAB: STATISTICS (visitor countries and cities, geo_lib.php) ===== -->
   <div class="tab-panel" id="tab-stats">
-    <?php $hasGeo = owGeoReady(); ?>
+    <?php $hasGeo = erGeoReady(); ?>
     <div class="stat-range" role="group" aria-label="Period · المدة">
-      <button class="sub-btn on" data-days="1" onclick="statRange(1,this)"><?= owBi('Today', 'اليوم') ?></button>
-      <button class="sub-btn" data-days="7" onclick="statRange(7,this)"><?= owBi('Last 7 days', 'آخر 7 أيام') ?></button>
-      <button class="sub-btn" data-days="30" onclick="statRange(30,this)"><?= owBi('Last 30 days', 'آخر 30 يوما') ?></button>
+      <button class="sub-btn on" data-days="1" onclick="statRange(1,this)"><?= erBi('Today', 'اليوم') ?></button>
+      <button class="sub-btn" data-days="7" onclick="statRange(7,this)"><?= erBi('Last 7 days', 'آخر 7 أيام') ?></button>
+      <button class="sub-btn" data-days="30" onclick="statRange(30,this)"><?= erBi('Last 30 days', 'آخر 30 يوما') ?></button>
     </div>
-    <?php if (!owHasTable('visitor_stats')): ?>
-      <p class="mini"><?= owBi('Statistics start once the visitor_stats table is added (visitor_stats.sql)', 'تبدأ الإحصاءات بعد إضافة جدول visitor_stats') ?></p>
+    <?php if (!erHasTable('visitor_stats')): ?>
+      <p class="mini"><?= erBi('Statistics start once the visitor_stats table is added (visitor_stats.sql)', 'تبدأ الإحصاءات بعد إضافة جدول visitor_stats') ?></p>
     <?php elseif (!$hasGeo): ?>
-      <p class="mini"><?= owBi('The location file is being downloaded. Visits are counted already; cities show once it is ready.', 'يجري تنزيل ملف المواقع. الزيارات تُحسب الآن، وتظهر المدن عند جاهزيته.') ?></p>
+      <p class="mini"><?= erBi('The location file is being downloaded. Visits are counted already; cities show once it is ready.', 'يجري تنزيل ملف المواقع. الزيارات تُحسب الآن، وتظهر المدن عند جاهزيته.') ?></p>
     <?php endif; ?>
     <?php foreach ([1, 7, 30] as $d): $gs = $geo[$d] ?? ['total' => 0, 'countries' => [], 'cities' => []]; ?>
     <div class="stat-block" data-days="<?= $d ?>"<?= $d === 1 ? '' : ' hidden' ?>>
-      <p class="stat-total"><strong><?= (int) $gs['total'] ?></strong> <?= owBi('visitors', 'زائر') ?></p>
+      <p class="stat-total"><strong><?= (int) $gs['total'] ?></strong> <?= erBi('visitors', 'زائر') ?></p>
       <div class="stat-cols">
-        <div class="card"><h3><?= owBi('Top cities', 'أكثر المدن') ?></h3>
-          <?php if (!$gs['cities']): ?><p class="mini"><?= owBi('No visits yet in this period', 'لا زيارات بعد في هذه المدة') ?></p><?php else: $max = max(1, (int) $gs['cities'][0]['v']); ?>
+        <div class="card"><h3><?= erBi('Top cities', 'أكثر المدن') ?></h3>
+          <?php if (!$gs['cities']): ?><p class="mini"><?= erBi('No visits yet in this period', 'لا زيارات بعد في هذه المدة') ?></p><?php else: $max = max(1, (int) $gs['cities'][0]['v']); ?>
           <ol class="bars"><?php foreach (array_slice($gs['cities'], 0, 10) as $c): ?>
-            <li><span class="b-name"><?= owBi((string) $c['city'], owCityName((string) $c['city'], true)) ?> <span class="mini">· <?= owBi(owCountryName($c['country'], false), owCountryName($c['country'], true)) ?></span></span><span class="b-bar"><i style="width:<?= round(100 * $c['v'] / $max) ?>%"></i></span><span class="b-n"><?= (int) $c['v'] ?></span></li>
+            <li><span class="b-name"><?= erBi((string) $c['city'], erCityName((string) $c['city'], true)) ?> <span class="mini">· <?= erBi(erCountryName($c['country'], false), erCountryName($c['country'], true)) ?></span></span><span class="b-bar"><i style="width:<?= round(100 * $c['v'] / $max) ?>%"></i></span><span class="b-n"><?= (int) $c['v'] ?></span></li>
           <?php endforeach; ?></ol><?php endif; ?>
         </div>
-        <div class="card"><h3><?= owBi('By country', 'حسب الدولة') ?></h3>
-          <?php if (!$gs['countries']): ?><p class="mini"><?= owBi('No visits yet in this period', 'لا زيارات بعد في هذه المدة') ?></p><?php else: ?>
+        <div class="card"><h3><?= erBi('By country', 'حسب الدولة') ?></h3>
+          <?php if (!$gs['countries']): ?><p class="mini"><?= erBi('No visits yet in this period', 'لا زيارات بعد في هذه المدة') ?></p><?php else: ?>
           <table class="table"><tbody><?php foreach ($gs['countries'] as $c): ?>
-            <tr><td><?= owBi(owCountryName($c['country'], false), owCountryName($c['country'], true)) ?></td><td class="num"><?= (int) $c['v'] ?></td></tr>
+            <tr><td><?= erBi(erCountryName($c['country'], false), erCountryName($c['country'], true)) ?></td><td class="num"><?= (int) $c['v'] ?></td></tr>
           <?php endforeach; ?></tbody></table><?php endif; ?>
         </div>
-        <div class="card"><h3><?= owBi('By city', 'حسب المدينة') ?></h3>
-          <?php if (!$gs['cities']): ?><p class="mini"><?= owBi('No visits yet in this period', 'لا زيارات بعد في هذه المدة') ?></p><?php else: ?>
+        <div class="card"><h3><?= erBi('By city', 'حسب المدينة') ?></h3>
+          <?php if (!$gs['cities']): ?><p class="mini"><?= erBi('No visits yet in this period', 'لا زيارات بعد في هذه المدة') ?></p><?php else: ?>
           <table class="table"><tbody><?php foreach ($gs['cities'] as $c): ?>
-            <tr><td><?= owBi((string) $c['city'], owCityName((string) $c['city'], true)) ?> <span class="mini">· <?= owBi(owCountryName($c['country'], false), owCountryName($c['country'], true)) ?></span></td><td class="num"><?= (int) $c['v'] ?></td></tr>
+            <tr><td><?= erBi((string) $c['city'], erCityName((string) $c['city'], true)) ?> <span class="mini">· <?= erBi(erCountryName($c['country'], false), erCountryName($c['country'], true)) ?></span></td><td class="num"><?= (int) $c['v'] ?></td></tr>
           <?php endforeach; ?></tbody></table><?php endif; ?>
         </div>
       </div>
     </div>
     <?php endforeach; ?>
-    <p class="mini"><?= owBi('One visit = one browser on one day. Robots and your own Admin browser are not counted. Only the country, city and date are kept, never the internet address.', 'الزيارة = متصفح واحد في يوم واحد. لا تُحسب الروبوتات ولا متصفح الإدارة الخاص بك. نحفظ الدولة والمدينة والتاريخ فقط، ولا نحفظ عنوان الإنترنت.') ?>
-      <?= owBi('Location data: ', 'بيانات المواقع: ') ?><a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a> (CC BY 4.0)</p>
+    <p class="mini"><?= erBi('One visit = one browser on one day. Robots and your own Admin browser are not counted. Only the country, city and date are kept, never the internet address.', 'الزيارة = متصفح واحد في يوم واحد. لا تُحسب الروبوتات ولا متصفح الإدارة الخاص بك. نحفظ الدولة والمدينة والتاريخ فقط، ولا نحفظ عنوان الإنترنت.') ?>
+      <?= erBi('Location data: ', 'بيانات المواقع: ') ?><a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a> (CC BY 4.0)</p>
   </div>
 
   <!-- ===== TAB: SETTINGS (links) ===== -->
   <div class="tab-panel" id="tab-settings">
     <div class="adm-cards">
-      <a class="card card-hover" href="admin.php?settings=1"><b><?= owBi('Site settings', 'إعدادات الموقع') ?></b><span><?= owBi('Show or hide parts of the site, Bashro, payments, signature', 'إظهار أو إخفاء أجزاء الموقع، بشرو، الدفع، التوقيع') ?></span></a>
-      <a class="card card-hover" href="admin.php?photo_check=1"><b><?= owBi('Photo check', 'فحص الصور') ?></b><span><?= owBi('Are artwork photos and their small copies working?', 'هل تعمل صور الأعمال ونسخها الصغيرة؟') ?></span></a>
-      <a class="card card-hover" href="admin.php?mail_check=1"><b><?= owBi('Email check', 'فحص البريد') ?></b><span><?= owBi('Send a test email and see the answer', 'أرسل بريدا تجريبيا واطّلع على الرد') ?></span></a>
-      <a class="card card-hover" href="admin.php?error_log=1"><b><?= owBi('Error log', 'سجل الأخطاء') ?></b><span><?= owBi('The newest errors on the server', 'أحدث الأخطاء على الخادم') ?></span></a>
+      <a class="card card-hover" href="admin.php?settings=1"><b><?= erBi('Site settings', 'إعدادات الموقع') ?></b><span><?= erBi('Show or hide parts of the site, Bashro, payments, signature', 'إظهار أو إخفاء أجزاء الموقع، بشرو، الدفع، التوقيع') ?></span></a>
+      <a class="card card-hover" href="admin.php?photo_check=1"><b><?= erBi('Photo check', 'فحص الصور') ?></b><span><?= erBi('Are artwork photos and their small copies working?', 'هل تعمل صور الأعمال ونسخها الصغيرة؟') ?></span></a>
+      <a class="card card-hover" href="admin.php?mail_check=1"><b><?= erBi('Email check', 'فحص البريد') ?></b><span><?= erBi('Send a test email and see the answer', 'أرسل بريدا تجريبيا واطّلع على الرد') ?></span></a>
+      <a class="card card-hover" href="admin.php?error_log=1"><b><?= erBi('Error log', 'سجل الأخطاء') ?></b><span><?= erBi('The newest errors on the server', 'أحدث الأخطاء على الخادم') ?></span></a>
     </div>
   </div>
 
   <!-- ===== TAB: ARTISTS ===== -->
   <div class="tab-panel" id="tab-artists">
   <div class="card">
-    <div class="field adm-search"><label for="s-artists"><?= owBi('Search artists (name, email, phone, city)', 'ابحث عن فنان (الاسم، البريد، الهاتف، المدينة)') ?></label>
+    <div class="field adm-search"><label for="s-artists"><?= erBi('Search artists (name, email, phone, city)', 'ابحث عن فنان (الاسم، البريد، الهاتف، المدينة)') ?></label>
       <input id="s-artists" type="search" data-search=".acard" autocomplete="off"></div>
     <?php if (!$artists): ?>
       <div class="empty">No artist accounts yet</div>
@@ -793,14 +793,14 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
             <?php if (!empty($a['profile_picture'])): ?>
               <a href="<?= e($a['profile_picture']) ?>" target="_blank"><span class="acard-photo" style="background-image:url('<?= e($a['profile_picture']) ?>');"></span></a>
             <?php else: ?>
-              <span class="acard-photo"><?= e(mb_strtoupper(mb_substr(owRealName($a['full_name_en']) ?: 'A',0,1))) ?></span>
+              <span class="acard-photo"><?= e(mb_strtoupper(mb_substr(erRealName($a['full_name_en']) ?: 'A',0,1))) ?></span>
             <?php endif; ?>
             <div class="acard-id">
-              <div class="nm"><span class="online-dot <?= $on ? 'on' : '' ?>" title="<?= $on ? 'Online' : 'Offline' ?>"></span><?= e(owRealName($a['full_name_en']) ?: (owRealName($a['artist_name']) ?: '—')) ?></div>
-              <?php if (owRealName($a['artist_name']) !== ''): ?><div class="an"><?= e($a['artist_name']) ?></div><?php endif; ?>
-              <?php if (owRealName($a['full_name_ar']) !== ''): ?><div class="an" dir="rtl"><?= e($a['full_name_ar']) ?></div><?php endif; ?>
+              <div class="nm"><span class="online-dot <?= $on ? 'on' : '' ?>" title="<?= $on ? 'Online' : 'Offline' ?>"></span><?= e(erRealName($a['full_name_en']) ?: (erRealName($a['artist_name']) ?: '—')) ?></div>
+              <?php if (erRealName($a['artist_name']) !== ''): ?><div class="an"><?= e($a['artist_name']) ?></div><?php endif; ?>
+              <?php if (erRealName($a['full_name_ar']) !== ''): ?><div class="an" dir="rtl"><?= e($a['full_name_ar']) ?></div><?php endif; ?>
             </div>
-            <a class="btn btn-secondary btn-sm acard-view" href="admin.php?person=<?= (int) $a['id'] ?>"><?= owBi('View works & activity', 'الأعمال والنشاط') ?></a>
+            <a class="btn btn-secondary btn-sm acard-view" href="admin.php?person=<?= (int) $a['id'] ?>"><?= erBi('View works & activity', 'الأعمال والنشاط') ?></a>
           </div>
           <span class="adm-hay" hidden><?= e(mb_strtolower(implode(' ', [$a['full_name_en'], $a['full_name_ar'], $a['artist_name'], $a['email'], $a['phone'], $a['city']]))) ?></span>
 
@@ -814,7 +814,7 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
             <div>✉️ <?= e($a['email']) ?></div>
             <div dir="ltr">📞 <?= e($a['phone'] ?: '—') ?></div>
             <div>📍 <?= e($a['city'] ?: '—') ?></div>
-            <div><b><?= owBi('Joined:', 'انضم:') ?></b> <?= e($a['created_at'] ? date('Y-m-d', strtotime($a['created_at'])) : '—') ?> · <b><?= owBi('Last sign-in:', 'آخر دخول:') ?></b> <?= e(fmtDateTime($a['last_login_at'] ?? null)) ?></div>
+            <div><b><?= erBi('Joined:', 'انضم:') ?></b> <?= e($a['created_at'] ? date('Y-m-d', strtotime($a['created_at'])) : '—') ?> · <b><?= erBi('Last sign-in:', 'آخر دخول:') ?></b> <?= e(fmtDateTime($a['last_login_at'] ?? null)) ?></div>
           </div>
 
           <div class="acard-media">
@@ -836,9 +836,9 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
                 <form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="user_id" value="<?= (int)$a['id'] ?>"><button class="btn btn-ghost btn-sm" name="action" value="unapprove">Unapprove</button></form>
               <?php endif; ?>
               <?php if ((int)$a['is_banned'] === 1): ?>
-                <form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="back" value="artists"><input type="hidden" name="user_id" value="<?= (int)$a['id'] ?>"><button class="btn btn-ghost btn-sm" name="action" value="unban"><?= owBi('Lift suspension', 'إلغاء الإيقاف') ?></button></form>
+                <form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="back" value="artists"><input type="hidden" name="user_id" value="<?= (int)$a['id'] ?>"><button class="btn btn-ghost btn-sm" name="action" value="unban"><?= erBi('Lift suspension', 'إلغاء الإيقاف') ?></button></form>
               <?php else: ?>
-                <form method="post" action="admin.php" onsubmit="return confirm('Suspend this account? Their works leave the Gallery until you lift it.');"><?= csrfField() ?><input type="hidden" name="back" value="artists"><input type="hidden" name="user_id" value="<?= (int)$a['id'] ?>"><button class="btn btn-danger btn-sm" name="action" value="ban"><?= owBi('Suspend', 'إيقاف') ?></button></form>
+                <form method="post" action="admin.php" onsubmit="return confirm('Suspend this account? Their works leave the Gallery until you lift it.');"><?= csrfField() ?><input type="hidden" name="back" value="artists"><input type="hidden" name="user_id" value="<?= (int)$a['id'] ?>"><button class="btn btn-danger btn-sm" name="action" value="ban"><?= erBi('Suspend', 'إيقاف') ?></button></form>
               <?php endif; ?>
             </div>
             <form method="post" action="admin.php" class="role-form"><?= csrfField() ?><input type="hidden" name="user_id" value="<?= (int)$a['id'] ?>">
@@ -858,7 +858,7 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
   <!-- ===== TAB: COLLECTORS ===== -->
   <div class="tab-panel" id="tab-collectors">
   <div class="card">
-    <div class="field adm-search"><label for="s-buyers"><?= owBi('Search collectors (name, email, phone, city)', 'ابحث عن مقتن (الاسم، البريد، الهاتف، المدينة)') ?></label>
+    <div class="field adm-search"><label for="s-buyers"><?= erBi('Search collectors (name, email, phone, city)', 'ابحث عن مقتن (الاسم، البريد، الهاتف، المدينة)') ?></label>
       <input id="s-buyers" type="search" data-search="#tab-collectors tbody tr" autocomplete="off"></div>
     <?php if (!$collectors): ?>
       <div class="empty">No collector accounts yet</div>
@@ -872,25 +872,25 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
         <?php foreach ($collectors as $c): $on = isOnline($c['last_active'] ?? null); ?>
           <tr>
             <td>
-              <strong><span class="online-dot <?= $on ? 'on' : '' ?>" title="<?= $on ? 'Online' : 'Offline' ?>"></span><?= e(owRealName($c['full_name_en']) ?: '—') ?></strong>
-              <?php if (owRealName($c['full_name_ar']) !== ''): ?><div class="name-ar" dir="rtl"><?= e($c['full_name_ar']) ?></div><?php endif; ?>
+              <strong><span class="online-dot <?= $on ? 'on' : '' ?>" title="<?= $on ? 'Online' : 'Offline' ?>"></span><?= e(erRealName($c['full_name_en']) ?: '—') ?></strong>
+              <?php if (erRealName($c['full_name_ar']) !== ''): ?><div class="name-ar" dir="rtl"><?= e($c['full_name_ar']) ?></div><?php endif; ?>
             </td>
             <td><?= e($c['email']) ?></td>
             <td dir="ltr"><?= e($c['phone'] ?: '—') ?></td>
             <td><?= e($c['city'] ?: '—') ?></td>
             <td>
-              <div class="mini"><?= owBi('Joined:', 'انضم:') ?> <?= e($c['created_at'] ? date('Y-m-d', strtotime($c['created_at'])) : '—') ?></div>
+              <div class="mini"><?= erBi('Joined:', 'انضم:') ?> <?= e($c['created_at'] ? date('Y-m-d', strtotime($c['created_at'])) : '—') ?></div>
               <div class="mini">Login: <?= e(fmtDateTime($c['last_login_at'] ?? null)) ?></div>
             </td>
             <td><span class="pill <?= $c['is_verified'] ? 'on' : 'off' ?>"><?= $c['is_verified'] ? 'Verified' : 'Unverified' ?></span></td>
             <td><?php if ((int)$c['is_banned'] === 1): ?><span class="pill ban">Banned</span><?php else: ?><span class="pill on">Active</span><?php endif; ?></td>
             <td>
               <div class="acts">
-                <a class="btn btn-secondary btn-sm" href="admin.php?person=<?= (int) $c['id'] ?>"><?= owBi('View requests & favorites', 'الطلبات والمفضلة') ?></a>
+                <a class="btn btn-secondary btn-sm" href="admin.php?person=<?= (int) $c['id'] ?>"><?= erBi('View requests & favorites', 'الطلبات والمفضلة') ?></a>
                 <?php if ((int)$c['is_banned'] === 1): ?>
-                  <form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="back" value="collectors"><input type="hidden" name="user_id" value="<?= (int)$c['id'] ?>"><button class="btn btn-ghost btn-sm" name="action" value="unban"><?= owBi('Lift suspension', 'إلغاء الإيقاف') ?></button></form>
+                  <form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="back" value="collectors"><input type="hidden" name="user_id" value="<?= (int)$c['id'] ?>"><button class="btn btn-ghost btn-sm" name="action" value="unban"><?= erBi('Lift suspension', 'إلغاء الإيقاف') ?></button></form>
                 <?php else: ?>
-                  <form method="post" action="admin.php" onsubmit="return confirm('Suspend this account?');"><?= csrfField() ?><input type="hidden" name="back" value="collectors"><input type="hidden" name="user_id" value="<?= (int)$c['id'] ?>"><button class="btn btn-danger btn-sm" name="action" value="ban"><?= owBi('Suspend', 'إيقاف') ?></button></form>
+                  <form method="post" action="admin.php" onsubmit="return confirm('Suspend this account?');"><?= csrfField() ?><input type="hidden" name="back" value="collectors"><input type="hidden" name="user_id" value="<?= (int)$c['id'] ?>"><button class="btn btn-danger btn-sm" name="action" value="ban"><?= erBi('Suspend', 'إيقاف') ?></button></form>
                 <?php endif; ?>
               </div>
               <form method="post" action="admin.php" class="role-form"><?= csrfField() ?><input type="hidden" name="user_id" value="<?= (int)$c['id'] ?>">
@@ -918,7 +918,7 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
       <div style="overflow-x:auto;">
       <table class="table">
         <thead>
-          <tr><th>Date</th><th>Artwork</th><th>Artist</th><th>Collector</th><th>Phone</th><th>Email</th><th><?= owBi('Status & private note', 'الحالة وملاحظة خاصة') ?></th></tr>
+          <tr><th>Date</th><th>Artwork</th><th>Artist</th><th>Collector</th><th>Phone</th><th>Email</th><th><?= erBi('Status & private note', 'الحالة وملاحظة خاصة') ?></th></tr>
         </thead>
         <tbody>
         <?php foreach ($inquiries as $q): ?>
@@ -930,21 +930,21 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
                 <?php if (!empty($q['title_ar'])): ?><div class="name-ar" dir="rtl"><?= e($q['title_ar']) ?></div><?php endif; ?>
                 <div class="mini">#<?= (int) $q['artwork_id'] ?></div>
               <?php else: ?>
-                <span class="mini"><?= owBi('Deleted artwork', 'عمل محذوف') ?> #<?= (int) $q['artwork_id'] ?></span>
+                <span class="mini"><?= erBi('Deleted artwork', 'عمل محذوف') ?> #<?= (int) $q['artwork_id'] ?></span>
               <?php endif; ?>
             </td>
             <td><?php if (!empty($q['artist_id'])): ?><a href="admin.php?person=<?= (int) $q['artist_id'] ?>"><?= e($q['artist_en']) ?></a><?php else: ?><?= e($q['artist_en']) ?><?php endif; ?></td>
-            <td><strong><?= e($q['buyer_name']) ?></strong><?php if (!empty($q['buyer_id'])): ?><div class="mini"><a href="admin.php?person=<?= (int) $q['buyer_id'] ?>"><?= owBi('Collector account', 'حساب المقتني') ?></a></div><?php else: ?><div class="mini"><?= owBi('Guest', 'زائر') ?></div><?php endif; ?></td>
+            <td><strong><?= e($q['buyer_name']) ?></strong><?php if (!empty($q['buyer_id'])): ?><div class="mini"><a href="admin.php?person=<?= (int) $q['buyer_id'] ?>"><?= erBi('Collector account', 'حساب المقتني') ?></a></div><?php else: ?><div class="mini"><?= erBi('Guest', 'زائر') ?></div><?php endif; ?></td>
             <td dir="ltr"><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $q['buyer_phone'])) ?>"><?= e($q['buyer_phone']) ?></a></td>
             <td><a href="mailto:<?= e($q['buyer_email']) ?>"><?= e($q['buyer_email']) ?></a></td>
             <td class="inq-edit"><?php if (isset($q['status'])): ?>
               <form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="inquiry_id" value="<?= (int) $q['id'] ?>">
-                <select name="status" aria-label="Status"><?php foreach (OW_INQUIRY_STATUS as $sk => $sl): ?><option value="<?= $sk ?>"<?= $q['status'] === $sk ? ' selected' : '' ?>><?= e($sl[0] . ' · ' . $sl[1]) ?></option><?php endforeach; ?></select>
+                <select name="status" aria-label="Status"><?php foreach (ER_INQUIRY_STATUS as $sk => $sl): ?><option value="<?= $sk ?>"<?= $q['status'] === $sk ? ' selected' : '' ?>><?= e($sl[0] . ' · ' . $sl[1]) ?></option><?php endforeach; ?></select>
                 <textarea name="admin_notes" rows="2" maxlength="4000" aria-label="Private note" placeholder="Private note · ملاحظة خاصة"><?= e((string) ($q['admin_notes'] ?? '')) ?></textarea>
-                <button class="btn btn-dark btn-sm" name="action" value="inquiry_update"><?= owBi('Save', 'حفظ') ?></button>
+                <button class="btn btn-dark btn-sm" name="action" value="inquiry_update"><?= erBi('Save', 'حفظ') ?></button>
               </form><?php endif; ?>
               <form method="post" action="admin.php" onsubmit="return confirm(document.documentElement.lang === 'ar' ? 'هل أنت متأكد؟ سيُحذف هذا الطلب نهائيا.' : 'Are you sure? This request will be deleted for good.');"><?= csrfField() ?><input type="hidden" name="inquiry_id" value="<?= (int) $q['id'] ?>">
-                <button class="btn btn-danger btn-sm" name="action" value="delete_inquiry"><?= owBi('Delete', 'حذف') ?></button></form></td>
+                <button class="btn btn-danger btn-sm" name="action" value="delete_inquiry"><?= erBi('Delete', 'حذف') ?></button></form></td>
           </tr>
         <?php endforeach; ?>
         </tbody>
@@ -958,26 +958,26 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
   <div class="tab-panel active" id="tab-pending">
   <div class="card" id="pending">
     <div class="sec-head">
-      <div class="sub" style="margin:0;"><?= owBi('Everything here waits for you before visitors see it. Until you approve, visitors see the approved version, or nothing if it is new. The artist gets an email either way.', 'كل ما هنا ينتظر موافقتك قبل أن يراه الزوار. حتى توافق، يرى الزوار النسخة المعتمدة، أو لا شيء إن كان جديدا. يصل الفنانَ بريد في الحالتين.') ?></div>
+      <div class="sub" style="margin:0;"><?= erBi('Everything here waits for you before visitors see it. Until you approve, visitors see the approved version, or nothing if it is new. The artist gets an email either way.', 'كل ما هنا ينتظر موافقتك قبل أن يراه الزوار. حتى توافق، يرى الزوار النسخة المعتمدة، أو لا شيء إن كان جديدا. يصل الفنانَ بريد في الحالتين.') ?></div>
     </div>
-    <?php if (!owApprovalsReady()): ?>
-      <div class="mini wc-note"><?= owBi('Changes to live artworks, profiles and articles are not held yet: the database update for approvals has not been run', 'التعديلات على الأعمال المعروضة والملفات والمقالات لا تُحجز بعد: لم يُشغَّل تحديث قاعدة البيانات الخاص بالموافقات') ?></div>
+    <?php if (!erApprovalsReady()): ?>
+      <div class="mini wc-note"><?= erBi('Changes to live artworks, profiles and articles are not held yet: the database update for approvals has not been run', 'التعديلات على الأعمال المعروضة والملفات والمقالات لا تُحجز بعد: لم يُشغَّل تحديث قاعدة البيانات الخاص بالموافقات') ?></div>
     <?php endif; ?>
     <?php if ($waitTotal === 0): ?>
-      <div class="empty"><?= owBi('Nothing waiting. All caught up.', 'لا شيء بانتظارك. كل شيء محدّث.') ?></div>
+      <div class="empty"><?= erBi('Nothing waiting. All caught up.', 'لا شيء بانتظارك. كل شيء محدّث.') ?></div>
     <?php endif; ?>
 
     <?php if ($teamDrafts): $ATYPE = ['event' => ['Art Event', 'ملتقى فني'], 'artist_spotlight' => ['Artist Spotlight', 'أضواء على فنان'], 'art_education' => ['Art Education', 'تثقيف فني']]; ?>
-    <h3 class="wc-h"><?= owBi('Article drafts from the ERTSSAM team', 'مسودات مقالات من فريق ارتسام') ?> <span class="pill count"><?= count($teamDrafts) ?></span></h3>
-    <p class="mini"><?= owBi('Read each one with Preview. Publish puts it on the site; Edit lets you change it first. Nothing is public until you publish.', 'اقرأ كل مقال عبر «معاينة». «انشر» يضعه في الموقع، و«تعديل» يتيح لك تغييره أولا. لا يظهر شيء للزوار قبل النشر.') ?></p>
+    <h3 class="wc-h"><?= erBi('Article drafts from the ERTSSAM team', 'مسودات مقالات من فريق ارتسام') ?> <span class="pill count"><?= count($teamDrafts) ?></span></h3>
+    <p class="mini"><?= erBi('Read each one with Preview. Publish puts it on the site; Edit lets you change it first. Nothing is public until you publish.', 'اقرأ كل مقال عبر «معاينة». «انشر» يضعه في الموقع، و«تعديل» يتيح لك تغييره أولا. لا يظهر شيء للزوار قبل النشر.') ?></p>
     <div class="wc-list">
       <?php foreach ($teamDrafts as $td): $tt = $ATYPE[$td['type']] ?? [$td['type'], $td['type']]; ?>
       <div class="wc-item" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-        <div><strong><?= owTitleStack((string) $td['title_en'], (string) $td['title_ar']) ?></strong><div class="mini"><?= owBi($tt[0], $tt[1]) ?> · <?= owBi('Draft', 'مسودة') ?></div></div>
+        <div><strong><?= erTitleStack((string) $td['title_en'], (string) $td['title_ar']) ?></strong><div class="mini"><?= erBi($tt[0], $tt[1]) ?> · <?= erBi('Draft', 'مسودة') ?></div></div>
         <div class="acts" style="display:flex;flex-wrap:wrap;gap:6px">
-          <a class="btn btn-ghost btn-sm" href="article.php?slug=<?= e(rawurlencode((string) $td['slug'])) ?>&amp;preview=1" target="_blank" rel="noopener"><?= owBi('Preview', 'معاينة') ?></a>
-          <a class="btn btn-secondary btn-sm" href="admin_articles.php?edit=<?= (int) $td['id'] ?>"><?= owBi('Edit', 'تعديل') ?></a>
-          <form method="post" action="admin.php" onsubmit="return confirm(document.documentElement.dir==='rtl'?'نشر هذا المقال في الموقع؟':'Publish this article on the site?');"><?= csrfField() ?><input type="hidden" name="article_id" value="<?= (int) $td['id'] ?>"><button class="btn btn-accent btn-sm" name="action" value="publish_team_article"><?= owBi('Publish', 'انشر') ?></button></form>
+          <a class="btn btn-ghost btn-sm" href="article.php?slug=<?= e(rawurlencode((string) $td['slug'])) ?>&amp;preview=1" target="_blank" rel="noopener"><?= erBi('Preview', 'معاينة') ?></a>
+          <a class="btn btn-secondary btn-sm" href="admin_articles.php?edit=<?= (int) $td['id'] ?>"><?= erBi('Edit', 'تعديل') ?></a>
+          <form method="post" action="admin.php" onsubmit="return confirm(document.documentElement.dir==='rtl'?'نشر هذا المقال في الموقع؟':'Publish this article on the site?');"><?= csrfField() ?><input type="hidden" name="article_id" value="<?= (int) $td['id'] ?>"><button class="btn btn-accent btn-sm" name="action" value="publish_team_article"><?= erBi('Publish', 'انشر') ?></button></form>
         </div>
       </div>
       <?php endforeach; ?>
@@ -985,145 +985,145 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
     <?php endif; ?>
 
     <?php if ($mapClaims): ?>
-    <h3 class="wc-h"><?= owBi('Art Map: "Is this your place?" messages', 'وجهات الفن: رسائل «هل هذا مكانك؟»') ?> <span class="pill count"><?= (int) $mapClaims ?></span></h3>
-    <p class="mini"><?= owBi('Photos and corrections sent by museums, galleries and institutes. Nothing shows until you approve.', 'صور وتصحيحات أرسلتها المتاحف والمعارض والمعاهد. لا يظهر شيء حتى توافق.') ?></p>
+    <h3 class="wc-h"><?= erBi('Art Map: "Is this your place?" messages', 'وجهات الفن: رسائل «هل هذا مكانك؟»') ?> <span class="pill count"><?= (int) $mapClaims ?></span></h3>
+    <p class="mini"><?= erBi('Photos and corrections sent by museums, galleries and institutes. Nothing shows until you approve.', 'صور وتصحيحات أرسلتها المتاحف والمعارض والمعاهد. لا يظهر شيء حتى توافق.') ?></p>
     <div class="wc-list"><div class="wc-item" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-      <div><strong><?= owBi($mapClaims . ' waiting', $mapClaims . ' بانتظارك') ?></strong></div>
-      <a class="btn btn-accent btn-sm" href="admin_art_map.php#claims"><?= owBi('Review them', 'راجعها') ?></a>
+      <div><strong><?= erBi($mapClaims . ' waiting', $mapClaims . ' بانتظارك') ?></strong></div>
+      <a class="btn btn-accent btn-sm" href="admin_art_map.php#claims"><?= erBi('Review them', 'راجعها') ?></a>
     </div></div>
     <?php endif; ?>
 
     <?php if ($bankWait): ?>
-    <h3 class="wc-h" id="bank"><?= owBi('Bank details for payouts waiting for your approval', 'بيانات بنكية للمستحقات بانتظار موافقتك') ?> <span class="pill count"><?= count($bankWait) ?></span></h3>
-    <p class="mini"><?= owBi('Payouts go only to approved details. The full IBAN opens on its own page for you only, and every opening is recorded. Check that the holder name matches the identity name', 'لا تُحوَّل المستحقات إلا إلى البيانات المعتمدة. يُفتح رقم الآيبان كاملا في صفحة خاصة لك وحدك، ويُسجَّل كل اطلاع. تأكد من أن اسم صاحب الحساب يطابق اسم الهوية') ?></p>
-    <div class="wc-list"><?php foreach ($bankWait as $bw): $was = owBankApproved((int) $bw['user_id']); $idNames = owBankIdentityNames((int) $bw['user_id'], (string) $bw['role']); ?>
+    <h3 class="wc-h" id="bank"><?= erBi('Bank details for payouts waiting for your approval', 'بيانات بنكية للمستحقات بانتظار موافقتك') ?> <span class="pill count"><?= count($bankWait) ?></span></h3>
+    <p class="mini"><?= erBi('Payouts go only to approved details. The full IBAN opens on its own page for you only, and every opening is recorded. Check that the holder name matches the identity name', 'لا تُحوَّل المستحقات إلا إلى البيانات المعتمدة. يُفتح رقم الآيبان كاملا في صفحة خاصة لك وحدك، ويُسجَّل كل اطلاع. تأكد من أن اسم صاحب الحساب يطابق اسم الهوية') ?></p>
+    <div class="wc-list"><?php foreach ($bankWait as $bw): $was = erBankApproved((int) $bw['user_id']); $idNames = erBankIdentityNames((int) $bw['user_id'], (string) $bw['role']); ?>
       <div class="wc-item" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-        <div><strong dir="auto"><?= e((string) ($bw['full_name_en'] ?: $bw['full_name_ar'] ?: $bw['email'])) ?></strong> <span class="pill"><?= $bw['role'] === 'institute' ? owBi('Institute', 'معهد') : owBi('Artist', 'فنان') ?></span><br>
-          <span class="mini"><?= owBi('Holder: ', 'صاحب الحساب: ') ?><b dir="auto"><?= e((string) $bw['holder_name']) ?></b> · <?= owBi('Bank: ', 'البنك: ') ?><span dir="auto"><?= e((string) $bw['bank_name']) ?></span> · IBAN <span dir="ltr"><?= owBankMasked($bw) ?></span>
-            · <a href="<?= e(owBankViewUrl((int) $bw['id'])) ?>" target="_blank" rel="noopener"><?= owBi('Show the full IBAN', 'اعرض رقم الآيبان كاملا') ?></a></span><br>
-          <span class="mini"><?= owBi('Identity name: ', 'اسم الهوية: ') ?><span dir="auto"><?= e(implode(' · ', $idNames) ?: '—') ?></span><?= $was ? ' · ' . owBi('Replaces ', 'تحل محل ') . '<span dir="ltr">' . owBankMasked($was) . '</span>' : '' ?></span></div>
+        <div><strong dir="auto"><?= e((string) ($bw['full_name_en'] ?: $bw['full_name_ar'] ?: $bw['email'])) ?></strong> <span class="pill"><?= $bw['role'] === 'institute' ? erBi('Institute', 'معهد') : erBi('Artist', 'فنان') ?></span><br>
+          <span class="mini"><?= erBi('Holder: ', 'صاحب الحساب: ') ?><b dir="auto"><?= e((string) $bw['holder_name']) ?></b> · <?= erBi('Bank: ', 'البنك: ') ?><span dir="auto"><?= e((string) $bw['bank_name']) ?></span> · IBAN <span dir="ltr"><?= erBankMasked($bw) ?></span>
+            · <a href="<?= e(erBankViewUrl((int) $bw['id'])) ?>" target="_blank" rel="noopener"><?= erBi('Show the full IBAN', 'اعرض رقم الآيبان كاملا') ?></a></span><br>
+          <span class="mini"><?= erBi('Identity name: ', 'اسم الهوية: ') ?><span dir="auto"><?= e(implode(' · ', $idNames) ?: '—') ?></span><?= $was ? ' · ' . erBi('Replaces ', 'تحل محل ') . '<span dir="ltr">' . erBankMasked($was) . '</span>' : '' ?></span></div>
         <div style="display:flex;flex-wrap:wrap;gap:6px">
-          <form method="post" action="bank_admin.php"><?= csrfField() ?><input type="hidden" name="do" value="bank_approve"><input type="hidden" name="id" value="<?= (int) $bw['id'] ?>"><button class="btn btn-accent btn-sm"><?= owBi('Approve', 'موافقة') ?></button></form>
+          <form method="post" action="bank_admin.php"><?= csrfField() ?><input type="hidden" name="do" value="bank_approve"><input type="hidden" name="id" value="<?= (int) $bw['id'] ?>"><button class="btn btn-accent btn-sm"><?= erBi('Approve', 'موافقة') ?></button></form>
           <form method="post" action="bank_admin.php" style="display:flex;gap:6px;flex-wrap:wrap"><?= csrfField() ?><input type="hidden" name="do" value="bank_refuse"><input type="hidden" name="id" value="<?= (int) $bw['id'] ?>">
-            <input name="reason" required maxlength="500" placeholder="<?= e(owIsAr() ? 'سبب الرفض' : 'Reason') ?>" aria-label="<?= e(owIsAr() ? 'سبب الرفض' : 'Reason') ?>" style="max-width:200px"><button class="btn btn-danger btn-sm"><?= owBi('Not approved', 'رفض') ?></button></form>
+            <input name="reason" required maxlength="500" placeholder="<?= e(erIsAr() ? 'سبب الرفض' : 'Reason') ?>" aria-label="<?= e(erIsAr() ? 'سبب الرفض' : 'Reason') ?>" style="max-width:200px"><button class="btn btn-danger btn-sm"><?= erBi('Not approved', 'رفض') ?></button></form>
         </div>
       </div>
     <?php endforeach; ?></div>
     <?php endif; ?>
 
     <?php if ($payWait): ?>
-    <h3 class="wc-h" id="payouts"><?= owBi('Artist payouts waiting for your approval', 'دفعات الفنانين بانتظار موافقتك') ?> <span class="pill count"><?= count($payWait) ?></span></h3>
-    <p class="mini"><?= owBi('The artist is paid only after you approve. A collector who reports a problem holds the payout (Orders → complaints).', 'لا يُدفع للفنان إلا بعد موافقتك. وإن أبلغ المقتني عن مشكلة تتوقف الدفعة (الطلبات ← الشكاوى).') ?></p>
+    <h3 class="wc-h" id="payouts"><?= erBi('Artist payouts waiting for your approval', 'دفعات الفنانين بانتظار موافقتك') ?> <span class="pill count"><?= count($payWait) ?></span></h3>
+    <p class="mini"><?= erBi('The artist is paid only after you approve. A collector who reports a problem holds the payout (Orders → complaints).', 'لا يُدفع للفنان إلا بعد موافقتك. وإن أبلغ المقتني عن مشكلة تتوقف الدفعة (الطلبات ← الشكاوى).') ?></p>
     <div class="wc-list"><?php foreach ($payWait as $po): ?>
       <div class="wc-item" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
         <div><strong><?= e($po['title']) ?></strong> <span class="mini" dir="ltr"><?= e($po['order_no']) ?></span><br>
-          <?php $rc = owOrderReceipt((int) $po['id']); ?>
-          <span class="mini"><?= $rc ? owBi('The collector sent "I received the artwork": arrived in good condition', 'أرسل المقتني «استلمت العمل»: وصل بحالة سليمة') : owBi('No receipt from the collector: delivered ' . OW_PAYOUT_ASK_DAYS . ' days ago, no complaint', 'لا تأكيد من المقتني: سُلّم قبل ' . OW_PAYOUT_ASK_DAYS . ' أيام دون شكوى') ?> · <?= owBi('Artist’s share ', 'حصة الفنان ') ?><?= number_format((float) $po['artist_amount'], 2) ?> <?= owBi('SAR', 'ر.س') ?></span>
-          <?php if ($rc): ?><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><?php foreach ($rc['photos'] as $ri => $_): ?><a href="<?= e(owReceiptPhotoUrl((int) $po['id'], $ri)) ?>" target="_blank" rel="noopener"><img src="<?= e(owReceiptPhotoUrl((int) $po['id'], $ri)) ?>" alt="<?= e('Photo from the collector · صورة من المقتني') ?>" style="width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--color-border)"></a><?php endforeach; ?></div>
-            <span class="mini"><?= (int) ($rc['share'] ?? 0) ? owBi('The collector agrees that ERTSSAM may share the photo', 'يوافق المقتني على أن تنشر ارتسام الصورة') : owBi('Private: the collector did not agree to sharing', 'خاصة: لم يوافق المقتني على النشر') ?></span><?php endif; ?></div>
+          <?php $rc = erOrderReceipt((int) $po['id']); ?>
+          <span class="mini"><?= $rc ? erBi('The collector sent "I received the artwork": arrived in good condition', 'أرسل المقتني «استلمت العمل»: وصل بحالة سليمة') : erBi('No receipt from the collector: delivered ' . ER_PAYOUT_ASK_DAYS . ' days ago, no complaint', 'لا تأكيد من المقتني: سُلّم قبل ' . ER_PAYOUT_ASK_DAYS . ' أيام دون شكوى') ?> · <?= erBi('Artist’s share ', 'حصة الفنان ') ?><?= number_format((float) $po['artist_amount'], 2) ?> <?= erBi('SAR', 'ر.س') ?></span>
+          <?php if ($rc): ?><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><?php foreach ($rc['photos'] as $ri => $_): ?><a href="<?= e(erReceiptPhotoUrl((int) $po['id'], $ri)) ?>" target="_blank" rel="noopener"><img src="<?= e(erReceiptPhotoUrl((int) $po['id'], $ri)) ?>" alt="<?= e('Photo from the collector · صورة من المقتني') ?>" style="width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--color-border)"></a><?php endforeach; ?></div>
+            <span class="mini"><?= (int) ($rc['share'] ?? 0) ? erBi('The collector agrees that ERTSSAM may share the photo', 'يوافق المقتني على أن تنشر ارتسام الصورة') : erBi('Private: the collector did not agree to sharing', 'خاصة: لم يوافق المقتني على النشر') ?></span><?php endif; ?></div>
         <form method="post" action="admin_orders.php"><?= csrfField() ?><input type="hidden" name="do" value="released"><input type="hidden" name="id" value="<?= (int) $po['id'] ?>"><input type="hidden" name="note" value="payout approved by the admin">
-          <button class="btn btn-accent btn-sm"><?= owBi('Approve the payout', 'اعتمد الدفعة') ?></button></form>
+          <button class="btn btn-accent btn-sm"><?= erBi('Approve the payout', 'اعتمد الدفعة') ?></button></form>
       </div>
     <?php endforeach; ?></div>
     <?php endif; ?>
 
     <?php if ($instWait || isset($_GET['inst_done'])): ?>
-    <h3 class="wc-h" id="institutes-waiting"><?= owBi('Art institutes waiting for approval', 'معاهد فنية بانتظار الموافقة') ?> <span class="pill count"><?= count($instWait) ?></span></h3>
-    <?php if (($_GET['inst_done'] ?? '') === 'approved'): ?><div class="alert alert-ok" role="status"><?= owBi('Institute approved. They got an email', 'تم اعتماد المعهد، ووصلته رسالة') ?></div>
-    <?php elseif (($_GET['inst_done'] ?? '') === 'refused'): ?><div class="alert alert-ok" role="status"><?= owBi('Institute not approved. They got an email with the reason', 'لم يُعتمد المعهد، ووصلته رسالة بالسبب') ?></div><?php endif; ?>
-    <div class="wc-list"><?php foreach ($instWait as $iw): $logoOk = (string) $iw['logo_path'] !== '' && owSafeLogo((string) $iw['logo_path']); ?>
+    <h3 class="wc-h" id="institutes-waiting"><?= erBi('Art institutes waiting for approval', 'معاهد فنية بانتظار الموافقة') ?> <span class="pill count"><?= count($instWait) ?></span></h3>
+    <?php if (($_GET['inst_done'] ?? '') === 'approved'): ?><div class="alert alert-ok" role="status"><?= erBi('Institute approved. They got an email', 'تم اعتماد المعهد، ووصلته رسالة') ?></div>
+    <?php elseif (($_GET['inst_done'] ?? '') === 'refused'): ?><div class="alert alert-ok" role="status"><?= erBi('Institute not approved. They got an email with the reason', 'لم يُعتمد المعهد، ووصلته رسالة بالسبب') ?></div><?php endif; ?>
+    <div class="wc-list"><?php foreach ($instWait as $iw): $logoOk = (string) $iw['logo_path'] !== '' && erSafeLogo((string) $iw['logo_path']); ?>
       <div class="wc-item">
         <div style="display:flex;gap:12px;align-items:flex-start">
           <?php if ($logoOk): ?><img src="<?= e($iw['logo_path']) ?>" alt="<?= e('Logo of ' . $iw['name_en'] . ' · شعار ' . $iw['name_ar']) ?>" style="width:56px;height:56px;object-fit:contain;border-radius:10px;border:1px solid var(--color-border);background:#fff"><?php endif; ?>
-          <div><strong><?= owBi((string) $iw['name_en'], (string) $iw['name_ar']) ?></strong>
-            <div class="mini"><?= owBi('Legal name: ', 'الاسم النظامي: ') ?><?= e((string) ($iw['legal_name'] ?? '')) ?> · <?= owBi((string) $iw['city_en'], (string) $iw['city_ar']) ?></div>
-            <div class="mini"><?= e((string) (($iw['contact_person'] ?? '') ?: $iw['person'])) ?> · <span dir="ltr"><?= e((string) $iw['email']) ?> · <?= e((string) $iw['contact_phone']) ?></span><?= (int) $iw['is_verified'] ? '' : ' · ' . owBi('email not confirmed yet', 'البريد لم يُؤكد بعد') ?></div>
-            <?php if ((string) $iw['description_en'] !== ''): ?><div class="mini"><?= owBi(owExcerpt((string) $iw['description_en'], 240), owExcerpt((string) $iw['description_ar'], 240)) ?></div><?php endif; ?></div>
+          <div><strong><?= erBi((string) $iw['name_en'], (string) $iw['name_ar']) ?></strong>
+            <div class="mini"><?= erBi('Legal name: ', 'الاسم النظامي: ') ?><?= e((string) ($iw['legal_name'] ?? '')) ?> · <?= erBi((string) $iw['city_en'], (string) $iw['city_ar']) ?></div>
+            <div class="mini"><?= e((string) (($iw['contact_person'] ?? '') ?: $iw['person'])) ?> · <span dir="ltr"><?= e((string) $iw['email']) ?> · <?= e((string) $iw['contact_phone']) ?></span><?= (int) $iw['is_verified'] ? '' : ' · ' . erBi('email not confirmed yet', 'البريد لم يُؤكد بعد') ?></div>
+            <?php if ((string) $iw['description_en'] !== ''): ?><div class="mini"><?= erBi(erExcerpt((string) $iw['description_en'], 240), erExcerpt((string) $iw['description_ar'], 240)) ?></div><?php endif; ?></div>
         </div>
-        <?= owInstDocsHtml($iw) ?>
-        <?php require_once __DIR__ . '/identity_lib.php'; if (owIdReady() && !empty($iw['user_id'])) echo owIdHtml(owIdForUser((int) $iw['user_id'])); ?>
+        <?= erInstDocsHtml($iw) ?>
+        <?php require_once __DIR__ . '/identity_lib.php'; if (erIdReady() && !empty($iw['user_id'])) echo erIdHtml(erIdForUser((int) $iw['user_id'])); ?>
         <div class="acts">
-          <form method="post" action="admin_bookings.php"><?= csrfField() ?><input type="hidden" name="do" value="inst_approve"><input type="hidden" name="back" value="pending"><input type="hidden" name="id" value="<?= (int) $iw['id'] ?>"><button class="btn btn-accent btn-sm"><?= owBi('Approve', 'موافقة') ?></button></form>
+          <form method="post" action="admin_bookings.php"><?= csrfField() ?><input type="hidden" name="do" value="inst_approve"><input type="hidden" name="back" value="pending"><input type="hidden" name="id" value="<?= (int) $iw['id'] ?>"><button class="btn btn-accent btn-sm"><?= erBi('Approve', 'موافقة') ?></button></form>
           <form method="post" action="admin_bookings.php" style="display:flex;gap:6px;flex-wrap:wrap"><?= csrfField() ?><input type="hidden" name="do" value="inst_reject"><input type="hidden" name="back" value="pending"><input type="hidden" name="id" value="<?= (int) $iw['id'] ?>">
-            <input name="reason" maxlength="500" required placeholder="<?= e(owIsAr() ? 'السبب (يصل إلى المعهد)' : 'Reason (sent to the institute)') ?>" aria-label="<?= e(owIsAr() ? 'السبب' : 'Reason') ?>"><button class="btn btn-danger btn-sm"><?= owBi('Not approved', 'عدم الموافقة') ?></button></form>
+            <input name="reason" maxlength="500" required placeholder="<?= e(erIsAr() ? 'السبب (يصل إلى المعهد)' : 'Reason (sent to the institute)') ?>" aria-label="<?= e(erIsAr() ? 'السبب' : 'Reason') ?>"><button class="btn btn-danger btn-sm"><?= erBi('Not approved', 'عدم الموافقة') ?></button></form>
         </div>
       </div>
     <?php endforeach; ?></div>
     <?php endif; ?>
 
     <?php if ($musWait || isset($_GET['mus_done'])): ?>
-    <h3 class="wc-h" id="museums-waiting"><?= owBi('Museums waiting for approval', 'متاحف بانتظار الموافقة') ?> <span class="pill count"><?= count($musWait) ?></span></h3>
-    <?php if (($_GET['mus_done'] ?? '') === 'approved'): ?><div class="alert alert-ok" role="status"><?= owBi('Museum approved and linked to its Art Map place. They got an email', 'تم اعتماد المتحف وربطه بمكانه على وجهات، ووصلته رسالة') ?></div>
-    <?php elseif (($_GET['mus_done'] ?? '') === 'refused'): ?><div class="alert alert-ok" role="status"><?= owBi('Museum not approved. They got an email with the reason', 'لم يُعتمد المتحف، ووصلته رسالة بالسبب') ?></div>
-    <?php elseif (($_GET['mus_done'] ?? '') === 'error'): ?><div class="alert alert-error" role="alert"><?= owBi((string) ($_SESSION['er_mus_err'][0] ?? 'Something went wrong'), (string) ($_SESSION['er_mus_err'][1] ?? 'حدث خطأ')) ?></div><?php unset($_SESSION['er_mus_err']); endif; ?>
-    <div class="wc-list"><?php $musChoices = owMuseumPlaceChoices(); foreach ($musWait as $mw): ?>
+    <h3 class="wc-h" id="museums-waiting"><?= erBi('Museums waiting for approval', 'متاحف بانتظار الموافقة') ?> <span class="pill count"><?= count($musWait) ?></span></h3>
+    <?php if (($_GET['mus_done'] ?? '') === 'approved'): ?><div class="alert alert-ok" role="status"><?= erBi('Museum approved and linked to its Art Map place. They got an email', 'تم اعتماد المتحف وربطه بمكانه على وجهات، ووصلته رسالة') ?></div>
+    <?php elseif (($_GET['mus_done'] ?? '') === 'refused'): ?><div class="alert alert-ok" role="status"><?= erBi('Museum not approved. They got an email with the reason', 'لم يُعتمد المتحف، ووصلته رسالة بالسبب') ?></div>
+    <?php elseif (($_GET['mus_done'] ?? '') === 'error'): ?><div class="alert alert-error" role="alert"><?= erBi((string) ($_SESSION['er_mus_err'][0] ?? 'Something went wrong'), (string) ($_SESSION['er_mus_err'][1] ?? 'حدث خطأ')) ?></div><?php unset($_SESSION['er_mus_err']); endif; ?>
+    <div class="wc-list"><?php $musChoices = erMuseumPlaceChoices(); foreach ($musWait as $mw): ?>
       <div class="wc-item">
-        <div><strong><?= owBi((string) $mw['name_en'], (string) $mw['name_ar']) ?></strong>
-          <div class="mini"><?= owBi('Legal name: ', 'الاسم النظامي: ') ?><?= e((string) $mw['legal_name']) ?> · <?= owBi((string) $mw['city_en'], (string) $mw['city_ar']) ?></div>
-          <div class="mini"><?= e((string) $mw['contact_person']) ?> · <span dir="ltr"><?= e((string) $mw['email']) ?> · <?= e((string) $mw['phone']) ?></span><?= (int) $mw['is_verified'] ? '' : ' · ' . owBi('email not confirmed yet', 'البريد لم يُؤكد بعد') ?></div></div>
-        <?= owMuseumDocsHtml($mw) ?>
-        <?php require_once __DIR__ . '/identity_lib.php'; if (owIdReady()) echo owIdHtml(owIdForUser((int) $mw['user_id'])); ?>
+        <div><strong><?= erBi((string) $mw['name_en'], (string) $mw['name_ar']) ?></strong>
+          <div class="mini"><?= erBi('Legal name: ', 'الاسم النظامي: ') ?><?= e((string) $mw['legal_name']) ?> · <?= erBi((string) $mw['city_en'], (string) $mw['city_ar']) ?></div>
+          <div class="mini"><?= e((string) $mw['contact_person']) ?> · <span dir="ltr"><?= e((string) $mw['email']) ?> · <?= e((string) $mw['phone']) ?></span><?= (int) $mw['is_verified'] ? '' : ' · ' . erBi('email not confirmed yet', 'البريد لم يُؤكد بعد') ?></div></div>
+        <?= erMuseumDocsHtml($mw) ?>
+        <?php require_once __DIR__ . '/identity_lib.php'; if (erIdReady()) echo erIdHtml(erIdForUser((int) $mw['user_id'])); ?>
         <div class="acts">
           <form method="post" action="admin_bookings.php" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><?= csrfField() ?><input type="hidden" name="do" value="mus_approve"><input type="hidden" name="back" value="pending"><input type="hidden" name="id" value="<?= (int) $mw['id'] ?>">
-            <label class="mini" for="mw-pl-<?= (int) $mw['id'] ?>"><?= owBi('Link to', 'اربطه بـ') ?></label>
+            <label class="mini" for="mw-pl-<?= (int) $mw['id'] ?>"><?= erBi('Link to', 'اربطه بـ') ?></label>
             <select id="mw-pl-<?= (int) $mw['id'] ?>" name="place">
-              <?php if (!empty($mw['place_id']) && ($mw['place_en'] ?? '') !== ''): ?><option value="<?= (int) $mw['place_id'] ?>" selected><?= e(owIsAr() ? (($mw['place_ar'] ?? '') ?: $mw['place_en']) : $mw['place_en']) ?> (<?= owIsAr() ? 'اختيارهم' : 'their choice' ?>)</option><?php endif; ?>
-              <option value="new"<?= empty($mw['place_id']) ? ' selected' : '' ?>><?= owIsAr() ? 'مكان جديد كمسودة' : 'A new draft place' ?></option>
-              <?php foreach ($musChoices as $pc): if ((int) $pc['id'] === (int) ($mw['place_id'] ?? 0)) continue; ?><option value="<?= (int) $pc['id'] ?>"><?= e(owIsAr() ? ($pc['name_ar'] ?: $pc['name_en']) : $pc['name_en']) ?></option><?php endforeach; ?>
+              <?php if (!empty($mw['place_id']) && ($mw['place_en'] ?? '') !== ''): ?><option value="<?= (int) $mw['place_id'] ?>" selected><?= e(erIsAr() ? (($mw['place_ar'] ?? '') ?: $mw['place_en']) : $mw['place_en']) ?> (<?= erIsAr() ? 'اختيارهم' : 'their choice' ?>)</option><?php endif; ?>
+              <option value="new"<?= empty($mw['place_id']) ? ' selected' : '' ?>><?= erIsAr() ? 'مكان جديد كمسودة' : 'A new draft place' ?></option>
+              <?php foreach ($musChoices as $pc): if ((int) $pc['id'] === (int) ($mw['place_id'] ?? 0)) continue; ?><option value="<?= (int) $pc['id'] ?>"><?= e(erIsAr() ? ($pc['name_ar'] ?: $pc['name_en']) : $pc['name_en']) ?></option><?php endforeach; ?>
             </select>
-            <button class="btn btn-accent btn-sm"><?= owBi('Approve', 'موافقة') ?></button></form>
+            <button class="btn btn-accent btn-sm"><?= erBi('Approve', 'موافقة') ?></button></form>
           <form method="post" action="admin_bookings.php" style="display:flex;gap:6px;flex-wrap:wrap"><?= csrfField() ?><input type="hidden" name="do" value="mus_reject"><input type="hidden" name="back" value="pending"><input type="hidden" name="id" value="<?= (int) $mw['id'] ?>">
-            <input name="reason" maxlength="500" required placeholder="<?= e(owIsAr() ? 'السبب (يصل إلى المتحف)' : 'Reason (sent to the museum)') ?>" aria-label="<?= e(owIsAr() ? 'السبب' : 'Reason') ?>"><button class="btn btn-danger btn-sm"><?= owBi('Not approved', 'عدم الموافقة') ?></button></form>
+            <input name="reason" maxlength="500" required placeholder="<?= e(erIsAr() ? 'السبب (يصل إلى المتحف)' : 'Reason (sent to the museum)') ?>" aria-label="<?= e(erIsAr() ? 'السبب' : 'Reason') ?>"><button class="btn btn-danger btn-sm"><?= erBi('Not approved', 'عدم الموافقة') ?></button></form>
         </div>
       </div>
     <?php endforeach; ?></div>
     <?php endif; ?>
 
     <?php if ($bookWait): ?>
-    <h3 class="wc-h"><?= owBi('Courses waiting for approval', 'دورات بانتظار الموافقة') ?> <span class="pill count"><?= (int) $bookWait ?></span></h3>
+    <h3 class="wc-h"><?= erBi('Courses waiting for approval', 'دورات بانتظار الموافقة') ?> <span class="pill count"><?= (int) $bookWait ?></span></h3>
     <div class="wc-list"><div class="wc-item" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-      <div><strong><?= owBi($bookWait . ' waiting', $bookWait . ' بانتظارك') ?></strong></div>
-      <a class="btn btn-accent btn-sm" href="admin_bookings.php#courses"><?= owBi('Review them', 'راجعها') ?></a>
+      <div><strong><?= erBi($bookWait . ' waiting', $bookWait . ' بانتظارك') ?></strong></div>
+      <a class="btn btn-accent btn-sm" href="admin_bookings.php#courses"><?= erBi('Review them', 'راجعها') ?></a>
     </div></div>
     <?php endif; ?>
 
     <?php /* Artist workshops (owner, 25 Nov 2026): requests and workshops waiting, decided in admin_workshops.php */
-    $wsWait = 0; try { if (owHasTable('artist_workshop_requests') && owHasTable('artist_workshops')) $wsWait = (int) getDB()->query("SELECT (SELECT COUNT(*) FROM artist_workshop_requests WHERE status = 'pending') + (SELECT COUNT(*) FROM artist_workshops WHERE status = 'pending')")->fetchColumn(); } catch (Throwable $e) { $wsWait = 0; }
+    $wsWait = 0; try { if (erHasTable('artist_workshop_requests') && erHasTable('artist_workshops')) $wsWait = (int) getDB()->query("SELECT (SELECT COUNT(*) FROM artist_workshop_requests WHERE status = 'pending') + (SELECT COUNT(*) FROM artist_workshops WHERE status = 'pending')")->fetchColumn(); } catch (Throwable $e) { $wsWait = 0; }
     if ($wsWait): ?>
-    <h3 class="wc-h"><?= owBi('Artist workshops waiting for approval', 'ورش الفنانين بانتظار الموافقة') ?> <span class="pill count"><?= $wsWait ?></span></h3>
+    <h3 class="wc-h"><?= erBi('Artist workshops waiting for approval', 'ورش الفنانين بانتظار الموافقة') ?> <span class="pill count"><?= $wsWait ?></span></h3>
     <div class="wc-list"><div class="wc-item" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-      <div><strong><?= owBi($wsWait . ' waiting', $wsWait . ' بانتظارك') ?></strong></div>
-      <a class="btn btn-accent btn-sm" href="admin_workshops.php"><?= owBi('Review them', 'راجعها') ?></a>
+      <div><strong><?= erBi($wsWait . ' waiting', $wsWait . ' بانتظارك') ?></strong></div>
+      <a class="btn btn-accent btn-sm" href="admin_workshops.php"><?= erBi('Review them', 'راجعها') ?></a>
     </div></div>
     <?php endif; ?>
 
     <?php if ($mapDrafts): ?>
-    <h3 class="wc-h"><?= owBi('Art Map drafts: museums and art galleries', 'مسودات خريطة الفن: المتاحف والمعارض الفنية') ?> <span class="pill count"><?= (int) $mapDrafts ?></span></h3>
-    <p class="mini"><?= owBi('Places our team found and checked on their official websites. Visitors see each one only after you publish it.', 'أماكن وجدها فريقنا وتحقق منها في مواقعها الرسمية. لا يراها الزوار إلا بعد أن تنشرها.') ?></p>
+    <h3 class="wc-h"><?= erBi('Art Map drafts: museums and art galleries', 'مسودات خريطة الفن: المتاحف والمعارض الفنية') ?> <span class="pill count"><?= (int) $mapDrafts ?></span></h3>
+    <p class="mini"><?= erBi('Places our team found and checked on their official websites. Visitors see each one only after you publish it.', 'أماكن وجدها فريقنا وتحقق منها في مواقعها الرسمية. لا يراها الزوار إلا بعد أن تنشرها.') ?></p>
     <div class="wc-list"><div class="wc-item" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
-      <div><strong><?= owBi($mapDrafts . ' places waiting', $mapDrafts . ' مكانا بانتظارك') ?></strong></div>
-      <a class="btn btn-accent btn-sm" href="admin_art_map.php"><?= owBi('Open the Art Map tool', 'افتح أداة خريطة الفن') ?></a>
+      <div><strong><?= erBi($mapDrafts . ' places waiting', $mapDrafts . ' مكانا بانتظارك') ?></strong></div>
+      <a class="btn btn-accent btn-sm" href="admin_art_map.php"><?= erBi('Open the Art Map tool', 'افتح أداة خريطة الفن') ?></a>
     </div></div>
     <?php endif; ?>
 
     <?php if ($waitArtists): ?>
-    <h3 class="wc-h"><?= owBi('New artist accounts', 'حسابات فنانين جديدة') ?> <span class="pill count"><?= count($waitArtists) ?></span></h3>
+    <h3 class="wc-h"><?= erBi('New artist accounts', 'حسابات فنانين جديدة') ?> <span class="pill count"><?= count($waitArtists) ?></span></h3>
     <div class="wc-list">
-      <?php foreach ($waitArtists as $wa): $wn = owRealName($wa['artist_name']) ?: (owRealName($wa['full_name_en']) ?: '—'); ?>
+      <?php foreach ($waitArtists as $wa): $wn = erRealName($wa['artist_name']) ?: (erRealName($wa['full_name_en']) ?: '—'); ?>
         <div class="wc-item">
           <div class="wc-top">
-            <div><strong><?= e($wn) ?></strong><?php if (owRealName($wa['full_name_ar'])): ?> · <span dir="rtl"><?= e($wa['full_name_ar']) ?></span><?php endif; ?>
-              <div class="mini"><span dir="ltr"><?= e($wa['email']) ?></span><?= $wa['city'] ? ' · ' . e($wa['city']) : '' ?> · <?php [$ce, $ca] = owDateBi($wa['created_at']); ?><?= owBi($ce, $ca) ?> · <?= (int) $wa['is_verified'] ? owBi('Email confirmed', 'البريد مؤكد') : owBi('Email not confirmed', 'البريد غير مؤكد') ?></div></div>
-            <a class="btn btn-ghost btn-sm" href="admin.php?person=<?= (int) $wa['id'] ?>"><?= owBi('View', 'عرض') ?></a>
+            <div><strong><?= e($wn) ?></strong><?php if (erRealName($wa['full_name_ar'])): ?> · <span dir="rtl"><?= e($wa['full_name_ar']) ?></span><?php endif; ?>
+              <div class="mini"><span dir="ltr"><?= e($wa['email']) ?></span><?= $wa['city'] ? ' · ' . e($wa['city']) : '' ?> · <?php [$ce, $ca] = erDateBi($wa['created_at']); ?><?= erBi($ce, $ca) ?> · <?= (int) $wa['is_verified'] ? erBi('Email confirmed', 'البريد مؤكد') : erBi('Email not confirmed', 'البريد غير مؤكد') ?></div></div>
+            <a class="btn btn-ghost btn-sm" href="admin.php?person=<?= (int) $wa['id'] ?>"><?= erBi('View', 'عرض') ?></a>
           </div>
-          <?php require_once __DIR__ . '/identity_lib.php'; if (owIdReady()) echo owIdHtml(owIdForUser((int) $wa['id'])); ?>
+          <?php require_once __DIR__ . '/identity_lib.php'; if (erIdReady()) echo erIdHtml(erIdForUser((int) $wa['id'])); ?>
           <div class="acts">
-            <form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="user_id" value="<?= (int) $wa['id'] ?>"><button class="btn btn-accent btn-sm" name="action" value="approve_account"><?= owBi('Approve', 'موافقة') ?></button></form>
-            <details class="rej-box"><summary class="btn btn-danger btn-sm"><?= owBi('Reject…', 'رفض…') ?></summary>
+            <form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="user_id" value="<?= (int) $wa['id'] ?>"><button class="btn btn-accent btn-sm" name="action" value="approve_account"><?= erBi('Approve', 'موافقة') ?></button></form>
+            <details class="rej-box"><summary class="btn btn-danger btn-sm"><?= erBi('Reject…', 'رفض…') ?></summary>
                 <form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="user_id" value="<?= (int) $wa['id'] ?>">
-                  <div class="field"><label for="ra-<?= (int) $wa['id'] ?>"><?= owBi('Reason (the artist sees it)', 'السبب (يراه الفنان)') ?></label>
+                  <div class="field"><label for="ra-<?= (int) $wa['id'] ?>"><?= erBi('Reason (the artist sees it)', 'السبب (يراه الفنان)') ?></label>
                     <textarea id="ra-<?= (int) $wa['id'] ?>" name="reason" required maxlength="500" rows="3"></textarea></div>
-                  <button class="btn btn-danger btn-sm" name="action" value="reject_account"><?= owBi('Send to the artist', 'أرسل إلى الفنان') ?></button>
+                  <button class="btn btn-danger btn-sm" name="action" value="reject_account"><?= erBi('Send to the artist', 'أرسل إلى الفنان') ?></button>
                 </form></details>
           </div>
         </div>
@@ -1132,7 +1132,7 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
     <?php endif; ?>
 
     <?php if ($waitChanges): ?>
-    <h3 class="wc-h"><?= owBi('Changes to live things', 'تعديلات على ما هو ظاهر') ?> <span class="pill count"><?= count($waitChanges) ?></span></h3>
+    <h3 class="wc-h"><?= erBi('Changes to live things', 'تعديلات على ما هو ظاهر') ?> <span class="pill count"><?= count($waitChanges) ?></span></h3>
     <div class="wc-list">
       <?php foreach ($waitChanges as $wc): $wt = $wc['target_type']; $cur = $wc['current']; $wid = (int) $wc['id'];
         $kind = ['artwork' => ['Artwork changes', 'تعديلات على عمل'], 'profile' => ['Profile changes', 'تعديلات على ملف فنان'], 'article' => ['Publish an article', 'نشر مقال']][$wt] ?? [$wt, $wt];
@@ -1144,62 +1144,62 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
         if ($fromMusPlace) { require_once __DIR__ . '/museum_lib.php'; if (!$fromMus) $kind = ['Museum details', 'بيانات المتحف']; } ?>
         <div class="wc-item">
           <div class="wc-top">
-            <div><span class="pill off"><?= owBi($kind[0], $kind[1]) ?></span>
-              <strong><?php if ($wt === 'artwork'): ?><?= owBi((string) ($cur['title_en'] ?? '—'), (string) (($cur['title_ar'] ?? '') ?: ($cur['title_en'] ?? '—'))) ?><?php elseif ($wt === 'article'): ?><?= owTitleStack((string) ($cur['title_en'] ?? '—'), (string) ($cur['title_ar'] ?? '')) ?><?php else: ?><?= owBi((string) $wc['artist_en'], (string) $wc['artist_ar']) ?><?php endif; ?></strong>
-              <div class="mini"><?= owBi('By', 'من') ?> <?= owBi((string) $wc['artist_en'], (string) $wc['artist_ar']) ?> · <?php [$ce, $ca] = owDateBi($wc['created_at'], true); ?><?= owBi($ce, $ca) ?></div></div>
-            <?php if ($wt === 'artwork'): ?><a class="btn btn-ghost btn-sm" href="artwork.php?id=<?= (int) $wc['target_id'] ?>" target="_blank" rel="noopener"><?= owBi('See it live', 'شاهده') ?></a>
-            <?php elseif ($fromMus): ?><a class="btn btn-ghost btn-sm" href="admin_bookings.php?setup=<?= (int) ($cur['id'] ?? 0) ?>#setup"><?= owBi('View', 'عرض') ?></a>
-            <?php elseif ($wt === 'profile' && $fromInst): ?><a class="btn btn-ghost btn-sm" href="admin_bookings.php#institutes"><?= owBi('View', 'عرض') ?></a>
-            <?php elseif ($wt === 'profile'): ?><a class="btn btn-ghost btn-sm" href="admin.php?person=<?= (int) $wc['target_id'] ?>"><?= owBi('View', 'عرض') ?></a>
-            <?php else: ?><a class="btn btn-ghost btn-sm" href="admin_articles.php?edit=<?= (int) $wc['target_id'] ?>"><?= owBi('Open', 'فتح') ?></a><?php endif; ?>
+            <div><span class="pill off"><?= erBi($kind[0], $kind[1]) ?></span>
+              <strong><?php if ($wt === 'artwork'): ?><?= erBi((string) ($cur['title_en'] ?? '—'), (string) (($cur['title_ar'] ?? '') ?: ($cur['title_en'] ?? '—'))) ?><?php elseif ($wt === 'article'): ?><?= erTitleStack((string) ($cur['title_en'] ?? '—'), (string) ($cur['title_ar'] ?? '')) ?><?php else: ?><?= erBi((string) $wc['artist_en'], (string) $wc['artist_ar']) ?><?php endif; ?></strong>
+              <div class="mini"><?= erBi('By', 'من') ?> <?= erBi((string) $wc['artist_en'], (string) $wc['artist_ar']) ?> · <?php [$ce, $ca] = erDateBi($wc['created_at'], true); ?><?= erBi($ce, $ca) ?></div></div>
+            <?php if ($wt === 'artwork'): ?><a class="btn btn-ghost btn-sm" href="artwork.php?id=<?= (int) $wc['target_id'] ?>" target="_blank" rel="noopener"><?= erBi('See it live', 'شاهده') ?></a>
+            <?php elseif ($fromMus): ?><a class="btn btn-ghost btn-sm" href="admin_bookings.php?setup=<?= (int) ($cur['id'] ?? 0) ?>#setup"><?= erBi('View', 'عرض') ?></a>
+            <?php elseif ($wt === 'profile' && $fromInst): ?><a class="btn btn-ghost btn-sm" href="admin_bookings.php#institutes"><?= erBi('View', 'عرض') ?></a>
+            <?php elseif ($wt === 'profile'): ?><a class="btn btn-ghost btn-sm" href="admin.php?person=<?= (int) $wc['target_id'] ?>"><?= erBi('View', 'عرض') ?></a>
+            <?php else: ?><a class="btn btn-ghost btn-sm" href="admin_articles.php?edit=<?= (int) $wc['target_id'] ?>"><?= erBi('Open', 'فتح') ?></a><?php endif; ?>
           </div>
           <?php if ($fromMusPlace): $mpd = (array) $wc['data']['museum_place']; ?>
-            <p class="mini"><?= owBi('The museum asks to change its Art Map details. Visitors keep the current ones until you approve.', 'يطلب المتحف تعديل بياناته على وجهات. يبقى الزوار على البيانات الحالية حتى توافق.') ?></p>
+            <p class="mini"><?= erBi('The museum asks to change its Art Map details. Visitors keep the current ones until you approve.', 'يطلب المتحف تعديل بياناته على وجهات. يبقى الزوار على البيانات الحالية حتى توافق.') ?></p>
             <div class="table-wrap"><table class="table wc-table">
-              <thead><tr><th><?= owBi('What', 'ماذا') ?></th><th><?= owBi('Now (visitors see)', 'الآن (يراه الزوار)') ?></th><th><?= owBi('Asked for', 'المطلوب') ?></th></tr></thead><tbody>
-              <?php foreach ($mpd as $fk => $fv): if (!isset(OW_MUSEUM_PLACE_WORDS[$fk])) continue; ?>
-                <tr><td class="wc-f"><?= owBi(OW_MUSEUM_PLACE_WORDS[$fk][0], OW_MUSEUM_PLACE_WORDS[$fk][1]) ?></td>
-                <?php if ($fk === 'photo'): ?><td><span class="wc-lbl"><?= owBi('Now: ', 'الآن: ') ?></span><?= owPlacePhotoBase($cur) !== '' ? owPlacePicture(owPlacePhotoBase($cur), 'Photo now · الصورة الحالية', 160, 100) : '<span class="mini">' . owBi('(none)', '(لا توجد)') . '</span>' ?></td>
-                  <td class="wc-new"><span class="wc-lbl"><?= owBi('Asked for: ', 'المطلوب: ') ?></span><a href="museum_doc.php?c=<?= $wid ?>&amp;d=photo" target="_blank" rel="noopener" data-no-prefetch><img src="museum_doc.php?c=<?= $wid ?>&amp;d=photo" alt="New photo · الصورة الجديدة" style="max-width:160px;border-radius:8px"></a></td>
-                <?php else: ?><td><span class="wc-lbl"><?= owBi('Now: ', 'الآن: ') ?></span><?= owMuseumPlaceShow($fk, $cur[$fk] ?? null) ?></td><td class="wc-new"><span class="wc-lbl"><?= owBi('Asked for: ', 'المطلوب: ') ?></span><?= owMuseumPlaceShow($fk, $fv) ?></td><?php endif; ?></tr>
+              <thead><tr><th><?= erBi('What', 'ماذا') ?></th><th><?= erBi('Now (visitors see)', 'الآن (يراه الزوار)') ?></th><th><?= erBi('Asked for', 'المطلوب') ?></th></tr></thead><tbody>
+              <?php foreach ($mpd as $fk => $fv): if (!isset(ER_MUSEUM_PLACE_WORDS[$fk])) continue; ?>
+                <tr><td class="wc-f"><?= erBi(ER_MUSEUM_PLACE_WORDS[$fk][0], ER_MUSEUM_PLACE_WORDS[$fk][1]) ?></td>
+                <?php if ($fk === 'photo'): ?><td><span class="wc-lbl"><?= erBi('Now: ', 'الآن: ') ?></span><?= erPlacePhotoBase($cur) !== '' ? erPlacePicture(erPlacePhotoBase($cur), 'Photo now · الصورة الحالية', 160, 100) : '<span class="mini">' . erBi('(none)', '(لا توجد)') . '</span>' ?></td>
+                  <td class="wc-new"><span class="wc-lbl"><?= erBi('Asked for: ', 'المطلوب: ') ?></span><a href="museum_doc.php?c=<?= $wid ?>&amp;d=photo" target="_blank" rel="noopener" data-no-prefetch><img src="museum_doc.php?c=<?= $wid ?>&amp;d=photo" alt="New photo · الصورة الجديدة" style="max-width:160px;border-radius:8px"></a></td>
+                <?php else: ?><td><span class="wc-lbl"><?= erBi('Now: ', 'الآن: ') ?></span><?= erMuseumPlaceShow($fk, $cur[$fk] ?? null) ?></td><td class="wc-new"><span class="wc-lbl"><?= erBi('Asked for: ', 'المطلوب: ') ?></span><?= erMuseumPlaceShow($fk, $fv) ?></td><?php endif; ?></tr>
               <?php endforeach; ?></tbody></table></div>
           <?php endif; ?>
           <?php if ($fromMus): ?>
-            <p class="mini"><?= owBi('The museum asks for these changes. Visitors keep the current ticket types and dates until you approve.', 'يطلب المتحف هذه التعديلات. يبقى الزوار على أنواع التذاكر والتواريخ الحالية حتى توافق.') ?></p>
+            <p class="mini"><?= erBi('The museum asks for these changes. Visitors keep the current ticket types and dates until you approve.', 'يطلب المتحف هذه التعديلات. يبقى الزوار على أنواع التذاكر والتواريخ الحالية حتى توافق.') ?></p>
             <ol class="mini">
-              <?php foreach ((array) $wc['data']['museum_setup'] as $mop): [$me, $ma] = owMuseumSetupWords((array) $mop, (int) ($cur['id'] ?? 0)); ?><li><?= owBi($me, $ma) ?></li><?php endforeach; ?>
+              <?php foreach ((array) $wc['data']['museum_setup'] as $mop): [$me, $ma] = erMuseumSetupWords((array) $mop, (int) ($cur['id'] ?? 0)); ?><li><?= erBi($me, $ma) ?></li><?php endforeach; ?>
             </ol>
           <?php elseif ($wt === 'article'): ?>
             <?php if (in_array($wc['asker_role'] ?? '', ['artist', 'institute'], true)): ?>
-            <p class="mini"><span class="pill <?= $fromInst ? 'off' : 'on' ?>"><?= $fromInst ? owBi('From an institute', 'من معهد') : owBi('From an artist', 'من فنان') ?></span>
-              <?= $fromInst ? owBi('An institute wrote this article and asks to publish it. Read it first with Preview. It stays hidden until you approve.', 'كتب معهد هذا المقال ويطلب نشره. اقرأه أولا عبر «معاينة». يبقى مخفيا حتى توافق.')
-                            : owBi('An artist wrote this article and asks to publish it. Read it first with Preview. It stays hidden until you approve.', 'كتب فنان هذا المقال ويطلب نشره. اقرأه أولا عبر «معاينة». يبقى مخفيا حتى توافق.') ?>
-              <?php if (!empty($cur['slug'])): ?><a class="btn btn-ghost btn-sm" href="article.php?slug=<?= e(rawurlencode((string) $cur['slug'])) ?>&amp;preview=1" target="_blank" rel="noopener"><?= owBi('Preview', 'معاينة') ?></a><?php endif; ?></p>
+            <p class="mini"><span class="pill <?= $fromInst ? 'off' : 'on' ?>"><?= $fromInst ? erBi('From an institute', 'من معهد') : erBi('From an artist', 'من فنان') ?></span>
+              <?= $fromInst ? erBi('An institute wrote this article and asks to publish it. Read it first with Preview. It stays hidden until you approve.', 'كتب معهد هذا المقال ويطلب نشره. اقرأه أولا عبر «معاينة». يبقى مخفيا حتى توافق.')
+                            : erBi('An artist wrote this article and asks to publish it. Read it first with Preview. It stays hidden until you approve.', 'كتب فنان هذا المقال ويطلب نشره. اقرأه أولا عبر «معاينة». يبقى مخفيا حتى توافق.') ?>
+              <?php if (!empty($cur['slug'])): ?><a class="btn btn-ghost btn-sm" href="article.php?slug=<?= e(rawurlencode((string) $cur['slug'])) ?>&amp;preview=1" target="_blank" rel="noopener"><?= erBi('Preview', 'معاينة') ?></a><?php endif; ?></p>
             <?php else: ?>
-            <p class="mini"><?= owBi('A team member asks to publish this article. It stays a draft until you approve.', 'يطلب أحد أعضاء الفريق نشر هذا المقال. يبقى مسودة حتى توافق.') ?></p>
+            <p class="mini"><?= erBi('A team member asks to publish this article. It stays a draft until you approve.', 'يطلب أحد أعضاء الفريق نشر هذا المقال. يبقى مسودة حتى توافق.') ?></p>
             <?php endif; ?>
           <?php elseif (!$fromMusPlace): ?>
           <div class="table-wrap"><table class="table wc-table">
-            <thead><tr><th><?= owBi('What', 'ماذا') ?></th><th><?= owBi('Now (visitors see)', 'الآن (يراه الزوار)') ?></th><th><?= owBi('Asked for', 'المطلوب') ?></th></tr></thead>
+            <thead><tr><th><?= erBi('What', 'ماذا') ?></th><th><?= erBi('Now (visitors see)', 'الآن (يراه الزوار)') ?></th><th><?= erBi('Asked for', 'المطلوب') ?></th></tr></thead>
             <tbody>
-            <?php foreach ($wc['data'] as $fk => $fv): if (!isset(OW_FIELD_WORDS[$fk])) continue;
+            <?php foreach ($wc['data'] as $fk => $fv): if (!isset(ER_FIELD_WORDS[$fk])) continue;
               if ($fk === 'signature'): require_once __DIR__ . '/sig_lib.php'; $su = (string) (int) $wc['target_id'];   /* the artist's signature for certificates (private, shown only here) */
-                $sigNow = owSigDataUri($su); $sigNew = $fv === 'new' ? owSigDataUri($su, true) : ''; ?>
-              <tr><td class="wc-f"><?= owBi(OW_FIELD_WORDS[$fk][0], OW_FIELD_WORDS[$fk][1]) ?></td>
-                <td><span class="wc-lbl"><?= owBi('Now: ', 'الآن: ') ?></span><?= $sigNow !== '' ? '<img class="wc-sig" src="' . e($sigNow) . '" alt="Signature now · التوقيع الحالي">' : '<span class="mini">' . owBi('(none)', '(لا يوجد)') . '</span>' ?></td>
-                <td class="wc-new"><span class="wc-lbl"><?= owBi('Asked for: ', 'المطلوب: ') ?></span><?= $sigNew !== '' ? '<img class="wc-sig" src="' . e($sigNew) . '" alt="New signature · التوقيع الجديد">' : '<span class="mini">' . owBi('Remove the signature', 'حذف التوقيع') . '</span>' ?></td></tr>
+                $sigNow = erSigDataUri($su); $sigNew = $fv === 'new' ? erSigDataUri($su, true) : ''; ?>
+              <tr><td class="wc-f"><?= erBi(ER_FIELD_WORDS[$fk][0], ER_FIELD_WORDS[$fk][1]) ?></td>
+                <td><span class="wc-lbl"><?= erBi('Now: ', 'الآن: ') ?></span><?= $sigNow !== '' ? '<img class="wc-sig" src="' . e($sigNow) . '" alt="Signature now · التوقيع الحالي">' : '<span class="mini">' . erBi('(none)', '(لا يوجد)') . '</span>' ?></td>
+                <td class="wc-new"><span class="wc-lbl"><?= erBi('Asked for: ', 'المطلوب: ') ?></span><?= $sigNew !== '' ? '<img class="wc-sig" src="' . e($sigNew) . '" alt="New signature · التوقيع الجديد">' : '<span class="mini">' . erBi('Remove the signature', 'حذف التوقيع') . '</span>' ?></td></tr>
               <?php continue; endif; ?>
-              <tr><td class="wc-f"><?= owBi(OW_FIELD_WORDS[$fk][0], OW_FIELD_WORDS[$fk][1]) ?></td><td><span class="wc-lbl"><?= owBi('Now: ', 'الآن: ') ?></span><?= $showVal($fk, $cur[$fk] ?? '') ?></td><td class="wc-new"><span class="wc-lbl"><?= owBi('Asked for: ', 'المطلوب: ') ?></span><?= $showVal($fk, $fv) ?></td></tr>
+              <tr><td class="wc-f"><?= erBi(ER_FIELD_WORDS[$fk][0], ER_FIELD_WORDS[$fk][1]) ?></td><td><span class="wc-lbl"><?= erBi('Now: ', 'الآن: ') ?></span><?= $showVal($fk, $cur[$fk] ?? '') ?></td><td class="wc-new"><span class="wc-lbl"><?= erBi('Asked for: ', 'المطلوب: ') ?></span><?= $showVal($fk, $fv) ?></td></tr>
             <?php endforeach; ?>
             </tbody></table></div>
           <?php endif; ?>
           <div class="acts">
-            <form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="change_id" value="<?= $wid ?>"><button class="btn btn-accent btn-sm" name="action" value="approve_change"><?= owBi('Approve', 'موافقة') ?></button></form>
-            <details class="rej-box"><summary class="btn btn-danger btn-sm"><?= owBi('Reject…', 'رفض…') ?></summary>
+            <form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="change_id" value="<?= $wid ?>"><button class="btn btn-accent btn-sm" name="action" value="approve_change"><?= erBi('Approve', 'موافقة') ?></button></form>
+            <details class="rej-box"><summary class="btn btn-danger btn-sm"><?= erBi('Reject…', 'رفض…') ?></summary>
                 <form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="change_id" value="<?= $wid ?>">
-                  <div class="field"><label for="rc-<?= $wid ?>"><?= owBi('Reason (the artist sees it)', 'السبب (يراه الفنان)') ?></label>
+                  <div class="field"><label for="rc-<?= $wid ?>"><?= erBi('Reason (the artist sees it)', 'السبب (يراه الفنان)') ?></label>
                     <textarea id="rc-<?= $wid ?>" name="reason" required maxlength="500" rows="3"></textarea></div>
-                  <button class="btn btn-danger btn-sm" name="action" value="reject_change"><?= owBi('Send to the artist', 'أرسل إلى الفنان') ?></button>
+                  <button class="btn btn-danger btn-sm" name="action" value="reject_change"><?= erBi('Send to the artist', 'أرسل إلى الفنان') ?></button>
                 </form></details>
           </div>
         </div>
@@ -1208,7 +1208,7 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
     <?php endif; ?>
 
     <?php if ($pendingArt): ?>
-    <h3 class="wc-h"><?= owBi('New artworks', 'أعمال جديدة') ?> <span class="pill count"><?= count($pendingArt) ?></span></h3>
+    <h3 class="wc-h"><?= erBi('New artworks', 'أعمال جديدة') ?> <span class="pill count"><?= count($pendingArt) ?></span></h3>
     <?php endif; ?>
     <?php if (!$pendingArt): ?>
     <?php else: ?>
@@ -1221,40 +1221,40 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
             <?php if (!empty($art['title_ar'])): ?><div class="name-ar" dir="rtl"><?= e($art['title_ar']) ?></div><?php endif; ?>
             <div class="art-info">
               <?= e($art['artist_name'] ?: 'Unknown artist') ?> ·
-              <?php $tl = $ART_TYPES[(string) $art['type']] ?? null; ?><?= $tl ? owBi($tl['en'], $tl['ar']) : e(ucfirst((string) $art['type'])) ?> ·
-              <?= $art['price'] !== null ? e(number_format((float)$art['price'])) . ' ' . owBi('SAR', 'ر.س') : '—' ?>
+              <?php $tl = $ART_TYPES[(string) $art['type']] ?? null; ?><?= $tl ? erBi($tl['en'], $tl['ar']) : e(ucfirst((string) $art['type'])) ?> ·
+              <?= $art['price'] !== null ? e(number_format((float)$art['price'])) . ' ' . erBi('SAR', 'ر.س') : '—' ?>
             </div>
           </div>
           <div class="acts">
             <form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="artwork_id" value="<?= (int)$art['id'] ?>"><button class="btn btn-accent btn-sm" name="action" value="approve_art">Approve</button></form>
-            <?php if (owHasColumn('artworks', 'rejected_at')): ?>
-            <details class="rej-box"><summary class="btn btn-danger btn-sm"><?= owBi('Not approve…', 'عدم الموافقة…') ?></summary>
+            <?php if (erHasColumn('artworks', 'rejected_at')): ?>
+            <details class="rej-box"><summary class="btn btn-danger btn-sm"><?= erBi('Not approve…', 'عدم الموافقة…') ?></summary>
               <form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="artwork_id" value="<?= (int)$art['id'] ?>">
-                <div class="field"><label for="rr-<?= (int)$art['id'] ?>"><?= owBi('Reason (the artist sees it)', 'السبب (يراه الفنان)') ?></label>
+                <div class="field"><label for="rr-<?= (int)$art['id'] ?>"><?= erBi('Reason (the artist sees it)', 'السبب (يراه الفنان)') ?></label>
                   <textarea id="rr-<?= (int)$art['id'] ?>" name="reason" required maxlength="500" rows="3"></textarea></div>
-                <button class="btn btn-danger btn-sm" name="action" value="reject_art"><?= owBi('Send to the artist', 'أرسل إلى الفنان') ?></button>
+                <button class="btn btn-danger btn-sm" name="action" value="reject_art"><?= erBi('Send to the artist', 'أرسل إلى الفنان') ?></button>
               </form></details>
             <?php else: ?>
             <form method="post" action="admin.php" onsubmit="return confirm('Reject and permanently delete this artwork?');"><?= csrfField() ?><input type="hidden" name="artwork_id" value="<?= (int)$art['id'] ?>"><button class="btn btn-danger btn-sm" name="action" value="reject_art">Reject</button></form>
             <?php endif; ?>
           </div>
-          <?php if (owCertReady()): $cm = owCertMissing($art); ?>
+          <?php if (erCertReady()): $cm = erCertMissing($art); ?>
           <div class="art-cert">
-            <?php if (!empty($art['declared_at'])): [$dE, $dA] = owDateBi((string) $art['declared_at'], true); ?>
-              <span>✓ <?= owBi('Artist’s declaration: “my original work, made by my own hand”, ' . $dE, 'إقرار الفنان: «عملي الأصلي، صنع يدي»، ' . $dA) ?></span>
+            <?php if (!empty($art['declared_at'])): [$dE, $dA] = erDateBi((string) $art['declared_at'], true); ?>
+              <span>✓ <?= erBi('Artist’s declaration: “my original work, made by my own hand”, ' . $dE, 'إقرار الفنان: «عملي الأصلي، صنع يدي»، ' . $dA) ?></span>
             <?php endif; ?>
-            <?php if ((string) ($art['medium'] ?? '') !== ''): [$sE, $sA] = owCertSize($art['width_cm'], $art['height_cm']); [$eE, $eA] = owCertEdition($art['edition_type'], $art['edition_number'], $art['edition_size']); ?>
-              <span><span dir="auto"><?= e((string) $art['medium']) ?></span> · <?= owBi($sE, $sA) ?> · <?= (int) $art['year_made'] ?> · <?= owBi($eE, $eA) ?></span>
+            <?php if ((string) ($art['medium'] ?? '') !== ''): [$sE, $sA] = erCertSize($art['width_cm'], $art['height_cm']); [$eE, $eA] = erCertEdition($art['edition_type'], $art['edition_number'], $art['edition_size']); ?>
+              <span><span dir="auto"><?= e((string) $art['medium']) ?></span> · <?= erBi($sE, $sA) ?> · <?= (int) $art['year_made'] ?> · <?= erBi($eE, $eA) ?></span>
             <?php endif; ?>
-            <?php if ($cm): [$mE, $mA] = owCertMissingWords($cm); ?>
-              <span class="warn">⚠ <?= owBi('No certificate until the artist adds: ' . $mE . '. You can still approve it.', 'لن تصدر الشهادة حتى يضيف الفنان: ' . $mA . '. يمكنك الموافقة الآن.') ?></span>
+            <?php if ($cm): [$mE, $mA] = erCertMissingWords($cm); ?>
+              <span class="warn">⚠ <?= erBi('No certificate until the artist adds: ' . $mE . '. You can still approve it.', 'لن تصدر الشهادة حتى يضيف الفنان: ' . $mA . '. يمكنك الموافقة الآن.') ?></span>
             <?php else: ?>
-              <span><?= owBi('A Certificate of Authenticity is made when you approve', 'تصدر شهادة الأصالة عند موافقتك') ?></span>
+              <span><?= erBi('A Certificate of Authenticity is made when you approve', 'تصدر شهادة الأصالة عند موافقتك') ?></span>
             <?php endif; ?>
           </div>
           <?php endif; ?>
-          <div class="art-proof"><?= owProofPanelHtml($pendingStages[(int)$art['id']] ?? [], $pendingColors[(int)$art['id']] ?? [], (string)$art['type'], $ART_TYPES) ?></div>
-          <?php require_once __DIR__ . '/stolen_lib.php'; echo owStolenWarningsHtml($art, $pendingStages[(int)$art['id']] ?? []); /* stolen-art warnings, admin only (owner, 11 Nov 2026) */ ?>
+          <div class="art-proof"><?= erProofPanelHtml($pendingStages[(int)$art['id']] ?? [], $pendingColors[(int)$art['id']] ?? [], (string)$art['type'], $ART_TYPES) ?></div>
+          <?php require_once __DIR__ . '/stolen_lib.php'; echo erStolenWarningsHtml($art, $pendingStages[(int)$art['id']] ?? []); /* stolen-art warnings, admin only (owner, 11 Nov 2026) */ ?>
         </div>
       <?php endforeach; ?>
       </div>
@@ -1265,46 +1265,46 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
   <!-- ===== TAB: CERTIFICATES OF AUTHENTICITY ===== -->
   <div class="tab-panel" id="tab-certs">
   <div class="card" id="certs">
-    <div class="sub" style="margin:0 0 var(--space-sm)"><?= owBi('Every approved artwork gets a certificate with its own number. Anyone can check a number at ' . OW_SITE_HOST . '/verify. A cancelled certificate shows as “Cancelled” there. Certificates are never deleted.', 'يحصل كل عمل معتمد على شهادة برقم خاص. يستطيع أي شخص التحقق من الرقم في ' . OW_SITE_HOST . '/verify. الشهادة الملغاة تظهر هناك «ملغاة». لا تُحذف الشهادات أبدا.') ?></div>
-    <?php if (!owCertReady()): ?>
-      <div class="mini wc-note"><?= owBi('Certificates are not switched on yet: the database update for certificates has not been run', 'الشهادات غير مفعّلة بعد: لم يُشغَّل تحديث قاعدة البيانات الخاص بها') ?></div>
+    <div class="sub" style="margin:0 0 var(--space-sm)"><?= erBi('Every approved artwork gets a certificate with its own number. Anyone can check a number at ' . ER_SITE_HOST . '/verify. A cancelled certificate shows as “Cancelled” there. Certificates are never deleted.', 'يحصل كل عمل معتمد على شهادة برقم خاص. يستطيع أي شخص التحقق من الرقم في ' . ER_SITE_HOST . '/verify. الشهادة الملغاة تظهر هناك «ملغاة». لا تُحذف الشهادات أبدا.') ?></div>
+    <?php if (!erCertReady()): ?>
+      <div class="mini wc-note"><?= erBi('Certificates are not switched on yet: the database update for certificates has not been run', 'الشهادات غير مفعّلة بعد: لم يُشغَّل تحديث قاعدة البيانات الخاص بها') ?></div>
     <?php endif; ?>
     <?php if ($noCertYet): ?>
-      <h3 class="wc-h"><?= owBi('Approved, still without a certificate', 'معتمدة وبلا شهادة بعد') ?> <span class="pill count"><?= count($noCertYet) ?></span></h3>
-      <div class="table-wrap"><table class="table"><thead><tr><th><?= owBi('Artwork', 'العمل') ?></th><th><?= owBi('Artist', 'الفنان') ?></th><th><?= owBi('Missing', 'الناقص') ?></th><th></th></tr></thead><tbody>
-      <?php foreach ($noCertYet as $nc): $ncm = owCertMissing($nc); [$nE, $nA] = owCertMissingWords($ncm); ?>
-        <tr><td><?= owBi((string) $nc['title_en'], (string) ($nc['title_ar'] ?: $nc['title_en'])) ?></td><td><?= owBi((string) $nc['artist_en'], (string) $nc['artist_ar']) ?></td>
-          <td class="mini"><?= $ncm ? owBi($nE, $nA) : owBi('Nothing: ready', 'لا شيء: جاهز') ?></td>
-          <td><?php if (!$ncm): ?><form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="artwork_id" value="<?= (int) $nc['id'] ?>"><button class="btn btn-accent btn-sm" name="action" value="cert_issue"><?= owBi('Make certificate', 'أصدر الشهادة') ?></button></form><?php endif; ?></td></tr>
+      <h3 class="wc-h"><?= erBi('Approved, still without a certificate', 'معتمدة وبلا شهادة بعد') ?> <span class="pill count"><?= count($noCertYet) ?></span></h3>
+      <div class="table-wrap"><table class="table"><thead><tr><th><?= erBi('Artwork', 'العمل') ?></th><th><?= erBi('Artist', 'الفنان') ?></th><th><?= erBi('Missing', 'الناقص') ?></th><th></th></tr></thead><tbody>
+      <?php foreach ($noCertYet as $nc): $ncm = erCertMissing($nc); [$nE, $nA] = erCertMissingWords($ncm); ?>
+        <tr><td><?= erBi((string) $nc['title_en'], (string) ($nc['title_ar'] ?: $nc['title_en'])) ?></td><td><?= erBi((string) $nc['artist_en'], (string) $nc['artist_ar']) ?></td>
+          <td class="mini"><?= $ncm ? erBi($nE, $nA) : erBi('Nothing: ready', 'لا شيء: جاهز') ?></td>
+          <td><?php if (!$ncm): ?><form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="artwork_id" value="<?= (int) $nc['id'] ?>"><button class="btn btn-accent btn-sm" name="action" value="cert_issue"><?= erBi('Make certificate', 'أصدر الشهادة') ?></button></form><?php endif; ?></td></tr>
       <?php endforeach; ?></tbody></table></div>
     <?php endif; ?>
-    <div class="field" style="max-width:420px;margin-top:var(--space-sm)"><label for="s-certs"><?= owBi('Search (number, artwork, artist)', 'بحث (الرقم، العمل، الفنان)') ?></label>
+    <div class="field" style="max-width:420px;margin-top:var(--space-sm)"><label for="s-certs"><?= erBi('Search (number, artwork, artist)', 'بحث (الرقم، العمل، الفنان)') ?></label>
       <input id="s-certs" type="search" data-search="#tab-certs .cert-rows tr" autocomplete="off"></div>
-    <?php if (!$allCerts): ?><div class="empty"><?= owBi('No certificates yet. They are made when you approve artworks.', 'لا شهادات بعد. تصدر عند موافقتك على الأعمال.') ?></div><?php else: ?>
+    <?php if (!$allCerts): ?><div class="empty"><?= erBi('No certificates yet. They are made when you approve artworks.', 'لا شهادات بعد. تصدر عند موافقتك على الأعمال.') ?></div><?php else: ?>
     <div class="table-wrap"><table class="table">
-      <thead><tr><th><?= owBi('Number', 'الرقم') ?></th><th><?= owBi('Artwork', 'العمل') ?></th><th><?= owBi('Artist', 'الفنان') ?></th><th><?= owBi('Issued', 'صدرت') ?></th><th><?= owBi('Status', 'الحالة') ?></th><th><?= owBi('Actions', 'إجراءات') ?></th></tr></thead>
+      <thead><tr><th><?= erBi('Number', 'الرقم') ?></th><th><?= erBi('Artwork', 'العمل') ?></th><th><?= erBi('Artist', 'الفنان') ?></th><th><?= erBi('Issued', 'صدرت') ?></th><th><?= erBi('Status', 'الحالة') ?></th><th><?= erBi('Actions', 'إجراءات') ?></th></tr></thead>
       <tbody class="cert-rows">
-      <?php foreach ($allCerts as $c): $cs = $c['snap']; [$ciE, $ciA] = owDateBi((string) $c['issued_at']); $ok = $c['status'] === 'valid'; ?>
+      <?php foreach ($allCerts as $c): $cs = $c['snap']; [$ciE, $ciA] = erDateBi((string) $c['issued_at']); $ok = $c['status'] === 'valid'; ?>
         <tr>
           <td dir="ltr"><b><?= e($c['cert_no']) ?></b></td>
-          <td><?= owBi((string) ($cs['title_en'] ?? ''), (string) ($cs['title_ar'] ?? '')) ?></td>
-          <td><a href="admin.php?person=<?= (int) $c['artist_id'] ?>"><?= owBi((string) ($cs['artist_en'] ?? ''), (string) ($cs['artist_ar'] ?? '')) ?></a></td>
-          <td class="mini"><?= owBi($ciE, $ciA) ?></td>
-          <td><span class="pill <?= $ok ? 'on' : 'ban' ?>"><?= $ok ? owBi('Valid', 'سارية') : owBi('Cancelled', 'ملغاة') ?></span><?php if (!$ok): ?><div class="mini"><?= e((string) $c['cancel_reason']) ?></div><?php endif; ?></td>
+          <td><?= erBi((string) ($cs['title_en'] ?? ''), (string) ($cs['title_ar'] ?? '')) ?></td>
+          <td><a href="admin.php?person=<?= (int) $c['artist_id'] ?>"><?= erBi((string) ($cs['artist_en'] ?? ''), (string) ($cs['artist_ar'] ?? '')) ?></a></td>
+          <td class="mini"><?= erBi($ciE, $ciA) ?></td>
+          <td><span class="pill <?= $ok ? 'on' : 'ban' ?>"><?= $ok ? erBi('Valid', 'سارية') : erBi('Cancelled', 'ملغاة') ?></span><?php if (!$ok): ?><div class="mini"><?= e((string) $c['cancel_reason']) ?></div><?php endif; ?></td>
           <td><div class="acts">
-            <a class="btn btn-ghost btn-sm" href="certificate.php?no=<?= e(rawurlencode($c['cert_no'])) ?>"><?= owBi('View', 'عرض') ?></a>
+            <a class="btn btn-ghost btn-sm" href="certificate.php?no=<?= e(rawurlencode($c['cert_no'])) ?>"><?= erBi('View', 'عرض') ?></a>
             <?php if ($ok): ?>
-            <details class="rej-box"><summary class="btn btn-secondary btn-sm"><?= trim((string) ($c['owner_name'] ?? '')) !== '' ? owBi('Owner…', 'المالك…') : owBi('Add owner…', 'أضف المالك…') ?></summary>
+            <details class="rej-box"><summary class="btn btn-secondary btn-sm"><?= trim((string) ($c['owner_name'] ?? '')) !== '' ? erBi('Owner…', 'المالك…') : erBi('Add owner…', 'أضف المالك…') ?></summary>
               <form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="cert_id" value="<?= (int) $c['id'] ?>">
-                <div class="field"><label for="co-<?= (int) $c['id'] ?>"><?= owBi('Owner’s name (shown on the certificate, never on the public verify page). A new name counts as a new owner.', 'اسم المالك (يظهر على الشهادة، ولا يظهر في صفحة التحقق العامة). الاسم الجديد يُحسب مالكا جديدا.') ?></label>
+                <div class="field"><label for="co-<?= (int) $c['id'] ?>"><?= erBi('Owner’s name (shown on the certificate, never on the public verify page). A new name counts as a new owner.', 'اسم المالك (يظهر على الشهادة، ولا يظهر في صفحة التحقق العامة). الاسم الجديد يُحسب مالكا جديدا.') ?></label>
                   <input id="co-<?= (int) $c['id'] ?>" name="owner_name" maxlength="200" required value="<?= e((string) ($c['owner_name'] ?? '')) ?>"></div>
-                <button class="btn btn-accent btn-sm" name="action" value="cert_owner"><?= owBi('Save owner', 'احفظ المالك') ?></button>
+                <button class="btn btn-accent btn-sm" name="action" value="cert_owner"><?= erBi('Save owner', 'احفظ المالك') ?></button>
               </form></details>
-            <details class="rej-box"><summary class="btn btn-danger btn-sm"><?= owBi('Cancel…', 'إلغاء…') ?></summary>
+            <details class="rej-box"><summary class="btn btn-danger btn-sm"><?= erBi('Cancel…', 'إلغاء…') ?></summary>
               <form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="cert_id" value="<?= (int) $c['id'] ?>">
-                <div class="field"><label for="cc-<?= (int) $c['id'] ?>"><?= owBi('Reason (kept on record; the artist sees it)', 'السبب (يُحفظ في السجل ويراه الفنان)') ?></label>
+                <div class="field"><label for="cc-<?= (int) $c['id'] ?>"><?= erBi('Reason (kept on record; the artist sees it)', 'السبب (يُحفظ في السجل ويراه الفنان)') ?></label>
                   <textarea id="cc-<?= (int) $c['id'] ?>" name="reason" required maxlength="500" rows="3"></textarea></div>
-                <button class="btn btn-danger btn-sm" name="action" value="cert_cancel"><?= owBi('Cancel this certificate', 'ألغِ هذه الشهادة') ?></button>
+                <button class="btn btn-danger btn-sm" name="action" value="cert_cancel"><?= erBi('Cancel this certificate', 'ألغِ هذه الشهادة') ?></button>
               </form></details>
             <?php endif; ?>
           </div></td>
@@ -1318,24 +1318,24 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
   <!-- ===== TAB: PHOTO CHANGES (a live artwork got a new photo) ===== -->
   <div class="tab-panel" id="tab-photos">
   <div class="card" id="photos">
-    <div class="sub" style="margin:0 0 var(--space-sm)"><?= owBi('An artist changed the photo of an artwork that is live in the Gallery. It stays live. Compare the photos, then press “Looks fine”, or hide the artwork and tell the artist why.', 'غيّر فنان صورة عمل معروض في المعرض. يبقى العمل معروضا. قارن الصورتين ثم اضغط «تبدو جيدة»، أو أخفِ العمل وأخبر الفنان بالسبب.') ?></div>
-    <?php if (!$photoChanges): ?><div class="empty"><?= owBi('No photo changes waiting. All caught up.', 'لا تغييرات صور بانتظارك') ?></div><?php else: ?>
+    <div class="sub" style="margin:0 0 var(--space-sm)"><?= erBi('An artist changed the photo of an artwork that is live in the Gallery. It stays live. Compare the photos, then press “Looks fine”, or hide the artwork and tell the artist why.', 'غيّر فنان صورة عمل معروض في المعرض. يبقى العمل معروضا. قارن الصورتين ثم اضغط «تبدو جيدة»، أو أخفِ العمل وأخبر الفنان بالسبب.') ?></div>
+    <?php if (!$photoChanges): ?><div class="empty"><?= erBi('No photo changes waiting. All caught up.', 'لا تغييرات صور بانتظارك') ?></div><?php else: ?>
     <div class="pc-list">
     <?php foreach ($photoChanges as $pc): $pd = json_decode((string) $pc['details'], true) ?: []; $aid = (int) $pc['artwork_id'];
-      $oldSrc = owImgSrc((string) ($pd['old'] ?? '')); $newSrc = owImgSrc((string) $pc['image_url']); ?>
+      $oldSrc = erImgSrc((string) ($pd['old'] ?? '')); $newSrc = erImgSrc((string) $pc['image_url']); ?>
       <div class="pc-item">
         <div class="pc-head"><strong><?= e($pc['title_en'] ?: $pc['title_ar']) ?></strong> <span class="name-ar" dir="rtl"><?= e($pc['title_ar']) ?></span>
-          <div class="mini"><a href="admin.php?person=<?= (int) $pc['artist_id'] ?>"><?= e($pc['artist_en']) ?></a> · <?= owBi('changed', 'تغيّرت') ?> <?= e(fmtDateTime($pc['created_at'])) ?> · <a href="artwork.php?id=<?= $aid ?>" target="_blank" rel="noopener"><?= owBi('See it live', 'شاهده معروضا') ?> ↗</a></div></div>
+          <div class="mini"><a href="admin.php?person=<?= (int) $pc['artist_id'] ?>"><?= e($pc['artist_en']) ?></a> · <?= erBi('changed', 'تغيّرت') ?> <?= e(fmtDateTime($pc['created_at'])) ?> · <a href="artwork.php?id=<?= $aid ?>" target="_blank" rel="noopener"><?= erBi('See it live', 'شاهده معروضا') ?> ↗</a></div></div>
         <div class="pc-photos">
-          <figure><figcaption><?= owBi('Before', 'قبل') ?></figcaption><?php if ($oldSrc !== ''): ?><a href="<?= e($oldSrc) ?>" target="_blank" rel="noopener"><img loading="lazy" src="<?= e($oldSrc) ?>" alt="Before · قبل"></a><?php else: ?><div class="empty">—</div><?php endif; ?></figure>
-          <figure><figcaption><?= owBi('Now', 'الآن') ?></figcaption><?php if ($newSrc !== ''): ?><a href="<?= e($newSrc) ?>" target="_blank" rel="noopener"><img loading="lazy" src="<?= e($newSrc) ?>" alt="Now · الآن"></a><?php else: ?><div class="empty">—</div><?php endif; ?></figure>
+          <figure><figcaption><?= erBi('Before', 'قبل') ?></figcaption><?php if ($oldSrc !== ''): ?><a href="<?= e($oldSrc) ?>" target="_blank" rel="noopener"><img loading="lazy" src="<?= e($oldSrc) ?>" alt="Before · قبل"></a><?php else: ?><div class="empty">—</div><?php endif; ?></figure>
+          <figure><figcaption><?= erBi('Now', 'الآن') ?></figcaption><?php if ($newSrc !== ''): ?><a href="<?= e($newSrc) ?>" target="_blank" rel="noopener"><img loading="lazy" src="<?= e($newSrc) ?>" alt="Now · الآن"></a><?php else: ?><div class="empty">—</div><?php endif; ?></figure>
         </div>
         <div class="acts">
-          <form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="artwork_id" value="<?= $aid ?>"><button class="btn btn-accent btn-sm" name="action" value="photo_ok"><?= owBi('Looks fine', 'تبدو جيدة') ?></button></form>
-          <details class="rej-box"><summary class="btn btn-danger btn-sm"><?= owBi('Hide artwork…', 'إخفاء العمل…') ?></summary>
+          <form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="artwork_id" value="<?= $aid ?>"><button class="btn btn-accent btn-sm" name="action" value="photo_ok"><?= erBi('Looks fine', 'تبدو جيدة') ?></button></form>
+          <details class="rej-box"><summary class="btn btn-danger btn-sm"><?= erBi('Hide artwork…', 'إخفاء العمل…') ?></summary>
             <form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="artwork_id" value="<?= $aid ?>"><input type="hidden" name="back" value="photos">
-              <div class="field"><label for="ph-<?= $aid ?>"><?= owBi('Reason (the artist sees it)', 'السبب (يراه الفنان)') ?></label><textarea id="ph-<?= $aid ?>" name="reason" required maxlength="500" rows="2"></textarea></div>
-              <button class="btn btn-danger btn-sm" name="action" value="reject_art"><?= owBi('Hide and tell the artist', 'أخفِه وأبلغ الفنان') ?></button></form></details>
+              <div class="field"><label for="ph-<?= $aid ?>"><?= erBi('Reason (the artist sees it)', 'السبب (يراه الفنان)') ?></label><textarea id="ph-<?= $aid ?>" name="reason" required maxlength="500" rows="2"></textarea></div>
+              <button class="btn btn-danger btn-sm" name="action" value="reject_art"><?= erBi('Hide and tell the artist', 'أخفِه وأبلغ الفنان') ?></button></form></details>
         </div>
       </div>
     <?php endforeach; ?>
@@ -1349,55 +1349,55 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
   <div class="tab-panel" id="tab-auctions">
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);flex-wrap:wrap">
-      <div><h2 style="margin:0"><?= owBi('Auctions waiting list', 'قائمة انتظار المزاد') ?></h2>
-        <p class="mini" style="margin:4px 0 0"><?= owBi(count($auList) . ' people are waiting for the first auction. This is the real number shown on the Auctions page.', count($auList) . ' شخص بانتظار أول مزاد. هذا هو الرقم الحقيقي الظاهر في صفحة المزاد.') ?></p></div>
-      <span style="display:flex;gap:var(--space-xs);flex-wrap:wrap"><a class="btn btn-ghost btn-sm" href="auctions.php" target="_blank" rel="noopener"><?= owBi('Open the page', 'افتح الصفحة') ?> ↗</a>
-        <?php if ($auList): ?><a class="btn btn-accent btn-sm" href="admin.php?auctions_csv=1"><?= owBi('Export to CSV', 'تصدير CSV') ?></a><?php endif; ?></span>
+      <div><h2 style="margin:0"><?= erBi('Auctions waiting list', 'قائمة انتظار المزاد') ?></h2>
+        <p class="mini" style="margin:4px 0 0"><?= erBi(count($auList) . ' people are waiting for the first auction. This is the real number shown on the Auctions page.', count($auList) . ' شخص بانتظار أول مزاد. هذا هو الرقم الحقيقي الظاهر في صفحة المزاد.') ?></p></div>
+      <span style="display:flex;gap:var(--space-xs);flex-wrap:wrap"><a class="btn btn-ghost btn-sm" href="auctions.php" target="_blank" rel="noopener"><?= erBi('Open the page', 'افتح الصفحة') ?> ↗</a>
+        <?php if ($auList): ?><a class="btn btn-accent btn-sm" href="admin.php?auctions_csv=1"><?= erBi('Export to CSV', 'تصدير CSV') ?></a><?php endif; ?></span>
     </div>
-    <?php if (!owAuctionReady()): ?><p class="mini"><?= owBi('The waiting-list table is not set up yet (auctions_update.sql)', 'جدول قائمة الانتظار غير مُعدّ بعد (auctions_update.sql)') ?></p>
-    <?php elseif (!$auList): ?><p class="mini"><?= owBi('No one has signed up yet', 'لم يسجّل أحد بعد') ?></p>
+    <?php if (!erAuctionReady()): ?><p class="mini"><?= erBi('The waiting-list table is not set up yet (auctions_update.sql)', 'جدول قائمة الانتظار غير مُعدّ بعد (auctions_update.sql)') ?></p>
+    <?php elseif (!$auList): ?><p class="mini"><?= erBi('No one has signed up yet', 'لم يسجّل أحد بعد') ?></p>
     <?php else: ?>
     <div class="table-wrap" style="margin-top:var(--space-sm)"><table class="table">
-      <thead><tr><th><?= owBi('Signed up', 'تاريخ التسجيل') ?></th><th><?= owBi('Email', 'البريد') ?></th><th><?= owBi('Name', 'الاسم') ?></th><th><?= owBi('Language', 'اللغة') ?></th></tr></thead>
-      <tbody><?php foreach ($auList as $au): [$ae, $aa] = owDateBi($au['created_at'], true); ?>
-        <tr><td><?= owBi($ae, $aa) ?></td><td dir="ltr"><a href="mailto:<?= e((string) $au['email']) ?>"><?= e((string) $au['email']) ?></a></td>
-          <td dir="auto"><?= $au['name'] !== '' ? e((string) $au['name']) : '—' ?><?php if ($au['user_id']): ?> · <a href="admin.php?person=<?= (int) $au['user_id'] ?>"><?= owBi('account', 'الحساب') ?></a><?php endif; ?></td>
+      <thead><tr><th><?= erBi('Signed up', 'تاريخ التسجيل') ?></th><th><?= erBi('Email', 'البريد') ?></th><th><?= erBi('Name', 'الاسم') ?></th><th><?= erBi('Language', 'اللغة') ?></th></tr></thead>
+      <tbody><?php foreach ($auList as $au): [$ae, $aa] = erDateBi($au['created_at'], true); ?>
+        <tr><td><?= erBi($ae, $aa) ?></td><td dir="ltr"><a href="mailto:<?= e((string) $au['email']) ?>"><?= e((string) $au['email']) ?></a></td>
+          <td dir="auto"><?= $au['name'] !== '' ? e((string) $au['name']) : '—' ?><?php if ($au['user_id']): ?> · <a href="admin.php?person=<?= (int) $au['user_id'] ?>"><?= erBi('account', 'الحساب') ?></a><?php endif; ?></td>
           <td><?= $au['lang'] === 'ar' ? 'العربية' : 'English' ?></td></tr>
       <?php endforeach; ?></tbody></table></div>
     <?php endif; ?>
-    <p class="mini" style="margin-top:var(--space-sm)"><?= owBi('People who unsubscribe are deleted from the list straight away', 'من يلغي اشتراكه يُحذف من القائمة فورا') ?></p>
+    <p class="mini" style="margin-top:var(--space-sm)"><?= erBi('People who unsubscribe are deleted from the list straight away', 'من يلغي اشتراكه يُحذف من القائمة فورا') ?></p>
   </div>
   </div>
 
   <div class="tab-panel" id="tab-artworks">
   <div class="card">
-    <div class="field adm-search"><label for="s-art"><?= owBi('Search artworks (title or artist)', 'ابحث عن عمل (العنوان أو الفنان)') ?></label>
+    <div class="field adm-search"><label for="s-art"><?= erBi('Search artworks (title or artist)', 'ابحث عن عمل (العنوان أو الفنان)') ?></label>
       <input id="s-art" type="search" data-search="#tab-artworks tbody tr" autocomplete="off"></div>
-    <?php if (!$allArt): ?><div class="empty"><?= owBi('No artworks yet', 'لا أعمال بعد') ?></div><?php else: ?>
+    <?php if (!$allArt): ?><div class="empty"><?= erBi('No artworks yet', 'لا أعمال بعد') ?></div><?php else: ?>
     <div style="overflow-x:auto;"><table class="table">
-      <thead><tr><th>Artwork</th><th>Artist</th><th>Price</th><th>Status</th><th><?= owBi('Views', 'المشاهدات') ?></th><th>Actions</th></tr></thead>
+      <thead><tr><th>Artwork</th><th>Artist</th><th>Price</th><th>Status</th><th><?= erBi('Views', 'المشاهدات') ?></th><th>Actions</th></tr></thead>
       <tbody>
       <?php foreach ($allArt as $w): $stw = isset($ART_STATE[$w['state']]) ? $w['state'] : 'pending'; ?>
         <tr>
           <td><strong><?= e($w['title_en'] ?: $w['title_ar']) ?></strong><?php if (!empty($w['title_ar'])): ?><div class="name-ar" dir="rtl"><?= e($w['title_ar']) ?></div><?php endif; ?><div class="mini">#<?= (int) $w['id'] ?> · <?= e(date('Y-m-d', strtotime($w['created_at']))) ?></div></td>
           <td><a href="admin.php?person=<?= (int) $w['artist_id'] ?>"><?= e($w['artist_en']) ?></a></td>
-          <td><?= number_format((float) $w['price']) ?> <?= owBi('SAR', 'ر.س') ?></td>
-          <td><span class="pill <?= $stw === 'approved' ? 'on' : ($stw === 'rejected' ? 'ban' : 'off') ?>"><?= owBi($ART_STATE[$stw][0], $ART_STATE[$stw][1]) ?></span><?php if ($stw === 'rejected' && $w['reason']): ?><div class="mini"><?= e($w['reason']) ?></div><?php endif; ?></td>
+          <td><?= number_format((float) $w['price']) ?> <?= erBi('SAR', 'ر.س') ?></td>
+          <td><span class="pill <?= $stw === 'approved' ? 'on' : ($stw === 'rejected' ? 'ban' : 'off') ?>"><?= erBi($ART_STATE[$stw][0], $ART_STATE[$stw][1]) ?></span><?php if ($stw === 'rejected' && $w['reason']): ?><div class="mini"><?= e($w['reason']) ?></div><?php endif; ?></td>
           <td><?= (int) $w['views'] ?></td>
           <td><div class="acts">
             <?php if ($stw === 'sold'): ?>
-              <form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="artwork_id" value="<?= (int) $w['id'] ?>"><button class="btn btn-ghost btn-sm" name="action" value="unsell_art"><?= owBi('Back to available', 'أعده متاحا') ?></button></form>
+              <form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="artwork_id" value="<?= (int) $w['id'] ?>"><button class="btn btn-ghost btn-sm" name="action" value="unsell_art"><?= erBi('Back to available', 'أعده متاحا') ?></button></form>
             <?php else: ?>
-              <details class="rej-box"><summary class="btn btn-dark btn-sm"><?= owBi('Mark as sold…', 'علّمه كمباع…') ?></summary>
+              <details class="rej-box"><summary class="btn btn-dark btn-sm"><?= erBi('Mark as sold…', 'علّمه كمباع…') ?></summary>
                 <form method="post" action="admin.php" onsubmit="return confirm(document.documentElement.dir==='rtl'?'تعليم هذا العمل كمباع؟ سيخرج من المعرض.':'Mark this artwork as sold? It leaves the Gallery.');"><?= csrfField() ?><input type="hidden" name="artwork_id" value="<?= (int) $w['id'] ?>">
-                  <div class="field"><label for="bn-<?= (int) $w['id'] ?>"><?= owBi('Collector’s name for the certificate (optional)', 'اسم المقتني للشهادة (اختياري)') ?></label><input id="bn-<?= (int) $w['id'] ?>" name="buyer_name" maxlength="200" autocomplete="off"></div>
-                  <button class="btn btn-dark btn-sm" name="action" value="sell_art"><?= owBi('Mark as sold', 'علّمه كمباع') ?></button></form></details>
+                  <div class="field"><label for="bn-<?= (int) $w['id'] ?>"><?= erBi('Collector’s name for the certificate (optional)', 'اسم المقتني للشهادة (اختياري)') ?></label><input id="bn-<?= (int) $w['id'] ?>" name="buyer_name" maxlength="200" autocomplete="off"></div>
+                  <button class="btn btn-dark btn-sm" name="action" value="sell_art"><?= erBi('Mark as sold', 'علّمه كمباع') ?></button></form></details>
             <?php endif; ?>
             <?php if ($stw === 'approved'): ?>
-            <details class="rej-box"><summary class="btn btn-ghost btn-sm"><?= owBi('Take down…', 'إزالة من المعرض…') ?></summary>
+            <details class="rej-box"><summary class="btn btn-ghost btn-sm"><?= erBi('Take down…', 'إزالة من المعرض…') ?></summary>
               <form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="artwork_id" value="<?= (int) $w['id'] ?>"><input type="hidden" name="back" value="artworks">
-                <div class="field"><label for="rt-<?= (int) $w['id'] ?>"><?= owBi('Reason (the artist sees it)', 'السبب (يراه الفنان)') ?></label><textarea id="rt-<?= (int) $w['id'] ?>" name="reason" required maxlength="500" rows="2"></textarea></div>
-                <button class="btn btn-danger btn-sm" name="action" value="reject_art"><?= owBi('Take down', 'إزالة') ?></button></form></details>
+                <div class="field"><label for="rt-<?= (int) $w['id'] ?>"><?= erBi('Reason (the artist sees it)', 'السبب (يراه الفنان)') ?></label><textarea id="rt-<?= (int) $w['id'] ?>" name="reason" required maxlength="500" rows="2"></textarea></div>
+                <button class="btn btn-danger btn-sm" name="action" value="reject_art"><?= erBi('Take down', 'إزالة') ?></button></form></details>
             <?php elseif ($stw === 'rejected' || $stw === 'pending'): ?>
               <form method="post" action="admin.php"><?= csrfField() ?><input type="hidden" name="artwork_id" value="<?= (int) $w['id'] ?>"><input type="hidden" name="back" value="artworks"><button class="btn btn-accent btn-sm" name="action" value="approve_art">Approve</button></form>
             <?php endif; ?>
@@ -1425,10 +1425,10 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
     });
   });
   /* Tabs (owner, 9 Nov 2026): each panel belongs to one main tab; some main tabs have small sub-tabs */
-  var OW_GROUP={artists:'g-people',collectors:'g-people',artworks:'g-art',photos:'g-art',certs:'g-art',inquiries:'g-req',auctions:'g-req'};
+  var ER_GROUP={artists:'g-people',collectors:'g-people',artworks:'g-art',photos:'g-art',certs:'g-art',inquiries:'g-req',auctions:'g-req'};
   function showTab(name){
     if(!document.getElementById('tab-'+name)) name='pending';
-    var g=OW_GROUP[name]||name;
+    var g=ER_GROUP[name]||name;
     document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.toggle('active',p.id==='tab-'+name);});
     document.querySelectorAll('.adm-main .tab-btn').forEach(function(b){b.classList.toggle('active',b.dataset.tab===g);});
     document.querySelectorAll('.adm-sub').forEach(function(s){s.classList.toggle('show',s.dataset.group===g);});
