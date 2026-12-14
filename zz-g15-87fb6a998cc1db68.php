@@ -98,6 +98,8 @@ $cfgPrefix = function (string $code, bool $apply) {
         if ($tk->is(T_STRING)) { $out .= $ren($s); $notes[] = 'line ' . $tk->line . ': name in code ' . $ren($s); continue; }
         if ($tk->is([T_COMMENT, T_DOC_COMMENT])) { $out .= $ren($s); $notes[] = 'line ' . $tk->line . ': comment'; continue; }
         if ($tk->is(T_CONSTANT_ENCAPSED_STRING) && preg_match('/^[\'"]O' . 'W_[A-Z0-9_]+[\'"]$/', $s)) { $out .= $ren($s); $notes[] = 'line ' . $tk->line . ': setting name ' . trim($ren($s), '\'"'); continue; }
+        $p1 = null; $p2 = null; for ($k = $i - 1, $c = 0; $k >= 0 && $c < 2; $k--) { if ($t[$k]->isIgnorable()) continue; if ($c === 0) $p1 = $t[$k]; else $p2 = $t[$k]; $c++; }
+        if ($tk->is(T_CONSTANT_ENCAPSED_STRING) && $p1 && $p1->text === '(' && $p2 && strtolower($p2->text) === 'function_exists' && preg_match('/^[\'"]o' . 'w[A-Z][A-Za-z0-9_]*[\'"]$/', $s)) { $out .= $ren($s); $notes[] = 'line ' . $tk->line . ': function name in quotes ' . trim($ren($s), '\'"'); continue; }
         $out .= $s; $notes[] = 'line ' . $tk->line . ': inside a value or other text (NOT changed)'; }
     return [$out, $notes]; };
 if ($a === 'cfgscan') { $code = (string) file_get_contents($cfg); [, $notes] = $cfgPrefix($code, false);

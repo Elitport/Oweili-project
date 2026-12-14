@@ -10,14 +10,14 @@ if (realpath(__DIR__) !== '/home/u405344949/domains/ertssam.com/public_html') { 
 $done = __DIR__ . '/.logs/zz-testacc-done';
 $h = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
 $err = ''; $made = null;
-if (is_file($done) || owTestUserIds()) { $made = owTestAccounts(true); }
+if (is_file($done) || erTestUserIds()) { $made = erTestAccounts(true); }
 elseif (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $p1 = (string) ($_POST['p1'] ?? ''); $p2 = (string) ($_POST['p2'] ?? '');
     if (!verifyCsrf($_POST['csrf_token'] ?? null)) $err = 'The page was open too long. Please try again. · انتهت صلاحية الصفحة، حاول مرة أخرى';
     elseif ($p1 !== $p2) $err = 'The two passwords are not the same. · كلمتا المرور غير متطابقتين';
     elseif (mb_strlen($p1) < 10 || !preg_match('/[A-Za-z]/', $p1) || !preg_match('/\d/', $p1)) $err = 'Please use at least 10 characters with letters and numbers. · استخدم 10 أحرف على الأقل فيها حروف وأرقام';
     else {
-        try { $made = owTestCreate($p1); @file_put_contents($done, gmdate('c')); }
+        try { $made = erTestCreate($p1); @file_put_contents($done, gmdate('c')); }
         catch (Throwable $e) { error_log('testacc page: ' . get_class($e)); $err = 'Something went wrong, nothing was made. · حدث خطأ، لم يُنشأ شيء'; }
     }
     $p1 = $p2 = ''; unset($_POST['p1'], $_POST['p2']);
