@@ -171,8 +171,9 @@ if ($a === 'dbscan' || $a === 'dbclean') {   /* every text column of every table
             $hits[] = [$tb, $co, $r['id']]; echo "$tb.$co id ", $r['id'], ': …', mb_substr(preg_replace('/\s+/', ' ', substr($v, $pos, 160)), 0, 120), "…\n"; } }
     echo 'rows found: ', count($hits), "\n";
     if ($a === 'dbclean') {
-        $ok = count($hits) === 3 && count(array_filter($hits, fn($h) => $h[0] === 'activity_log')) === 1 && count(array_filter($hits, fn($h) => $h[0] === 'login_attempts')) === 2;
-        if (!$ok) { echo "STOPPED: not exactly 1 activity line + 2 sign-in attempts; nothing deleted\n"; exit; }
+        $want = ['activity_log' => ['130', '162'], 'login_attempts' => ['14', '15']]; $got = [];
+        foreach ($hits as [$tb, , $id]) $got[$tb][] = (string) $id; foreach ($got as &$g) sort($g); unset($g);
+        if ($got != $want) { echo "STOPPED: not exactly the 4 known old rows; nothing deleted\n"; exit; }
         foreach ($hits as [$tb, , $id]) { $d = $db->prepare("DELETE FROM `$tb` WHERE id = ?"); $d->execute([(int) $id]); echo "deleted $tb id $id: ", $d->rowCount(), "\n"; } }
     exit; }
 if ($a === 'search') {   /* the website files, config.php and the folder names */
