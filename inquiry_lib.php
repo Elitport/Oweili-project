@@ -80,7 +80,7 @@ function erSaveInquiry(array $aw, array $v, int $buyerId = 0): bool {
               $buyerId > 0 ? ['type' => 'buyer', 'id' => $buyerId] : ['type' => 'guest', 'id' => null]);
     }
 
-    $host = preg_replace('/[^a-z0-9.\-]/i', '', (string) ($_SERVER['HTTP_HOST'] ?? ER_SITE_HOST)) ?: ER_SITE_HOST;
+    $host = ER_SITE_HOST;   // never the visitor's Host header (security review, 15 Dec 2026)
     erNotifyArtistOfInterest($aw, $host);
     $body = "New interest in an artwork on ERTSSAM\r\n"
           . "اهتمام جديد بعمل فني على ارتسام\r\n\r\n"

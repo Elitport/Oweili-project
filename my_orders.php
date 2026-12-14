@@ -51,6 +51,7 @@ $st = getDB()->prepare('SELECT * FROM orders WHERE buyer_user_id = :u ORDER BY i
   <?php foreach ($orders as $o): ?>
   <div class="card o-card"><h2><?= e($o['title']) ?> <?php require_once __DIR__ . '/collector_lib.php'; ?><?= erBuyerOrderPill($o, 'pillx') /* the collector's words: "Paid, being prepared" (owner, 24 Nov 2026) */ ?></h2>
     <p class="mini"><?= e($o['order_no']) ?> · <?= number_format((float) $o['amount'], 2) ?> <?= erBi('SAR', 'ر.س') ?></p>
+    <?php if (($sh = erShipHtml($o)) !== ''): ?><p class="mini"><?= $sh ?></p><?php endif; ?>
     <?php if ($o['status'] === 'delivered' && $o['confirmed_at'] !== null): ?><p class="mini"><?= erBi('Thank you, you confirmed receipt', 'شكرا، أكدت الاستلام') ?></p><?php endif; ?>
     <?php if ($o['status'] === 'delivered' && $o['confirmed_at'] === null): ?>
     <div class="acts">

@@ -13,6 +13,7 @@ if (!isLoggedIn()) { header('Location: login.php'); exit; }
 $me = currentUser();
 $pay = erPayByToken((string) ($_GET['t'] ?? ''));
 if (!$pay || !$me || (int) $pay['user_id'] !== (int) $me['id']) { http_response_code(404); require __DIR__ . '/404.php'; exit; }
+if ($pay['kind'] === 'order') { require_once __DIR__ . '/order_lib.php'; if (!erArtworkBuyOn()) { http_response_code(404); require __DIR__ . '/404.php'; exit; } }   // buying artworks stays hidden until payments are on
 if ($pay['status'] === 'paid') { header('Location: pay_return.php?t=' . $pay['token']); exit; }
 $what = erPayWhat($pay);
 $err = null;
@@ -39,19 +40,19 @@ erBookTop('Payment', 'الدفع', 'pay.php', $preview, '
   <?php if ($what): ?>
   <dl class="kv">
     <dt><?= erBi('For', 'مقابل') ?></dt><dd><?= erBi($what['title_en'], $what['title_ar']) ?></dd>
-    <dt><?= erBi('Booking number', 'رقم الحجز') ?></dt><dd dir="ltr"><?= e($what['row']['ref_no']) ?></dd>
+    <dt><?= $pay['kind'] === 'order' ? erBi('Order number', 'رقم الطلب') : erBi('Booking number', 'رقم الحجز') ?></dt><dd dir="ltr"><?= e($what['row']['ref_no']) ?></dd>
     <dt><?= erBi('Total', 'الإجمالي') ?></dt><dd><b><?= erSar((float) $pay['amount']) ?></b><?php require_once __DIR__ . '/vat_lib.php'; echo erVatTag(); ?></dd>
   </dl>
   <?php endif; ?>
   <?php if ($err): ?><div class="alert alert-error" role="alert" style="margin-top:var(--space-sm)"><?= erBi($err[0], $err[1]) ?></div><?php endif; ?>
   <?php if ($what && $what['ok'] && $pay['status'] === 'created'): ?>
   <?php if ($hold): ?><p class="mini"><?= erBi('Your place is held for ' . ER_BOOK_HOLD_MIN . ' minutes while you pay.', 'نحجز مكانك ' . ER_BOOK_HOLD_MIN . ' دقيقة أثناء الدفع.') ?></p><?php endif; ?>
-  <?php if (!erPayGateways()): /* no way to pay yet: the test payment is for the admin only (owner, 14 Nov 2026) */ ?>
+  <?php $ways = erPayGatewaysFor((string) $pay['kind']); if (!$ways): /* no way to pay yet: the test payment is for the admin only (owner, 14 Nov 2026) */ ?>
   <p><?= erBi('Online payment is not open yet. Please try again later.', 'الدفع الإلكتروني غير متاح بعد. يرجى المحاولة لاحقا.') ?></p>
   <?php else: ?>
   <form method="post" action="pay.php?t=<?= e($pay['token']) ?>"><?= csrfField() ?>
     <div class="g-list" role="radiogroup">
-      <?php foreach (erPayGateways() as $i => $g): ?>
+      <?php foreach ($ways as $i => $g): ?>
       <label class="g-opt"><input type="radio" name="g" value="<?= e($g) ?>"<?= $i === 0 ? ' checked' : '' ?>> <?= erBi(ER_PAY_NAMES[$g][0], ER_PAY_NAMES[$g][1]) ?></label>
       <?php endforeach; ?>
     </div>

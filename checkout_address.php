@@ -14,7 +14,7 @@ require_once __DIR__ . '/order_lib.php';
 require_once __DIR__ . '/address_lib.php';
 require_once __DIR__ . '/artwork_lib.php';
 require_once __DIR__ . '/lang_lib.php';
-if (!erPaymentsOn() || !erAddrReady()) { http_response_code(404); include __DIR__ . '/404.php'; exit; }
+if (!erArtworkBuyOn() || !erAddrReady()) { http_response_code(404); include __DIR__ . '/404.php'; exit; }
 header('Cache-Control: no-store, private');
 $aid = (int) ($_GET['artwork'] ?? 0);
 if (!isLoggedIn()) { header('Location: login.php?next=' . rawurlencode('checkout_address.php?artwork=' . $aid)); exit; }
@@ -30,7 +30,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     if (!verifyCsrf($_POST['csrf_token'] ?? null)) $err = 'csrf';
     else {
         [$data, $err] = erAddrClean($_POST);
-        if ($err === '' && erAddrSave($uid, $data)) { header('Location: checkout_address.php?artwork=' . $aid . '&saved=1'); exit; }
+        if ($err === '' && erAddrSave($uid, $data)) { header('Location: checkout.php?artwork=' . $aid); exit; }   // next: review and pay (owner, 15 Dec 2026)
         if ($err === '') $err = 'save';
     }
 }
@@ -50,11 +50,12 @@ require_once __DIR__ . '/vat_lib.php';
 <?php include __DIR__ . '/nav.php'; ?>
 <main class="page dash role-collector dash-wrap">
   <div class="card o-card">
-    <p class="ck-steps"><b><?= erBi('1 Delivery address', '1 عنوان التوصيل') ?></b><span>·</span><span><?= erBi('2 Payment', '2 الدفع') ?></span></p>
+    <p class="ck-steps"><b><?= erBi('1 Delivery address', '1 عنوان التوصيل') ?></b><span>·</span><span><?= erBi('2 Review and pay', '2 المراجعة والدفع') ?></span></p>
     <h1 style="font-size:var(--fs-section);margin:0"><?= erBi('Where should we deliver it?', 'إلى أين نوصل العمل؟') ?></h1>
     <div class="ck-art" style="margin-top:var(--space-sm)"><?php if ($art['image_url']): ?><img src="<?= e(erImgSized(erImgSrc((string) $art['image_url']), 400)) ?>" alt="<?= e($art['title_en'] . ' · ' . $art['title_ar']) ?>"><?php endif; ?>
       <div><strong dir="auto"><?= e($title) ?></strong><br><span class="mini" dir="ltr"><?= number_format(erGross((float) $art['price'])) ?> <?= erBi('SAR', 'ر.س') ?></span><?= erVatTag() ?></div></div>
   </div>
+  <?php if ($addr && !$data): ?><p style="margin-top:var(--space-sm)"><a class="btn btn-secondary" href="checkout.php?artwork=<?= $aid ?>"><?= erBi('Use this address and continue', 'استخدم هذا العنوان وتابع') ?></a></p><?php endif; ?>
   <?php if ($saved): ?><div class="alert alert-ok" role="status" style="margin-top:var(--space-sm)"><?= erBi('Your delivery address is saved. The payment step comes next', 'تم حفظ عنوان التوصيل. الخطوة التالية هي الدفع') ?></div><?php endif; ?>
   <form class="card o-card form-card" method="post" action="checkout_address.php?artwork=<?= $aid ?>" novalidate>
     <?= csrfField() ?>

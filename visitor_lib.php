@@ -67,7 +67,18 @@ function erLoginStart(int $userId): string {
     return $token;
 }
 
-function erAdminGateBlocked(): bool { return erAttemptFails(ER_ADMIN_GATE_TAG) >= erLoginMax(); }
+/* The admin password: 5 wrong tries in 10 minutes from one address, and also (security review, 15 Dec 2026)
+   ER_ADMIN_SITE_MAX wrong tries in one hour from ALL addresses together, so guessing from many addresses stops too.
+   While that whole-site lock is on, the owner waits up to an hour like everyone else. */
+if (!defined('ER_ADMIN_SITE_MAX')) define('ER_ADMIN_SITE_MAX', 20);
+function erAdminGateBlocked(): bool {
+    if (erAttemptFails(ER_ADMIN_GATE_TAG) >= erLoginMax()) return true;
+    try {
+        $st = getDB()->prepare('SELECT COUNT(*) FROM login_attempts WHERE email = :e AND success = 0 AND created_at > NOW() - INTERVAL 1 HOUR');
+        $st->execute([':e' => ER_ADMIN_GATE_TAG]);
+        return (int) $st->fetchColumn() >= ER_ADMIN_SITE_MAX;
+    } catch (Throwable $e) { error_log('visitor_lib: ' . $e->getMessage()); return false; }
+}
 function erAdminGateRecord(bool $ok): void { erAttemptWrite(ER_ADMIN_GATE_TAG, $ok); }
 
 }

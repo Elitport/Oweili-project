@@ -30,7 +30,7 @@ if (!function_exists('erMailSetting')) {
 function erMailFrom(): string {
     $from = erMailSetting('SMTP_FROM', erMailSetting('SMTP_USER'));
     if (!filter_var($from, FILTER_VALIDATE_EMAIL)) {
-        $host = preg_replace('/^www\./', '', strtolower((string) ($_SERVER['HTTP_HOST'] ?? ER_SITE_HOST)));
+        $host = ER_SITE_HOST;
         $from = preg_match('/^[a-z0-9.-]+$/', $host) ? 'noreply@' . $host : ER_NOREPLY_EMAIL;
     }
     return $from;

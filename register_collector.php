@@ -59,7 +59,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             erAdminAlert('buyer', 'New collector sign-up: ' . $fullName, 'مقتن جديد: ' . $fullName, 'admin.php?person=' . $newBuyer);
             if (is_file(__DIR__ . '/bashro_send.php')) { require_once __DIR__ . '/bashro_send.php'; erBashroSignup($newBuyer, 'buyer'); }   // off until Bashro accepts sign-ups
 
-            $verifyUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? ER_SITE_HOST) . '/verify.php?token=' . $token;
+            $verifyUrl = ER_SITE_URL . '/verify.php?token=' . $token;
             if (!erSendMail($old['email'], 'Confirm your email · تأكيد بريدك الإلكتروني', erVerifyEmailBody($verifyUrl), true)) {
                 error_log('register_collector: verification email failed to ' . $old['email']);
             }

@@ -102,6 +102,7 @@ function erCollectorOrders(int $uid): array {
     if (!erOrdersReady()) return [];
     /* an artwork order shows the artwork's own title in each language */
     $st = getDB()->prepare("SELECT o.id, o.order_no, o.kind, o.ref_id, o.title, o.amount, o.status, o.created_at, o.paid_at, o.shipped_at, o.delivered_at, o.confirmed_at,
+                                   " . (erHasColumn('orders', 'ship_tracking') ? 'o.ship_company, o.ship_tracking,' : '') . "
                                    a.title_en AS a_en, a.title_ar AS a_ar
                             FROM orders o LEFT JOIN artworks a ON o.kind = 'artwork' AND a.id = o.ref_id
                             WHERE o.buyer_user_id = :u ORDER BY o.created_at DESC, o.id DESC LIMIT 200");

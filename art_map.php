@@ -153,8 +153,6 @@ $placeCard = function (array $p) use ($PIN): string {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <?php require_once __DIR__ . '/seo_lib.php'; erSeo(['en' => 'Art Map', 'ar' => 'وجهات الفن', 'desc_en' => 'Museums, art galleries and art institutes across Saudi Arabia, in one place', 'desc_ar' => 'المتاحف والمعارض الفنية والمعاهد الفنية في السعودية، في مكان واحد', 'path' => 'art_map.php']); ?>
-<meta property="og:title" content="Art Map · وجهات الفن · ERTSSAM">
-<meta property="og:type" content="website">
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= erAsset('assets/css/nav.css') ?>">

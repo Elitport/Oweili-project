@@ -12,6 +12,7 @@ if (!isLoggedIn()) { header('Location: login.php'); exit; }
 $me = currentUser();
 $pay = erPayByToken((string) ($_GET['t'] ?? ''));
 if (!$pay || !$me || (int) $pay['user_id'] !== (int) $me['id'] || $pay['gateway'] !== 'test' || !erIsAdmin()) { http_response_code(404); require __DIR__ . '/404.php'; exit; }   // the test payment is for the admin only (owner, 14 Nov 2026)
+if ($pay['kind'] === 'order') { require_once __DIR__ . '/order_lib.php'; if (!erArtworkBuyOn()) { http_response_code(404); require __DIR__ . '/404.php'; exit; } }
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && verifyCsrf($_POST['csrf_token'] ?? null) && $pay['status'] === 'created') {
     if (($_POST['do'] ?? '') === 'pay') erPayTestApprove($pay); else erPayFail($pay, 'test: payment refused');
     header('Location: pay_return.php?t=' . $pay['token'] . '&g=test'); exit;

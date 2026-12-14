@@ -39,6 +39,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && $useBook) {
     elseif (empty($_POST['agree'])) $err = ['Please tick that you read the booking rules', 'يرجى التأشير على أنك قرأت قواعد الحجز'];
     else {
         erReqCounted('course_booking');
+        erLog('course_booking', 'course', (int) $c['id'], '', ['type' => 'guest', 'id' => null]);   // so the per-address and whole-site limits count it too (security review, 15 Dec 2026)
         [$rid, $err] = erCourseBook((int) $c['id'], $me, $name, $email, $phone, erIsAr() ? 'ar' : 'en');
         if (!$err) { $st = getDB()->prepare('SELECT ref_no FROM course_registrations WHERE id = :id'); $st->execute([':id' => $rid]);
             $_SESSION['er_course_booked'] = [(int) $c['id'], (string) $st->fetchColumn()];
@@ -85,7 +86,7 @@ erBookTop($tEn, $tAr, 'course.php?id=' . (int) $c['id'], $preview, '
 .c-learn{white-space:pre-line;}
 .c-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
 .c-tag{padding:2px 10px;border-radius:var(--radius-pill);font-size:var(--fs-min);font-weight:700;color:var(--color-accent-dark);background:rgba(var(--rgb-accent),0.08);border:1px solid rgba(var(--rgb-accent),0.2);}
-', !erCoursesOn() || !erCoursePublic($c));
+', !erCoursesOn() || !erCoursePublic($c), 'role-collector', '', [mb_substr(trim((string) ($c['description_en'] ?: $c['learn_en'])), 0, 160) ?: $c['inst_en'] . ' · ' . $tEn, mb_substr(trim((string) ($c['description_ar'] ?: $c['learn_ar'])), 0, 160) ?: $c['inst_ar'] . ' · ' . $tAr]);
 ?>
 <?php if (!erCoursePublic($c)): ?><div class="alert alert-error" role="status"><?= erBi('Only you and the ERTSSAM team see this page: the course is ' . strtolower(ER_COURSE_STATUS[$c['status']][0] ?? $c['status']) . '.', 'هذه الصفحة تظهر لك ولفريق ارتسام فقط: الدورة ' . (ER_COURSE_STATUS[$c['status']][1] ?? $c['status']) . '.') ?></div><?php endif; ?>
 <div class="card">

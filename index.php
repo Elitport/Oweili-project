@@ -22,9 +22,12 @@ try { $aotw = erArtistOfWeek(); } catch (Throwable $e) { $aotw = null; }
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <?php require_once __DIR__ . '/seo_lib.php'; erSeo(['en' => 'Everything here started with real hands', 'ar' => 'كل ما تراه هنا بدأ بيد حقيقية', 'desc_en' => 'ERTSSAM is the home of real art. See how every piece was made, then make it yours.', 'desc_ar' => 'ارتسام بيت الفن الأصيل. شاهد كيف صُنعت كل قطعة، ثم اقتنها.', 'path' => '']); ?>
-<meta property="og:title" content="ERTSSAM · Everything here started with real hands · كل ما تراه هنا، بدأ بيد حقيقية">
-<meta property="og:description" content="Every piece here was made by real hands">
-<meta property="og:type" content="website">
+<?php /* Google structured data for the site itself (Google readiness check, 15 Dec 2026): who runs it and its two languages */
+$erLd = ['@context' => 'https://schema.org', '@graph' => [
+    ['@type' => 'Organization', '@id' => ER_SITE_URL . '/#org', 'name' => ER_BRAND_EN, 'alternateName' => ER_BRAND_AR, 'url' => ER_SITE_URL . '/', 'email' => erContactEmail(),
+     'parentOrganization' => ['@type' => 'Organization', 'name' => ER_COMPANY_NAME, 'address' => ['@type' => 'PostalAddress', 'addressCountry' => 'SA']]],
+    ['@type' => 'WebSite', '@id' => ER_SITE_URL . '/#site', 'name' => ER_BRAND_EN, 'alternateName' => ER_BRAND_AR, 'url' => ER_SITE_URL . '/', 'inLanguage' => ['en', 'ar'], 'publisher' => ['@id' => ER_SITE_URL . '/#org']]]]; ?>
+<script type="application/ld+json"><?= str_replace('</', '<\/', json_encode($erLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) ?></script>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= erAsset('assets/css/nav.css') ?>">

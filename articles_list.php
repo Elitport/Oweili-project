@@ -70,8 +70,6 @@ $titleAr = $tAr . ' · ارتسام';
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <?php require_once __DIR__ . '/seo_lib.php'; erSeo(['en' => $tEn, 'ar' => $tAr, 'desc_en' => $PAGE[$type]['sub'][0], 'desc_ar' => $PAGE[$type]['sub'][1], 'path' => 'articles_list.php?type=' . $type]); ?>
-<meta property="og:title" content="<?= e($tEn . ' · ' . $tAr . ' · ERTSSAM') ?>">
-<meta property="og:type" content="website">
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= erAsset('assets/css/nav.css') ?>">

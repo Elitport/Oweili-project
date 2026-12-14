@@ -26,5 +26,16 @@ Disallow: /favorite.php
 Disallow: /view.php
 Disallow: /bashro_api.php
 Disallow: /uploads/consents/
+# checkout, payments and other private pages (15 Dec 2026)
+Disallow: /checkout.php
+Disallow: /checkout_address.php
+Disallow: /pay.php
+Disallow: /pay_test.php
+Disallow: /pay_return.php
+Disallow: /owner.php
+Disallow: /preview.php
+Disallow: /institute_dashboard.php
+Disallow: /museum_dashboard.php
+Disallow: /my_bookings.php
 
 Sitemap: https://ertssam.com/sitemap.xml

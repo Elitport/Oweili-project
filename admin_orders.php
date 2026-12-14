@@ -19,7 +19,16 @@ $missing = erPaymentsMissing();
 $db = getDB(); $actor = erAdminActor();
 if ($ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && verifyCsrf($_POST['csrf_token'] ?? null)) {
     $do = (string) ($_POST['do'] ?? ''); $id = (int) ($_POST['id'] ?? 0); $note = mb_substr(trim((string) ($_POST['note'] ?? '')), 0, 500);
-    if (in_array($do, ['shipped', 'delivered', 'released', 'refunded', 'cancelled'], true)) erOrderMove($id, $do, $actor, $note !== '' ? $note : 'by the admin');
+    if ($do === 'refunded' && erHasTable('booking_payments')) {   // an artwork paid online: the money really goes back first (owner, 15 Dec 2026)
+        require_once __DIR__ . '/pay_lib.php';
+        $q = $db->prepare("SELECT * FROM booking_payments WHERE kind = 'order' AND ref_id = :o AND status IN ('paid', 'refunded') ORDER BY id DESC LIMIT 1"); $q->execute([':o' => $id]);
+        if (($bp = $q->fetch()) && !erPayRefund($bp)) { header('Location: admin_orders.php?id=' . $id . '&ship_err=refund#top'); exit; }
+    }
+    if (in_array($do, ['delivered', 'released', 'refunded', 'cancelled'], true)) erOrderMove($id, $do, $actor, $note !== '' ? $note : 'by the admin');
+    if ($do === 'ship') {   // "On its way" always carries the shipping company and the tracking number (owner, 15 Dec 2026)
+        $shipErr = erOrderShip($id, (string) ($_POST['company'] ?? ''), (string) ($_POST['tracking'] ?? ''), $actor);
+        if ($shipErr !== '') { header('Location: admin_orders.php?id=' . $id . '&ship_err=' . rawurlencode($shipErr) . '#ship'); exit; }
+    }
     if ($do === 'payout_paid' && erHasColumn('payouts', 'order_id')) {
         $ref = mb_substr(trim((string) ($_POST['reference'] ?? '')), 0, 120);
         if ($ref !== '') { $db->prepare("UPDATE payouts SET status = 'paid', reference = :r WHERE id = :id AND status = 'pending'")->execute([':r' => $ref, ':id' => $id]); erLog('payout_paid', 'payout', $id, $ref, $actor); }
@@ -44,6 +53,7 @@ erAdminTop('Orders and payouts', 'الطلبات والمدفوعات', '.o-row{
   <?php endif; ?>
 
   <?php if ($one): ?>
+  <?php if (($_GET['ship_err'] ?? '') === 'refund'): ?><div class="alert alert-error" role="alert"><?= erBi('The payment provider did not refund. Nothing was changed. Please try again or refund from the provider’s dashboard', 'لم يُرجع مزوّد الدفع المبلغ. لم يتغير شيء. حاول مرة أخرى أو أرجعه من لوحة المزوّد') ?></div><?php endif; ?>
   <div class="card"><p><a href="admin_orders.php">← <?= erBi('All orders', 'كل الطلبات') ?></a></p>
     <h2><?= e($one['order_no']) ?> · <?= erBi(ER_ORDER_KINDS[$one['kind']][0], ER_ORDER_KINDS[$one['kind']][1]) ?> <?= erOrderPill((string) $one['status']) ?></h2>
     <dl class="kv"><dt><?= erBi('What', 'ماذا') ?></dt><dd><?= e((string) $one['title']) ?></dd>
@@ -53,7 +63,18 @@ erAdminTop('Orders and payouts', 'الطلبات والمدفوعات', '.o-row{
       <dt><?= erBi('Delivery address', 'عنوان التوصيل') ?></dt><dd><?= erAddrForOrder((int) $one['id']) ? '<a href="' . e(erAddrViewUrl('o', (int) $one['id'])) . '" target="_blank" rel="noopener">' . erBi('Open the address (the opening is recorded)', 'افتح العنوان (يُسجَّل الاطلاع)') . '</a>' : erBi('Not given', 'لم يُضَف') ?></dd>
       <?php endif; ?>
       <dt><?= erBi('Release due', 'موعد التحويل') ?></dt><dd><?= e((string) ($one['release_due_at'] ?: '—')) ?></dd></dl>
-    <div class="acts"><?php foreach (ER_ORDER_FLOW[$one['status']] ?? [] as $to): if ($to === 'paid' || $to === 'complaint') continue; ?>
+    <?php if (erShipReady() && in_array($one['status'], ['paid', 'shipped'], true)): $se = (string) ($_GET['ship_err'] ?? ''); if ($se === 'refund') $se = ''; ?>
+    <form id="ship" method="post" action="admin_orders.php" class="card" style="margin:var(--space-sm) 0;padding:var(--space-sm)"><?= csrfField() ?><input type="hidden" name="do" value="ship"><input type="hidden" name="id" value="<?= (int) $one['id'] ?>">
+      <h3 style="margin:0 0 6px;font-size:var(--fs-body)"><?= $one['status'] === 'shipped' ? erBi('Correct the tracking details', 'صحّح بيانات التتبع') : erBi('Mark as on its way', 'سجّل أنه في الطريق') ?></h3>
+      <?php if ($se !== ''): ?><p class="err-box" role="alert"><?= $se === 'number' ? erBi('Please type a tracking number (letters and digits, 4 to 40)', 'يرجى كتابة رقم تتبع (حروف وأرقام، من 4 إلى 40)') : ($se === 'company' ? erBi('Please choose the shipping company', 'يرجى اختيار شركة الشحن') : erBi('This order cannot be changed now', 'لا يمكن تغيير هذا الطلب الآن')) ?></p><?php endif; ?>
+      <div class="field"><label for="sh-co"><?= erBi('Shipping company', 'شركة الشحن') ?></label><select id="sh-co" name="company" required><option value=""><?= erBi('Choose', 'اختر') ?></option>
+        <?php foreach (ER_SHIP_COMPANIES as $k => $c): ?><option value="<?= e($k) ?>"<?= ($one['ship_company'] ?? '') === $k ? ' selected' : '' ?>><?= e(erIsAr() ? $c[1] : $c[0]) ?></option><?php endforeach; ?></select></div>
+      <div class="field"><label for="sh-no"><?= erBi('Tracking number', 'رقم التتبع') ?></label><input id="sh-no" name="tracking" required maxlength="40" dir="ltr" value="<?= e((string) ($one['ship_tracking'] ?? '')) ?>"<?= $se === 'number' ? ' aria-invalid="true"' : '' ?>></div>
+      <p class="mini"><?= erBi('The collector gets an email with both. The artist only sees "On its way"', 'يصل المقتني بريد بهما. ولا يرى الفنان إلا «في الطريق»') ?></p>
+      <button class="btn btn-accent btn-sm"><?= $one['status'] === 'shipped' ? erBi('Save and tell the collector', 'احفظ وأبلغ المقتني') : erBi('On its way: tell the collector', 'في الطريق: أبلغ المقتني') ?></button></form>
+    <?php endif; ?>
+    <?php if (!empty($one['ship_tracking'])): ?><p class="mini"><?= erShipHtml($one) ?></p><?php endif; ?>
+    <div class="acts"><?php foreach (ER_ORDER_FLOW[$one['status']] ?? [] as $to): if ($to === 'paid' || $to === 'complaint' || $to === 'shipped') continue; ?>
       <form method="post" action="admin_orders.php"><?= csrfField() ?><input type="hidden" name="do" value="<?= $to ?>"><input type="hidden" name="id" value="<?= (int) $one['id'] ?>"><input type="hidden" name="back" value="<?= (int) $one['id'] ?>">
         <button class="btn btn-sm <?= in_array($to, ['refunded', 'cancelled'], true) ? 'btn-danger' : 'btn-accent' ?>"><?= erBi(ER_ORDER_STATUS[$to][0], ER_ORDER_STATUS[$to][1]) ?></button></form><?php endforeach; ?></div>
     <ul class="mini"><?php foreach ($events as $ev): ?><li><?= e($ev['created_at'] . ' · ' . ($ev['from_status'] ?: '—') . ' → ' . $ev['to_status'] . ' · ' . $ev['actor_type'] . ($ev['note'] !== '' ? ' · ' . $ev['note'] : '')) ?></li><?php endforeach; ?></ul>

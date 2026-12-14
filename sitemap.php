@@ -31,7 +31,6 @@ foreach ([['', 'daily', '1.0'], ['marketplace.php', 'daily', '0.9'], ['explore.p
 $add('register.php', null, 'monthly', '0.5');          // the Join page with its 4 cards (owner, 12 Dec 2026)
 $add('register_museum.php', null, 'monthly', '0.4');   // Join as a museum (always open)
 $add('about.php', null, 'yearly', '0.3');
-$add('about.php?lang=ar', null, 'yearly', '0.3');
 /* Auctions only while the admin has the page switched on (gallery_lib.php erAuctionsPageOn) */
 /* the Art Map's region pages and every public place's own page (owner, 13 Nov 2026) */
 try {
@@ -76,10 +75,17 @@ try {   // curated collections (made by the admin); never commissions: they are 
     foreach (erCollections() as $c) $add('marketplace.php?col=' . rawurlencode((string) $c['slug']), $c['updated_at'] ?? null, 'weekly', '0.6');
 } catch (Throwable $e) { error_log('sitemap collections: ' . $e->getMessage()); }
 
-echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+/* Every page in both languages (Google readiness check, 15 Dec 2026): English is the plain address and Arabic the same
+   address with lang=ar, exactly as each page names itself (seo_lib.php erSeo); each entry lists both versions */
+echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n";
+$x = fn(string $s) => htmlspecialchars($s, ENT_XML1, 'UTF-8');
 foreach ($urls as $u) {
-    echo '  <url><loc>' . htmlspecialchars($u['loc'], ENT_XML1, 'UTF-8') . '</loc>'
-       . ($u['when'] ? '<lastmod>' . $u['when'] . '</lastmod>' : '')
-       . '<changefreq>' . $u['freq'] . '</changefreq><priority>' . $u['prio'] . "</priority></url>\n";
+    $en = $u['loc']; $ar = $en . (strpos($en, '?') === false ? '?' : '&') . 'lang=ar';
+    $alt = '<xhtml:link rel="alternate" hreflang="en" href="' . $x($en) . '"/><xhtml:link rel="alternate" hreflang="ar" href="' . $x($ar) . '"/><xhtml:link rel="alternate" hreflang="x-default" href="' . $x($en) . '"/>';
+    foreach ([$en, $ar] as $loc) {
+        echo '  <url><loc>' . $x($loc) . '</loc>' . $alt
+           . ($u['when'] ? '<lastmod>' . $u['when'] . '</lastmod>' : '')
+           . '<changefreq>' . $u['freq'] . '</changefreq><priority>' . $u['prio'] . "</priority></url>\n";
+    }
 }
 echo "</urlset>\n";

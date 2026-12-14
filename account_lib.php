@@ -79,6 +79,9 @@ function erChangeEmail(array $user, string $newEmail, string $current): string {
     getDB()->prepare('UPDATE users SET email = :e, is_verified = 0, verification_token = :t,
                       verification_expires = (NOW() + INTERVAL 2 DAY) WHERE id = :id')
            ->execute([':e' => $newEmail, ':t' => $token, ':id' => $uid]);
+    /* sign out every other phone and computer, as for a new password (security review, 15 Dec 2026) */
+    getDB()->prepare('DELETE FROM sessions WHERE user_id = :u AND session_token <> :t')
+           ->execute([':u' => $uid, ':t' => (string) ($_SESSION['session_token'] ?? '')]);
     erLog('email_change', 'user', $uid, '', ['type' => erActorType($user['role'] ?? ''), 'id' => $uid]);
     erSendMail($newEmail, 'Confirm your email · تأكيد بريدك الإلكتروني', erVerifyEmailBody('https://' . erHost() . '/verify.php?token=' . $token), true);
     erSendMail($old, 'Your ERTSSAM email was changed · تم تغيير بريدك',
@@ -105,5 +108,5 @@ function erResendVerify(array $user): string {
 
 /* Our own web address for links in emails */
 function erHost(): string {
-    return preg_replace('/[^a-z0-9.\-]/i', '', (string) ($_SERVER['HTTP_HOST'] ?? ER_SITE_HOST)) ?: ER_SITE_HOST;
+    return ER_SITE_HOST;   // never the visitor's Host header (security review, 15 Dec 2026)
 }

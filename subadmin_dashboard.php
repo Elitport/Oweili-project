@@ -16,6 +16,11 @@ if (!$me) { header('Location: login.php'); exit; }
 $role = $me['role'] ?? '';
 /* Only sub_admins and full admins may access this page. Everyone else is
    redirected to their own dashboard — no cross-role access. */
+if (!empty($me['is_banned'])) {   // a suspended sub-admin loses the panel at once and is signed out (security review, 15 Dec 2026)
+    getDB()->prepare('DELETE FROM sessions WHERE user_id = :u')->execute([':u' => (int) $me['id']]);
+    if (function_exists('logoutUser')) logoutUser(); else { $_SESSION = []; session_destroy(); }
+    header('Location: login.php'); exit;
+}
 if ($role !== 'sub_admin' && $role !== 'admin') {
     header('Location: ' . dashboardUrl($role));
     exit;

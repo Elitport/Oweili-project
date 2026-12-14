@@ -27,7 +27,7 @@ function erCertReady(): bool { return erHasTable('certificates') && erHasColumn(
 
 /* The public address of the verify page (also inside the QR code) */
 function erCertVerifyUrl(string $certNo = ''): string {
-    $host = preg_replace('/[^a-z0-9.:\-]/i', '', (string) ($_SERVER['HTTP_HOST'] ?? ER_SITE_HOST)) ?: ER_SITE_HOST;
+    $host = ER_SITE_HOST;   // the QR code and links always carry our own address (security review, 15 Dec 2026)
     return 'https://' . $host . erBase() . 'verify' . ($certNo !== '' ? '?no=' . rawurlencode($certNo) : '');
 }
 
