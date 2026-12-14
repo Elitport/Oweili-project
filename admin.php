@@ -59,7 +59,7 @@ if (isset($_GET['logout'])) {
    after the password changes, older admin sessions are signed out. */
 $isAdmin = !empty($_SESSION['is_admin']) && $adminSig !== '' && hash_equals($adminSig, (string) ($_SESSION['admin_sig'] ?? ''));
 /* this browser is the owner's: never count it in the visitor statistics (geo_lib.php) */
-if ($isAdmin && empty($_COOKIE['ow_nostat']) && !headers_sent()) setcookie('ow_nostat', '1', ['expires' => time() + 5 * 365 * 86400, 'path' => '/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => false, 'samesite' => 'Lax']);
+if ($isAdmin && empty($_COOKIE['er_nostat']) && !headers_sent()) setcookie('er_nostat', '1', ['expires' => time() + 5 * 365 * 86400, 'path' => '/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => false, 'samesite' => 'Lax']);
 
 /* ---- Auctions waiting list as a CSV file (opens in Excel; admin only) ---- */
 if ($isAdmin && isset($_GET['auctions_csv'])) {
@@ -452,7 +452,7 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <style>
 .ov-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));}
 .adm-sec{margin:var(--space-md) 0 var(--space-xs);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--color-body);}
@@ -502,7 +502,7 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
 .pc-photos figcaption{font-size:var(--fs-label);font-weight:700;margin-bottom:4px;}
 .pc-photos img{width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--color-frame);border:1px solid var(--color-border);border-radius:var(--radius-input);display:block;}
 .acard-view{margin-inline-start:auto;align-self:flex-start;white-space:normal;max-width:100%;}
-/* Admin panel — staff layout only; buttons, tabs, tables, cards, forms and stat cards come from oweili.css (role color: admin dark) */
+/* Admin panel — staff layout only; buttons, tabs, tables, cards, forms and stat cards come from ertssam.css (role color: admin dark) */
 .wrap{max-width:1100px;margin:0 auto;padding:var(--space-lg);}
 .sub{font-size:var(--fs-body);color:var(--color-body);margin:4px 0 var(--space-sm);}
 .login-card{max-width:400px;margin:8vh auto 0;}
@@ -1055,7 +1055,7 @@ $ART_STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['In review', 'ق
     <h3 class="wc-h" id="museums-waiting"><?= owBi('Museums waiting for approval', 'متاحف بانتظار الموافقة') ?> <span class="pill count"><?= count($musWait) ?></span></h3>
     <?php if (($_GET['mus_done'] ?? '') === 'approved'): ?><div class="alert alert-ok" role="status"><?= owBi('Museum approved and linked to its Art Map place. They got an email', 'تم اعتماد المتحف وربطه بمكانه على وجهات، ووصلته رسالة') ?></div>
     <?php elseif (($_GET['mus_done'] ?? '') === 'refused'): ?><div class="alert alert-ok" role="status"><?= owBi('Museum not approved. They got an email with the reason', 'لم يُعتمد المتحف، ووصلته رسالة بالسبب') ?></div>
-    <?php elseif (($_GET['mus_done'] ?? '') === 'error'): ?><div class="alert alert-error" role="alert"><?= owBi((string) ($_SESSION['ow_mus_err'][0] ?? 'Something went wrong'), (string) ($_SESSION['ow_mus_err'][1] ?? 'حدث خطأ')) ?></div><?php unset($_SESSION['ow_mus_err']); endif; ?>
+    <?php elseif (($_GET['mus_done'] ?? '') === 'error'): ?><div class="alert alert-error" role="alert"><?= owBi((string) ($_SESSION['er_mus_err'][0] ?? 'Something went wrong'), (string) ($_SESSION['er_mus_err'][1] ?? 'حدث خطأ')) ?></div><?php unset($_SESSION['er_mus_err']); endif; ?>
     <div class="wc-list"><?php $musChoices = owMuseumPlaceChoices(); foreach ($musWait as $mw): ?>
       <div class="wc-item">
         <div><strong><?= owBi((string) $mw['name_en'], (string) $mw['name_ar']) ?></strong>

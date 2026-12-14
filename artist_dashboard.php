@@ -173,10 +173,10 @@ owSeo($artist ? ['en' => $artist['artist_en'] . ', artist on ERTSSAM', 'ar' => $
                  'image' => $seoImg, 'path' => 'artist_dashboard.php?id=' . (int) $profileId, 'type' => 'profile', 'noindex' => !$hasId]
               : ['en' => 'Artist not found', 'ar' => 'الفنان غير موجود', 'path' => 'marketplace.php', 'noindex' => true]); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <style>
 /* Artist dashboard / public profile — layout only; cards, buttons, stats, tables,
-   artwork cards and stage squares come from oweili.css (role color: artist pink) */
+   artwork cards and stage squares come from ertssam.css (role color: artist pink) */
 .page{position:relative;z-index:10;}
 .p-styles{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;}.p-styles .type-pill{text-decoration:none;}
 .aw-reason{font-size:var(--fs-caption);color:var(--color-dark);background:var(--color-tint-pink);border:1px solid rgba(var(--rgb-primary),.3);border-radius:var(--radius-input);padding:6px 10px;margin:6px 0 0;}

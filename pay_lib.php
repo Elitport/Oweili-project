@@ -10,11 +10,11 @@
  *    tamara   Tamara, pay in instalments
  *  A provider shows only when its TEST keys are in config.php on the server
  *  (never in GitHub, never in chat):
- *    define('OWEILI_MOYASAR_SK', 'sk_test_…');       // Moyasar secret key, test
- *    define('OWEILI_TABBY_PK', 'pk_test_…');         // Tabby public key, test
- *    define('OWEILI_TABBY_SK', 'sk_test_…');         // Tabby secret key, test
- *    define('OWEILI_TABBY_MERCHANT', '…');           // Tabby merchant code
- *    define('OWEILI_TAMARA_TOKEN', '…');             // Tamara sandbox API token
+ *    define('ERTSSAM_MOYASAR_SK', 'sk_test_…');       // Moyasar secret key, test
+ *    define('ERTSSAM_TABBY_PK', 'pk_test_…');         // Tabby public key, test
+ *    define('ERTSSAM_TABBY_SK', 'sk_test_…');         // Tabby secret key, test
+ *    define('ERTSSAM_TABBY_MERCHANT', '…');           // Tabby merchant code
+ *    define('ERTSSAM_TAMARA_TOKEN', '…');             // Tamara sandbox API token
  *  Live keys are refused (a Moyasar or Tabby key that does not say "test"),
  *  and Tamara always talks to its sandbox.
  *  The amount is always checked again with the provider before a booking
@@ -39,17 +39,17 @@ function owPayTestKey(string $k): bool { return $k !== '' && stripos($k, 'test')
 /* Which providers can be offered right now */
 function owPayGateways(): array {
     $g = owIsAdmin() ? ['test'] : [];   // ERTSSAM's own test payment: only for the signed-in admin (owner, 14 Nov 2026), never for visitors
-    if (owPayTestKey(owKey('OWEILI_MOYASAR_SK'))) $g[] = 'moyasar';
-    if (owPayTestKey(owKey('OWEILI_TABBY_PK')) && owPayTestKey(owKey('OWEILI_TABBY_SK')) && owKey('OWEILI_TABBY_MERCHANT') !== '') $g[] = 'tabby';
-    if (owKey('OWEILI_TAMARA_TOKEN') !== '') $g[] = 'tamara';
+    if (owPayTestKey(owKey('ERTSSAM_MOYASAR_SK'))) $g[] = 'moyasar';
+    if (owPayTestKey(owKey('ERTSSAM_TABBY_PK')) && owPayTestKey(owKey('ERTSSAM_TABBY_SK')) && owKey('ERTSSAM_TABBY_MERCHANT') !== '') $g[] = 'tabby';
+    if (owKey('ERTSSAM_TAMARA_TOKEN') !== '') $g[] = 'tamara';
     return $g;
 }
 /* What each provider still needs (for Admin) */
 function owPayKeysStatus(): array {
     return [
-        'moyasar' => owPayTestKey(owKey('OWEILI_MOYASAR_SK')) ? '' : (owKey('OWEILI_MOYASAR_SK') !== '' ? 'live key refused' : 'OWEILI_MOYASAR_SK'),
-        'tabby'   => (owPayTestKey(owKey('OWEILI_TABBY_PK')) && owPayTestKey(owKey('OWEILI_TABBY_SK')) && owKey('OWEILI_TABBY_MERCHANT') !== '') ? '' : 'OWEILI_TABBY_PK, OWEILI_TABBY_SK, OWEILI_TABBY_MERCHANT',
-        'tamara'  => owKey('OWEILI_TAMARA_TOKEN') !== '' ? '' : 'OWEILI_TAMARA_TOKEN',
+        'moyasar' => owPayTestKey(owKey('ERTSSAM_MOYASAR_SK')) ? '' : (owKey('ERTSSAM_MOYASAR_SK') !== '' ? 'live key refused' : 'ERTSSAM_MOYASAR_SK'),
+        'tabby'   => (owPayTestKey(owKey('ERTSSAM_TABBY_PK')) && owPayTestKey(owKey('ERTSSAM_TABBY_SK')) && owKey('ERTSSAM_TABBY_MERCHANT') !== '') ? '' : 'ERTSSAM_TABBY_PK, ERTSSAM_TABBY_SK, ERTSSAM_TABBY_MERCHANT',
+        'tamara'  => owKey('ERTSSAM_TAMARA_TOKEN') !== '' ? '' : 'ERTSSAM_TAMARA_TOKEN',
     ];
 }
 
@@ -114,19 +114,19 @@ function owPayStart(array $pay, string $g): ?string {
     if ($g === 'test') return owBase() . 'pay_test.php?t=' . $pay['token'];
     if ($g === 'moyasar') {
         [$code, $j] = owPayHttp('POST', OW_MOYASAR_HOST . '/invoices', [], ['amount' => $halalas, 'currency' => 'SAR', 'description' => mb_substr($what['title_en'] . ' (' . $what['row']['ref_no'] . ')', 0, 250),
-                                    'callback_url' => $ret, 'success_url' => $ret, 'back_url' => owSiteBase() . '/' . $what['back'], 'metadata' => ['booking' => $pay['token']]], owKey('OWEILI_MOYASAR_SK'));
+                                    'callback_url' => $ret, 'success_url' => $ret, 'back_url' => owSiteBase() . '/' . $what['back'], 'metadata' => ['booking' => $pay['token']]], owKey('ERTSSAM_MOYASAR_SK'));
         if ($code >= 200 && $code < 300 && !empty($j['url']) && !empty($j['id'])) { owPaySetRef($pay, (string) $j['id']); return (string) $j['url']; }
         owPayNote($pay, 'moyasar start failed: HTTP ' . $code); return null;
     }
     $first = trim(strtok((string) $what['name'], ' ') ?: 'Customer'); $last = trim(substr((string) $what['name'], strlen($first))) ?: $first;
     $item = ['title' => mb_substr($what['title_en'], 0, 120), 'quantity' => 1, 'unit_price' => number_format((float) $pay['amount'], 2, '.', ''), 'reference_id' => $what['row']['ref_no'], 'category' => $pay['kind'] === 'course' ? 'Education' : 'Tickets'];
     if ($g === 'tabby') {
-        [$code, $j] = owPayHttp('POST', OW_TABBY_HOST . '/api/v2/checkout', ['Authorization: Bearer ' . owKey('OWEILI_TABBY_PK')], [
+        [$code, $j] = owPayHttp('POST', OW_TABBY_HOST . '/api/v2/checkout', ['Authorization: Bearer ' . owKey('ERTSSAM_TABBY_PK')], [
             'payment' => ['amount' => number_format((float) $pay['amount'], 2, '.', ''), 'currency' => 'SAR', 'description' => $item['title'],
                           'buyer' => ['name' => $what['name'], 'email' => $what['email'], 'phone' => $what['phone']],
                           'order' => ['reference_id' => $what['row']['ref_no'], 'items' => [$item]],
                           'shipping_address' => ['city' => 'Jeddah', 'address' => 'Digital service, no shipping', 'zip' => '00000']],
-            'lang' => owIsAr() ? 'ar' : 'en', 'merchant_code' => owKey('OWEILI_TABBY_MERCHANT'),
+            'lang' => owIsAr() ? 'ar' : 'en', 'merchant_code' => owKey('ERTSSAM_TABBY_MERCHANT'),
             'merchant_urls' => ['success' => $ret, 'cancel' => $ret . '&x=cancel', 'failure' => $ret . '&x=fail']]);
         $url = $j['configuration']['available_products']['installments'][0]['web_url'] ?? '';
         if ($code >= 200 && $code < 300 && $url !== '' && ($j['status'] ?? '') !== 'rejected' && !empty($j['payment']['id'])) { owPaySetRef($pay, (string) $j['payment']['id']); return (string) $url; }
@@ -135,7 +135,7 @@ function owPayStart(array $pay, string $g): ?string {
     if ($g === 'tamara') {
         $addr = ['first_name' => $first, 'last_name' => $last, 'line1' => 'Digital service, no shipping', 'city' => 'Jeddah', 'country_code' => 'SA', 'phone_number' => $what['phone']];
         $money = fn(float $v) => ['amount' => round($v, 2), 'currency' => 'SAR'];
-        [$code, $j] = owPayHttp('POST', OW_TAMARA_HOST . '/checkout', ['Authorization: Bearer ' . owKey('OWEILI_TAMARA_TOKEN')], [
+        [$code, $j] = owPayHttp('POST', OW_TAMARA_HOST . '/checkout', ['Authorization: Bearer ' . owKey('ERTSSAM_TAMARA_TOKEN')], [
             'order_reference_id' => $what['row']['ref_no'], 'total_amount' => $money((float) $pay['amount']), 'description' => $item['title'], 'country_code' => 'SA',
             'payment_type' => 'PAY_BY_INSTALMENTS', 'instalments' => 3, 'locale' => owIsAr() ? 'ar_SA' : 'en_US',
             'items' => [['name' => $item['title'], 'type' => 'Digital', 'reference_id' => $what['row']['ref_no'], 'sku' => $what['row']['ref_no'], 'quantity' => 1,
@@ -161,21 +161,21 @@ function owPayCheck(array $pay): string {
     $halalas = (int) round((float) $pay['amount'] * 100); $amt = round((float) $pay['amount'], 2);
     $ok = false; $fail = false;
     if ($g === 'moyasar' && $ref !== '') {
-        [$code, $j] = owPayHttp('GET', OW_MOYASAR_HOST . '/invoices/' . rawurlencode($ref), [], null, owKey('OWEILI_MOYASAR_SK'));
+        [$code, $j] = owPayHttp('GET', OW_MOYASAR_HOST . '/invoices/' . rawurlencode($ref), [], null, owKey('ERTSSAM_MOYASAR_SK'));
         $ok = $code === 200 && ($j['status'] ?? '') === 'paid' && (int) ($j['amount'] ?? 0) === $halalas && ($j['currency'] ?? '') === 'SAR';
         $fail = $code === 200 && in_array($j['status'] ?? '', ['failed', 'canceled', 'expired'], true);
     } elseif ($g === 'tabby' && $ref !== '') {
-        [$code, $j] = owPayHttp('GET', OW_TABBY_HOST . '/api/v2/payments/' . rawurlencode($ref), ['Authorization: Bearer ' . owKey('OWEILI_TABBY_SK')]);
+        [$code, $j] = owPayHttp('GET', OW_TABBY_HOST . '/api/v2/payments/' . rawurlencode($ref), ['Authorization: Bearer ' . owKey('ERTSSAM_TABBY_SK')]);
         $st = strtoupper((string) ($j['status'] ?? ''));
         if ($code === 200 && round((float) ($j['amount'] ?? 0), 2) === $amt && ($j['currency'] ?? '') === 'SAR') {
             if ($st === 'AUTHORIZED') {   // capture the full amount, as Tabby asks
-                [$cc] = owPayHttp('POST', OW_TABBY_HOST . '/api/v2/payments/' . rawurlencode($ref) . '/captures', ['Authorization: Bearer ' . owKey('OWEILI_TABBY_SK')], ['amount' => number_format($amt, 2, '.', '')]);
+                [$cc] = owPayHttp('POST', OW_TABBY_HOST . '/api/v2/payments/' . rawurlencode($ref) . '/captures', ['Authorization: Bearer ' . owKey('ERTSSAM_TABBY_SK')], ['amount' => number_format($amt, 2, '.', '')]);
                 $ok = $cc >= 200 && $cc < 300;
             } elseif ($st === 'CLOSED') $ok = true;
         }
         $fail = in_array($st, ['REJECTED', 'EXPIRED'], true);
     } elseif ($g === 'tamara' && $ref !== '') {
-        $auth = ['Authorization: Bearer ' . owKey('OWEILI_TAMARA_TOKEN')];
+        $auth = ['Authorization: Bearer ' . owKey('ERTSSAM_TAMARA_TOKEN')];
         [$code, $j] = owPayHttp('GET', OW_TAMARA_HOST . '/orders/' . rawurlencode($ref), $auth);
         $st = strtolower((string) ($j['status'] ?? ''));
         if ($code === 200 && round((float) ($j['total_amount']['amount'] ?? 0), 2) === $amt) {
@@ -207,15 +207,15 @@ function owPayRefund(array $pay): bool {
     $g = (string) $pay['gateway']; $ref = (string) $pay['gateway_ref']; $amt = round((float) $pay['amount'], 2); $ok = false;
     if ($g === 'test') $ok = true;
     elseif ($g === 'moyasar') {
-        [$code, $inv] = owPayHttp('GET', OW_MOYASAR_HOST . '/invoices/' . rawurlencode($ref), [], null, owKey('OWEILI_MOYASAR_SK'));
+        [$code, $inv] = owPayHttp('GET', OW_MOYASAR_HOST . '/invoices/' . rawurlencode($ref), [], null, owKey('ERTSSAM_MOYASAR_SK'));
         $pid = '';
         foreach (($inv['payments'] ?? []) as $p) if (($p['status'] ?? '') === 'paid') $pid = (string) $p['id'];
-        if ($pid !== '') { [$rc] = owPayHttp('POST', OW_MOYASAR_HOST . '/payments/' . rawurlencode($pid) . '/refund', [], ['amount' => (int) round($amt * 100)], owKey('OWEILI_MOYASAR_SK')); $ok = $rc >= 200 && $rc < 300; }
+        if ($pid !== '') { [$rc] = owPayHttp('POST', OW_MOYASAR_HOST . '/payments/' . rawurlencode($pid) . '/refund', [], ['amount' => (int) round($amt * 100)], owKey('ERTSSAM_MOYASAR_SK')); $ok = $rc >= 200 && $rc < 300; }
     } elseif ($g === 'tabby') {
-        [$rc] = owPayHttp('POST', OW_TABBY_HOST . '/api/v2/payments/' . rawurlencode($ref) . '/refunds', ['Authorization: Bearer ' . owKey('OWEILI_TABBY_SK')], ['amount' => number_format($amt, 2, '.', '')]);
+        [$rc] = owPayHttp('POST', OW_TABBY_HOST . '/api/v2/payments/' . rawurlencode($ref) . '/refunds', ['Authorization: Bearer ' . owKey('ERTSSAM_TABBY_SK')], ['amount' => number_format($amt, 2, '.', '')]);
         $ok = $rc >= 200 && $rc < 300;
     } elseif ($g === 'tamara') {
-        [$rc] = owPayHttp('POST', OW_TAMARA_HOST . '/payments/simplified-refund/' . rawurlencode($ref), ['Authorization: Bearer ' . owKey('OWEILI_TAMARA_TOKEN')], ['total_amount' => ['amount' => $amt, 'currency' => 'SAR'], 'comment' => 'Booking cancelled']);
+        [$rc] = owPayHttp('POST', OW_TAMARA_HOST . '/payments/simplified-refund/' . rawurlencode($ref), ['Authorization: Bearer ' . owKey('ERTSSAM_TAMARA_TOKEN')], ['total_amount' => ['amount' => $amt, 'currency' => 'SAR'], 'comment' => 'Booking cancelled']);
         $ok = $rc >= 200 && $rc < 300;
     }
     if ($ok) getDB()->prepare("UPDATE booking_payments SET status = 'refunded', refunded_at = NOW() WHERE id = :id")->execute([':id' => (int) $pay['id']]);

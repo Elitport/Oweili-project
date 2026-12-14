@@ -73,7 +73,7 @@ $titleAr = $tAr . ' · ارتسام';
 <meta property="og:title" content="<?= e($tEn . ' · ' . $tAr . ' · ERTSSAM') ?>">
 <meta property="og:type" content="website">
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/discover.css') ?>">
 <script>document.documentElement.classList.add('js')</script><script defer src="<?= owAsset('assets/js/discover.js') ?>"></script>

@@ -61,7 +61,7 @@ $galleryLink = 'marketplace.php?show=' . $id . ($ar ? '&lang=ar' : '') . '#artwo
 <?php owSeo(['en' => $tEn, 'ar' => $tAr, 'desc_en' => $descEn, 'desc_ar' => $descAr, 'image' => $share, 'path' => 'artwork.php?id=' . $id, 'type' => 'article']); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <?php if (isset($_GET['lang']) && in_array($_GET['lang'], ['en', 'ar'], true)): ?><script>try { localStorage.setItem('lang', <?= json_encode($_GET['lang']) ?>); } catch (e) {}</script><?php endif; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/proof.css') ?>">
 <?php if ($big !== ''): $pmid = owImgSized($img, 800); ?><link rel="preload" as="image" href="<?= e($big) ?>"<?= $pmid !== $img && $pmid !== $big ? ' imagesrcset="' . e($pmid) . ' 800w, ' . e($big) . ' 1600w" imagesizes="(max-width: 860px) 100vw, 55vw"' : '' ?>><?php endif; ?>
 <style>

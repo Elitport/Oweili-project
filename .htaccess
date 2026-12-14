@@ -12,7 +12,7 @@ Options -Indexes
   RewriteEngine On
   # One address (owner, 13 Dec 2026): www.ertssam.com (http or https, any port, a trailing dot)
   # answers 301 to the same page and query on https://ertssam.com. /.well-known/ is left alone
-  # so the www SSL certificate keeps renewing. The address here must match OW_SITE_HOST (ow_paths.php)
+  # so the www SSL certificate keeps renewing. The address here must match OW_SITE_HOST (er_paths.php)
   RewriteCond %{HTTP_HOST} ^www\.ertssam\.com\.?(:\d+)?$ [NC]
   RewriteCond %{REQUEST_URI} !^/\.well-known/
   RewriteRule ^ https://ertssam.com%{REQUEST_URI} [R=301,L,NE]
@@ -29,8 +29,8 @@ Options -Indexes
   RewriteRule ^(resha-app|supabase)(/|$) - [F,L]
   # The list of pages for search engines is made fresh by sitemap.php
   RewriteRule ^sitemap\.xml$ sitemap.php [L]
-  # Certificate of Authenticity: the public verify page is ertssam.com/verify (old oweili.com/verify links are sent here too)
-  # (the QR code opens /verify?no=OW-…). verify.php stays the email-confirm page.
+  # Certificate of Authenticity: the public verify page is ertssam.com/verify
+  # (the QR code opens /verify?no=ER-…). verify.php stays the email-confirm page.
   RewriteRule ^verify/?$ cert_verify.php [L,QSA]
   RewriteRule ^auctions/?$ auctions.php [L,QSA]
   # Art Map pages for Google (13 Nov 2026): /art-map/<region> and /art-map/<region>/<place>

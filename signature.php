@@ -77,7 +77,7 @@ if ($needsOk && $waiting === '') {
 <meta name="robots" content="noindex">
 <title>My signature · توقيعي · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <style>
 .page{position:relative;z-index:10;max-width:760px;margin:0 auto;padding:calc(64px + var(--space-lg)) var(--space-sm) var(--space-xl);}
 .sig-card{padding:var(--space-lg);}

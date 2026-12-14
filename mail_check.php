@@ -48,7 +48,7 @@ $checks = [
 <meta name="robots" content="noindex">
 <title>Email check · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <style>
 .wrap{max-width:900px;margin:0 auto;padding:var(--space-lg);}
 .mc-ok{color:var(--color-dark);font-weight:700;}

@@ -1,5 +1,5 @@
 -- =====================================================================
---  Oweili · approvals_update.sql — "Nothing goes public without the
+--  ERTSSAM · approvals_update.sql — "Nothing goes public without the
 --  admin's approval". One new table that keeps an artist's changes to
 --  something visitors can already see (a live artwork, an approved
 --  profile) and a sub-admin's request to publish an article, until the

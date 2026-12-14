@@ -161,7 +161,7 @@ if (!$c && $ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST
                 owCommTellBuyer($nc, 'Your private commission request · طلب عملك الخاص',
                     'Thank you, ' . $f['buyer_name'] . '. We received your request and your photos. They are kept private: only the ERTSSAM team and the one artist we choose (after they sign our confidentiality agreement) can see them. Keep this private link to follow every step:',
                     'شكرا يا ' . $f['buyer_name'] . '. وصلنا طلبك وصورك. صورك محفوظة بسرّية: لا يراها إلا فريق ارتسام والفنان الذي نختاره (بعد توقيعه اتفاقية السرّية). احتفظ بهذا الرابط الخاص لتتابع كل خطوة:', $newLink);
-                $_SESSION['ow_comm_new'] = $newLink;
+                $_SESSION['er_comm_new'] = $newLink;
                 header('Location: commission.php?sent=1'); exit;
             } catch (Throwable $e) {
                 if ($db->inTransaction()) $db->rollBack();
@@ -173,7 +173,7 @@ if (!$c && $ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST
         }
     }
 }
-$sentLink = isset($_GET['sent']) ? (string) ($_SESSION['ow_comm_new'] ?? '') : '';
+$sentLink = isset($_GET['sent']) ? (string) ($_SESSION['er_comm_new'] ?? '') : '';
 $v = fn(string $k) => e((string) $f[$k]);
 $DONE = ['quote' => ['Thank you. The artist is starting your piece.', 'شكرا لك. بدأ الفنان العمل على قطعتك.'], 'draft' => ['Thank you. The artist is finishing your piece.', 'شكرا لك. الفنان ينهي قطعتك الآن.'],
          'asked' => ['Sent. The artist will see your note.', 'تم الإرسال. سيرى الفنان ملاحظتك.'], 'received' => ['Thank you. We hope you love it.', 'شكرا لك. نتمنى أن تحبها.']];
@@ -187,12 +187,12 @@ if (!$flash && $c && isset($DONE[$_GET['done'] ?? ''])) $flash = $DONE[$_GET['do
 <?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'Private commissions', 'ar' => 'الأعمال الخاصة', 'desc_en' => 'A portrait or a memory, painted by an ERTSSAM artist from your own photos. Your photos stay confidential.', 'desc_ar' => 'بورتريه أو ذكرى، يرسمها فنان من ارتسام من صورك. تبقى صورك سرّية.', 'path' => 'commission.php'] + ($ref !== '' ? ['noindex' => true] : [])); ?>
 <meta name="referrer" content="no-referrer">
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/discover.css') ?>">
 <script>document.documentElement.classList.add('js')</script><script defer src="<?= owAsset('assets/js/discover.js') ?>"></script>
 <style>
-/* Private commissions — layout only; colors, buttons, fields and cards come from oweili.css */
+/* Private commissions — layout only; colors, buttons, fields and cards come from ertssam.css */
 .c-trust{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-sm);margin:0 0 var(--space-xl);}
 .c-trust .card{padding:var(--space-md);}
 .c-trust svg{width:30px;height:30px;fill:none;stroke:var(--color-dark);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:var(--space-xs);}
@@ -247,7 +247,7 @@ if (!$flash && $c && isset($DONE[$_GET['done'] ?? ''])) $flash = $DONE[$_GET['do
     <div class="card c-done reveal" role="status">
       <h2><?= owBi('Thank you! Your request is with us.', 'شكرا! وصلنا طلبك.') ?></h2>
       <p><?= owBi('We will choose the right artist and send you a price. Nothing is charged yet. We emailed you a private link to follow every step.', 'سنختار الفنان المناسب ونرسل لك السعر. لا يُدفع أي مبلغ الآن. أرسلنا لك رابطا خاصا لتتابع كل خطوة.') ?></p>
-      <?php if ($sentLink !== ''): ?><p class="c-note"><?= owBi('Your private link (keep it to yourself):', 'رابطك الخاص (احتفظ به لنفسك):') ?></p><p class="c-link" dir="ltr"><a href="<?= e($sentLink) ?>"><?= e($sentLink) ?></a></p><?php unset($_SESSION['ow_comm_new']); endif; ?>
+      <?php if ($sentLink !== ''): ?><p class="c-note"><?= owBi('Your private link (keep it to yourself):', 'رابطك الخاص (احتفظ به لنفسك):') ?></p><p class="c-link" dir="ltr"><a href="<?= e($sentLink) ?>"><?= e($sentLink) ?></a></p><?php unset($_SESSION['er_comm_new']); endif; ?>
       <p><a class="btn btn-primary" href="marketplace.php"><?= owBi('Back to the Gallery', 'العودة إلى المعرض') ?></a></p>
     </div>
 

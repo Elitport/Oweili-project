@@ -69,7 +69,7 @@ try {
 <meta name="robots" content="noindex">
 <title>Photo check · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <style>
 .wrap{max-width:1100px;margin:0 auto;padding:var(--space-lg);}
 .pc-ok{color:var(--color-dark);font-weight:700;}

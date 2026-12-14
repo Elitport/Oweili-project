@@ -1,7 +1,7 @@
 <?php
 /* =====================================================================
  *  stat.php — receives the owner dashboard's anonymous signal from
- *  assets/js/ow_stat.js (owner, 24 Nov 2026) and adds 1 to one daily
+ *  assets/js/er_stat.js (owner, 24 Nov 2026) and adds 1 to one daily
  *  count: day + what was seen + language + device. Answers 204 at once.
  *  Saves nothing about the person: no name, no account, no internet
  *  address. Not counted (the same rules as the visitor statistics,
@@ -30,7 +30,7 @@ $dev  = in_array($_POST['d'] ?? '', ['phone', 'tablet', 'computer'], true) ? (st
 
 $ok = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
    && in_array($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin', ['same-origin', ''], true)
-   && empty($_COOKIE['ow_nostat'])
+   && empty($_COOKIE['er_nostat'])
    && empty($_SESSION['is_admin'])
    && !(function_exists('isLoggedIn') && isLoggedIn() && in_array((string) (currentUser()['role'] ?? ''), ['admin', 'sub_admin'], true))
    && !owActingAsTest()   // the owner's TEST accounts (13 Dec 2026)
@@ -54,9 +54,9 @@ if ($ok) {
 /* at most 150 counts from one browser session a day (the browser already sends each thing once a day) */
 if ($ok) {
     $day = gmdate('Ymd');
-    $n = (array) ($_SESSION['ow_stat_n'] ?? []);
+    $n = (array) ($_SESSION['er_stat_n'] ?? []);
     if (($n['d'] ?? '') !== $day) $n = ['d' => $day, 'c' => 0];
-    if ((int) $n['c'] >= 150) $ok = false; else { $n['c'] = (int) $n['c'] + 1; $_SESSION['ow_stat_n'] = $n; }
+    if ((int) $n['c'] >= 150) $ok = false; else { $n['c'] = (int) $n['c'] + 1; $_SESSION['er_stat_n'] = $n; }
 }
 
 http_response_code(204);

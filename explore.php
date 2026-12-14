@@ -57,7 +57,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
 <meta property="og:description" content="Learn the story behind every style. Know what you are looking at.">
 <meta property="og:type" content="website">
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/discover.css') ?>">
 <script>document.documentElement.classList.add('js')</script><script defer src="<?= owAsset('assets/js/discover.js') ?>"></script>
@@ -70,7 +70,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
 <script defer src="<?= owAsset('assets/js/art_photos.js') ?>"></script>
 <script defer src="<?= owAsset('assets/js/explore.js') ?>"></script>
 <style>
-/* Art Styles — layout only. Colors, type and buttons come from oweili.css. */
+/* Art Styles — layout only. Colors, type and buttons come from ertssam.css. */
 .ex-head { margin-bottom: var(--space-lg); }
 .ex-head p { color: var(--color-body); }
 

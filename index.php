@@ -26,11 +26,11 @@ try { $aotw = owArtistOfWeek(); } catch (Throwable $e) { $aotw = null; }
 <meta property="og:description" content="Every piece here was made by real hands">
 <meta property="og:type" content="website">
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
 <style>
 /* =====================================================================
-   Home page, calm style (owner, 19 Nov 2026): the shared calm layer (assets/css/oweili.css) gives the
+   Home page, calm style (owner, 19 Nov 2026): the shared calm layer (assets/css/ertssam.css) gives the
    fonts, colours, the hero layer, the transparent menu and the cards; this block places the video hero,
    the trust line, Artist of the week and the row of section links.
    ===================================================================== */

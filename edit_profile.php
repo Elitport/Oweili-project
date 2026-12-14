@@ -141,9 +141,9 @@ $val = fn($k) => e((string) ($u[$k] ?? ''));
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Edit Profile · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <style>
-/* Edit profile — layout only; card, fields, buttons and messages come from oweili.css */
+/* Edit profile — layout only; card, fields, buttons and messages come from ertssam.css */
 .page{position:relative;z-index:10;width:100%;max-width:760px;margin:0 auto;padding:calc(var(--nav-h) + var(--space-xl)) var(--space-lg) var(--space-2xl);}
 .head{margin-bottom:var(--space-md);}
 .head h1{font-size:var(--fs-section);margin:0 0 4px;}

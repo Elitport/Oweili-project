@@ -29,7 +29,7 @@ if (trim((string) ($_POST['website'] ?? '')) !== '')     $reply(true);   // robo
 
 /* at most 5 inquiries per visitor per hour */
 $now  = time();
-$sent = array_values(array_filter((array) ($_SESSION['ow_inquiries'] ?? []), fn($t) => is_int($t) && $t > $now - 3600));
+$sent = array_values(array_filter((array) ($_SESSION['er_inquiries'] ?? []), fn($t) => is_int($t) && $t > $now - 3600));
 if (count($sent) >= 5) $reply(false, 'rate', 429);
 /* and by the visitor's real address (visitor_lib.php), so a new browser session does not reset it */
 if (function_exists('owRecentCount') && owRecentCount('inquiry_sent', 3600) >= 7) $reply(false, 'rate', 429);
@@ -48,5 +48,5 @@ try {
     $reply(false, 'server', 500);
 }
 $sent[] = $now;
-$_SESSION['ow_inquiries'] = $sent;
+$_SESSION['er_inquiries'] = $sent;
 $reply(true);

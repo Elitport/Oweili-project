@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'Help & Support', 'ar' => 'المساعدة والدعم', 'desc_en' => 'Questions about buying, selling or joining ERTSSAM? The answers are here.', 'desc_ar' => 'أسئلة عن الشراء أو البيع أو الانضمام إلى ارتسام؟ الإجابات هنا.', 'path' => 'support.php']); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
 html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var(--font-sans);overflow-x:hidden;}

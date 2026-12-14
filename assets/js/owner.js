@@ -16,7 +16,7 @@ function owLang() {
     col.addEventListener('click', function () {
       var mini = root.classList.toggle('o-mini');
       col.setAttribute('aria-pressed', mini ? 'true' : 'false');
-      try { localStorage.setItem('ow_side', mini ? 'mini' : 'full'); } catch (e) {}
+      try { localStorage.setItem('er_side', mini ? 'mini' : 'full'); } catch (e) {}
     });
   }
   function setOpen(open) {

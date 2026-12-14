@@ -1,7 +1,7 @@
 -- =====================================================================
---  Oweili · night_update.sql — the database parts for (2 Nov 2026):
+--  ERTSSAM · night_update.sql — the database parts for (2 Nov 2026):
 --    Gallery variety: curated collections, Artist of the week, Verified artist
---    Oweili Gifts: gift requests
+--    ERTSSAM Gifts: gift requests
 --    Private commissions: requests, private files, confidentiality acceptances
 --    Orders and escrow: READY BUT SWITCHED OFF (no payment provider connected)
 --  Approved by the owner on 2 Nov 2026 ("any database change on this list is
@@ -66,7 +66,7 @@ CREATE TABLE IF NOT EXISTS `collection_items` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------
---  Oweili Gifts: "Gift a painting instead of flowers". A request form,
+--  ERTSSAM Gifts: "Gift a painting instead of flowers". A request form,
 --  followed up by hand by the admin. No payment.
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `gift_requests` (
@@ -173,9 +173,9 @@ CREATE TABLE IF NOT EXISTS `commission_nda` (
 
 -- ---------------------------------------------------------------------
 --  Orders and escrow — READY BUT SWITCHED OFF. No payment provider is
---  connected. Money is held by Oweili and released to the artist after the
+--  connected. Money is held by ERTSSAM and released to the artist after the
 --  buyer confirms receipt, or 7 days after delivery with no complaint,
---  minus Oweili's commission (site_settings 'commission_rate').
+--  minus ERTSSAM's commission (site_settings 'commission_rate').
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `orders` (
   `id`              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,

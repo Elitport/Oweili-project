@@ -879,7 +879,7 @@ function owBookTop(string $titleEn, string $titleAr, string $path, bool $preview
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => $titleEn, 'ar' => $titleAr, 'path' => $path, 'noindex' => $noindex || $preview]); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
 <style>
 .page{position:relative;z-index:10;}

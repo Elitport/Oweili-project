@@ -1,12 +1,12 @@
 -- =====================================================================
---  Oweili — invoices for every purchase (owner, 27 Nov 2026)
+--  ERTSSAM — invoices for every purchase (owner, 27 Nov 2026)
 --  Only adds. Safe to run more than once.
 --
 --  invoices            one row per purchase (artwork / gift / commission
 --                      order, course or workshop booking, free
 --                      registration, museum ticket). The details are
 --                      frozen when it is made, so the PDF never changes
---  invoice_counters    the last number used each year (OW-2026-00001)
+--  invoice_counters    the last number used each year (ER-2026-00001)
 -- =====================================================================
 
 CREATE TABLE IF NOT EXISTS `invoices` (

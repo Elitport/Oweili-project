@@ -1,5 +1,5 @@
 -- =====================================================================
---  Oweili · purchases table for the collector dashboard
+--  ERTSSAM · purchases table for the collector dashboard
 --  Run once in phpMyAdmin (DB u405344949_contact).
 --  A row is created when an artwork is sold to a collector.
 -- =====================================================================

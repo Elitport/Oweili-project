@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/ow_paths.php';   // owBase(): web address of the site's folder
+require_once __DIR__ . '/er_paths.php';   // owBase(): web address of the site's folder
 require_once __DIR__ . '/img_lib.php';    // small phone-friendly copies of photos
 require_once __DIR__ . '/test_lib.php';   // the owner's TEST accounts, hidden from visitors (13 Dec 2026)
 /* =====================================================================
@@ -294,7 +294,7 @@ function owImgSrc(?string $u): string {
     if ($u === '' || preg_match('/["\'<>\s]/', $u) || strpos($u, '..') !== false) return '';
     if (preg_match('#^(https?:)?//([^/]+)(/.*)?$#i', $u, $m)) {
         $host = strtolower($m[2]);
-        if (in_array(preg_replace('/^www\./', '', $host), [defined('OW_SITE_HOST') ? OW_SITE_HOST : 'ertssam.com'], true)) {   // our own address (oweili.com freed, owner 12 Dec 2026)
+        if (in_array(preg_replace('/^www\./', '', $host), [defined('OW_SITE_HOST') ? OW_SITE_HOST : 'ertssam.com'], true)) {   // our own address
             $path = ltrim($m[3] ?? '', '/');
             return $path === '' ? '' : owBase() . $path;
         }
@@ -332,13 +332,13 @@ function owImgSized(string $src, int $w, bool $direct = true): string {
    so the next visitor (and the next phone) gets plain picture files. */
 function owQueueThumb(string $rel, int $w): void {
     static $started = false;
-    $GLOBALS['ow_thumb_queue'][$rel . '|' . $w] = [$rel, $w];
+    $GLOBALS['er_thumb_queue'][$rel . '|' . $w] = [$rel, $w];
     if ($started) return;
     $started = true;
     register_shutdown_function('owMakeQueuedThumbs');
 }
 function owMakeQueuedThumbs(): void {
-    $queue = $GLOBALS['ow_thumb_queue'] ?? [];
+    $queue = $GLOBALS['er_thumb_queue'] ?? [];
     if (!$queue) return;
     /* only when the server can finish sending the page first, so no visitor ever waits */
     if (function_exists('litespeed_finish_request')) litespeed_finish_request();
@@ -396,7 +396,7 @@ function owArtImgHtml(string $src, string $alt, bool $eager = false): string {
 function owBi(string $en, string $ar, string $tag = 'span'): string {
     return '<' . $tag . ' class="bi-en" lang="en">' . e($en) . '</' . $tag . '><' . $tag . ' class="bi-ar" lang="ar">' . e($ar) . '</' . $tag . '>';
 }
-/* The small "Free" badge (owner, 27 Nov 2026): free-entry places and events, free courses (style .ow-free in oweili.css) */
+/* The small "Free" badge (owner, 27 Nov 2026): free-entry places and events, free courses (style .ow-free in ertssam.css) */
 function owFreeBadge(string $en = 'Free entry', string $ar = 'دخول مجاني'): string {
     return '<span class="ow-free">' . owBi($en, $ar) . '</span>';
 }
@@ -479,7 +479,7 @@ function owMetaHtml(string $type, array $colors, array $artTypes): string {
 
 /* ---------------------------------------------------------------------
  *  The 3 stage photos as same-size squares joined by a dashed line
- *  (design system: .stages / .stage / .stage-line in oweili.css).
+ *  (design system: .stages / .stage / .stage-line in ertssam.css).
  *  $mode: 'strip'   — square + "25%" (cards, drafts)
  *         'journey' — + stage name and date (buyers)
  *         'proof'   — + date, time gap and warnings; photos open full size (reviewers)

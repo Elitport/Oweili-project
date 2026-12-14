@@ -4,9 +4,9 @@
  *  No payment provider is connected. Nothing here can take money.
  *
  *  Switched on ONLY when all three are true (owPaymentsOn):
- *    1. config.php on the server has define('OWEILI_PAYMENT_GATEWAY', 'moyasar' | 'tap' | 'hyperpay')
+ *    1. config.php on the server has define('ERTSSAM_PAYMENT_GATEWAY', 'moyasar' | 'tap' | 'hyperpay')
  *       and that provider's keys (not built yet: a gateway file must be written for it)
- *    2. the commercial registration number is set (OW_COMPANY_CR / OWEILI_COMPANY_CR)
+ *    2. the commercial registration number is set (OW_COMPANY_CR / ERTSSAM_COMPANY_CR)
  *    3. the admin setting site_settings 'payments_enabled' = '1'
  *  Until then every page that would show orders answers 404, and no buy
  *  button exists anywhere on the site.
@@ -49,13 +49,13 @@ const OW_RECEIPT_MAX = 3;
 const OW_GATEWAYS = ['moyasar' => 'Moyasar', 'tap' => 'Tap Payments', 'hyperpay' => 'HyperPay'];
 
 function owOrdersReady(): bool { return owHasTable('orders') && owHasTable('order_events') && owHasTable('order_complaints'); }
-function owGatewayName(): string { $g = defined('OWEILI_PAYMENT_GATEWAY') ? (string) OWEILI_PAYMENT_GATEWAY : ''; return isset(OW_GATEWAYS[$g]) ? $g : ''; }
+function owGatewayName(): string { $g = defined('ERTSSAM_PAYMENT_GATEWAY') ? (string) ERTSSAM_PAYMENT_GATEWAY : ''; return isset(OW_GATEWAYS[$g]) ? $g : ''; }
 /* What is still missing before payments can be switched on: [[en, ar], ...] */
 function owPaymentsMissing(): array {
     $m = [];
     if (!owOrdersReady()) $m[] = ['The orders tables (night_update.sql)', 'جداول الطلبات (night_update.sql)'];
     if (owGatewayName() === '') $m[] = ['A payment provider account (Moyasar, Tap or HyperPay), its keys in config.php, and its connection file written and tested', 'حساب لدى مزوّد دفع (Moyasar أو Tap أو HyperPay)، ومفاتيحه في config.php، وكتابة ملف الربط واختباره'];
-    if (function_exists('owCompanyCr') ? owCompanyCr() === '' : true) $m[] = ['The commercial registration number (OWEILI_COMPANY_CR in config.php)', 'رقم السجل التجاري (OWEILI_COMPANY_CR في config.php)'];
+    if (function_exists('owCompanyCr') ? owCompanyCr() === '' : true) $m[] = ['The commercial registration number (ERTSSAM_COMPANY_CR in config.php)', 'رقم السجل التجاري (ERTSSAM_COMPANY_CR في config.php)'];
     if (owSetting('payments_enabled', '0') !== '1') $m[] = ['The owner’s final "switch on" (setting payments_enabled)', 'موافقة المالك النهائية بالتشغيل (الإعداد payments_enabled)'];
     return $m;
 }

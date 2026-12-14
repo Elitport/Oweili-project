@@ -41,7 +41,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && $useBook) {
         owReqCounted('course_booking');
         [$rid, $err] = owCourseBook((int) $c['id'], $me, $name, $email, $phone, owIsAr() ? 'ar' : 'en');
         if (!$err) { $st = getDB()->prepare('SELECT ref_no FROM course_registrations WHERE id = :id'); $st->execute([':id' => $rid]);
-            $_SESSION['ow_course_booked'] = [(int) $c['id'], (string) $st->fetchColumn()];
+            $_SESSION['er_course_booked'] = [(int) $c['id'], (string) $st->fetchColumn()];
             header('Location: course.php?id=' . (int) $c['id'] . '&booked=1#register'); exit; }
     }
 } elseif (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
@@ -67,7 +67,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && $useBook) {
     }
 }
 
-if (isset($_GET['booked'])) { $b = $_SESSION['ow_course_booked'] ?? null; if (is_array($b) && (int) $b[0] === (int) $c['id']) $booked = (string) $b[1]; else $booked = ''; }
+if (isset($_GET['booked'])) { $b = $_SESSION['er_course_booked'] ?? null; if (is_array($b) && (int) $b[0] === (int) $c['id']) $booked = (string) $b[1]; else $booked = ''; }
 $tEn = $c['title_en']; $tAr = $c['title_ar'];
 [$dEn, $dAr] = owDateRangeBi($c['start_date'], $c['end_date']);
 [$aEn, $aAr] = owCourseAgeBi($c);

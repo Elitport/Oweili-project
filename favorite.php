@@ -29,10 +29,10 @@ if (!$me || ($me['role'] ?? '') !== 'collector')        $reply(false, ['error' =
 if (!owHasTable('favorites'))                           $reply(false, ['error' => 'setup'], 503);
 
 $now  = time();
-$hits = array_values(array_filter((array) ($_SESSION['ow_fav_hits'] ?? []), fn($t) => is_int($t) && $t > $now - 600));
+$hits = array_values(array_filter((array) ($_SESSION['er_fav_hits'] ?? []), fn($t) => is_int($t) && $t > $now - 600));
 if (count($hits) >= 60) $reply(false, ['error' => 'rate'], 429);
 $hits[] = $now;
-$_SESSION['ow_fav_hits'] = $hits;
+$_SESSION['er_fav_hits'] = $hits;
 
 $aid = (int) ($_POST['artwork_id'] ?? 0);
 $on  = (string) ($_POST['on'] ?? '1') === '1';

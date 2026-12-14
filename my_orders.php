@@ -38,7 +38,7 @@ $st = getDB()->prepare('SELECT * FROM orders WHERE buyer_user_id = :u ORDER BY i
 <html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?>><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex">
 <title>My orders · طلباتي · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <style>.page{position:relative;z-index:10;}.o-card{padding:var(--space-md);margin-top:var(--space-sm);}.o-card h2{font-size:var(--fs-body);margin:0 0 4px;}.acts{display:flex;gap:var(--space-xs);flex-wrap:wrap;margin-top:var(--space-sm);}.acts form{margin:0;}.chk{display:flex;gap:6px;align-items:flex-start;margin:0 0 var(--space-xs);font-size:15px;}details.rcv form{margin-top:var(--space-sm);}.pillx{font-size:var(--fs-min);font-weight:700;padding:2px 10px;border-radius:var(--radius-pill);border:1px solid var(--color-border-strong);}</style>
 </head><body>
 <div class="bg-wrap"></div><div class="overlay"></div>

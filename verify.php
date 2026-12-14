@@ -84,7 +84,7 @@ function welcomeEmailHtml(string $nameEn, string $nameAr, string $dashUrl, strin
     $en  = htmlspecialchars($nameEn !== '' ? $nameEn : 'there', ENT_QUOTES);
     $ar  = htmlspecialchars($nameAr !== '' ? $nameAr : 'صديقنا', ENT_QUOTES);
     $dU  = htmlspecialchars($dashUrl, ENT_QUOTES);
-    $siteHost = OW_SITE_HOST;   // the site address (one setting: ow_paths.php)
+    $siteHost = OW_SITE_HOST;   // the site address (one setting: er_paths.php)
     $mU  = htmlspecialchars($marketUrl, ENT_QUOTES);
     return <<<HTML
 <!DOCTYPE html>
@@ -152,7 +152,7 @@ HTML;
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Verify Account · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
 html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var(--font-sans);overflow-x:hidden;}

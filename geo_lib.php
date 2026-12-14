@@ -10,13 +10,13 @@
  *  - Only date + country + city + a count are saved (table visitor_stats).
  *    The internet address is used for the lookup and then forgotten.
  *  - One count per browser per day: a cookie that holds only the date
- *    (ow_seen=YYYYMMDD), so nothing that identifies a person is kept.
+ *    (er_seen=YYYYMMDD), so nothing that identifies a person is kept.
  *  - Not counted: robots (user agent), browsers run by test or robot
  *    software (navigator.webdriver), visits from data centers and cloud
  *    servers (DB-IP's free "IP to ASN Lite" file, same folder, CC BY 4.0,
  *    matched against OW_DC_ASN / OW_DC_WORDS below), staff (admin password
  *    session, admin / sub-admin accounts) and any browser that once opened
- *    Admin (cookie ow_nostat).
+ *    Admin (cookie er_nostat).
  *  - The database files are refreshed once a month by the site itself, after
  *    a visitor's page has been sent (owGeoMaybeUpdate).
  *  Tables: visitor_stats (visitor_stats.sql)

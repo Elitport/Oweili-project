@@ -7,7 +7,7 @@
  *  visitor's saved choice before sending anything:
  *    1. ?lang=ar / ?lang=en in the address (email links, shared links) —
  *       this also becomes the saved choice
- *    2. the cookie "ow_lang" (ar / en), written by the language button
+ *    2. the cookie "er_lang" (ar / en), written by the language button
  *    3. otherwise English
  *  and sends the page in that language: <html lang dir>, Arabic title, the
  *  menu words and every data-en / data-ar text already in Arabic.
@@ -40,7 +40,7 @@ function owLang(): string {
     if ($l !== null) return $l;
     $q = $_GET['lang'] ?? null;
     if ($q === 'ar' || $q === 'en') { $l = $q; owLangRemember($l); return $l; }
-    $c = $_COOKIE['ow_lang'] ?? '';
+    $c = $_COOKIE['er_lang'] ?? '';
     $l = ($c === 'ar' || $c === 'en') ? $c : 'en';
     return $l;
 }
@@ -49,10 +49,10 @@ function owIsAr(): bool { return owLang() === 'ar'; }
 
 /* Saves the choice for a year (only this site, sent with every page) */
 function owLangRemember(string $l): void {
-    if (($_COOKIE['ow_lang'] ?? '') === $l) return;
-    $_COOKIE['ow_lang'] = $l;
+    if (($_COOKIE['er_lang'] ?? '') === $l) return;
+    $_COOKIE['er_lang'] = $l;
     if (headers_sent()) return;
-    setcookie('ow_lang', $l, ['expires' => time() + 31536000, 'path' => '/',
+    setcookie('er_lang', $l, ['expires' => time() + 31536000, 'path' => '/',
         'secure' => (($_SERVER['HTTPS'] ?? '') !== '' && ($_SERVER['HTTPS'] ?? '') !== 'off'), 'samesite' => 'Lax']);
 }
 

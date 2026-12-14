@@ -19,7 +19,7 @@
  *  is due, so ordinary page views cost nothing.
  *  Tables: activity_log, users (names only)
  * ===================================================================== */
-require_once __DIR__ . '/ow_paths.php';
+require_once __DIR__ . '/er_paths.php';
 require_once __DIR__ . '/platform_lib.php';
 require_once __DIR__ . '/mail_lib.php';
 
@@ -40,7 +40,7 @@ function owAdminAlert(string $kind, string $en, string $ar, string $link): void 
             $title = $kind === 'artist' ? 'New artist account waiting for approval' : trim(preg_replace(['/ by .*$/u', '/\s*\([^()]*\)\s*$/u'], '', $en));
             $type = $kind === 'artist' ? 'artist_new' : ($kind === 'artwork' ? (str_starts_with($en, 'New artwork') ? 'artwork_new' : 'artwork_changed')
                   : (str_starts_with($en, 'Profile') ? 'profile_change' : (str_starts_with($en, 'Artwork') ? 'artwork_changed' : '')));   // articles have no Bashro type: not sent
-            if ($type !== '') owBashroApproval($type, $title, $link, 'oweili-alert-' . (int) getDB()->lastInsertId());
+            if ($type !== '') owBashroApproval($type, $title, $link, 'ertssam-alert-' . (int) getDB()->lastInsertId());
         }
         /* sent after the visitor's page has been delivered, so sign-up and upload never wait for the mail server */
         static $planned = false;

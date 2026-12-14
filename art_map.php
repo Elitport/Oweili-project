@@ -156,13 +156,13 @@ $placeCard = function (array $p) use ($PIN): string {
 <meta property="og:title" content="Art Map · وجهات الفن · ERTSSAM">
 <meta property="og:type" content="website">
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/discover.css') ?>">
 <script>document.documentElement.classList.add('js')</script><script defer src="<?= owAsset('assets/js/discover.js') ?>"></script>
 <?php if ($mapPins): /* the free OpenStreetMap map (owner, 14 Nov 2026) */ ?><link rel="stylesheet" href="<?= owAsset('assets/vendor/leaflet/leaflet.css') ?>"><script defer src="<?= owAsset('assets/vendor/leaflet/leaflet.js') ?>"></script><script defer src="<?= owAsset('assets/js/art_map_pins.js') ?>"></script><?php endif; ?>
 <style>
-/* Art Map — layout only; type, colors, buttons and cards come from oweili.css */
+/* Art Map — layout only; type, colors, buttons and cards come from ertssam.css */
 .m-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-xs);margin:0 0 var(--space-md);}
 .m-tab{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:var(--radius-pill);border:1px solid var(--studio-glass-edge);
   background:var(--studio-glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--color-dark);font-size:14px;font-weight:700;text-decoration:none;

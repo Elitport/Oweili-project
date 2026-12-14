@@ -1,6 +1,6 @@
 <?php
 /* =====================================================================
- *  invoice.php?no=OW-2026-00001 — one invoice as a PDF (owner, 27 Nov 2026).
+ *  invoice.php?no=ER-2026-00001 — one invoice as a PDF (owner, 27 Nov 2026).
  *  PRIVATE: only the owner (admin) and the customer it belongs to (their
  *  account, or their CONFIRMED email for a purchase made as a guest) can
  *  open it; everyone else gets 404. Never cached or indexed.

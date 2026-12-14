@@ -24,7 +24,7 @@ if (is_file($logFile) && ($fh = @fopen($logFile, 'r'))) {
 <meta name="robots" content="noindex">
 <title>Error log · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <style>
 .wrap{max-width:1100px;margin:0 auto;padding:var(--space-lg);}
 .el-list{font-size:var(--fs-label);line-height:1.6;white-space:pre-wrap;word-break:break-word;margin:0;padding:0;list-style:none;}

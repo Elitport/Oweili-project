@@ -38,8 +38,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['owner_pass
     }
 }
 $V = owOwnerViewer();
-if ($V && $V['owner'] && empty($_COOKIE['ow_nostat']) && !headers_sent())   // the owner's browser is never counted
-    setcookie('ow_nostat', '1', ['expires' => time() + 5 * 365 * 86400, 'path' => '/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => false, 'samesite' => 'Lax']);
+if ($V && $V['owner'] && empty($_COOKIE['er_nostat']) && !headers_sent())   // the owner's browser is never counted
+    setcookie('er_nostat', '1', ['expires' => time() + 5 * 365 * 86400, 'path' => '/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => false, 'samesite' => 'Lax']);
 
 $PAGES = ['home' => '', 'crm' => 'people', 'money' => 'money', 'orders' => 'money', 'content' => 'content', 'messages' => 'messages', 'settings' => 'owner', 'preview' => 'owner'];
 $page = (string) ($_GET['p'] ?? 'home');
@@ -274,9 +274,9 @@ $qs = function (array $set) { $q = array_merge($_GET, $set); foreach ($q as $k =
 <meta name="robots" content="noindex">
 <title><?= e(owIsAr() ? ($TITLES[$page][1] ?? 'لوحة التحكم') . ' · ارتسام' : ($TITLES[$page][0] ?? 'Dashboard') . ' · ERTSSAM') ?></title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/owner.css') ?>">
-<script>try{if(localStorage.getItem('ow_side')==='mini')document.documentElement.classList.add('o-mini');}catch(e){}</script>
+<script>try{if(localStorage.getItem('er_side')==='mini')document.documentElement.classList.add('o-mini');}catch(e){}</script>
 </head>
 <body class="o-body">
 <?php if (!$V): ?>

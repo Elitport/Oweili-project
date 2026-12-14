@@ -279,10 +279,10 @@ $steps = function (array $o): string {
 <?php if (in_array($_GET['lang'] ?? '', ['en', 'ar'], true)): ?>
 <script>/* the preferred language was just saved: use it from now on */ try { localStorage.setItem('lang', <?= json_encode($_GET['lang']) ?>); } catch (e) {}</script>
 <?php endif; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/owner.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/collector.css') ?>">
-<script>try{if(localStorage.getItem('ow_side')==='mini')document.documentElement.classList.add('o-mini');}catch(e){}</script>
+<script>try{if(localStorage.getItem('er_side')==='mini')document.documentElement.classList.add('o-mini');}catch(e){}</script>
 </head>
 <body class="o-body c-body role-collector">
 <div class="o-shell">

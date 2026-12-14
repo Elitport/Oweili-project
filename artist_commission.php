@@ -97,7 +97,7 @@ foreach ($files as $ff) $byKind[$ff['kind']][] = $ff;
 <meta name="referrer" content="no-referrer">
 <title>Private commission · عمل خاص · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <style>
 .page{position:relative;z-index:10;}
 .ac{max-width:860px;margin:var(--space-md) auto 0;padding:var(--space-lg);}

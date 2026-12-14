@@ -11,9 +11,9 @@
  *  'marketplace.php'), type (website / article / profile), noindex.
  *  Tables: none
  * ===================================================================== */
-require_once __DIR__ . '/ow_paths.php';
+require_once __DIR__ . '/er_paths.php';
 
-/* the site address OW_SITE_URL is one setting in ow_paths.php */
+/* the site address OW_SITE_URL is one setting in er_paths.php */
 
 /* A full https://ertssam.com/... address for our own files */
 function owAbsUrl(string $path): string {

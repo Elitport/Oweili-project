@@ -8,7 +8,7 @@
 /* the session must start before anything is sent (the menu shows the signed-in person) */
 if (!function_exists('currentUser')) require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/studio_lib.php'; require_once __DIR__ . '/page_cache.php'; owPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
-if (!function_exists('owAsset')) require_once __DIR__ . '/ow_paths.php';
+if (!function_exists('owAsset')) require_once __DIR__ . '/er_paths.php';
 if (!function_exists('owBi'))    require_once __DIR__ . '/artwork_lib.php';
 if (!function_exists('owSeo'))   require_once __DIR__ . '/seo_lib.php';
 if (!headers_sent()) { http_response_code(404); header('Cache-Control: no-store'); }
@@ -23,7 +23,7 @@ $ar404 = owIsAr();
 <base href="<?= htmlspecialchars(owBase(), ENT_QUOTES) ?>"><!-- links work from any missing address, e.g. /a/b/c -->
 <?php owSeo(['en' => 'Page not found', 'ar' => 'الصفحة غير موجودة', 'desc_en' => 'This page is not here. The art is waiting in the Gallery.', 'desc_ar' => 'هذه الصفحة غير موجودة. الفن بانتظارك في المعرض.', 'path' => '', 'noindex' => true]); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <style>
 .nf{position:relative;z-index:10;min-height:calc(100vh - var(--nav-h));display:flex;align-items:center;justify-content:center;padding:calc(var(--nav-h) + var(--space-lg)) var(--space-sm) var(--space-xl);}
 .nf .card{max-width:520px;text-align:center;padding:var(--space-xl) var(--space-lg);}

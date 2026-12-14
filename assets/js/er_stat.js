@@ -1,17 +1,17 @@
-/* ow_stat.js — the owner dashboard's anonymous counts (owner, 24 Nov 2026).
+/* er_stat.js — the owner dashboard's anonymous counts (owner, 24 Nov 2026).
    After a page has loaded, sends one tiny signal to stat.php: what was seen (the page, an artwork,
    an artist, an Art Styles style, an Art Map place), the page language and the device type
    (phone / tablet / computer). Nothing about the person is sent or kept: no name, no address,
    no internet address. Each thing is counted once per browser per day (the list of what was
    already counted today stays in this browser only). Nothing is sent by a browser that opened
-   Admin (cookie ow_nostat), on staff pages, or by test and robot software (navigator.webdriver).
+   Admin (cookie er_nostat), on staff pages, or by test and robot software (navigator.webdriver).
    Other pages call window.owStat(kind, item) for things that open inside a page. */
 (function () {
   'use strict';
   var me = document.currentScript, END = (me && me.getAttribute('data-end')) || '/stat.php';
   function off() {
     try {
-      return !!navigator.webdriver || !navigator.sendBeacon || /(^|; )ow_nostat=/.test(document.cookie) ||
+      return !!navigator.webdriver || !navigator.sendBeacon || /(^|; )er_nostat=/.test(document.cookie) ||
         /\/(admin|subadmin|owner)[^\/]*$/.test(location.pathname);
     } catch (e) { return true; }
   }
@@ -27,11 +27,11 @@
   function today() { return new Date().toISOString().slice(0, 10).replace(/-/g, ''); }
   function seen(key) {
     try {
-      var s = JSON.parse(localStorage.getItem('ow_st') || '{}');
+      var s = JSON.parse(localStorage.getItem('er_st') || '{}');
       if (s.d !== today()) s = { d: today(), k: {} };
       if (s.k[key]) return true;
       s.k[key] = 1;
-      localStorage.setItem('ow_st', JSON.stringify(s));
+      localStorage.setItem('er_st', JSON.stringify(s));
     } catch (e) {}
     return false;
   }

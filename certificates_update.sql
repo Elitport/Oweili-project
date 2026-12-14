@@ -1,5 +1,5 @@
 -- =====================================================================
---  Oweili · certificates_update.sql — the Certificate of Authenticity.
+--  ERTSSAM · certificates_update.sql — the Certificate of Authenticity.
 --  Approved by the owner on 1 Nov 2026 ("any database change is approved
 --  as long as it only adds things").
 --
@@ -32,7 +32,7 @@ ALTER TABLE `artworks`
 -- ---------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `certificates` (
   `id`             BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `cert_no`        VARCHAR(24)     NOT NULL,                   -- e.g. OW-2026-7KQ4-M9XD (printed, typed on the verify page)
+  `cert_no`        VARCHAR(24)     NOT NULL,                   -- e.g. ER-2026-7KQ4-M9XD (printed, typed on the verify page)
   `public_id`      CHAR(36)        NOT NULL DEFAULT (UUID()),
   `artwork_id`     BIGINT UNSIGNED NOT NULL,
   `artist_id`      BIGINT UNSIGNED NOT NULL,

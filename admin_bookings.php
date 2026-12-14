@@ -48,7 +48,7 @@ if ($ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         require_once __DIR__ . '/museum_lib.php';
         $e = owMuseumDecide($id, $do === 'mus_approve', $why, $actor, preg_match('/^(new|\d{1,10})$/', (string) ($_POST['place'] ?? '')) ? (string) $_POST['place'] : '');
         if (($_POST['back'] ?? '') === 'pending') {
-            if ($e) $_SESSION['ow_mus_err'] = $e;
+            if ($e) $_SESSION['er_mus_err'] = $e;
             header('Location: admin.php?mus_done=' . ($e ? 'error' : ($do === 'mus_approve' ? 'approved' : 'refused')) . '#museums-waiting'); exit;
         }
         if ($e) $bad = $e; else $msg = $do === 'mus_approve' ? ['Museum approved', 'تم اعتماد المتحف'] : ['Museum not approved. They were told the reason.', 'لم يُعتمد المتحف، وأُبلغ بالسبب'];

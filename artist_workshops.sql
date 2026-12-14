@@ -11,7 +11,7 @@
 --                            or changed workshop waits for the owner
 --  workshop_bookings         "Book your seat" for a workshop; the artist
 --                            sees only first names and the number of seats,
---                            Oweili handles contact and payment
+--                            ERTSSAM handles contact and payment
 -- =====================================================================
 
 CREATE TABLE IF NOT EXISTS `artist_workshop_requests` (

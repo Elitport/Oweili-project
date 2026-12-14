@@ -1,5 +1,5 @@
 -- =====================================================================
---  Oweili · dashboards_update.sql — the database parts for the Artist,
+--  ERTSSAM · dashboards_update.sql — the database parts for the Artist,
 --  Buyer and Admin dashboards and the later Bashro connection.
 --  Approved by the owner on 30 Oct 2026.
 --
@@ -26,7 +26,7 @@ ALTER TABLE `users`
   ADD COLUMN IF NOT EXISTS `preferred_lang`   ENUM('en','ar') NULL DEFAULT NULL,
   ADD COLUMN IF NOT EXISTS `art_styles`       VARCHAR(500) NULL DEFAULT NULL,      -- style ids from art_styles.js, comma separated
   ADD COLUMN IF NOT EXISTS `notify_inquiries` TINYINT(1)   NOT NULL DEFAULT 1,     -- email me about interest in my work
-  ADD COLUMN IF NOT EXISTS `notify_news`      TINYINT(1)   NOT NULL DEFAULT 1;     -- email me Oweili news
+  ADD COLUMN IF NOT EXISTS `notify_news`      TINYINT(1)   NOT NULL DEFAULT 1;     -- email me ERTSSAM news
 ALTER TABLE `users` ADD UNIQUE INDEX IF NOT EXISTS `uq_users_public_id` (`public_id`);
 ALTER TABLE `users` ADD INDEX IF NOT EXISTS `idx_users_updated` (`updated_at`);
 

@@ -292,9 +292,9 @@ $STATE = ['draft' => ['Draft', 'مسودة'], 'pending' => ['Waiting for approva
 <title>My articles · مقالاتي · ERTSSAM</title>
 <meta name="description" content="Write articles for ERTSSAM. اكتب مقالات لارتسام.">
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <style>
-/* My articles — layout only; cards, buttons, fields and pills come from oweili.css (role color: artist) */
+/* My articles — layout only; cards, buttons, fields and pills come from ertssam.css (role color: artist) */
 .page{position:relative;z-index:10;}
 .ma-head{display:flex;gap:var(--space-md);align-items:center;justify-content:space-between;flex-wrap:wrap;padding:var(--space-lg);}
 .ma-head h1{font-size:var(--fs-section);margin:0 0 4px;}

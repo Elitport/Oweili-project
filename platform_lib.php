@@ -77,7 +77,7 @@ function owPlatformReady(): bool {
 /* A one-way code of the visitor's address, new every month (never the address itself) */
 function owIpHash(): string {
     $salt = defined('ADMIN_HASH') ? (string) ADMIN_HASH : __DIR__;
-    return hash('sha256', 'oweili-log|' . gmdate('Y-m') . '|' . owVisitorIp() . '|' . $salt);
+    return hash('sha256', 'ertssam-log|' . gmdate('Y-m') . '|' . owVisitorIp() . '|' . $salt);
 }
 
 /* The account role as an activity-log actor type */
@@ -125,7 +125,7 @@ function owLog(string $action, ?string $targetType = null, ?int $targetId = null
 }
 
 /* Phone, tablet or computer, from the browser's own description (no other detail is kept).
-   An iPad that says it is a Mac is counted as a computer here; the browser signal (ow_stat.js) knows better */
+   An iPad that says it is a Mac is counted as a computer here; the browser signal (er_stat.js) knows better */
 function owDeviceFromUa(string $ua): ?string {
     if (trim($ua) === '') return null;
     if (preg_match('/iPad|Tablet|PlayBook|Silk|Kindle|(Android(?!.*Mobile))/i', $ua)) return 'tablet';
@@ -288,11 +288,11 @@ function owCountryEn(string $c): string {
 /* Too many new accounts from this visitor: 5 per hour per address, 3 per browser session */
 function owSignupLimited(): bool {
     $now  = time();
-    $mine = array_filter((array) ($_SESSION['ow_signups'] ?? []), fn($t) => is_int($t) && $t > $now - 3600);
+    $mine = array_filter((array) ($_SESSION['er_signups'] ?? []), fn($t) => is_int($t) && $t > $now - 3600);
     return count($mine) >= 3 || owRecentCount('signup', 3600) >= 5;
 }
 function owSignupCounted(int $newUserId, string $role): void {
-    $_SESSION['ow_signups'] = array_merge((array) ($_SESSION['ow_signups'] ?? []), [time()]);
+    $_SESSION['er_signups'] = array_merge((array) ($_SESSION['er_signups'] ?? []), [time()]);
     owLog('signup', 'user', $newUserId, $role, ['type' => owActorType($role), 'id' => $newUserId]);
 }
 
@@ -396,7 +396,7 @@ function owArtistShareText(float $share): string {
     return number_format($v, $v == floor($v) ? 0 : 2);
 }
 
-/* Forms: the box that is wrong gets the error look (.field.has-error, oweili.css) and is
+/* Forms: the box that is wrong gets the error look (.field.has-error, ertssam.css) and is
    announced to screen readers. $bad = the names of the wrong boxes. */
 function owBadField(array $bad, string $name): string { return in_array($name, $bad, true) ? ' has-error' : ''; }
 function owBadAttr(array $bad, string $name): string { return in_array($name, $bad, true) ? ' aria-invalid="true"' : ''; }

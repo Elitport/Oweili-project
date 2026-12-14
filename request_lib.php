@@ -21,7 +21,7 @@ function owReqClean(string $k, int $max, bool $multi = false): string {
 /* true when this visitor already sent $max of $action in the last hour (session + address code) */
 function owReqLimited(string $action, int $max): bool {
     $now = time();
-    $key = 'ow_req_' . $action;
+    $key = 'er_req_' . $action;
     $sent = array_values(array_filter((array) ($_SESSION[$key] ?? []), fn($t) => is_int($t) && $t > $now - 3600));
     if (count($sent) >= $max || owRecentCount($action, 3600) >= $max + 2) return true;
     /* and a cap for the whole site, because a visitor's address can be faked (security review 2 Nov 2026) */
@@ -37,7 +37,7 @@ function owReqLimited(string $action, int $max): bool {
 /* The real site address for links in emails (never the Host header a visitor sent) */
 function owSiteBase(): string { return OW_SITE_URL; }
 function owReqCounted(string $action): void {
-    $key = 'ow_req_' . $action;
+    $key = 'er_req_' . $action;
     $sent = array_values(array_filter((array) ($_SESSION[$key] ?? []), fn($t) => is_int($t) && $t > time() - 3600));
     $sent[] = time();
     $_SESSION[$key] = $sent;

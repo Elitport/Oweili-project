@@ -16,7 +16,7 @@
  *  No secrets live in this file: they stay in config.php on the server.
  * ===================================================================== */
 
-require_once __DIR__ . '/ow_paths.php';   // owContactEmail(): the one admin / contact address
+require_once __DIR__ . '/er_paths.php';   // owContactEmail(): the one admin / contact address
 require_once __DIR__ . '/test_lib.php';   // the owner's TEST accounts never get email (13 Dec 2026)
 
 if (!function_exists('owMailSetting')) {
@@ -50,7 +50,7 @@ function owSmtpReady(): bool {
  *     made from whichever one the page wrote
  *   - the same footer: ERTSSAM, Elitport Company Ltd. · شركة إيليتبورت المحدودة, Saudi Arabia,
  *     contact@ertssam.com, ertssam.com (+ the commercial registration number
- *     once it is set in ow_paths.php / config.php)
+ *     once it is set in er_paths.php / config.php)
  *   - a correct Date and a unique Message-ID on ertssam.com (the address in config.php)
  * ------------------------------------------------------------------- */
 const OW_MAIL_FROM_NAME = 'ERTSSAM';   // plain letters, like "ElitCV" on elitcv.com (the site whose emails reach the inbox)
@@ -102,8 +102,8 @@ function owMailCard(string $inner): string {
          . '<tr><td style="padding:8px 28px 14px">' . $inner . '</td></tr></table></body></html>';
 }
 
-/* Order, booking, invoice and certificate numbers (O-2026-BBB222, B-2026-K2, OW-2026-00001,
-   OW-2026-T000-K000) stay one left-to-right piece that never breaks, also inside Arabic
+/* Order, booking, invoice and certificate numbers (O-2026-BBB222, B-2026-K2, ER-2026-00001,
+   ER-2026-T000-K000) stay one left-to-right piece that never breaks, also inside Arabic
    sentences. Only the text between tags is touched, never a link address. */
 function owMailLtrCodes(string $html): string {
     $parts = preg_split('/(<[^>]*>)/', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
@@ -132,7 +132,7 @@ function owMailHtmlToText(string $html): string {
 function owMailMessage(string $to, string $subject, string $body, bool $isHtml, array $opt = []): array {
     $unsub = (string) ($opt['unsub'] ?? '');
     $from     = owMailFrom();
-    $fromName = defined('OWEILI_FROM_NAME') ? (string) OWEILI_FROM_NAME : OW_MAIL_FROM_NAME;
+    $fromName = defined('ERTSSAM_FROM_NAME') ? (string) ERTSSAM_FROM_NAME : OW_MAIL_FROM_NAME;
     $domain   = substr(strrchr($from, '@'), 1) ?: OW_SITE_HOST;
     $enc = fn(string $s) => preg_match('/[^\x20-\x7E]/', $s) ? '=?UTF-8?B?' . base64_encode($s) . '?=' : $s;
     [$footText, $footHtml] = owMailFooter($unsub);
@@ -142,7 +142,7 @@ function owMailMessage(string $to, string $subject, string $body, bool $isHtml, 
     $html = stripos($html, '</body>') !== false ? substr_replace($html, $footHtml, strripos($html, '</body>'), 0) : $html . $footHtml;
     $text = owMailLangLinks($to, $text); $html = owMailLangLinks($to, $html);   // Arabic readers: links open the site in Arabic
     $html = owMailLtrCodes($html);
-    $boundary = 'ow_' . bin2hex(random_bytes(12));
+    $boundary = 'er_' . bin2hex(random_bytes(12));
     $part = fn(string $type, string $content) => '--' . $boundary . "\r\n"
         . 'Content-Type: ' . $type . '; charset=UTF-8' . "\r\n" . 'Content-Transfer-Encoding: quoted-printable' . "\r\n\r\n"
         . quoted_printable_encode(str_replace(["\r\n", "\n"], ["\n", "\r\n"], $content)) . "\r\n";
@@ -259,7 +259,7 @@ function owMailReaderLang(string $to): string {
 function owMailLangLinks(string $to, string $body): string {
     if (strcasecmp($to, function_exists('owContactEmail') ? owContactEmail() : '') === 0) return $body;
     if (owMailReaderLang($to) !== 'ar') return $body;
-    $hosts = implode('|', array_map(fn($x) => preg_quote($x, '#'), [OW_SITE_HOST]));   // our address (oweili.com freed, owner 12 Dec 2026)
+    $hosts = implode('|', array_map(fn($x) => preg_quote($x, '#'), [OW_SITE_HOST]));   // our address
     return preg_replace_callback('#https://(?:www\.)?(?:' . $hosts . ')(/[^\s"\'<>]*)?#', function ($m) {
         $u = $m[0];
         if (preg_match('#\.(jpe?g|png|webp|avif|gif|svg|css|js|pdf)(\?|$)#i', $u)) return $u;   // pictures and files stay as they are
@@ -345,7 +345,7 @@ function owSendWithPhpMailer(string $to, string $subject, array $msg, array &$lo
         $mail->SMTPSecure = $port === 465 ? 'ssl' : 'tls';
         $mail->CharSet    = 'UTF-8';
         $mail->Timeout    = 10;
-        $mail->setFrom(owMailFrom(), defined('OWEILI_FROM_NAME') ? (string) OWEILI_FROM_NAME : OW_MAIL_FROM_NAME);
+        $mail->setFrom(owMailFrom(), defined('ERTSSAM_FROM_NAME') ? (string) ERTSSAM_FROM_NAME : OW_MAIL_FROM_NAME);
         $mail->addReplyTo(owContactEmail(), 'ERTSSAM');
         $mail->addAddress($to);
         $mail->isHTML(true);

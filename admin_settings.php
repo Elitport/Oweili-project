@@ -30,7 +30,7 @@ $yes = fn(bool $b) => '<span class="pillx ' . ($b ? 'ok' : 'no') . '">' . ($b ? 
 <meta name="robots" content="noindex">
 <title>Settings · Admin · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <style>
 .wrap{max-width:860px;margin:0 auto;padding:var(--space-lg) var(--space-sm);}
 .top{display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);flex-wrap:wrap;margin-bottom:var(--space-md);}
@@ -119,7 +119,7 @@ pre{white-space:pre-wrap;background:var(--color-surface-2);padding:var(--space-s
     <p><?= owBi('Orders for artworks, gifts, commissions and course or workshop tickets are built, with escrow: ERTSSAM holds the money and pays the artist only after you approve the payout (Admin → Waiting for approval). The request reaches you when the collector sends "I received the artwork" with a photo, or ' . OW_PAYOUT_ASK_DAYS . ' days after delivery with no complaint; a complaint holds it. Minus ERTSSAM’s commission (' . rtrim(rtrim(number_format(owCommissionRate(), 2), '0'), '.') . '%, before VAT). Everything stays switched off and hidden until these are ready:',
                  'طلبات الأعمال والهدايا والأعمال الخاصة وتذاكر الدورات والورش جاهزة، مع الضمان: يحتفظ ارتسام بالمال ولا يُدفع للفنان إلا بعد موافقتك على الدفعة (الإدارة ← بانتظار الموافقة). يصلك الطلب حين يرسل المقتني «استلمت العمل» مع صورة، أو بعد ' . OW_PAYOUT_ASK_DAYS . ' أيام من التسليم دون شكوى، والشكوى توقفه. مخصوما منه عمولة ارتسام (' . rtrim(rtrim(number_format(owCommissionRate(), 2), '0'), '.') . '٪ قبل الضريبة). يبقى كل شيء متوقفا ومخفيا حتى يجهز ما يلي:') ?></p>
     <ul class="rows">
-      <li><span><?= owBi('Commercial registration number (in config.php: OWEILI_COMPANY_CR)', 'رقم السجل التجاري (في config.php: OWEILI_COMPANY_CR)') ?></span><?= $yes(owCompanyCr() !== '') ?></li>
+      <li><span><?= owBi('Commercial registration number (in config.php: ERTSSAM_COMPANY_CR)', 'رقم السجل التجاري (في config.php: ERTSSAM_COMPANY_CR)') ?></span><?= $yes(owCompanyCr() !== '') ?></li>
       <li><span><?= owBi('A payment provider: Moyasar, Tap or HyperPay (merchant account, keys in config.php, its connection built and tested)', 'مزوّد دفع: Moyasar أو Tap أو HyperPay (حساب تاجر، ومفاتيحه في config.php، وبناء الربط واختباره)') ?></span><?= $yes(owGatewayName() !== '') ?></li>
       <li><span><?= owBi('A bank account for the money held and for paying artists', 'حساب بنكي للمبالغ المحفوظة ولدفع مستحقات الفنانين') ?></span><span class="mini"><?= owBi('your step', 'خطوتك') ?></span></li>
       <li><span><?= owBi('VAT: whether ERTSSAM is VAT-registered (ZATCA e-invoicing if yes)', 'ضريبة القيمة المضافة: هل ارتسام مسجّل (والفوترة الإلكترونية من زاتكا إن كان مسجلا)') ?></span><span class="mini"><?= owBi('your decision', 'قرارك') ?></span></li>

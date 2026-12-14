@@ -34,7 +34,7 @@ function owCurrentPasswordOk(array $user, string $pass): bool {
 /* Too many tries of $what in this session (5 per 15 minutes) */
 function owAccountTooMany(string $what): bool {
     $now = time();
-    $k = 'ow_acc_' . $what;
+    $k = 'er_acc_' . $what;
     $_SESSION[$k] = array_values(array_filter((array) ($_SESSION[$k] ?? []), fn($t) => is_int($t) && $t > $now - 900));
     if (count($_SESSION[$k]) >= 5) return true;
     $_SESSION[$k][] = $now;
@@ -91,9 +91,9 @@ function owChangeEmail(array $user, string $newEmail, string $current): string {
 function owResendVerify(array $user): string {
     if ((int) ($user['is_verified'] ?? 0) === 1) return '';
     $now = time();
-    $mine = array_filter((array) ($_SESSION['ow_resend'] ?? []), fn($t) => is_int($t) && $t > $now - 3600);
+    $mine = array_filter((array) ($_SESSION['er_resend'] ?? []), fn($t) => is_int($t) && $t > $now - 3600);
     if (count($mine) >= 3 || owRecentCount('verify_resend', 3600) >= 6) return 'rate';
-    $_SESSION['ow_resend'] = array_merge($mine, [$now]);
+    $_SESSION['er_resend'] = array_merge($mine, [$now]);
     $uid   = (int) $user['id'];
     $token = bin2hex(random_bytes(32));
     getDB()->prepare('UPDATE users SET verification_token = :t, verification_expires = (NOW() + INTERVAL 2 DAY) WHERE id = :id')

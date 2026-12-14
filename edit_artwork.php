@@ -176,9 +176,9 @@ $waitNote = (int) $liveAw['is_approved'] === 1 && owApprovalsReady();
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Edit Artwork · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <style>
-/* Edit artwork — layout only; card, fields, buttons and messages come from oweili.css */
+/* Edit artwork — layout only; card, fields, buttons and messages come from ertssam.css */
 .page{position:relative;z-index:10;width:100%;max-width:760px;margin:0 auto;padding:calc(var(--nav-h) + var(--space-xl)) var(--space-lg) var(--space-2xl);}
 .gc{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-card);box-shadow:var(--shadow-card);padding:var(--space-lg);}
 .gc h1{font-size:var(--fs-section);margin:0 0 var(--space-xs);}
