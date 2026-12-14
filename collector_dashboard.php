@@ -441,6 +441,7 @@ $steps = function (array $o): string {
         <span class="o-sm"><?= erBi($k[0], $k[1]) ?> · <bdi dir="ltr"><?= e($o['order_no']) ?></bdi> · <?= erBi($dEn, $dAr) ?> · <?= $money($o['amount']) ?></span></div>
         <?= erBuyerOrderPill($o) ?></div>
       <?= $steps($o) ?>
+      <?php if (($sh = erShipHtml($o)) !== ''): /* shipping company and tracking number (owner, 15 Dec 2026) */ ?><p class="o-sm"><?= $sh ?></p><?php endif; ?>
       <?php if (($il = $invLink('order', $o['id'])) !== ''): ?><p class="o-sm"><?= $il ?></p><?php endif; ?>
       <?php if ($o['status'] === 'delivered' && empty($o['confirmed_at'])): ?>
         <div class="o-row-btns"><a class="btn btn-primary btn-sm" href="my_orders.php?o=<?= (int) $o['id'] ?>"><?= erBi('I received the artwork', 'استلمت العمل') ?></a>

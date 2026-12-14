@@ -48,6 +48,7 @@ html.dark-mode .choice:hover .go,html.dark-mode .choice:focus-visible .go{backgr
     <h1 id="t-h1">Join ERTSSAM</h1>
     <p id="t-sub">Choose how you would like to join us</p>
     <div class="j-hero-btns"><a class="btn btn-primary" id="t-hb-a" href="register_artist.php">I am an Artist</a><a class="btn btn-secondary" id="t-hb-c" href="register_collector.php">I am a Collector</a></div>
+    <a class="j-all" id="t-all" href="#ways">or see all the ways to join ↓</a><?php /* the hero buttons stay (owner, 11 Dec 2026); this link points to the 4 cards (owner, 15 Dec 2026) */ ?>
   </div>
   <?php /* four equal cards (owner, 11 Dec 2026): what each one gets and what it needs, one button each.
      The art institute card shows only while Art Institutes is switched on (its sign-up page answers 404 when off) */
@@ -71,7 +72,7 @@ html.dark-mode .choice:hover .go,html.dark-mode .choice:focus-visible .go{backgr
       ['Join as a museum', 'انضم كمتحف'],
       '<path d="M3 9.5L12 4l9 5.5"/><path d="M4 21h16"/><path d="M5 18h14"/><path d="M6.5 10v8M10 10v8M14 10v8M17.5 10v8"/>'];
   ?>
-  <div class="choices" data-n="<?= count($joinCards) ?>">
+  <div class="choices" id="ways" data-n="<?= count($joinCards) ?>">
     <?php foreach ($joinCards as [$k, $href, $t, $d, $go, $svg]): ?>
     <a class="choice c-<?= $k ?>" href="<?= $href ?>">
       <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><?= $svg ?></svg></div>
@@ -91,13 +92,13 @@ const T={
   en:{dir:'ltr',lb:'العربية',h1:'Join ERTSSAM',sub:'Choose how you would like to join us',
     aTitle:'I am an Artist',aDesc:'Share your work and sell it to people who care. We review every artist by hand. You will need a photo and a few artworks. A short video is optional.',aGo:'Join as Artist',
     cTitle:'I am a Collector',cDesc:'Find art made by real hands and bring it home. Signing up takes a minute.',cGo:'Join as Collector',
-    have:'Already one of us?',login:'Sign In',
+    have:'Already one of us?',all:'or see all the ways to join ↓',login:'Sign In',
     nav:{community:'Community',marketplace:'Gallery',explore:'Art Styles',support:'Support',
       sp1:'Contact Us',sp2:'How It Works',sp3:'Terms of Use',login:'Sign In',reg:'Join Free'}},
   ar:{dir:'rtl',lb:'English',h1:'انضم إلى ارتسام',sub:'اختر كيف تحب أن تنضم إلينا',
     aTitle:'أنا فنان',aDesc:'شارك أعمالك وبِعها لمن يقدّرها. نراجع كل فنان بعناية. ستحتاج صورة وبعض أعمالك، والمقطع القصير اختياري.',aGo:'انضم كفنان',
     cTitle:'أنا مقتن',cDesc:'اعثر على فن صنعته أيد حقيقية، وخذه إلى بيتك. التسجيل يستغرق دقيقة.',cGo:'انضم كمقتن',
-    have:'أنت معنا بالفعل؟',login:'تسجيل الدخول',
+    have:'أنت معنا بالفعل؟',all:'أو شاهد كل طرق الانضمام ↓',login:'تسجيل الدخول',
     nav:{community:'المجتمع',marketplace:'المعرض',explore:'الأساليب الفنية',support:'الدعم',
       sp1:'تواصل معنا',sp2:'كيف يعمل الموقع',sp3:'شروط الاستخدام',login:'تسجيل الدخول',reg:'انضم مجانا'}}
 };
@@ -114,7 +115,7 @@ function apply(l){
   setHtml('t-h1',t.h1);setTxt('t-sub',t.sub);
   setTxt('t-a-title',t.aTitle);setTxt('t-hb-a',t.aTitle);setTxt('t-hb-c',t.cTitle);setTxt('t-a-desc',t.aDesc);setTxt('t-a-go',t.aGo);
   setTxt('t-c-title',t.cTitle);setTxt('t-c-desc',t.cDesc);setTxt('t-c-go',t.cGo);
-  setTxt('t-have',t.have);setTxt('t-login',t.login);
+  setTxt('t-have',t.have);if(t.all)setTxt('t-all',t.all);setTxt('t-login',t.login);
   const n=t.nav;
   setTxt('nav-community-label',n.community);
   setTxt('nav-marketplace-label',n.marketplace);setTxt('nav-explore-label',n.explore);setTxt('nav-support-label',n.support);

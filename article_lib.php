@@ -153,7 +153,14 @@ function erBodyHtml(string $text, string $lang): string {
     $out = '';
     foreach (preg_split('/\R{2,}/u', trim($text)) as $para) {
         if (trim($para) === '') continue;
-        $out .= '<p>' . nl2br(e(trim($para)), false) . '</p>';
+        /* web addresses in the text become links (owner, 15 Dec 2026: "Official website: https://…" was plain text).
+           Only http(s), after escaping, opened in a new tab; a full stop or bracket at the end stays outside the link */
+        $html = preg_replace_callback('#\bhttps?://[^\s<]+#u', function ($m) {
+            $u = $m[0]; $tail = '';
+            while ($u !== '' && strpos('.,;:!?)]»', mb_substr($u, -1)) !== false) { $tail = mb_substr($u, -1) . $tail; $u = mb_substr($u, 0, -1); }
+            return '<a href="' . $u . '" target="_blank" rel="noopener nofollow" dir="ltr">' . $u . '</a>' . $tail;
+        }, e(trim($para)));
+        $out .= '<p>' . nl2br($html, false) . '</p>';
     }
     return '<div class="article-body bi-' . $lang . '" lang="' . $lang . '"' . ($lang === 'ar' ? ' dir="rtl"' : '') . '>' . $out . '</div>';
 }

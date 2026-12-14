@@ -67,6 +67,7 @@ if (!headers_sent()) header('Cache-Control: no-store');
 .vf .lead{color:var(--color-body);margin:0 0 var(--space-md);max-width:600px;}
 .vf-form{display:flex;gap:var(--space-xs);flex-wrap:wrap;align-items:flex-end;}
 .vf-form .field{flex:1;min-width:220px;margin:0;}
+.vf-form .field label{display:block;text-align:start;}   /* the label lines up with its box (owner, 15 Dec 2026) */
 .vf-form input{letter-spacing:.06em;text-transform:uppercase;font-weight:600;}
 .vf-res{margin-top:var(--space-lg);}
 .vf-state{display:flex;align-items:center;gap:12px;padding:var(--space-sm) var(--space-md);border-radius:var(--radius-card) var(--radius-card) 0 0;font-weight:700;font-size:18px;}

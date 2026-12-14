@@ -29,7 +29,7 @@ function erTellArtist(int $artworkId, string $subject, string $en, string $ar): 
         $st->execute([':id' => $artworkId]);
         $r = $st->fetch();
         if (!$r || !filter_var($r['email'], FILTER_VALIDATE_EMAIL)) return;
-        $host = preg_replace('/[^a-z0-9.\-]/i', '', (string) ($_SERVER['HTTP_HOST'] ?? ER_SITE_HOST)) ?: ER_SITE_HOST;
+        $host = ER_SITE_HOST;   // never the visitor's Host header (security review, 15 Dec 2026)
         $body = str_replace('{t}', (string) $r['title_en'], $en) . "\r\nhttps://$host/artist_studio.php\r\n\r\n"
               . str_replace('{t}', (string) ($r['title_ar'] ?: $r['title_en']), $ar) . "\r\n";
         erSendMail((string) $r['email'], $subject, $body);
@@ -124,7 +124,7 @@ function erAdminOverview(): array {
 function erPhotoChanged(array $aw, string $oldPath, string $newPath, int $artistId): void {
     erLog('photo_change', 'artwork', (int) $aw['id'], json_encode(['old' => $oldPath, 'new' => $newPath], JSON_UNESCAPED_SLASHES),
           ['type' => 'artist', 'id' => $artistId]);
-    $host = preg_replace('/[^a-z0-9.\-]/i', '', (string) ($_SERVER['HTTP_HOST'] ?? ER_SITE_HOST)) ?: ER_SITE_HOST;
+    $host = ER_SITE_HOST;   // never the visitor's Host header (security review, 15 Dec 2026)
     $h = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
     $img = function (string $p) use ($host, $h): string {
         $src = erImgSrc($p);

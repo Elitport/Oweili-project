@@ -34,9 +34,20 @@ const ER_TAMARA_HOST = 'https://api-sandbox.tamara.co';
 const ER_TABBY_HOST  = 'https://api.tabby.sa';
 const ER_MOYASAR_HOST = 'https://api.moyasar.com/v1';
 
-function erKey(string $name): string { return defined($name) ? trim((string) constant($name)) : ''; }
+function erKey(string $name): string {
+    if (defined($name) && trim((string) constant($name)) !== '') return trim((string) constant($name));
+    /* The Moyasar TEST key can also be saved by the owner on a one-time locked page (15 Dec 2026): a small file in the
+       private folder next to the website (outside public_html, 0600), never in GitHub, never shown again */
+    $file = erPayKeysFile(); $map = ['ERTSSAM_MOYASAR_SK' => 'moyasar_sk'];
+    if (!isset($map[$name])) return '';
+    static $keys = null;
+    if ($keys === null) { $keys = []; if ($file !== '' && is_file($file)) { $k = @include $file; if (is_array($k)) $keys = $k; } }
+    return trim((string) ($keys[$map[$name]] ?? ''));
+}
+function erPayKeysFile(): string { require_once __DIR__ . '/identity_lib.php'; return erIdBase() . 'pay-keys.php'; }
 function erPayTestKey(string $k): bool { return $k !== '' && stripos($k, 'test') !== false; }
-/* Which providers can be offered right now */
+/* Which providers can be offered right now (artwork orders: only ERTSSAM's test payment and Moyasar, owner 15 Dec 2026) */
+function erPayGatewaysFor(string $kind): array { $g = erPayGateways(); return $kind === 'order' ? array_values(array_intersect($g, ['test', 'moyasar'])) : $g; }
 function erPayGateways(): array {
     $g = erIsAdmin() ? ['test'] : [];   // ERTSSAM's own test payment: only for the signed-in admin (owner, 14 Nov 2026), never for visitors
     if (erPayTestKey(erKey('ERTSSAM_MOYASAR_SK'))) $g[] = 'moyasar';
@@ -74,6 +85,15 @@ function erPayByToken(string $tok): ?array {
 }
 /* What the payment is for: title, buyer, the booking row */
 function erPayWhat(array $pay): ?array {
+    if ($pay['kind'] === 'order') {   // an artwork bought in the Gallery (owner, 15 Dec 2026; order_lib.php)
+        require_once __DIR__ . '/order_lib.php';
+        $o = erOrderGet((int) $pay['ref_id']); if (!$o) return null;
+        $st = getDB()->prepare('SELECT title_en, title_ar, status FROM artworks WHERE id = :id'); $st->execute([':id' => (int) $o['ref_id']]); $a = $st->fetch() ?: [];
+        $o['ref_no'] = $o['order_no'];
+        return ['row' => $o, 'title_en' => (string) ($a['title_en'] ?? $o['title']), 'title_ar' => (string) (($a['title_ar'] ?? '') ?: ($a['title_en'] ?? $o['title'])),
+                'name' => $o['buyer_name'], 'email' => $o['buyer_email'], 'phone' => $o['buyer_phone'], 'back' => 'checkout.php?artwork=' . (int) $o['ref_id'],
+                'ok' => $o['status'] === 'created' && ($a['status'] ?? '') === 'available'];
+    }
     if ($pay['kind'] === 'course') {
         $st = getDB()->prepare('SELECT * FROM course_registrations WHERE id = :id'); $st->execute([':id' => (int) $pay['ref_id']]); $r = $st->fetch();
         if (!$r) return null;
@@ -106,7 +126,7 @@ function erPayNote(array $pay, string $note): void {
 
 /* Starts the payment: returns the address to send the visitor to, or null (with a note saved) */
 function erPayStart(array $pay, string $g): ?string {
-    if (!in_array($g, erPayGateways(), true) || $pay['status'] !== 'created') return null;
+    if (!in_array($g, erPayGatewaysFor((string) $pay['kind']), true) || $pay['status'] !== 'created') return null;
     $what = erPayWhat($pay); if (!$what || !$what['ok']) return null;
     getDB()->prepare('UPDATE booking_payments SET gateway = :g WHERE id = :id')->execute([':g' => $g, ':id' => (int) $pay['id']]);
     $halalas = (int) round((float) $pay['amount'] * 100);
@@ -114,7 +134,7 @@ function erPayStart(array $pay, string $g): ?string {
     if ($g === 'test') return erBase() . 'pay_test.php?t=' . $pay['token'];
     if ($g === 'moyasar') {
         [$code, $j] = erPayHttp('POST', ER_MOYASAR_HOST . '/invoices', [], ['amount' => $halalas, 'currency' => 'SAR', 'description' => mb_substr($what['title_en'] . ' (' . $what['row']['ref_no'] . ')', 0, 250),
-                                    'callback_url' => $ret, 'success_url' => $ret, 'back_url' => erSiteBase() . '/' . $what['back'], 'metadata' => ['booking' => $pay['token']]], erKey('ERTSSAM_MOYASAR_SK'));
+                                    'callback_url' => $ret . '&x=notify', 'success_url' => $ret, 'back_url' => erSiteBase() . '/' . $what['back'], 'metadata' => ['booking' => $pay['token']]], erKey('ERTSSAM_MOYASAR_SK'));
         if ($code >= 200 && $code < 300 && !empty($j['url']) && !empty($j['id'])) { erPaySetRef($pay, (string) $j['id']); return (string) $j['url']; }
         erPayNote($pay, 'moyasar start failed: HTTP ' . $code); return null;
     }

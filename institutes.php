@@ -204,6 +204,8 @@ $titleAr = $inst ? 'دورات ' . $inst['name_ar'] : 'المعاهد الفني
 .ci-none{max-width:560px;margin:0 auto;text-align:center;padding:var(--space-lg) var(--space-md);}
 .ci-none h2{font-size:var(--fs-subtitle);margin:0 0 var(--space-xs);}
 .ci-none > p{margin:0 0 var(--space-md);}
+.ci-none{margin-top:var(--space-xl);}.ci-none.ci-first{margin:0 auto var(--space-xl);}   /* clear space from the course cards (owner, 15 Dec 2026) */
+@media (min-width:1025px){.ci-more:not([open]){flex:0 0 auto;}}   /* laptops: the Filter button sits at the end of the same row */
 .ci-form{text-align:center;margin-top:var(--space-md);}
 .ci-form > summary{list-style:none;}
 .ci-form > summary::-webkit-details-marker{display:none;}
@@ -282,6 +284,44 @@ html.dark-mode .c-card,html.dark-mode .ci-none{background:var(--color-card);}
     document.getElementById('ci-filter').addEventListener('change',function(e){ if (!e.target.closest('.ci-more')) this.submit(); });</script>
     <?php endif; endif; ?>
 
+    <?php /* only example courses: the explanation and "Notify me" come FIRST, above the examples (owner, 15 Dec 2026; was "No courses right now" under them) */
+    $onlyDemo = $courses && !array_filter($courses, fn($c) => empty($c['demo']));   // only demo courses: the "Notify me" form shows too (owner, 29 Nov 2026)
+    $showNote = (!$courses && !$filtered) || $onlyDemo; ?>
+    <?php ob_start(); ?>
+      <div class="card ci-none reveal<?= $onlyDemo ? ' ci-first' : '' ?>" id="notify">
+        <h2><?= $onlyDemo ? erBi('Real courses are coming soon', 'الدورات الحقيقية قريبا') : erBi('No courses right now', 'لا توجد دورات حاليا') ?></h2>
+        <p><?= $inst ? erBi('Leave your details and we will tell you when ' . $inst['name_en'] . ' opens a course on ERTSSAM.', 'اترك بياناتك ونخبرك عندما يفتح ' . $inst['name_ar'] . ' دورة عبر ارتسام.')
+                     : erBi('Leave your details and we will tell you when a new course opens', 'اترك بياناتك ونخبرك عند توفر دورة جديدة') ?></p>
+        <?php if ($notified): ?>
+          <div class="alert alert-ok" role="status"><?= erBi('Thank you. We will tell you when a course opens.', 'شكرا. سنخبرك عند توفر دورة.') ?></div>
+        <?php else: ?>
+          <details class="ci-form"<?= $nErr ? ' open' : '' ?>>
+            <summary class="btn btn-primary"><?= erBi('Notify me', 'نبّهني عند توفر دورة') ?></summary>
+            <?php if ($nErr): ?><div class="alert alert-error" role="alert" style="margin-top:var(--space-sm)"><?= erBi($nErr[0], $nErr[1]) ?></div><?php endif; ?>
+            <form method="post" action="<?= e($selfUrl) ?>#notify" style="margin-top:var(--space-sm)"><?= csrfField() ?><input type="hidden" name="do" value="notify">
+              <div class="g2">
+                <div class="field"><label for="n-name"><?= erBi('Your name', 'اسمك') ?></label><input id="n-name" name="name" required maxlength="150" autocomplete="name" dir="auto" value="<?= e($nVals['name']) ?>"></div>
+                <div class="field"><label for="n-phone"><?= erBi('Mobile number', 'رقم الجوال') ?></label><input id="n-phone" name="phone" type="tel" required maxlength="30" autocomplete="tel" dir="ltr" placeholder="+966 5X XXX XXXX" value="<?= e($nVals['phone']) ?>"></div>
+              </div>
+              <div class="field"><label for="n-email"><?= erBi('Email', 'البريد الإلكتروني') ?></label><input id="n-email" name="email" type="email" required maxlength="190" autocomplete="email" dir="ltr" value="<?= e($nVals['email']) ?>"></div>
+              <div class="field"><label for="n-city"><?= erBi('City or Online', 'المدينة أو عن بعد') ?></label>
+                <select id="n-city" name="city" required><option value=""><?= erIsAr() ? 'اختر' : 'Choose' ?></option>
+                  <?php foreach ($leadCities as $ck => $cv): ?><option value="<?= e($ck) ?>"<?= $nVals['city'] === $ck ? ' selected' : '' ?>><?= e(erIsAr() ? $cv[1] : $cv[0]) ?></option><?php endforeach; ?>
+                  <option value="online"<?= $nVals['city'] === 'online' ? ' selected' : '' ?>><?= erIsAr() ? 'عن بعد' : 'Online' ?></option>
+                </select></div>
+              <div class="field"><label for="n-art"><?= erBi('Which art? (optional)', 'أي فن؟ (اختياري)') ?></label>
+                <select id="n-art" name="art"><option value="any"<?= $nVals['art'] === 'any' ? ' selected' : '' ?>><?= erIsAr() ? 'أي فن' : 'Any' ?></option>
+                  <?php foreach (ER_COURSE_ARTS as $ak => $aw): ?><option value="<?= e($ak) ?>"<?= $nVals['art'] === $ak ? ' selected' : '' ?>><?= e(erIsAr() ? $aw[1] : $aw[0]) ?></option><?php endforeach; ?>
+                </select></div>
+              <div class="ci-trap" aria-hidden="true"><label for="n-web"><span class="bi-en">Website</span><span class="bi-ar">الموقع</span></label><input id="n-web" name="website" tabindex="-1" autocomplete="off"></div>
+              <p class="mini" style="font-size:var(--fs-caption)"><?= erBi('We use these details only to tell you about courses. See our', 'نستخدم هذه البيانات فقط لإخبارك عن الدورات. اطّلع على') ?> <a class="ci-priv" href="privacy.php"><?= erBi('Privacy Policy', 'سياسة الخصوصية') ?></a>.</p>
+              <button class="btn btn-primary" type="submit"><?= erBi('Notify me', 'نبّهني عند توفر دورة') ?></button>
+            </form>
+          </details>
+        <?php endif; ?>
+      </div>
+    <?php $noteHtml = ob_get_clean(); ?>
+    <?php if ($showNote && $onlyDemo) echo $noteHtml; ?>
     <?php if ($n > 0): ?>
       <p class="result-count"><?= erBi($n === 1 ? '1 course' : $n . ' courses', $n === 1 ? 'دورة واحدة' : ($n === 2 ? 'دورتان' : $n . ($n <= 10 ? ' دورات' : ' دورة'))) ?></p>
       <div class="c-grid">
@@ -319,41 +359,7 @@ html.dark-mode .c-card,html.dark-mode .ci-none{background:var(--color-card);}
         <div><a class="btn btn-secondary" href="<?= e($q(['city' => '', 'art' => '', 'level' => '', 'price' => '', 'mode' => '', 'lang_c' => '', 'for' => '', 'att' => '', 'len' => ''])) ?>"><?= erBi('Show all courses', 'اعرض كل الدورات') ?></a></div>
       </div>
     <?php endif; ?>
-    <?php $onlyDemo = $courses && !array_filter($courses, fn($c) => empty($c['demo']));   // only demo courses: the "Notify me" form shows too (owner, 29 Nov 2026)
-    if ((!$courses && !$filtered) || $onlyDemo): ?>
-      <div class="card ci-none reveal" id="notify">
-        <h2><?= erBi('No courses right now', 'لا توجد دورات حاليا') ?></h2>
-        <p><?= $inst ? erBi('Leave your details and we will tell you when ' . $inst['name_en'] . ' opens a course on ERTSSAM.', 'اترك بياناتك ونخبرك عندما يفتح ' . $inst['name_ar'] . ' دورة عبر ارتسام.')
-                     : erBi('Leave your details and we will tell you when a new course opens', 'اترك بياناتك ونخبرك عند توفر دورة جديدة') ?></p>
-        <?php if ($notified): ?>
-          <div class="alert alert-ok" role="status"><?= erBi('Thank you. We will tell you when a course opens.', 'شكرا. سنخبرك عند توفر دورة.') ?></div>
-        <?php else: ?>
-          <details class="ci-form"<?= $nErr ? ' open' : '' ?>>
-            <summary class="btn btn-primary"><?= erBi('Notify me', 'نبّهني عند توفر دورة') ?></summary>
-            <?php if ($nErr): ?><div class="alert alert-error" role="alert" style="margin-top:var(--space-sm)"><?= erBi($nErr[0], $nErr[1]) ?></div><?php endif; ?>
-            <form method="post" action="<?= e($selfUrl) ?>#notify" style="margin-top:var(--space-sm)"><?= csrfField() ?><input type="hidden" name="do" value="notify">
-              <div class="g2">
-                <div class="field"><label for="n-name"><?= erBi('Your name', 'اسمك') ?></label><input id="n-name" name="name" required maxlength="150" autocomplete="name" dir="auto" value="<?= e($nVals['name']) ?>"></div>
-                <div class="field"><label for="n-phone"><?= erBi('Mobile number', 'رقم الجوال') ?></label><input id="n-phone" name="phone" type="tel" required maxlength="30" autocomplete="tel" dir="ltr" placeholder="+966 5X XXX XXXX" value="<?= e($nVals['phone']) ?>"></div>
-              </div>
-              <div class="field"><label for="n-email"><?= erBi('Email', 'البريد الإلكتروني') ?></label><input id="n-email" name="email" type="email" required maxlength="190" autocomplete="email" dir="ltr" value="<?= e($nVals['email']) ?>"></div>
-              <div class="field"><label for="n-city"><?= erBi('City or Online', 'المدينة أو عن بعد') ?></label>
-                <select id="n-city" name="city" required><option value=""><?= erIsAr() ? 'اختر' : 'Choose' ?></option>
-                  <?php foreach ($leadCities as $ck => $cv): ?><option value="<?= e($ck) ?>"<?= $nVals['city'] === $ck ? ' selected' : '' ?>><?= e(erIsAr() ? $cv[1] : $cv[0]) ?></option><?php endforeach; ?>
-                  <option value="online"<?= $nVals['city'] === 'online' ? ' selected' : '' ?>><?= erIsAr() ? 'عن بعد' : 'Online' ?></option>
-                </select></div>
-              <div class="field"><label for="n-art"><?= erBi('Which art? (optional)', 'أي فن؟ (اختياري)') ?></label>
-                <select id="n-art" name="art"><option value="any"<?= $nVals['art'] === 'any' ? ' selected' : '' ?>><?= erIsAr() ? 'أي فن' : 'Any' ?></option>
-                  <?php foreach (ER_COURSE_ARTS as $ak => $aw): ?><option value="<?= e($ak) ?>"<?= $nVals['art'] === $ak ? ' selected' : '' ?>><?= e(erIsAr() ? $aw[1] : $aw[0]) ?></option><?php endforeach; ?>
-                </select></div>
-              <div class="ci-trap" aria-hidden="true"><label for="n-web"><span class="bi-en">Website</span><span class="bi-ar">الموقع</span></label><input id="n-web" name="website" tabindex="-1" autocomplete="off"></div>
-              <p class="mini" style="font-size:var(--fs-caption)"><?= erBi('We use these details only to tell you about courses. See our', 'نستخدم هذه البيانات فقط لإخبارك عن الدورات. اطّلع على') ?> <a class="ci-priv" href="privacy.php"><?= erBi('Privacy Policy', 'سياسة الخصوصية') ?></a>.</p>
-              <button class="btn btn-primary" type="submit"><?= erBi('Notify me', 'نبّهني عند توفر دورة') ?></button>
-            </form>
-          </details>
-        <?php endif; ?>
-      </div>
-    <?php endif; ?>
+    <?php if ($showNote && !$onlyDemo) echo $noteHtml; ?>
 
     <?php if ($inst): ?><p class="ci-back"><?php if ($instHasCourses): ?><a class="btn btn-secondary" href="institutes.php"><?= erBi('All courses', 'كل الدورات') ?></a><?php endif; ?>
       <a class="btn btn-secondary" href="art_map.php?tab=institutes"><?= erBi('Institutes on the Art Map', 'المعاهد في وجهات الفن') ?></a></p><?php endif; ?>

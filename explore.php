@@ -53,9 +53,6 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <?php require_once __DIR__ . '/seo_lib.php'; erSeo(['en' => 'Art Styles', 'ar' => 'الأساليب الفنية', 'desc_en' => 'Handmade art styles and their stories. Learn the story behind every style.', 'desc_ar' => 'أساليب الفن اليدوي وحكاياتها. تعرّف على قصة كل أسلوب.', 'path' => 'explore.php']); ?>
-<meta property="og:title" content="Art Styles · الأساليب الفنية · ERTSSAM">
-<meta property="og:description" content="Learn the story behind every style. Know what you are looking at.">
-<meta property="og:type" content="website">
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= erAsset('assets/css/nav.css') ?>">

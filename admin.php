@@ -260,6 +260,7 @@ if ($isAdmin && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST
         getDB()->prepare($map[$action])->execute([':id' => $uid]);
         erLog(['approve' => 'user_approve', 'unapprove' => 'user_unapprove', 'ban' => 'user_suspend', 'unban' => 'user_unsuspend'][$action], 'user', $uid, '', ['type' => 'admin', 'id' => null]);
         if ($action === 'approve') { require_once __DIR__ . '/identity_lib.php'; erIdDecide($uid, 'approved'); }
+        if ($action === 'ban') getDB()->prepare('DELETE FROM sessions WHERE user_id = :id')->execute([':id' => $uid]);   // a suspended account is signed out everywhere at once (security review, 15 Dec 2026)
         $flash = 'Updated';
     }
     $backTo = in_array($_POST['back'] ?? '', ['collectors', 'artists'], true) ? '#' . $_POST['back'] : '';

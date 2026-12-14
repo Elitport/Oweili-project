@@ -44,7 +44,9 @@ $freeOn = $type === 'event' && erArticlesReady() && erHasColumn('articles', 'fre
 $free = $freeOn && !empty($_GET['free']);
 if (erArticlesReady()) {
     try {
-        $order = $type === 'event' ? 'a.event_start_date DESC, a.id DESC' : 'a.published_at DESC, a.id DESC';
+        /* events: running now first, then the soonest coming, then past ones (owner, 15 Dec 2026; was newest start first) */
+        $order = $type === 'event' ? "CASE WHEN a.event_start_date <= CURDATE() AND COALESCE(a.event_end_date, a.event_start_date) >= CURDATE() THEN 0 WHEN a.event_start_date > CURDATE() THEN 1 ELSE 2 END,
+                  CASE WHEN a.event_start_date > CURDATE() THEN a.event_start_date END ASC, a.event_start_date DESC, a.id DESC" : 'a.published_at DESC, a.id DESC';
         $st = getDB()->prepare('SELECT a.slug, a.title_en, a.title_ar, a.cover_image_path, a.published_at, a.event_start_date, a.event_end_date,
                                        a.event_location_en, a.event_location_ar, a.author_user_id' . ($freeOn ? ', a.free_entry' : '') . '
                                 FROM articles a WHERE a.type = :t AND ' . erArticlePublicSql('a') . ($free ? ' AND a.free_entry = 1' : '') . ' ORDER BY ' . $order . ' LIMIT 200');
@@ -70,8 +72,6 @@ $titleAr = $tAr . ' · ارتسام';
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <?php require_once __DIR__ . '/seo_lib.php'; erSeo(['en' => $tEn, 'ar' => $tAr, 'desc_en' => $PAGE[$type]['sub'][0], 'desc_ar' => $PAGE[$type]['sub'][1], 'path' => 'articles_list.php?type=' . $type]); ?>
-<meta property="og:title" content="<?= e($tEn . ' · ' . $tAr . ' · ERTSSAM') ?>">
-<meta property="og:type" content="website">
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= erAsset('assets/css/nav.css') ?>">
@@ -142,6 +142,7 @@ $titleAr = $tAr . ' · ارتسام';
             <span class="card-media none" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 3.58-9 8 0 4.4 3.5 8 8 8 1 0 1.5-.6 1.5-1.4 0-.8-.6-1.1-.6-1.9 0-.8.6-1.4 1.4-1.4H15c3.3 0 6-2.3 6-5.3C21 5.9 17 3 12 3z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="11" cy="7" r="1"/><circle cx="15.5" cy="8" r="1"/></svg></span>
           <?php endif; ?>
           <span class="a-body">
+            <?php if ($type === 'event' && !empty($it['event_start_date']) && $it['event_start_date'] <= date('Y-m-d') && (string) ($it['event_end_date'] ?: $it['event_start_date']) >= date('Y-m-d')): ?><span class="a-now"><?= erBi('On now', 'يقام الآن') ?></span><?php endif; /* owner, 15 Dec 2026 */ ?>
             <?php if ($type === 'event' && !empty($it['free_entry'])): ?><?= erFreeBadge() ?><?php endif; ?>
             <span class="a-title"><?= erBi($it['title_en'], $it['title_ar']) ?></span>
             <?php if ($au = ($authors[(int) ($it['author_user_id'] ?? 0)] ?? null)): ?><span class="a-by"><?= erBi('By ', 'بقلم ') ?><?= erBiName($au['en'], $au['ar']) ?></span><?php endif; ?>

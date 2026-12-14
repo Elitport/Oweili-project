@@ -87,6 +87,7 @@ function erCoursesGate(): bool {
 function erPayGate(): bool {
     if (!erBookingsReady()) erBookingNotReady404();
     if (erCoursesOn() || erBookingsOn()) return false;
+    require_once __DIR__ . '/order_lib.php'; if (erArtworkBuyOn()) return false;   // buying artworks (owner, 15 Dec 2026)
     return erHiddenPageGate('courses');
 }
 function erBookingAccountGate(): bool { return erBookingGate(); }
@@ -641,6 +642,11 @@ function erBookingPaid(array $pay): bool {
         $pay = $st->fetch();
         if (!$pay || $pay['status'] === 'paid') { $db->rollBack(); return (bool) $pay; }
         $db->prepare("UPDATE booking_payments SET status = 'paid', paid_at = NOW() WHERE id = :id")->execute([':id' => (int) $pay['id']]);
+        if ($pay['kind'] === 'order') {   // an artwork bought in the Gallery (order_lib.php, owner 15 Dec 2026)
+            $db->commit();
+            require_once __DIR__ . '/order_lib.php'; require_once __DIR__ . '/pay_lib.php';
+            return erOrderArtworkPaid(erPayByToken((string) $pay['token']) ?? $pay);
+        }
         if ($pay['kind'] === 'course') {
             $r = $db->prepare('SELECT * FROM course_registrations WHERE id = :id FOR UPDATE'); $r->execute([':id' => (int) $pay['ref_id']]); $reg = $r->fetch();
             if (!$reg) throw new RuntimeException('registration missing');
@@ -870,14 +876,14 @@ function erBookingTermsHtml(): string {
 }
 
 /* ---------------- a simple page frame for the public booking pages ---------------- */
-function erBookTop(string $titleEn, string $titleAr, string $path, bool $preview, string $css = '', bool $noindex = true, string $role = 'role-collector', string $heroPhoto = ''): void {
+function erBookTop(string $titleEn, string $titleAr, string $path, bool $preview, string $css = '', bool $noindex = true, string $role = 'role-collector', string $heroPhoto = '', array $desc = []): void {
     $GLOBALS['ER_BOOK_PREVIEW'] = $preview; ?>
 <!DOCTYPE html>
 <html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(); ?>>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php require_once __DIR__ . '/seo_lib.php'; erSeo(['en' => $titleEn, 'ar' => $titleAr, 'path' => $path, 'noindex' => $noindex || $preview]); ?>
+<?php require_once __DIR__ . '/seo_lib.php'; erSeo(['en' => $titleEn, 'ar' => $titleAr, 'path' => $path, 'noindex' => $noindex || $preview, 'desc_en' => (string) ($desc[0] ?? ''), 'desc_ar' => (string) ($desc[1] ?? '')]);   /* a description for Google (15 Dec 2026) */ ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= erAsset('assets/css/nav.css') ?>">

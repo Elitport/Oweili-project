@@ -170,7 +170,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                                ->execute([':a'=>$newId, ':u'=>'uploads/portfolio/'.$fn, ':s'=>$sort++] + ($piOld ? [':a2'=>$newId] : []));
                     }
                 }
-                $verifyUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? ER_SITE_HOST) . '/verify.php?token=' . $token;
+                $verifyUrl = ER_SITE_URL . '/verify.php?token=' . $token;
                 if (!erSendMail($old['email'], 'Confirm your email · تأكيد بريدك الإلكتروني', erVerifyEmailBody($verifyUrl, true), true)) {
                     error_log('register_artist: verification email failed to ' . $old['email']);
                 }

@@ -49,12 +49,18 @@ const ER_RECEIPT_MAX = 3;
 const ER_GATEWAYS = ['moyasar' => 'Moyasar', 'tap' => 'Tap Payments', 'hyperpay' => 'HyperPay'];
 
 function erOrdersReady(): bool { return erHasTable('orders') && erHasTable('order_events') && erHasTable('order_complaints'); }
-function erGatewayName(): string { $g = defined('ERTSSAM_PAYMENT_GATEWAY') ? (string) ERTSSAM_PAYMENT_GATEWAY : ''; return isset(ER_GATEWAYS[$g]) ? $g : ''; }
+function erGatewayName(): string {
+    $g = defined('ERTSSAM_PAYMENT_GATEWAY') ? (string) ERTSSAM_PAYMENT_GATEWAY : '';
+    if (isset(ER_GATEWAYS[$g])) return $g;
+    /* The Moyasar connection is written (pay_lib.php): it counts as ready once its TEST key is saved (owner, 15 Dec 2026) */
+    require_once __DIR__ . '/pay_lib.php';
+    return erPayTestKey(erKey('ERTSSAM_MOYASAR_SK')) ? 'moyasar' : '';
+}
 /* What is still missing before payments can be switched on: [[en, ar], ...] */
 function erPaymentsMissing(): array {
     $m = [];
     if (!erOrdersReady()) $m[] = ['The orders tables (night_update.sql)', 'جداول الطلبات (night_update.sql)'];
-    if (erGatewayName() === '') $m[] = ['A payment provider account (Moyasar, Tap or HyperPay), its keys in config.php, and its connection file written and tested', 'حساب لدى مزوّد دفع (Moyasar أو Tap أو HyperPay)، ومفاتيحه في config.php، وكتابة ملف الربط واختباره'];
+    if (erGatewayName() === '') $m[] = ['The Moyasar TEST key, saved by you on a one-time locked page (the connection is written)', 'مفتاح ميسر التجريبي، تحفظه أنت في صفحة مقفلة لمرة واحدة (الربط جاهز)'];
     if (function_exists('erCompanyCr') ? erCompanyCr() === '' : true) $m[] = ['The commercial registration number (ERTSSAM_COMPANY_CR in config.php)', 'رقم السجل التجاري (ERTSSAM_COMPANY_CR في config.php)'];
     if (erSetting('payments_enabled', '0') !== '1') $m[] = ['The owner’s final "switch on" (setting payments_enabled)', 'موافقة المالك النهائية بالتشغيل (الإعداد payments_enabled)'];
     return $m;
@@ -217,7 +223,7 @@ function erOrderComplain(int $id, int $buyerId, string $reason): bool {
    Never pays anyone: the artist is paid only when the owner approves. */
 function erOrderPayoutChecks(): int {
     if (!erPaymentsOn()) return 0;
-    $db = getDB(); $n = 0;
+    $db = getDB(); $n = erOrderStaleCleanup();
     $rows = $db->query("SELECT *, (release_due_at IS NOT NULL AND release_due_at <= NOW()) AS ask_due FROM orders WHERE status = 'delivered' AND confirmed_at IS NULL AND delivered_at IS NOT NULL
                         AND delivered_at <= NOW() - INTERVAL " . ER_PAYOUT_REMIND_DAYS . " DAY LIMIT 200")->fetchAll();
     foreach ($rows as $o) {
@@ -234,6 +240,155 @@ function erOrderPayoutChecks(): int {
     return $n;
 }
 function erOrderAutoRelease(): int { return erOrderPayoutChecks(); }   // the old name, still called once a day by theme_head.php; it no longer releases anything
+/* ---------------- Buying an artwork in the Gallery (owner, 15 Dec 2026) ----------------
+   Built but SWITCHED OFF with payments (erPaymentsOn). The "Buy" button shows on the artwork page and in the
+   Gallery window only while payments are on. Flow: checkout_address.php (delivery address) → checkout.php
+   (price, VAT included when it is on, the buying and refund rules tick) → an order (created) and its payment
+   (booking_payments kind 'order') → pay.php (ERTSSAM's admin-only test payment or Moyasar) → pay_return.php.
+   One of a kind: when the payment is confirmed the artwork is marked sold in the same step; if someone else
+   paid first, this payment is refunded at once and the owner is told (erOrderArtworkPaid).
+   While one collector is paying, the artwork is held for them for ER_BUY_HOLD_MIN minutes. */
+const ER_BUY_HOLD_MIN = 30;
+function erArtworkBuyOn(): bool {
+    try { return erPaymentsOn() && erHasTable('booking_payments'); } catch (Throwable $e) { return false; }
+}
+/* The artwork a collector may buy now, or null */
+function erBuyableArtwork(int $aid): ?array {
+    require_once __DIR__ . '/artwork_lib.php'; require_once __DIR__ . '/test_lib.php';
+    $st = getDB()->prepare("SELECT a.*, " . erArtistNameSql('u') . " FROM artworks a JOIN users u ON u.id = a.artist_id
+                            WHERE a.id = :id AND a.is_approved = 1 AND a.status = 'available' AND a.price > 0 AND COALESCE(u.is_banned, 0) = 0" . erNotDraftSql('a') . erNoTestSql('u.id'));
+    $st->execute([':id' => $aid]);
+    return $st->fetch() ?: null;
+}
+/* Another collector is paying for it right now (an order made in the last ER_BUY_HOLD_MIN minutes) */
+function erArtworkHeldByOther(int $aid, int $uid): bool {
+    $st = getDB()->prepare("SELECT 1 FROM orders WHERE kind = 'artwork' AND ref_id = :a AND status = 'created' AND COALESCE(buyer_user_id, 0) <> :u
+                            AND created_at > NOW() - INTERVAL " . ER_BUY_HOLD_MIN . " MINUTE LIMIT 1");
+    $st->execute([':a' => $aid, ':u' => $uid]);
+    return (bool) $st->fetchColumn();
+}
+/* Checkout: makes (or reuses) the collector's order and its payment. Returns ['token' => …] or ['err' => code]:
+   off, gone, own, held, address, rules, fail */
+function erArtworkCheckout(int $aid, array $me, bool $rulesOk): array {
+    if (!erArtworkBuyOn()) return ['err' => 'off'];
+    if (($me['role'] ?? '') !== 'collector') return ['err' => 'own'];
+    $art = erBuyableArtwork($aid);
+    if (!$art) return ['err' => 'gone'];
+    if ((int) $art['artist_id'] === (int) $me['id']) return ['err' => 'own'];
+    if (!$rulesOk) return ['err' => 'rules'];
+    require_once __DIR__ . '/address_lib.php';
+    if (!erAddrReady() || !erAddrSaved((int) $me['id'])) return ['err' => 'address'];
+    if (erArtworkHeldByOther($aid, (int) $me['id'])) return ['err' => 'held'];
+    $uid = (int) $me['id'];
+    $st = getDB()->prepare("SELECT id FROM orders WHERE kind = 'artwork' AND ref_id = :a AND buyer_user_id = :u AND status = 'created' AND amount = :am ORDER BY id DESC LIMIT 1");
+    require_once __DIR__ . '/vat_lib.php';
+    $st->execute([':a' => $aid, ':u' => $uid, ':am' => round((float) $art['price'] + erVatOf((float) $art['price']), 2)]);
+    $oid = (int) ($st->fetchColumn() ?: 0);
+    if ($oid) {   // the hold starts again, and the order takes the collector's address as it is now (it may have just been changed)
+        getDB()->prepare('UPDATE orders SET created_at = NOW() WHERE id = :id')->execute([':id' => $oid]);
+        getDB()->prepare('DELETE FROM shipping_addresses WHERE order_id = :o')->execute([':o' => $oid]);
+        erAddrAttachToOrder($oid, $uid);
+    }
+    else {
+        $name = trim((string) (($me['full_name_en'] ?? '') ?: ($me['full_name_ar'] ?? '')));
+        $oid = (int) (erOrderCreate('artwork', $aid, ['user_id' => $uid, 'name' => $name, 'email' => (string) $me['email'], 'phone' => (string) ($me['phone'] ?? '')],
+                                    (float) $art['price'], (int) $art['artist_id'], (string) ($art['title_en'] ?: $art['title_ar'])) ?? 0);
+    }
+    if (!$oid) return ['err' => 'fail'];
+    $o = erOrderGet($oid);
+    require_once __DIR__ . '/pay_lib.php';
+    $pay = erPayNew('order', $oid, $uid, (float) $o['amount']);
+    if (!$pay) return ['err' => 'fail'];
+    erLog('order_checkout', 'order', $oid, 'artwork ' . $aid, ['type' => 'buyer', 'id' => $uid]);
+    return ['token' => (string) $pay['token'], 'order' => $oid];
+}
+/* The payment of an artwork order is confirmed (booking_lib.php erBookingPaid): the artwork is marked sold in the same
+   step, unless someone else bought it first: then the money goes back at once and the owner is told. */
+function erOrderArtworkPaid(array $pay): bool {
+    $o = erOrderGet((int) $pay['ref_id']);
+    if (!$o || $o['kind'] !== 'artwork') return false;
+    if ($o['status'] !== 'created') return in_array($o['status'], ['paid', 'shipped', 'delivered', 'released', 'complaint'], true);
+    $db = getDB();
+    $u = $db->prepare("UPDATE artworks SET status = 'sold'" . (erHasColumn('artworks', 'sold_at') ? ', sold_at = NOW()' : '') . " WHERE id = :a AND status = 'available'");
+    $u->execute([':a' => (int) $o['ref_id']]);
+    if ($u->rowCount() !== 1) {   // already sold to someone else (or taken off the Gallery): refund this payment
+        require_once __DIR__ . '/pay_lib.php';
+        $refunded = erPayRefund(erPayByToken((string) $pay['token']) ?? $pay);
+        erOrderMove((int) $o['id'], 'cancelled', null, 'the artwork was no longer available when the payment came: ' . ($refunded ? 'refunded at once' : 'REFUND NEEDED by hand'));
+        try { require_once __DIR__ . '/alert_lib.php'; erAdminAlert('order', 'Order ' . $o['order_no'] . ': paid after the artwork was sold' . ($refunded ? ', refunded' : ', REFUND NEEDED'), 'الطلب ' . $o['order_no'] . ': دُفع بعد بيع العمل' . ($refunded ? '، أُعيد المبلغ' : '، يلزم إرجاع المبلغ يدويا'), 'admin_orders.php?id=' . (int) $o['id']); } catch (Throwable $e) {}
+        return false;
+    }
+    $db->prepare('UPDATE orders SET gateway = :g, gateway_ref = :r WHERE id = :id')->execute([':g' => (string) $pay['gateway'], ':r' => (string) $pay['gateway_ref'], ':id' => (int) $o['id']]);
+    return erOrderMove((int) $o['id'], 'paid', null, 'paid by ' . $pay['gateway'] . ($pay['gateway_ref'] !== '' ? ' (' . $pay['gateway_ref'] . ')' : ''));
+}
+/* ---------------- Shipping tracking (owner, 15 Dec 2026; shipping_update.sql) ----------------
+   The admin adds the shipping company and the tracking number to a paid order: it moves to "On its way" and
+   the collector gets an email with both. The collector sees them in their dashboard; the artist sees only
+   "On its way" (artist_studio.php never reads these columns). Each company links to its own official site. */
+const ER_SHIP_COMPANIES = [
+    'aramex' => ['Aramex', 'أرامكس', 'https://www.aramex.com/'],
+    'smsa'   => ['SMSA Express', 'سمسا إكسبرس', 'https://www.smsaexpress.com/'],
+    'spl'    => ['SPL (Saudi Post)', 'سبل (البريد السعودي)', 'https://splonline.com.sa/'],
+    'naqel'  => ['Naqel Express', 'ناقل إكسبرس', 'https://www.naqelexpress.com/'],
+    'dhl'    => ['DHL Express', 'دي إتش إل إكسبرس', 'https://www.dhl.com/sa-en/'],
+    'other'  => ['Other', 'أخرى', ''],
+];
+function erShipReady(): bool { return erOrdersReady() && erHasColumn('orders', 'ship_company') && erHasColumn('orders', 'ship_tracking'); }
+/* Cleans a tracking number: letters, digits and - only (Arabic digits turned into 0-9), 4 to 40 long; '' when wrong */
+function erShipCleanNo(string $s): string {
+    $s = strtoupper(preg_replace('/[\s]+/u', '', strtr($s, ['٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9'])));
+    return preg_match('/^[A-Z0-9-]{4,40}$/', $s) ? $s : '';
+}
+/* The admin: paid → "On its way" with the company and number; on an order already on its way it corrects them.
+   Returns '' when done, else: state, company, number */
+function erOrderShip(int $id, string $company, string $number, array $actor): string {
+    if (!erShipReady()) return 'state';
+    $o = erOrderGet($id);
+    if (!$o || !in_array($o['status'], ['paid', 'shipped'], true)) return 'state';
+    if (!isset(ER_SHIP_COMPANIES[$company])) return 'company';
+    $no = erShipCleanNo($number); if ($no === '') return 'number';
+    getDB()->prepare('UPDATE orders SET ship_company = :c, ship_tracking = :n WHERE id = :id')->execute([':c' => $company, ':n' => $no, ':id' => $id]);
+    $fix = $o['status'] === 'shipped';
+    if (!$fix && !erOrderMove($id, 'shipped', $actor, 'shipped with ' . ER_SHIP_COMPANIES[$company][0] . ', tracking ' . $no)) return 'state';
+    if ($fix) erOrderEvent($id, 'shipped', 'shipped', $actor, 'tracking corrected: ' . ER_SHIP_COMPANIES[$company][0] . ', ' . $no);
+    erShipMail(erOrderGet($id) ?? $o, $fix);
+    return '';
+}
+function erShipMail(array $o, bool $fix): void {
+    $c = ER_SHIP_COMPANIES[$o['ship_company']] ?? ER_SHIP_COMPANIES['other'];
+    $en = ($fix ? 'We corrected the tracking details of your order ' : 'Your artwork is on its way. Order ') . $o['order_no'] . ' (' . $o['title'] . ").\r\n"
+        . 'Shipping company: ' . $c[0] . "\r\nTracking number: " . $o['ship_tracking'] . ($c[2] !== '' ? "\r\nTrack it on " . $c[2] : '')
+        . "\r\nWhen it arrives, please press \"I received the artwork\" in your dashboard and add a photo of it.";
+    $ar = ($fix ? 'صححنا بيانات تتبع طلبك ' : 'عملك الفني في الطريق إليك. الطلب ') . $o['order_no'] . ' (' . $o['title'] . ").\r\n"
+        . 'شركة الشحن: ' . $c[1] . "\r\nرقم التتبع: " . $o['ship_tracking'] . ($c[2] !== '' ? "\r\nتتبّعه على " . $c[2] : '')
+        . "\r\nحين يصلك، يرجى الضغط على «استلمت العمل» في لوحتك وإضافة صورة له.";
+    try { require_once __DIR__ . '/request_lib.php'; erReqTellBuyer((string) $o['buyer_email'], 'Your artwork is on its way · عملك الفني في الطريق', $en, $ar, 'collector_dashboard.php?tab=orders'); } catch (Throwable $e) {}
+}
+/* What the collector sees: company (linked to its site) and tracking number, or '' */
+function erShipHtml(array $o): string {
+    if (empty($o['ship_tracking']) || !in_array($o['status'] ?? '', ['shipped', 'delivered', 'complaint', 'released'], true)) return '';
+    $c = ER_SHIP_COMPANIES[$o['ship_company'] ?? ''] ?? ER_SHIP_COMPANIES['other'];
+    $name = erBi($c[0], $c[1]);
+    if ($c[2] !== '') $name = '<a href="' . e($c[2]) . '" target="_blank" rel="noopener noreferrer">' . $name . '</a>';
+    return '<span class="ship-info">' . erBi('Shipping company', 'شركة الشحن') . ': ' . $name . ' · ' . erBi('Tracking number', 'رقم التتبع') . ': <bdi dir="ltr" class="ship-no">' . e((string) $o['ship_tracking']) . '</bdi></span>';
+}
+/* The short buying and refund rules shown at checkout (the full wording is in the Terms, section "Buying an artwork") */
+function erArtworkBuyRules(): array {
+    return [
+        ['ERTSSAM keeps your payment safe and pays the artist only after you confirm the artwork arrived', 'يحتفظ ارتسام بدفعتك بأمان، ولا يدفع للفنان إلا بعد أن تؤكد وصول العمل'],
+        ['You get an invoice and a certificate of authenticity by email', 'تصلك الفاتورة وشهادة الأصالة بالبريد'],
+        ['You may cancel within 7 days of receiving the artwork, if it is unused and as you received it. You pay the return shipping, unless it arrived damaged or different from its description', 'يمكنك الإلغاء خلال 7 أيام من استلام العمل، إن لم يُستخدم وبقي كما استلمته. وتتحمل شحن الإرجاع، إلا إن وصل تالفا أو مختلفا عن وصفه'],
+        ['If it arrives damaged or different from its description, tell us within 7 days with photos: we arrange the return and refund you in full', 'إن وصل تالفا أو مختلفا عن وصفه، أخبرنا خلال 7 أيام مع صور: نرتب الإرجاع ونرد لك المبلغ كاملا'],
+        ['If delivery is more than 15 days later than the expected date, you may cancel and get your money back', 'إن تأخر التوصيل أكثر من 15 يوما عن الموعد المتوقع، يمكنك الإلغاء واسترداد مالك'],
+    ];
+}
+/* Once a day: artwork orders left unpaid for 2 days are cancelled (their payment page has long expired) */
+function erOrderStaleCleanup(): int {
+    if (!erOrdersReady()) return 0;
+    $rows = getDB()->query("SELECT id FROM orders WHERE kind = 'artwork' AND status = 'created' AND created_at < NOW() - INTERVAL 2 DAY LIMIT 200")->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($rows as $id) erOrderMove((int) $id, 'cancelled', null, 'not paid within 2 days');
+    return count($rows);
+}
 function erOrderPill(string $s): string {
     $w = ER_ORDER_STATUS[$s] ?? [$s, $s];
     return '<span class="pillx' . (in_array($s, ['complaint', 'created'], true) ? ' warn' : (in_array($s, ['released'], true) ? ' on' : '')) . '">' . erBi($w[0], $w[1]) . '</span>';

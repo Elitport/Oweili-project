@@ -30,7 +30,7 @@ if ($token !== '' && ctype_xdigit($token) && strlen($token) <= 128) {
 
         // Send the bilingual welcome email once, only on first verification.
         if (!$alreadyVerified) {
-            $host      = $_SERVER['HTTP_HOST'] ?? ER_SITE_HOST;
+            $host      = ER_SITE_HOST;   // links in emails always use our own address, never the visitor's Host header (security review, 15 Dec 2026)
             $dashUrl   = 'https://' . $host . '/' . (($row['role'] ?? '') === 'artist' ? 'artist_dashboard.php?id=' . (int) $row['id'] : erDashFor($row['role'] ?? ''));
             $marketUrl = 'https://' . $host . '/marketplace.php';
             $welcome   = welcomeEmailHtml(

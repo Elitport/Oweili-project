@@ -51,6 +51,9 @@ $descEn  = 'By ' . $aw['artist_en'] . ' · ' . $price . ' SAR' . ($type ? ' · '
 $descAr  = 'بواسطة ' . $aw['artist_ar'] . ' · ' . $price . ' ر.س' . ($type ? ' · ' . $type['ar'] : '') . '. صُنع باليد، في ارتسام.';
 $share   = $img !== '' ? erImgSized($img, 800) : '';
 $cert = erCertForArtwork($id);
+require_once __DIR__ . '/order_lib.php';
+$canBuyOn = erArtworkBuyOn();
+$canBuy = $aw['status'] === 'available' && (float) $aw['price'] > 0 && (!$viewer || (int) $viewer['id'] !== (int) $aw['artist_id']) && $canBuyOn;   // "Buy": only once payments are on (owner, 15 Dec 2026)
 $galleryLink = 'marketplace.php?show=' . $id . ($ar ? '&lang=ar' : '') . '#artwork-' . $id;
 ?>
 <!DOCTYPE html>
@@ -106,7 +109,7 @@ $galleryLink = 'marketplace.php?show=' . $id . ($ar ? '&lang=ar' : '') . '#artwo
       <?php if ($aw['status'] === 'auction'): ?><span class="type-pill"><?= erBi('Auction', 'مزاد') ?></span><?php endif; ?>
     </div>
     <div class="price"><?= $price ?> <?= erBi('SAR', 'ر.س') ?><?= erVatTag() ?></div>
-    <p class="aw-next"><?= erBi(ER_BUY_NEXT[0], ER_BUY_NEXT[1]) ?></p>
+    <?php if (!$canBuyOn): /* only while payments are off (owner, 15 Dec 2026) */ ?><p class="aw-next"><?= erBi(ER_BUY_NEXT[0], ER_BUY_NEXT[1]) ?></p><?php endif; ?>
     <?php if (trim((string) ($aw['medium'] ?? '')) !== '' || (float) ($aw['width_cm'] ?? 0) > 0 || !empty($aw['edition_type'])): ?>
     <dl class="aw-facts">
       <?php if (trim((string) ($aw['medium'] ?? '')) !== ''): [$mE, $mA] = erMediumWords((string) $aw['medium']); ?><div><dt><?= erBi('Medium', 'الخامة') ?></dt><dd dir="auto"><?= erBi($mE, $mA) ?></dd></div><?php endif; ?>
@@ -120,6 +123,7 @@ $galleryLink = 'marketplace.php?show=' . $id . ($ar ? '&lang=ar' : '') . '#artwo
       <p class="desc"><span class="bi-en" lang="en"><?= e((string) ($aw['description_en'] ?: $aw['description_ar'])) ?></span><span class="bi-ar" lang="ar"><?= e((string) ($aw['description_ar'] ?: $aw['description_en'])) ?></span></p>
     <?php endif; ?>
     <div class="aw-acts">
+      <?php if ($canBuy): ?><a class="btn btn-accent" href="checkout.php?artwork=<?= $id ?>" rel="nofollow" data-no-prefetch><?= erBi('Buy', 'اشترِ') ?></a><?php endif; ?>
       <a class="btn btn-primary" href="<?= e($galleryLink) ?>"><?= erBi('I’m Interested', 'أنا مهتم') ?></a>
       <?php require_once __DIR__ . '/gallery_lib.php'; if (erGiftsPageOn()): /* Gifts hidden for now (6 Nov 2026) */ ?><a class="btn btn-secondary" href="gifts.php?artwork=<?= (int) $aw['id'] ?>"><?= erBi('Give it as a gift', 'قدّمه هدية') ?></a><?php endif; ?>
       <a class="btn btn-secondary" href="marketplace.php<?= $ar ? '?lang=ar' : '' ?>"><?= erBi('See more in the Gallery', 'شاهد المزيد في المعرض') ?></a>

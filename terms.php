@@ -10,6 +10,8 @@ require_once __DIR__ . '/page_cache.php'; erPublicPage();   // public page: Back
 require_once __DIR__ . '/legal_lib.php';
 require_once __DIR__ . '/platform_lib.php';   // erCommissionText: the commission from Admin → Settings
 $C = ER_LEGAL_CONTACT;
+/* "Buying an artwork": the checkout line shows only once payments are switched on; until then the team confirms the total in writing (owner, 15 Dec 2026) */
+require_once __DIR__ . '/order_lib.php'; $buyOnline = erArtworkBuyOn();
 $CO = ER_COMPANY_NAME; $CR = function_exists('erCompanyCr') ? erCompanyCr() : '';
 require_once __DIR__ . '/cert_lib.php';   // ER_CERT_RIGHTS: the rights line of the certificate
 
@@ -88,7 +90,8 @@ erLegalPage([
         'حين تُفتح المدفوعات الإلكترونية، تحصل على حصتك بعد أن يؤكد المقتني الاستلام مع صورة للعمل (أو بعد 7 أيام من التسليم دون شكوى) ويعتمد ارتسام الدفعة. وإن أبلغ المقتني عن مشكلة، تبقى الدفعة موقوفة حتى تُحل. وأنت مسؤول عن أي ضريبة تنطبق على دخلك.',
     ]],
     ['buying', 'Buying an artwork', 'شراء عمل فني', [
-        '- Prices are shown in Saudi riyals (SAR). Before you pay, our team confirms the full total with you in writing: the price, any VAT, any delivery cost, and the expected delivery date.',
+        $buyOnline ? '- Prices are shown in Saudi riyals (SAR). The full total, including VAT and delivery, is shown on the checkout page before you pay, and you receive a receipt by email after paying.'
+                   : '- Prices are shown in Saudi riyals (SAR). Before you pay, our team confirms the full total with you in writing: the price, any VAT, any delivery cost, and the expected delivery date.',
         '- You receive an invoice for every sale.',
         '- When the artwork arrives, please press "I received the artwork" in your dashboard, add 1 to 3 photos of the artwork as you received it, and tick that it arrived in good condition. Photograph the artwork only, with no people and no personal details. The photos stay private (only the ERTSSAM team and the artist see them) unless you agree that ERTSSAM may share them. If you send nothing and report no problem within 7 days of delivery, the order is treated as received.',
         '- Your right to cancel: under the Saudi E-Commerce Law, you may cancel within 7 days of receiving the artwork, if it is unused and in the condition you received it. You pay the return shipping, unless the artwork arrived damaged or different from its description.',
@@ -97,7 +100,8 @@ erLegalPage([
         '- If a ready artwork is delivered more than 15 days later than the date we agreed, you may cancel and get your money back, unless the delay is caused by something outside our control. This does not apply to private commissions, which will have their own terms.',
         "- Questions or complaints about a purchase: write to us first at $C. You can also contact the Ministry of Commerce.",
     ], [
-        '- تُعرض الأسعار بالريال السعودي. وقبل أن تدفع، يؤكد لك فريقنا كتابيا المبلغ الكامل: السعر وأي ضريبة قيمة مضافة وأي تكلفة توصيل وموعد التوصيل المتوقع.',
+        $buyOnline ? '- تُعرض الأسعار بالريال السعودي. ويُعرض المبلغ الكامل، شاملا ضريبة القيمة المضافة والتوصيل، في صفحة إتمام الشراء قبل أن تدفع، ويصلك إيصال بالبريد الإلكتروني بعد الدفع.'
+                   : '- تُعرض الأسعار بالريال السعودي. وقبل أن تدفع، يؤكد لك فريقنا كتابيا المبلغ الكامل: السعر وأي ضريبة قيمة مضافة وأي تكلفة توصيل وموعد التوصيل المتوقع.',
         '- تحصل على فاتورة لكل عملية بيع.',
         '- حين يصلك العمل، يرجى الضغط على «استلمت العمل» في لوحتك، وإضافة من صورة إلى 3 صور للعمل كما استلمته، والتأشير على أنه وصل بحالة سليمة. صوّر العمل فقط، بدون أشخاص أو تفاصيل شخصية. وتبقى الصور خاصة (لا يراها إلا فريق ارتسام والفنان) ما لم توافق على أن تنشرها ارتسام. وإن لم ترسل شيئا ولم تبلغ عن مشكلة خلال 7 أيام من التسليم، يُعدّ الطلب مستلَما.',
         '- حقك في الإلغاء: وفق نظام التجارة الإلكترونية السعودي، يمكنك الإلغاء خلال 7 أيام من استلام العمل، إن لم يُستخدم وبقي بالحالة التي استلمته بها. وتتحمل تكلفة شحن الإرجاع، إلا إن وصل العمل تالفا أو مختلفا عن وصفه.',

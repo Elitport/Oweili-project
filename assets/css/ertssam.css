@@ -1068,3 +1068,27 @@ body.er-short-hero.er-join-form { --hero-h: clamp(480px, 58vh, 520px); }
 
 html body.er-join-form .bk > .d-wrap + form.card { margin-top: 56px !important; }
 @media (max-width: 640px) { html body.er-join-form .bk > .d-wrap + form.card { margin-top: 40px !important; } }
+/* ---- Fixes from the live UX and UI reports of 15 Dec 2026 (owner) ---- */
+.fav-btn[hidden] { display: none !important; }   /* the heart stays hidden on demo artworks */
+.mp-demo-intro { text-align: center; color: var(--color-body); font-size: 15px; max-width: 620px; margin: 0 auto 12px; }
+/* the Gallery window on short laptop screens: a lower picture, so the title, price and buttons show without scrolling */
+@media (min-width: 769px) and (max-height: 860px) { .modal .modal-img { height: 42vh; aspect-ratio: auto; } }
+/* hero lines never leave one word alone on the last line */
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) :is(.d-head, .page-header, .lg-head, .vf-head, .auth-head, .wrap > .head, .art-hd, .profile-head) p { text-wrap: balance; }
+/* date lists (Day / Month / Year): room for the words on phones */
+.er-date { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); }
+.er-date select { padding-left: 10px; padding-right: 10px; }
+/* Art Events: "On now" */
+.a-now { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: var(--radius-pill); background: var(--color-dark); color: var(--color-on-dark); font-size: var(--fs-min); font-weight: 700; line-height: 1.6; white-space: nowrap; vertical-align: middle; }
+/* one button lettering everywhere (the design system: capitals in English) */
+.mb-flabel, .c-example, .a-more { text-transform: uppercase; letter-spacing: .06em; }
+/* the Join page link to the 4 cards */
+.j-all { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+#ways { scroll-margin-top: calc(var(--nav-h) + 16px); }
+/* tap areas of at least 44 px on phones, the look unchanged */
+@media (max-width: 640px) {
+  .toc a { display: inline-block; padding: 5px 0; }
+  :is(a#t-joinlink, .agree-note a, p.mini > a[href="terms.php"], p.mini > a[href="privacy.php"], a.art-type, .sp-note a, .sp-alt a) { position: relative; }
+  :is(a#t-joinlink, .agree-note a, p.mini > a[href="terms.php"], p.mini > a[href="privacy.php"], a.art-type, .sp-note a, .sp-alt a)::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+}

@@ -121,6 +121,10 @@ html.dark-mode .m-band{background:linear-gradient(120deg,hsl(var(--rh) 28% 22%),
 /* region page list */
 .rg-group{margin:0 0 var(--space-lg);}
 .rg-group h2{font-size:var(--fs-subtitle);margin:0 auto var(--space-sm);width:fit-content;padding:4px 16px;border-radius:var(--radius-card);background:var(--studio-glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+.rg-jump{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-xs);margin:0 auto var(--space-md);}
+.rg-jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:var(--radius-pill);border:1px solid var(--calm-line);background:var(--color-surface);color:var(--color-dark);font-weight:700;text-decoration:none;}
+.rg-jump a:hover{border-color:var(--color-primary);}
+.rg-group{scroll-margin-top:calc(var(--nav-h) + 12px);}
 .rg-list{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-sm);align-items:stretch;}
 .rg-list + .rg-list{margin-top:var(--space-sm);}
 .rg-list > .rg-item{flex:0 1 calc((100% - 2 * var(--space-sm)) / 3);min-width:0;}   /* photo places and the others in separate even rows (owner, 13 Nov 2026) */
@@ -181,11 +185,15 @@ html.dark-mode .er-backdrop ~ * .card{background:var(--color-card);}
     <?php if (!$inRegion): ?>
       <div class="card empty-state d-empty"><?= erBi('No art places in this region on our map yet', 'لا وجهات فنية في هذه المنطقة على خريطتنا بعد') ?><div><a class="btn btn-primary" href="art_map.php"><?= erBi('Back to the Art Map', 'العودة إلى وجهات الفن') ?></a></div></div>
     <?php endif; ?>
+    <?php $kinds = array_values(array_filter(['museum', 'gallery', 'institute'], fn($k) => (bool) array_filter($inRegion, fn($r) => $r['kind'] === $k)));
+    if (count($kinds) > 1): /* small jump links to each group (owner, 15 Dec 2026) */ ?>
+    <nav class="rg-jump" aria-label="<?= e(erIsAr() ? 'انتقل إلى' : 'Jump to') ?>"><?php foreach ($kinds as $k): $KK = ER_MAP_KINDS[$k]; ?><a href="#rg-<?= $k ?>"><?= erBi($KK[0], $KK[1]) ?></a><?php endforeach; ?></nav>
+    <?php endif; ?>
     <?php foreach (['museum', 'gallery', 'institute'] as $k):
       $list = array_values(array_filter($inRegion, fn($r) => $r['kind'] === $k));
       usort($list, fn($a, $b) => [erPlacePhotoBase($b) !== '', $a['name_en']] <=> [erPlacePhotoBase($a) !== '', $b['name_en']]);   // photo places first
       if (!$list) continue; $KK = ER_MAP_KINDS[$k]; ?>
-    <section class="rg-group">
+    <section class="rg-group" id="rg-<?= $k ?>">
       <h2><?= erBi($KK[0], $KK[1]) ?></h2>
       <?php foreach ([array_values(array_filter($list, fn($r) => erPlacePhotoBase($r) !== '')), array_values(array_filter($list, fn($r) => erPlacePhotoBase($r) === ''))] as $part): if (!$part) continue; ?>
       <div class="rg-list">

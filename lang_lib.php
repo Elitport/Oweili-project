@@ -126,7 +126,9 @@ function erLangFilter(string $html): string {
     // titles written in both languages ("Gifts · هدايا · ERTSSAM"): only the Arabic parts stay
     elseif (preg_match('#<title>([^<]*)</title>#u', $html, $t) && preg_match('/\p{Arabic}/u', $t[1]) && preg_match('/[A-Za-z]{3,}/', $t[1])) {
         $parts = preg_split('/\s+[·|]\s+/u', html_entity_decode($t[1], ENT_QUOTES, 'UTF-8'));
-        $arParts = array_values(array_filter($parts, fn($x) => preg_match('/\p{Arabic}/u', $x) && !preg_match('/[A-Za-z]{3,}/', $x)));
+        /* a part with Arabic stays even when it also has a Latin name in it ("Lina H.، فنان في ارتسام"); before 15 Dec 2026
+           such a part was dropped, so Arabic artist pages were all titled only «ارتسام» (Google readiness check) */
+        $arParts = array_values(array_filter($parts, fn($x) => preg_match('/\p{Arabic}/u', $x)));
         if ($arParts) {
             if (!preg_grep('/ارتسام/u', $arParts)) $arParts[] = 'ارتسام';
             $html = str_replace($t[0], '<title>' . htmlspecialchars(implode(' · ', $arParts), ENT_QUOTES, 'UTF-8') . '</title>', $html);

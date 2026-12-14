@@ -62,11 +62,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             /* the new photo is saved but not shown until approved (the approved one stays) */
             $newPic = (string) ($pendingProfile['data']['profile_picture'] ?? '');
             if ($hasPhoto) {
-                $chk = validateUpload($_FILES['profile_picture']);
-                $dir = __DIR__ . '/uploads/profiles/';
-                if (!is_dir($dir)) { @mkdir($dir, 0755, true); }
-                $fname = safeUploadName($chk['ext']);
-                if (move_uploaded_file($_FILES['profile_picture']['tmp_name'], $dir . $fname)) $newPic = 'uploads/profiles/' . $fname;
+                /* redrawn without hidden data such as the phone's GPS location (security review, 15 Dec 2026) */
+                require_once __DIR__ . '/artwork_lib.php';
+                if (!is_dir(__DIR__ . '/uploads/profiles/')) { @mkdir(__DIR__ . '/uploads/profiles/', 0755, true); }
+                $stored = erStoreImage($_FILES['profile_picture'], 'uploads/profiles/', true);
+                if ($stored['ok']) $newPic = (string) $stored['path'];
             }
             $want = ['full_name_en' => $nameEn, 'full_name_ar' => $nameAr, 'artist_name' => $pubName, 'bio_en' => $bioEn, 'bio_ar' => $bioAr,
                      'city' => $city, 'instagram' => $ig, 'twitter' => $tw, 'website' => $web];
@@ -91,16 +91,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             exit;
         }
         if ($hasPhoto) {
-            $chk = validateUpload($_FILES['profile_picture']);
-            $dir = __DIR__ . '/uploads/profiles/';
-            if (!is_dir($dir)) { @mkdir($dir, 0755, true); }
-            $fname = safeUploadName($chk['ext']);
-            if (move_uploaded_file($_FILES['profile_picture']['tmp_name'], $dir . $fname)) {
+            require_once __DIR__ . '/artwork_lib.php';   // redrawn without hidden data such as GPS (security review, 15 Dec 2026)
+            if (!is_dir(__DIR__ . '/uploads/profiles/')) { @mkdir(__DIR__ . '/uploads/profiles/', 0755, true); }
+            $stored = erStoreImage($_FILES['profile_picture'], 'uploads/profiles/', true);
+            if ($stored['ok']) {
                 // remove the old local picture
                 if ($picRel && strpos($picRel, 'uploads/profiles/') === 0 && is_file(__DIR__ . '/' . $picRel)) {
                     @unlink(__DIR__ . '/' . $picRel);
                 }
-                $picRel = 'uploads/profiles/' . $fname;
+                $picRel = (string) $stored['path'];
             }
         }
 

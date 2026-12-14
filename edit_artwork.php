@@ -74,16 +74,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             if (!$check['ok']) {
                 $err = 'image';
             } else {
-                $dir = __DIR__ . '/uploads/artworks/';
-                if (!is_dir($dir)) { @mkdir($dir, 0755, true); }
-                $fname = safeUploadName($check['ext']);
-                if (move_uploaded_file($_FILES['image']['tmp_name'], $dir . $fname)) {
+                if (!is_dir(__DIR__ . '/uploads/artworks/')) { @mkdir(__DIR__ . '/uploads/artworks/', 0755, true); }
+                $stored = erStoreImage($_FILES['image'], 'uploads/artworks/', true);   // redrawn without hidden data such as GPS (security review, 15 Dec 2026)
+                if ($stored['ok']) {
                     // remove the old file if it was a local upload (kept for a live artwork, see above)
                     $old = __DIR__ . '/' . ltrim((string) $aw['image_url'], '/');
                     if (!$isLive && $aw['image_url'] && strpos($aw['image_url'], 'uploads/artworks/') === 0 && is_file($old)) {
                         @unlink($old);
                     }
-                    $imageUrl = 'uploads/artworks/' . $fname;
+                    $imageUrl = (string) $stored['path'];
                     $photoChanged = true;
                     erMakeCardThumbs($imageUrl);   // phone-sized copies, ready for the Gallery
                 } else {

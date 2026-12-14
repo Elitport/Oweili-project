@@ -143,7 +143,7 @@ erBookTop('Join as an art institute', 'انضم كمعهد فني', 'register_in
 .ri-check input{margin-top:4px;}
 .ri-private{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--color-surface-2);font-size:14px;line-height:1.7;color:var(--color-dark);margin:0 0 var(--space-sm);}
 .has-error input,.has-error select,.has-error textarea{border-color:var(--color-primary-dark);border-width:2px;}
-', !erCoursesOn(), 'role-institute', 'pink-palette');
+', !erCoursesOn(), 'role-institute', 'pink-palette', ['Art institutes: join ERTSSAM, list your courses and take bookings from students in Saudi Arabia', 'المعاهد الفنية: انضموا إلى ارتسام، واعرضوا دوراتكم واستقبلوا حجوزات الطلاب في المملكة']);
 ?>
 <div class="d-wrap"><header class="d-head">
   <h1><?= erBi('Join as an art institute', 'انضم كمعهد فني') ?></h1>

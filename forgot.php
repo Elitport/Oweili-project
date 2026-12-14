@@ -18,7 +18,7 @@ function resetUserForToken(string $token): int {
          WHERE reset_token = :t AND (reset_expires IS NULL OR reset_expires > NOW())
          LIMIT 1'
     );
-    $stmt->execute([':t' => $token]);
+    $stmt->execute([':t' => hash('sha256', strtolower($token))]);   // only a one-way code of the link is kept (security review, 15 Dec 2026)
     return (int) ($stmt->fetchColumn() ?: 0);
 }
 
@@ -37,13 +37,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $stmt->execute([':e' => $email]);
             $uid = (int) ($stmt->fetchColumn() ?: 0);
 
-            if ($uid > 0) {
+            /* Limits (security review, 15 Dec 2026): at most 5 requests an hour from one visitor and 3 an hour for one
+               account; over the limit nothing is sent, but the answer looks the same, so nobody learns who has an account */
+            $limited = erRecentCount('password_reset_request', 3600) >= 5;
+            if ($uid > 0 && !$limited) {
+                $q = getDB()->prepare("SELECT COUNT(*) FROM activity_log WHERE action = 'password_reset_request' AND target_type = 'user' AND target_id = :u AND created_at > NOW() - INTERVAL 1 HOUR");
+                $q->execute([':u' => $uid]); $limited = (int) $q->fetchColumn() >= 3;
+            }
+            erLog('password_reset_request', 'user', $uid > 0 ? $uid : null, $limited ? 'limited' : '', ['type' => 'guest', 'id' => null]);
+            if ($uid > 0 && !$limited) {
                 $rtok = bin2hex(random_bytes(32));
                 // 24 hours (owner, 9 Nov 2026), counted by the database clock (the same clock that checks it later)
                 getDB()->prepare('UPDATE users SET reset_token = :t, reset_expires = NOW() + INTERVAL 24 HOUR WHERE id = :id')
-                       ->execute([':t' => $rtok, ':id' => $uid]);
+                       ->execute([':t' => hash('sha256', $rtok), ':id' => $uid]);
 
-                $resetUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? ER_SITE_HOST) . '/forgot.php?token=' . $rtok;
+                $resetUrl = ER_SITE_URL . '/forgot.php?token=' . $rtok;
                 $subject  = 'Reset your ERTSSAM password · إعادة تعيين كلمة المرور';
                 $body     = "Hello,\r\n\r\nSomeone asked to reset the password for your ERTSSAM account.\r\n"
                           . "Open this link to choose a new one. It works for 24 hours:\r\n"

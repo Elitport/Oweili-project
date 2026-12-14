@@ -48,7 +48,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $stmt->execute([':e' => $email]);
         $u = $stmt->fetch();
 
-        if ($u && erPasswordMatches($pass, (string) $u['password'], (int) $u['id'])) {
+        if ($u && !empty($u['is_banned']) && erPasswordMatches($pass, (string) $u['password'], (int) $u['id'])) {
+            erLoginRecord($email, false);   // a suspended account cannot sign in (security review, 15 Dec 2026)
+            $errCode = 'suspended';
+        } elseif ($u && erPasswordMatches($pass, (string) $u['password'], (int) $u['id'])) {
             erLoginRecord($email, true);
             erLoginStart((int) $u['id']);            // regenerates session + stores token + last_login_at
             $role = $u['role'];
@@ -70,6 +73,7 @@ $ERR = [
     'csrf'    => ['en' => 'Security check failed. Please try again.', 'ar' => 'فشل التحقق الأمني. حاول مرة أخرى.'],
     'rate'    => ['en' => 'Too many attempts. Please wait 10 minutes.', 'ar' => 'محاولات كثيرة جدا. يرجى الانتظار 10 دقائق.'],
     'invalid' => ['en' => 'Invalid email or password', 'ar' => 'البريد الإلكتروني أو كلمة المرور غير صحيحة'],
+    'suspended' => ['en' => 'This account is suspended. Please write to us at ' . erContactEmail(), 'ar' => 'هذا الحساب موقوف. يرجى مراسلتنا على ' . erContactEmail()],
 ];
 $errEn = $errCode ? $ERR[$errCode]['en'] : '';
 $errAr = $errCode ? $ERR[$errCode]['ar'] : '';

@@ -10,7 +10,8 @@ $preview = erPayGate();
 $pay = erPayByToken((string) ($_GET['t'] ?? ''));
 if (!$pay) { http_response_code(404); require __DIR__ . '/404.php'; exit; }
 $x = (string) ($_GET['x'] ?? '');
-if ($x === 'notify') { erPayCheck($pay); http_response_code(200); exit; }   // the provider's own call
+/* the provider's own call (a server, no browser): only asks the provider again, so it can never mark anything paid by itself */
+if ($x === 'notify' || ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') { if ($pay['status'] === 'created' && $pay['gateway'] !== 'test') erPayCheck($pay); http_response_code(200); exit; }
 if (!isLoggedIn()) { header('Location: login.php?next=' . rawurlencode('pay_return.php?t=' . $pay['token'])); exit; }
 $me = currentUser();
 if (!$me || (int) $pay['user_id'] !== (int) $me['id']) { http_response_code(404); require __DIR__ . '/404.php'; exit; }
@@ -23,14 +24,15 @@ erBookTop('Payment', 'الدفع', 'pay_return.php', $preview);
 <div class="card">
 <?php if ($state === 'paid' && $what): $r = $what['row']; ?>
   <div class="alert alert-ok" role="status"><?= erBi('Payment received. Thank you!', 'وصلنا الدفع. شكرا لك!') ?></div>
-  <h1><?= $pay['kind'] === 'course' ? erBi('You are registered', 'تم تسجيلك') : erBi('Your ticket is ready', 'تذكرتك جاهزة') ?></h1>
+  <h1><?= $pay['kind'] === 'order' ? erBi('The artwork is yours', 'العمل الفني صار لك') : ($pay['kind'] === 'course' ? erBi('You are registered', 'تم تسجيلك') : erBi('Your ticket is ready', 'تذكرتك جاهزة')) ?></h1>
   <dl class="kv"><dt><?= erBi('For', 'مقابل') ?></dt><dd><?= erBi($what['title_en'], $what['title_ar']) ?></dd>
-    <dt><?= erBi('Booking number', 'رقم الحجز') ?></dt><dd dir="ltr"><?= e($r['ref_no']) ?></dd>
+    <dt><?= $pay['kind'] === 'order' ? erBi('Order number', 'رقم الطلب') : erBi('Booking number', 'رقم الحجز') ?></dt><dd dir="ltr"><?= e($r['ref_no']) ?></dd>
     <dt><?= erBi('Paid', 'المدفوع') ?></dt><dd><?= erSar((float) $pay['amount']) ?></dd></dl>
-  <p><?= erBi('We sent the details to ' . $what['email'] . '.', 'أرسلنا التفاصيل إلى ' . $what['email'] . '.') ?></p>
+  <p><?= $pay['kind'] === 'order' ? erBi('We sent your invoice and the certificate of authenticity to ' . $what['email'] . '. The artist now packs the artwork, and we will email you when it is on its way.', 'أرسلنا الفاتورة وشهادة الأصالة إلى ' . $what['email'] . '. يغلّف الفنان العمل الآن، وسنراسلك حين يكون في الطريق.') : erBi('We sent the details to ' . $what['email'] . '.', 'أرسلنا التفاصيل إلى ' . $what['email'] . '.') ?></p>
   <div class="acts">
     <?php if ($pay['kind'] === 'ticket'): ?><a class="btn btn-primary" href="ticket.php?k=<?= e($r['qr_token']) ?>"><?= erBi('Show my ticket', 'اعرض تذكرتي') ?></a><?php endif; ?>
-    <a class="btn btn-secondary" href="my_bookings.php"><?= erBi('My bookings', 'حجوزاتي') ?></a></div>
+    <?php if ($pay['kind'] === 'order'): ?><a class="btn btn-primary" href="collector_dashboard.php?tab=orders"><?= erBi('My orders', 'طلباتي') ?></a>
+    <?php else: ?><a class="btn btn-secondary" href="my_bookings.php"><?= erBi('My bookings', 'حجوزاتي') ?></a><?php endif; ?></div>
 <?php elseif ($state === 'waiting'): ?>
   <h1><?= erBi('Checking your payment', 'نتحقق من دفعتك') ?></h1>
   <p><?= erBi('The payment is not confirmed yet. Please wait a moment and refresh this page.', 'لم يتأكد الدفع بعد. انتظر قليلا ثم حدّث الصفحة.') ?></p>

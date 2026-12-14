@@ -19,6 +19,7 @@ $ar   = $lang === 'ar';
    to sign in); artists and staff do not. */
 $viewer  = isLoggedIn() ? currentUser() : null;
 $isBuyer = $viewer && ($viewer['role'] ?? '') === 'collector';
+require_once __DIR__ . '/order_lib.php'; $buyOn = erArtworkBuyOn();   // the "Buy" button in the artwork window, only once payments are on (owner, 15 Dec 2026)
 $showFav = (!$viewer || $isBuyer) && erHasTable('favorites');
 $favIds  = $isBuyer ? array_flip(erFavIds((int) $viewer['id'])) : [];
 $pre     = $isBuyer ? ['name' => (string) ($viewer['full_name_en'] ?: $viewer['full_name_ar']), 'phone' => (string) ($viewer['phone'] ?? ''), 'email' => (string) $viewer['email']]
@@ -222,13 +223,13 @@ foreach ($demoArt as $d) {   // demo: the window opens, but nothing can be bough
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php require_once __DIR__ . '/seo_lib.php'; erSeo(['en' => 'The Gallery', 'ar' => 'المعرض', 'desc_en' => 'Original works by real artists, from Saudi Arabia and all over the world. Every piece has a story.', 'desc_ar' => 'أعمال أصلية لفنانين حقيقيين، من السعودية ومن كل العالم. لكل قطعة حكاية.', 'path' => 'marketplace.php' . ($ar ? '?lang=ar' : '')]); ?>
+<?php require_once __DIR__ . '/seo_lib.php'; erSeo(['en' => 'The Gallery', 'ar' => 'المعرض', 'desc_en' => 'Original works by real artists, from Saudi Arabia and all over the world. Every piece has a story.', 'desc_ar' => 'أعمال أصلية لفنانين حقيقيين، من السعودية ومن كل العالم. لكل قطعة حكاية.', 'path' => 'marketplace.php']);   /* erSeo adds lang=ar itself (Google readiness check, 15 Dec 2026: the Arabic page named itself marketplace.php?lang=ar&lang=ar) */ ?>
   <?php include __DIR__ . '/theme_head.php'; ?>
   <link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
   <link rel="stylesheet" href="<?= erAsset('assets/css/proof.css') ?>">
   <style>
     /* Gallery (marketplace.php) layout only — colors, type sizes and buttons come from ertssam.css */
-    .main-content { position: relative; z-index: 10; width:100%; max-width: 1200px; margin: 0 auto; padding: calc(var(--nav-h) + var(--space-xl)) var(--space-lg) var(--space-2xl); }
+    .main-content { position: relative; z-index: 10; width:100%; max-width: 100%; margin: 0 auto; padding: calc(var(--nav-h) + var(--space-xl)) var(--space-lg) var(--space-2xl); }
     .page-header{margin-bottom:var(--space-md);animation:mpRise .15s ease-out both;}
     .page-header h1{font-size:var(--fs-section);margin:0 0 var(--space-xs);}
     .page-header p{font-size:var(--fs-body);max-width:600px;margin:0;}
@@ -750,6 +751,7 @@ function tgl(){ window.location.href = <?= json_encode(($u = mpUrl(['lang' => 'e
   </script>
 
   <?php if ($total > 0): ?>
+  <?php if (!$artworks && $demoArt): /* only examples so far (owner, 15 Dec 2026) */ ?><p class="mp-demo-intro"><?= $ar ? 'ينضم فنانونا الأوائل الآن. هذه أمثلة تُظهر كيف سيبدو المعرض' : 'Our first artists are joining now. These examples show how the Gallery will look' ?></p><?php endif; ?>
   <p class="mp-count"><?= $ar ? ('عدد الأعمال: ' . $total) : ($total === 1 ? '1 artwork' : $total . ' artworks') ?></p>
   <div class="art-grid" id="artGrid"<?= count($artworks) + count($demoArt) < 4 ? ' data-few' : '' ?>>
     <?php $cardNo = 0; foreach ($artworks as $aw):
@@ -779,7 +781,7 @@ function tgl(){ window.location.href = <?= json_encode(($u = mpUrl(['lang' => 'e
       <article class="aw-card mp-card is-demo" data-open="<?= e($d['id']) ?>">
         <div class="aw-img">
           <?= erArtImgHtml($d['image_s'], $d['title_en'] . ' · ' . $d['title_ar']) ?>
-          <span class="aw-status"><?= $ar ? 'متاح' : 'Available' ?></span>
+          <span class="aw-status"><?= $ar ? 'مثال' : 'Example' ?></span><?php /* a demo is an example, never "Available" (owner, 15 Dec 2026) */ ?>
           <?= erDemoBadge() ?>
         </div>
         <div class="aw-body">
@@ -830,7 +832,7 @@ function tgl(){ window.location.href = <?= json_encode(($u = mpUrl(['lang' => 'e
       <div class="m-price-row"><div class="m-price" id="m-price"></div>
         <?php if ($showFav): ?><button type="button" class="fav-btn fav-inline" id="m-fav" data-fav="" aria-pressed="false" aria-label="<?= e($favLbl['on']) ?>"><?= MP_HEART ?></button><?php endif; ?>
       </div>
-      <p class="m-next" id="m-next"><?= e(ER_BUY_NEXT[$ar ? 1 : 0]) ?></p>
+      <?php if (!$buyOn): /* only while payments are off; once Buy is on it hides itself (owner, 15 Dec 2026) */ ?><p class="m-next" id="m-next"><?= e(ER_BUY_NEXT[$ar ? 1 : 0]) ?></p><?php endif; ?>
       <div class="m-size" id="m-size" hidden><b><?= $ar ? 'المقاس' : 'Size' ?></b> <span id="m-size-v"></span></div>
       <div class="m-cert" id="m-cert" hidden></div>
       <a class="m-share" id="m-share" href="#" hidden onclick="return shareArtwork(this)"><?= $ar ? 'شارك هذا العمل' : 'Share this artwork' ?></a>
@@ -838,6 +840,7 @@ function tgl(){ window.location.href = <?= json_encode(($u = mpUrl(['lang' => 'e
       <!-- I'm Interested: name, phone, email → inquire.php -->
       <div class="m-interest">
         <?php if ($demoArt): ?><p class="demo-note" id="m-demo" hidden><?= erDemoNoteHtml() ?></p><?php endif; ?>
+        <?php if ($buyOn): ?><a class="btn btn-accent btn-block" id="m-buy" href="#" rel="nofollow" data-no-prefetch hidden style="margin-bottom:var(--space-xs)"><?= $ar ? 'اشترِ' : 'Buy' ?></a><?php endif; ?>
         <button type="button" class="btn btn-primary btn-block" id="mi-open" onclick="openInterest()"><?= $ar ? 'أنا مهتم' : 'I’m Interested' ?></button>
         <form id="mi-form" class="mi-form" hidden novalidate onsubmit="return sendInterest(event)">
           <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
@@ -881,6 +884,7 @@ window.ER_FAV = {
 <script>
 const LANG = <?= json_encode($lang) ?>;
 const erBaseJs = <?= json_encode(erBase()) ?>;   // the site's folder ("/"), for full share links
+const BUY_ME = <?= (int) ($viewer['id'] ?? 0) ?>;
 const ARTWORKS = <?= json_encode($modalData, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_UNICODE) ?>;
 
 /* ---- Details modal ---- */
@@ -929,6 +933,7 @@ function openModal(id){
   document.getElementById('mi-open').hidden = isDemo;
   { const nx = document.getElementById('m-next'); if (nx) nx.hidden = isDemo; }   // no "we'll contact you" promise on demo artworks (owner, 29 Nov 2026)
   { const g = document.getElementById('m-gift'); if (g) g.hidden = isDemo; const f = document.getElementById('m-fav'); if (f) f.hidden = isDemo; }
+  { const b = document.getElementById('m-buy'); if (b) { b.hidden = isDemo || a.status !== 'available' || +a.artist_id === BUY_ME; b.href = 'checkout.php?artwork=' + id; } }   // "Buy": only once payments are on (owner, 15 Dec 2026)
   if (isDemo) { artist.removeAttribute('href'); document.getElementById('modalBg').classList.add('open'); return; }
   const mg = document.getElementById('m-gift'); if (mg) mg.href = 'gifts.php?artwork=' + id;
   /* one view for the artist's numbers (counted once a day per visitor) */
