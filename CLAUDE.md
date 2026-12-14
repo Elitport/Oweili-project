@@ -174,9 +174,10 @@
 - Join: the hero buttons stay (owner, 11 Dec); a link "or see all the ways to join ↓" goes to the 4 cards
 - Smaller: date lists (Day / Month / Year) wider on phones; hero lines balanced (no single word alone); the verify label lines up with its box; Support uses outline icons instead of colour emoji; "Filter", "Example course" and "Read more" in capitals like the other buttons; 44 px tap areas for the Terms and Privacy contents, "Join Free", the Terms / Privacy links on the join forms, the article type link and the Support links
 - Not changed (owner's earlier decision, noted in the report only): the one-screen hero on list pages
+- Live 15 Dec 2026 (night) together with the security review, the buying flow and shipping tracking (both OFF) and the Google fixes: full backup first (.backups/db-u405344949_contact-20261214-221046.sql.gz: 61 tables, 594 rows; .backups/files-20261214-221046.tar.gz: 1,159 files; server time UTC), the live files compared with git before (1,086, all the same) and after (1,088, all the same), shipping_update.sql run on the live database (orders.ship_company, ship_tracking), key works and is the same as its second copy, one test email sent, 264 live page views with no problem and 19 targeted live checks passed, no new server errors; payments, buying, VAT, museum tickets and workshops checked OFF. A temporary locked page did the backup and database step and was removed straight after. Tests on the test copy first: 18 suites, 849 checks, 0 failures; 264 page views, 0 problems
 - Files: terms.php, marketplace.php, artwork.php, institutes.php, art_map.php, art_place.php, articles_list.php, article_lib.php, register.php, support.php, cert_verify.php, assets/css/ertssam.css, CLAUDE.md. Tables: none
 
-### Security review, buying an artwork, shipping tracking, Google readiness (15 Dec 2026, owner) — on the test copy only, NOT live
+### Security review, buying an artwork, shipping tracking, Google readiness (15 Dec 2026, owner) — live 15 Dec 2026 (night); buying and tracking stay OFF with payments
 - Security review of the whole site (two independent read-only reviews, every finding checked in the code): no SQL injection, no stored or reflected XSS, no access to other people's data, every POST has its token. Fixed:
   - Links in emails always use ER_SITE_URL (reset password, confirm email, welcome, email change, admin and artist emails, the certificate QR), never the visitor's Host header (a forged Host could have put a reset link to another site in a real ERTSSAM email)
   - Reset links: only a one-way code (sha256) of the link is kept in users.reset_token; at most 5 requests an hour from one visitor and 3 an hour for one account (the answer looks the same, logged password_reset_request)
@@ -1502,7 +1503,7 @@
 
 ## SQL Migration Files
 Multiple .sql files exist for setup, roles, profiles, purchases, financial, phone, reset, styles, and discover_setup.sql
-- shipping_update.sql — shipping tracking (15 Dec 2026): orders.ship_company, orders.ship_tracking. Only adds; safe to run more than once. NOT run on the live database yet
+- shipping_update.sql — shipping tracking (15 Dec 2026): orders.ship_company, orders.ship_tracking. Only adds; safe to run more than once. Run on the live database 15 Dec 2026 after a full backup
 - museum_signup.sql — museums join themselves (11 Dec 2026): new table museum_signups, art_places.hours_en / hours_ar. Only adds; safe to run more than once. NOT run on the live database yet
 - address_update.sql — the collector's delivery address (29 Nov 2026): shipping_addresses building_no, additional_no, short_code, notes, order_id, addr_enc; orders.address_id. Only adds; safe to run more than once. Run on the live database 29 Nov 2026 after a full backup
 - bank_update.sql — bank details for payouts (29 Nov 2026): one new table bank_details. Only adds; safe to run more than once. Run on the live database 29 Nov 2026 after a full backup
