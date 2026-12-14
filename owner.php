@@ -24,20 +24,20 @@ $loginError = '';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['owner_pass'])) {
     $hash = defined('ADMIN_HASH') ? (string) ADMIN_HASH : '';
     if ($hash === '') $loginError = 'setup';
-    elseif (owAdminGateBlocked()) $loginError = 'wait';
+    elseif (erAdminGateBlocked()) $loginError = 'wait';
     elseif (verifyCsrf($_POST['csrf_token'] ?? null) && password_verify((string) $_POST['owner_pass'], $hash)) {
-        owAdminGateRecord(true);
+        erAdminGateRecord(true);
         session_regenerate_id(true);
         $_SESSION['is_admin'] = true;
         $_SESSION['admin_sig'] = hash('sha256', $hash);
-        owLog('admin_login', null, null, 'owner.php', ['type' => 'admin', 'id' => null]);
+        erLog('admin_login', null, null, 'owner.php', ['type' => 'admin', 'id' => null]);
         header('Location: owner.php'); exit;
     } else {
-        if (verifyCsrf($_POST['csrf_token'] ?? null)) owAdminGateRecord(false);
+        if (verifyCsrf($_POST['csrf_token'] ?? null)) erAdminGateRecord(false);
         $loginError = 'wrong';
     }
 }
-$V = owOwnerViewer();
+$V = erOwnerViewer();
 if ($V && $V['owner'] && empty($_COOKIE['er_nostat']) && !headers_sent())   // the owner's browser is never counted
     setcookie('er_nostat', '1', ['expires' => time() + 5 * 365 * 86400, 'path' => '/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => false, 'samesite' => 'Lax']);
 
@@ -49,7 +49,7 @@ $allowed = function (string $p) use ($V, $PAGES): bool {
     $g = $PAGES[$p] ?? 'owner';
     if ($g === '') return true;
     if ($g === 'owner') return $V['owner'];
-    return owOwnerCan($V, $g);
+    return erOwnerCan($V, $g);
 };
 if ($V && !$allowed($page)) $page = 'home';
 $flash = (string) ($_SESSION['owner_flash'] ?? ''); unset($_SESSION['owner_flash']);
@@ -59,10 +59,10 @@ $back = function (string $to, string $msg = '') { if ($msg !== '') $_SESSION['ow
 if ($V && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['act'])) {
     if (!verifyCsrf($_POST['csrf_token'] ?? null)) $back('owner.php?p=' . $page, 'expired');
     $act = (string) $_POST['act'];
-    $actor = owOwnerActor($V);
+    $actor = erOwnerActor($V);
     if ($act === 'crm_save' && $allowed('crm')) {
         $uid = (int) ($_POST['uid'] ?? 0);
-        $ok = owCrmSave($uid, (string) ($_POST['stage'] ?? ''), (string) ($_POST['follow_up'] ?? ''), (string) ($_POST['note'] ?? ''), $actor);
+        $ok = erCrmSave($uid, (string) ($_POST['stage'] ?? ''), (string) ($_POST['follow_up'] ?? ''), (string) ($_POST['note'] ?? ''), $actor);
         $back('owner.php?p=crm&u=' . $uid, $ok ? 'saved' : 'notsaved');
     }
     if ($act === 'crm_pick' && $allowed('messages')) {
@@ -76,26 +76,26 @@ if ($V && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['act'
         $_SESSION['owner_msg'] = $m;
         $bad = $m['subj_en'] === '' || $m['subj_ar'] === '' || mb_strlen($m['body_en']) < 5 || mb_strlen($m['body_ar']) < 5;
         if ($bad) $back('owner.php?p=messages&step=edit', 'msg_missing');
-        $people = owMsgRecipients($m['who'], $m['kind'], $m['stage'], (array) ($_SESSION['owner_picked'] ?? []));
+        $people = erMsgRecipients($m['who'], $m['kind'], $m['stage'], (array) ($_SESSION['owner_picked'] ?? []));
         if ($act === 'msg_preview') { $_SESSION['owner_msg_n'] = count($people); $back('owner.php?p=messages&step=check'); }
         if (!$people) $back('owner.php?p=messages&step=edit', 'msg_nobody');
-        $batch = owMsgQueue($people, $m['kind'], $m['subj_en'], $m['subj_ar'], $m['body_en'], $m['body_ar']);
-        owLog('group_message', 'message', null, $m['kind'] . ' · ' . count($people) . ' people · ' . $batch, $actor);
+        $batch = erMsgQueue($people, $m['kind'], $m['subj_en'], $m['subj_ar'], $m['body_en'], $m['body_ar']);
+        erLog('group_message', 'message', null, $m['kind'] . ' · ' . count($people) . ' people · ' . $batch, $actor);
         unset($_SESSION['owner_msg'], $_SESSION['owner_msg_n'], $_SESSION['owner_picked']);
         $back('owner.php?p=messages', 'queued');
     }
-    if ($act === 'msg_stop' && $allowed('messages') && owHasTable('sent_messages')) {
+    if ($act === 'msg_stop' && $allowed('messages') && erHasTable('sent_messages')) {
         $b = preg_replace('/[^a-f0-9]/', '', (string) ($_POST['batch'] ?? ''));
         getDB()->prepare("UPDATE sent_messages SET status = 'skipped' WHERE batch = :b AND status = 'queued'")->execute([':b' => $b]);
-        owLog('group_message_stop', 'message', null, $b, $actor);
+        erLog('group_message_stop', 'message', null, $b, $actor);
         $back('owner.php?p=messages', 'stopped');
     }
     if ($V['owner'] && $act === 'owner_name') {
         $n = mb_substr(trim(preg_replace('/\s+/u', ' ', (string) ($_POST['owner_name'] ?? ''))), 0, 60);
         $na = mb_substr(trim(preg_replace('/\s+/u', ' ', (string) ($_POST['owner_name_ar'] ?? ''))), 0, 60);
-        owSetSetting('owner_name', $n);
-        owSetSetting('owner_name_ar', $na);
-        owLog('setting_change', 'setting', null, 'owner_name', $actor);
+        erSetSetting('owner_name', $n);
+        erSetSetting('owner_name_ar', $na);
+        erLog('setting_change', 'setting', null, 'owner_name', $actor);
         $back('owner.php?p=settings', 'saved');
     }
     if ($V['owner'] && $act === 'vat') {
@@ -104,62 +104,62 @@ if ($V && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['act'
         $start = trim((string) ($_POST['start'] ?? ''));   // the VAT start date (owner, 28 Nov 2026): tax invoices only for sales on or after it
         $okStart = $start === '' || (($d = DateTime::createFromFormat('!Y-m-d', $start)) && $d->format('Y-m-d') === $start);
         if ($rate < 0 || $rate > 50 || ($num !== '' && strlen($num) !== 15) || !$okStart) $back('owner.php?p=settings', 'vat_bad');
-        owSetSetting('vat', json_encode(['on' => !empty($_POST['on']), 'rate' => $rate, 'number' => $num, 'start' => $start]));
-        owLog('setting_change', 'setting', null, 'vat', $actor);
+        erSetSetting('vat', json_encode(['on' => !empty($_POST['on']), 'rate' => $rate, 'number' => $num, 'start' => $start]));
+        erLog('setting_change', 'setting', null, 'vat', $actor);
         $back('owner.php?p=settings', 'saved');
     }
     if ($V['owner'] && $act === 'invoice_address') {   // printed only inside invoice PDFs, never on the site or in emails (owner, 28 Nov 2026)
         $a = trim(preg_replace("/\r\n?/", "\n", preg_replace('/[\x00-\x09\x0B\x0C\x0E-\x1F\x7F]/u', '', (string) ($_POST['invoice_address'] ?? ''))));
-        owSetSetting('invoice_address', mb_substr($a, 0, 400));
-        owLog('setting_change', 'setting', null, 'invoice_address', $actor);
+        erSetSetting('invoice_address', mb_substr($a, 0, 400));
+        erLog('setting_change', 'setting', null, 'invoice_address', $actor);
         $back('owner.php?p=settings#invaddr', 'saved');
     }
     if ($V['owner'] && $act === 'id_keep') {   // how long identity documents are kept after an account closes (owner, 27 Nov 2026)
         $y = (int) ($_POST['years'] ?? 0);
         if ($y < 1 || $y > 20) $back('owner.php?p=settings', 'years_bad');
-        owSetSetting('id_keep_years', (string) $y);
-        owLog('setting_change', 'setting', null, 'id_keep_years ' . $y, $actor);
+        erSetSetting('id_keep_years', (string) $y);
+        erLog('setting_change', 'setting', null, 'id_keep_years ' . $y, $actor);
         $back('owner.php?p=settings', 'saved');
     }
     if ($V['owner'] && $act === 'addr_keep') {   // how long delivery addresses are kept after the last delivery (owner, 29 Nov 2026; address_lib.php)
         $y = (int) ($_POST['years'] ?? 0);
         if ($y < 1 || $y > 10) $back('owner.php?p=settings#addrkeep', 'years_bad');
-        owSetSetting('addr_keep_years', (string) $y);
-        owLog('setting_change', 'setting', null, 'addr_keep_years ' . $y, $actor);
+        erSetSetting('addr_keep_years', (string) $y);
+        erLog('setting_change', 'setting', null, 'addr_keep_years ' . $y, $actor);
         $back('owner.php?p=settings#addrkeep', 'saved');
     }
     if ($V['owner'] && $act === 'test_delete') {   // launch day: one click removes the four TEST accounts and everything they made (owner, 13 Dec 2026; test_lib.php)
         if (empty($_POST['sure'])) $back('owner.php?p=settings#testacc', 'test_sure');
-        owTestDeleteAll();
+        erTestDeleteAll();
         $back('owner.php?p=settings#testacc', 'test_deleted');
     }
     if ($V['owner'] && $act === 'subadmins') {
         $all = [];
-        foreach (owQAll("SELECT id FROM users WHERE role = 'sub_admin'") as $s) {
-            $all[(string) $s['id']] = array_values(array_intersect(array_keys(OW_OWNER_GROUPS), (array) ($_POST['g'][$s['id']] ?? [])));
+        foreach (erQAll("SELECT id FROM users WHERE role = 'sub_admin'") as $s) {
+            $all[(string) $s['id']] = array_values(array_intersect(array_keys(ER_OWNER_GROUPS), (array) ($_POST['g'][$s['id']] ?? [])));
         }
-        owSetSetting('subadmin_groups', json_encode($all));
-        owLog('setting_change', 'setting', null, 'subadmin_groups', $actor);
+        erSetSetting('subadmin_groups', json_encode($all));
+        erLog('setting_change', 'setting', null, 'subadmin_groups', $actor);
         /* which sub-admins may open the institutes' private documents (owner, 25 Nov 2026; inst_lib.php) */
         $docs = [];
-        foreach (owQAll("SELECT id FROM users WHERE role = 'sub_admin'") as $s) if (!empty($_POST['instdocs'][$s['id']])) $docs[] = (int) $s['id'];
-        owSetSetting('subadmin_inst_docs', json_encode($docs));
-        owLog('setting_change', 'setting', null, 'subadmin_inst_docs', $actor);
+        foreach (erQAll("SELECT id FROM users WHERE role = 'sub_admin'") as $s) if (!empty($_POST['instdocs'][$s['id']])) $docs[] = (int) $s['id'];
+        erSetSetting('subadmin_inst_docs', json_encode($docs));
+        erLog('setting_change', 'setting', null, 'subadmin_inst_docs', $actor);
         /* which sub-admins may open identity documents (owner, 27 Nov 2026; identity_lib.php) */
         $ids = [];
-        foreach (owQAll("SELECT id FROM users WHERE role = 'sub_admin'") as $s) if (!empty($_POST['iddocs'][$s['id']])) $ids[] = (int) $s['id'];
-        owSetSetting('subadmin_id_docs', json_encode($ids));
-        owLog('setting_change', 'setting', null, 'subadmin_id_docs', $actor);
+        foreach (erQAll("SELECT id FROM users WHERE role = 'sub_admin'") as $s) if (!empty($_POST['iddocs'][$s['id']])) $ids[] = (int) $s['id'];
+        erSetSetting('subadmin_id_docs', json_encode($ids));
+        erLog('setting_change', 'setting', null, 'subadmin_id_docs', $actor);
         /* which sub-admins may open collectors' delivery addresses (owner, 29 Nov 2026; address_lib.php) */
         $ads = [];
-        foreach (owQAll("SELECT id FROM users WHERE role = 'sub_admin'") as $s) if (!empty($_POST['addrs'][$s['id']])) $ads[] = (int) $s['id'];
-        owSetSetting('subadmin_addresses', json_encode($ads));
-        owLog('setting_change', 'setting', null, 'subadmin_addresses', $actor);
+        foreach (erQAll("SELECT id FROM users WHERE role = 'sub_admin'") as $s) if (!empty($_POST['addrs'][$s['id']])) $ads[] = (int) $s['id'];
+        erSetSetting('subadmin_addresses', json_encode($ads));
+        erLog('setting_change', 'setting', null, 'subadmin_addresses', $actor);
         /* which sub-admins may open museums' private sign-up documents (owner, 11 Dec 2026; museum_lib.php) */
         $mds = [];
-        foreach (owQAll("SELECT id FROM users WHERE role = 'sub_admin'") as $s) if (!empty($_POST['musdocs'][$s['id']])) $mds[] = (int) $s['id'];
-        owSetSetting('subadmin_museum_docs', json_encode($mds));
-        owLog('setting_change', 'setting', null, 'subadmin_museum_docs', $actor);
+        foreach (erQAll("SELECT id FROM users WHERE role = 'sub_admin'") as $s) if (!empty($_POST['musdocs'][$s['id']])) $mds[] = (int) $s['id'];
+        erSetSetting('subadmin_museum_docs', json_encode($mds));
+        erLog('setting_change', 'setting', null, 'subadmin_museum_docs', $actor);
         $back('owner.php?p=settings', 'saved');
     }
     $back('owner.php?p=' . $page);
@@ -170,8 +170,8 @@ if ($V && isset($_GET['ping'])) { http_response_code(204); header('Content-Lengt
 else {
 /* ---- the monthly report as a CSV file (opens in Excel) ---- */
 if ($V && $page === 'money' && isset($_GET['csv'])) {
-    $rows = owMonthReport(12); $vat = owVat();
-    owLog('money_export', null, null, '12 months', owOwnerActor($V));
+    $rows = erMonthReport(12); $vat = erVat();
+    erLog('money_export', null, null, '12 months', erOwnerActor($V));
     header('Content-Type: text/csv; charset=UTF-8');
     header('Content-Disposition: attachment; filename="ertssam-monthly-report-' . gmdate('Y-m-d') . '.csv"');
     $out = fopen('php://output', 'w'); fwrite($out, "\xEF\xBB\xBF");
@@ -253,13 +253,13 @@ $MENU = [
       ['admin.php#stats', 'Visitors by city', 'الزوار حسب المدينة', 'globe', 'o', ''],
       ['admin.php', 'Classic admin page', 'صفحة الإدارة السابقة', 'old', 'o', '']]],
 ];
-$cur = $page === 'crm' ? 'crm:' . (isset(OW_CRM_TYPES[$_GET['t'] ?? '']) ? $_GET['t'] : 'artist') : $page;
-if ($page === 'crm' && !isset($_GET['t']) && isset($_GET['u'])) $cur = 'crm:' . ((owCrmPerson((int) $_GET['u'])['role'] ?? 'artist'));
+$cur = $page === 'crm' ? 'crm:' . (isset(ER_CRM_TYPES[$_GET['t'] ?? '']) ? $_GET['t'] : 'artist') : $page;
+if ($page === 'crm' && !isset($_GET['t']) && isset($_GET['u'])) $cur = 'crm:' . ((erCrmPerson((int) $_GET['u'])['role'] ?? 'artist'));
 $showItem = function (array $it, string $gk) use ($V): bool {
     if (!$V) return false;
     if ($it[4] === 'o') return $V['owner'];
     if ($it[4] === 's') return !$V['owner'];
-    return $gk === 'home' || $gk === 'settings' ? ($gk === 'home' || $V['owner']) : owOwnerCan($V, $gk);
+    return $gk === 'home' || $gk === 'settings' ? ($gk === 'home' || $V['owner']) : erOwnerCan($V, $gk);
 };
 $TITLES = ['home' => ['Dashboard', 'لوحة التحكم'], 'crm' => ['People', 'الأشخاص'], 'money' => ['Accounting', 'المحاسبة'],
            'orders' => ['Orders and payments overview', 'نظرة على الطلبات والمدفوعات'], 'content' => ['Content statistics', 'إحصاءات المحتوى'],
@@ -267,15 +267,15 @@ $TITLES = ['home' => ['Dashboard', 'لوحة التحكم'], 'crm' => ['People',
 $qs = function (array $set) { $q = array_merge($_GET, $set); foreach ($q as $k => $v) if ($v === null || $v === '') unset($q[$k]); return 'owner.php?' . http_build_query($q); };
 ?>
 <!DOCTYPE html>
-<html <?php owHtmlAttrs(); ?>>
+<html <?php erHtmlAttrs(); ?>>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title><?= e(owIsAr() ? ($TITLES[$page][1] ?? 'لوحة التحكم') . ' · ارتسام' : ($TITLES[$page][0] ?? 'Dashboard') . ' · ERTSSAM') ?></title>
+<title><?= e(erIsAr() ? ($TITLES[$page][1] ?? 'لوحة التحكم') . ' · ارتسام' : ($TITLES[$page][0] ?? 'Dashboard') . ' · ERTSSAM') ?></title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
-<link rel="stylesheet" href="<?= owAsset('assets/css/owner.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/owner.css') ?>">
 <script>try{if(localStorage.getItem('er_side')==='mini')document.documentElement.classList.add('o-mini');}catch(e){}</script>
 </head>
 <body class="o-body">
@@ -283,62 +283,62 @@ $qs = function (array $set) { $q = array_merge($_GET, $set); foreach ($q as $k =
   <main class="o-login">
     <div class="o-card o-login-card">
       <div class="o-brand"><span class="o-logo" aria-hidden="true"></span><b>ERTSSAM</b></div>
-      <h1><?= owBi('Owner dashboard', 'لوحة المالك') ?></h1>
-      <?php if ($loginError !== ''): ?><p class="o-err" role="alert"><?= ['setup' => owBi('The admin password is not set up yet', 'كلمة مرور الإدارة غير مُعدّة بعد'), 'wait' => owBi('Too many attempts. Please wait 10 minutes', 'محاولات كثيرة جدا. يرجى الانتظار 10 دقائق'), 'wrong' => owBi('Incorrect password', 'كلمة مرور غير صحيحة')][$loginError] ?></p><?php endif; ?>
+      <h1><?= erBi('Owner dashboard', 'لوحة المالك') ?></h1>
+      <?php if ($loginError !== ''): ?><p class="o-err" role="alert"><?= ['setup' => erBi('The admin password is not set up yet', 'كلمة مرور الإدارة غير مُعدّة بعد'), 'wait' => erBi('Too many attempts. Please wait 10 minutes', 'محاولات كثيرة جدا. يرجى الانتظار 10 دقائق'), 'wrong' => erBi('Incorrect password', 'كلمة مرور غير صحيحة')][$loginError] ?></p><?php endif; ?>
       <form method="post" action="owner.php">
         <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
-        <label class="o-lbl" for="op"><?= owBi('Admin password', 'كلمة مرور الإدارة') ?></label>
+        <label class="o-lbl" for="op"><?= erBi('Admin password', 'كلمة مرور الإدارة') ?></label>
         <input class="o-in" id="op" type="password" name="owner_pass" autocomplete="current-password" required autofocus>
-        <button class="btn btn-primary btn-block" type="submit"><?= owBi('Sign in', 'تسجيل الدخول') ?></button>
+        <button class="btn btn-primary btn-block" type="submit"><?= erBi('Sign in', 'تسجيل الدخول') ?></button>
       </form>
-      <p class="o-mini-note"><?= owBi('Sub-admins: sign in with your account first', 'المشرفون: سجّلوا الدخول بحسابكم أولا') ?> · <a href="login.php?next=owner.php"><?= owBi('Sign in', 'تسجيل الدخول') ?></a></p>
-      <div class="o-login-ctl"><?php owCornerControls('owLang()'); ?></div>
+      <p class="o-mini-note"><?= erBi('Sub-admins: sign in with your account first', 'المشرفون: سجّلوا الدخول بحسابكم أولا') ?> · <a href="login.php?next=owner.php"><?= erBi('Sign in', 'تسجيل الدخول') ?></a></p>
+      <div class="o-login-ctl"><?php erCornerControls('erLang()'); ?></div>
     </div>
   </main>
 <?php else: ?>
 <div class="o-shell">
-  <aside class="o-side" id="o-side" aria-label="<?= owIsAr() ? 'قائمة لوحة المالك' : 'Owner menu' ?>">
+  <aside class="o-side" id="o-side" aria-label="<?= erIsAr() ? 'قائمة لوحة المالك' : 'Owner menu' ?>">
     <div class="o-side-top">
       <a class="o-brand" href="owner.php"><span class="o-logo" aria-hidden="true"></span><b>ERTSSAM</b></a>
-      <button type="button" class="o-collapse" id="o-collapse" aria-label="<?= owIsAr() ? 'تصغير القائمة' : 'Collapse the menu' ?>" aria-pressed="false"><svg class="o-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button type="button" class="o-collapse" id="o-collapse" aria-label="<?= erIsAr() ? 'تصغير القائمة' : 'Collapse the menu' ?>" aria-pressed="false"><svg class="o-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
     </div>
     <nav class="o-nav">
       <?php foreach ($MENU as $gk => [$gName, $items]):
         $vis = array_values(array_filter($items, fn($it) => $showItem($it, $gk)));
         if (!$vis) continue; ?>
         <div class="o-group">
-          <p class="o-gname"><?= owBi($gName[0], $gName[1]) ?></p>
+          <p class="o-gname"><?= erBi($gName[0], $gName[1]) ?></p>
           <?php foreach ($vis as $it): $on = $it[5] !== '' && $it[5] === $cur; ?>
-            <a class="o-link<?= $on ? ' on' : '' ?>" href="<?= e($it[0]) ?>"<?= $on ? ' aria-current="page"' : '' ?> title="<?= e(owIsAr() ? $it[2] : $it[1]) ?>"><?= $icon($it[3]) ?><span class="o-lt"><?= owBi($it[1], $it[2]) ?></span></a>
+            <a class="o-link<?= $on ? ' on' : '' ?>" href="<?= e($it[0]) ?>"<?= $on ? ' aria-current="page"' : '' ?> title="<?= e(erIsAr() ? $it[2] : $it[1]) ?>"><?= $icon($it[3]) ?><span class="o-lt"><?= erBi($it[1], $it[2]) ?></span></a>
           <?php endforeach; ?>
         </div>
       <?php endforeach; ?>
     </nav>
     <div class="o-side-foot">
-      <a class="o-link" href="<?= $V['owner'] ? 'admin.php?logout=1' : 'logout.php' ?>" title="<?= owIsAr() ? 'تسجيل الخروج' : 'Sign out' ?>"><?= $icon('out') ?><span class="o-lt"><?= owBi('Sign out', 'تسجيل الخروج') ?></span></a>
+      <a class="o-link" href="<?= $V['owner'] ? 'admin.php?logout=1' : 'logout.php' ?>" title="<?= erIsAr() ? 'تسجيل الخروج' : 'Sign out' ?>"><?= $icon('out') ?><span class="o-lt"><?= erBi('Sign out', 'تسجيل الخروج') ?></span></a>
     </div>
   </aside>
   <div class="o-scrim" id="o-scrim" hidden></div>
   <div class="o-main">
     <header class="o-top">
-      <button type="button" class="o-burger" id="o-burger" aria-controls="o-side" aria-expanded="false" aria-label="<?= owIsAr() ? 'القائمة' : 'Menu' ?>"><svg class="o-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-      <?php $ttl = $TITLES[$page]; if ($page === 'crm' && strpos($cur, 'crm:') === 0 && empty($_GET['u']) && ($_GET['t'] ?? '') !== 'all') { $tw = OW_CRM_TYPES[substr($cur, 4)] ?? null; if ($tw) $ttl = [$tw[0], $tw[1]]; } ?>
-      <h1 class="o-title"><?= owBi($ttl[0], $ttl[1]) ?></h1>
-      <div class="o-top-r"><a class="o-site" href="index.php"><?= owBi('View the site', 'عرض الموقع') ?></a><?php owCornerControls('owLang()'); ?></div>
+      <button type="button" class="o-burger" id="o-burger" aria-controls="o-side" aria-expanded="false" aria-label="<?= erIsAr() ? 'القائمة' : 'Menu' ?>"><svg class="o-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <?php $ttl = $TITLES[$page]; if ($page === 'crm' && strpos($cur, 'crm:') === 0 && empty($_GET['u']) && ($_GET['t'] ?? '') !== 'all') { $tw = ER_CRM_TYPES[substr($cur, 4)] ?? null; if ($tw) $ttl = [$tw[0], $tw[1]]; } ?>
+      <h1 class="o-title"><?= erBi($ttl[0], $ttl[1]) ?></h1>
+      <div class="o-top-r"><a class="o-site" href="index.php"><?= erBi('View the site', 'عرض الموقع') ?></a><?php erCornerControls('erLang()'); ?></div>
     </header>
     <main class="o-content" id="o-content">
       <?php if ($flash !== ''): ?>
         <div class="o-flash<?= in_array($flash, ['notsaved', 'expired', 'vat_bad', 'years_bad', 'msg_missing', 'msg_nobody', 'test_sure'], true) ? ' bad' : '' ?>" role="status"><?= [
-          'saved' => owBi('Saved', 'تم الحفظ'), 'notsaved' => owBi('Not saved. Please check the date and try again', 'لم يُحفظ. يرجى التحقق من التاريخ والمحاولة مرة أخرى'),
-          'expired' => owBi('This page was open for a long time, so nothing was changed. Please try again', 'كانت هذه الصفحة مفتوحة لوقت طويل، فلم يتغير شيء. يرجى المحاولة مرة أخرى'),
-          'years_bad' => owBi('Please write a number of years from 1 to 20', 'يرجى كتابة عدد سنوات من 1 إلى 20'),
-          'vat_bad' => owBi('Please check the VAT rate (0 to 50), the VAT number (15 digits) and the start date', 'يرجى مراجعة نسبة الضريبة (0 إلى 50) والرقم الضريبي (15 رقما) وتاريخ البدء'),
-          'msg_missing' => owBi('Please write the subject and the message in both languages', 'يرجى كتابة الموضوع والرسالة باللغتين'),
-          'msg_nobody' => owBi('Nobody matches this choice', 'لا أحد يطابق هذا الاختيار'),
-          'queued' => owBi('The message is on its way. It goes out in small groups, a few every 2 minutes', 'الرسالة في طريقها. تُرسل على دفعات صغيرة، بضع رسائل كل دقيقتين'),
-          'stopped' => owBi('Stopped. Nothing more is sent from this message', 'تم الإيقاف. لن يُرسل شيء آخر من هذه الرسالة'),
-          'test_sure' => owBi('Nothing was deleted. Please tick the box to confirm first', 'لم يُحذف شيء. يرجى وضع علامة في المربع للتأكيد أولا'),
-          'test_deleted' => owBi('All test accounts are deleted', 'تم حذف كل الحسابات التجريبية'),
+          'saved' => erBi('Saved', 'تم الحفظ'), 'notsaved' => erBi('Not saved. Please check the date and try again', 'لم يُحفظ. يرجى التحقق من التاريخ والمحاولة مرة أخرى'),
+          'expired' => erBi('This page was open for a long time, so nothing was changed. Please try again', 'كانت هذه الصفحة مفتوحة لوقت طويل، فلم يتغير شيء. يرجى المحاولة مرة أخرى'),
+          'years_bad' => erBi('Please write a number of years from 1 to 20', 'يرجى كتابة عدد سنوات من 1 إلى 20'),
+          'vat_bad' => erBi('Please check the VAT rate (0 to 50), the VAT number (15 digits) and the start date', 'يرجى مراجعة نسبة الضريبة (0 إلى 50) والرقم الضريبي (15 رقما) وتاريخ البدء'),
+          'msg_missing' => erBi('Please write the subject and the message in both languages', 'يرجى كتابة الموضوع والرسالة باللغتين'),
+          'msg_nobody' => erBi('Nobody matches this choice', 'لا أحد يطابق هذا الاختيار'),
+          'queued' => erBi('The message is on its way. It goes out in small groups, a few every 2 minutes', 'الرسالة في طريقها. تُرسل على دفعات صغيرة، بضع رسائل كل دقيقتين'),
+          'stopped' => erBi('Stopped. Nothing more is sent from this message', 'تم الإيقاف. لن يُرسل شيء آخر من هذه الرسالة'),
+          'test_sure' => erBi('Nothing was deleted. Please tick the box to confirm first', 'لم يُحذف شيء. يرجى وضع علامة في المربع للتأكيد أولا'),
+          'test_deleted' => erBi('All test accounts are deleted', 'تم حذف كل الحسابات التجريبية'),
         ][$flash] ?? '' ?></div>
       <?php endif; ?>
       <?php require __DIR__ . '/owner_pages.php'; ?>
@@ -346,15 +346,15 @@ $qs = function (array $set) { $q = array_merge($_GET, $set); foreach ($q as $k =
   </div>
 </div>
 <?php endif; ?>
-<script src="<?= owAsset('assets/js/owner.js') ?>" defer></script>
+<script src="<?= erAsset('assets/js/owner.js') ?>" defer></script>
 </body>
 </html>
 <?php
 endif;
 /* After the page has been sent: the next small group of messages, if one is waiting and it is time */
-if ($V && owHasTable('sent_messages') && (int) owQ("SELECT COUNT(*) FROM sent_messages WHERE status = 'queued'") > 0) {
+if ($V && erHasTable('sent_messages') && (int) erQ("SELECT COUNT(*) FROM sent_messages WHERE status = 'queued'") > 0) {
     if (function_exists('litespeed_finish_request')) litespeed_finish_request();
     elseif (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
     ignore_user_abort(true);
-    owMsgTick();
+    erMsgTick();
 }

@@ -17,15 +17,15 @@
 require_once 'config.php';
 /* Hidden for now, to bring back later (owner, 6 Nov 2026): visitors get "page not found",
    a signed-in admin a preview. Switch: Admin → Settings → Gifts page (gallery_lib.php). */
-require_once __DIR__ . '/gallery_lib.php'; $owHidPrev = owHiddenPageGate('gifts');
-require_once __DIR__ . '/studio_lib.php'; require_once __DIR__ . '/page_cache.php'; if (!$owHidPrev) owPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
+require_once __DIR__ . '/gallery_lib.php'; $erHidPrev = erHiddenPageGate('gifts');
+require_once __DIR__ . '/studio_lib.php'; require_once __DIR__ . '/page_cache.php'; if (!$erHidPrev) erPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
 require_once __DIR__ . '/artwork_lib.php';
 require_once __DIR__ . '/request_lib.php';
-require_once __DIR__ . '/inquiry_lib.php';   // owInquiryArtwork: only artworks visitors can see
+require_once __DIR__ . '/inquiry_lib.php';   // erInquiryArtwork: only artworks visitors can see
 
-$OCC   = owGiftOccasions();
-$ready = owHasTable('gift_requests');
-$buyer = owReqSignedBuyer();
+$OCC   = erGiftOccasions();
+$ready = erHasTable('gift_requests');
+$buyer = erReqSignedBuyer();
 $errors = [];
 $done = isset($_GET['sent']);
 $f = [
@@ -43,32 +43,32 @@ if ($ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $errors[] = ['This page was open for a long time. Please send it again.', 'كانت الصفحة مفتوحة لوقت طويل. يرجى الإرسال مرة أخرى.'];
     } elseif (trim((string) ($_POST['website'] ?? '')) !== '') {
         header('Location: gifts.php?sent=1'); exit;        // a robot filled the hidden field
-    } elseif (owReqLimited('gift_request', 3)) {
+    } elseif (erReqLimited('gift_request', 3)) {
         $errors[] = ['You have sent several requests. Please try again in an hour.', 'أرسلت عدة طلبات. حاول مرة أخرى بعد ساعة.'];
     } else {
         $f['occasion'] = (string) ($_POST['occasion'] ?? '');
         $f['mode'] = ($_POST['mode'] ?? '') === 'custom' ? 'custom' : 'ready';
         $f['artwork_id'] = (int) ($_POST['artwork_id'] ?? 0);
-        $f['custom_brief'] = owReqClean('custom_brief', 2000, true);
-        $f['budget_sar'] = owReqClean('budget_sar', 12);
+        $f['custom_brief'] = erReqClean('custom_brief', 2000, true);
+        $f['budget_sar'] = erReqClean('budget_sar', 12);
         /* custom gifts: the size from the standard list (size_lib.php) */
         require_once __DIR__ . '/size_lib.php';
-        [$gsz, $gszErr] = $f['mode'] === 'custom' ? owSizeFromPost($_POST, false) : [null, ''];
+        [$gsz, $gszErr] = $f['mode'] === 'custom' ? erSizeFromPost($_POST, false) : [null, ''];
         $f['size_code'] = (string) ($_POST['size_code'] ?? ''); $f['orientation'] = (string) ($_POST['orientation'] ?? '');
-        if ($gszErr !== '') $errors[] = owSizeErrors()[$gszErr];
+        if ($gszErr !== '') $errors[] = erSizeErrors()[$gszErr];
         $f['wrapping'] = !empty($_POST['wrapping']);
         $f['surprise'] = !empty($_POST['surprise']);
-        $f['card_message'] = owReqClean('card_message', 300, true);
-        $f['delivery_date'] = owReqClean('delivery_date', 10);
-        foreach (['recipient_name' => 150, 'recipient_phone' => 30, 'recipient_city' => 100] as $k => $m) $f[$k] = owReqClean($k, $m);
-        $f['recipient_address'] = owReqClean('recipient_address', 600, true);
-        $b = owReqBuyer($errors);
+        $f['card_message'] = erReqClean('card_message', 300, true);
+        $f['delivery_date'] = erReqClean('delivery_date', 10);
+        foreach (['recipient_name' => 150, 'recipient_phone' => 30, 'recipient_city' => 100] as $k => $m) $f[$k] = erReqClean($k, $m);
+        $f['recipient_address'] = erReqClean('recipient_address', 600, true);
+        $b = erReqBuyer($errors);
         $f['buyer_name'] = $b['name']; $f['buyer_email'] = $b['email']; $f['buyer_phone'] = $b['phone'];
 
         if (!isset($OCC[$f['occasion']])) $errors[] = ['Please choose the occasion', 'يرجى اختيار المناسبة'];
         $aw = null;
         if ($f['mode'] === 'ready') {
-            $aw = owInquiryArtwork($f['artwork_id']);
+            $aw = erInquiryArtwork($f['artwork_id']);
             if (!$aw) $errors[] = ['Please choose an artwork, or ask for a custom one', 'يرجى اختيار عمل فني، أو اطلب عملا خاصا'];
         } else {
             if (mb_strlen($f['custom_brief']) < 10) $errors[] = ['Please tell us a little about the custom artwork you have in mind', 'يرجى أن تخبرنا قليلا عن العمل الخاص الذي تتخيله'];
@@ -100,21 +100,21 @@ if ($ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                                   ':dd' => $f['delivery_date'], ':s' => $f['surprise'] ? 1 : 0, ':rn' => $f['recipient_name'], ':rp' => $f['recipient_phone'],
                                   ':rc' => $f['recipient_city'], ':ra' => $f['recipient_address'], ':bn' => $f['buyer_name'], ':be' => $f['buyer_email'], ':bp' => $f['buyer_phone'], ':l' => $lang]);
                 $gid = (int) getDB()->lastInsertId();
-                if ($gsz && owHasColumn('gift_requests', 'size_code')) {
+                if ($gsz && erHasColumn('gift_requests', 'size_code')) {
                     getDB()->prepare('UPDATE gift_requests SET size_code = :c, size_category = :g, orientation = :o WHERE id = :id')
                            ->execute([':c' => $gsz['size_code'], ':g' => $gsz['size_category'], ':o' => $gsz['orientation'], ':id' => $gid]);
                 }
-                owLog('gift_request', 'gift', $gid, $f['occasion'] . ' ' . $f['mode'], $buyer ? ['type' => 'buyer', 'id' => (int) $buyer['id']] : ['type' => 'guest', 'id' => null]);
-                owReqCounted('gift_request');
+                erLog('gift_request', 'gift', $gid, $f['occasion'] . ' ' . $f['mode'], $buyer ? ['type' => 'buyer', 'id' => (int) $buyer['id']] : ['type' => 'guest', 'id' => null]);
+                erReqCounted('gift_request');
                 [$oEn, $oAr] = [$OCC[$f['occasion']]['en'], $OCC[$f['occasion']]['ar']];
                 $what = $aw ? '"' . $aw['title_en'] . '"' : 'a custom artwork';
                 try {
                     require_once __DIR__ . '/alert_lib.php';
-                    owAdminAlert('gift', 'New gift request (' . $oEn . '): ' . $what . ' for ' . $f['recipient_city'],
+                    erAdminAlert('gift', 'New gift request (' . $oEn . '): ' . $what . ' for ' . $f['recipient_city'],
                                  'طلب هدية جديد (' . $oAr . '): ' . ($aw ? '«' . $aw['title_ar'] . '»' : 'عمل خاص') . ' إلى ' . $f['recipient_city'], 'admin_gifts.php?id=' . $gid);
                 } catch (Throwable $e) { error_log('gift alert: ' . $e->getMessage()); }
-                if (is_file(__DIR__ . '/bashro_send.php')) { require_once __DIR__ . '/bashro_send.php'; owBashroGift($gid); }
-                owReqTellBuyer($f['buyer_email'], 'We received your gift request · وصلنا طلب هديتك',
+                if (is_file(__DIR__ . '/bashro_send.php')) { require_once __DIR__ . '/bashro_send.php'; erBashroGift($gid); }
+                erReqTellBuyer($f['buyer_email'], 'We received your gift request · وصلنا طلب هديتك',
                     'Thank you, ' . $f['buyer_name'] . '. We received your ' . $oEn . ' gift request for ' . $f['recipient_name'] . '. The ERTSSAM team will contact you soon to confirm the details. Nothing is charged yet.',
                     'شكرا يا ' . $f['buyer_name'] . '. وصلنا طلب هدية ' . $oAr . ' إلى ' . $f['recipient_name'] . '. سيتواصل معك فريق ارتسام قريبا لتأكيد التفاصيل. لا يُدفع أي مبلغ الآن.');
                 header('Location: gifts.php?sent=1'); exit;
@@ -129,12 +129,12 @@ if ($ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 /* Ready artworks to choose from: the chosen one first, then the newest */
 $choices = [];
 try {
-    $chosen = $f['artwork_id'] > 0 ? owInquiryArtwork($f['artwork_id']) : null;
-    $st = getDB()->query("SELECT a.id, a.title_en, a.title_ar, a.price, a.image_url, " . owArtistNameSql('u') . " FROM artworks a JOIN users u ON u.id = a.artist_id
-                          WHERE a.is_approved = 1 AND a.status = 'available' AND u.is_banned = 0" . owNotDraftSql('a') . owNoTestSql('u.id') . " ORDER BY a.created_at DESC, a.id DESC LIMIT 12");
+    $chosen = $f['artwork_id'] > 0 ? erInquiryArtwork($f['artwork_id']) : null;
+    $st = getDB()->query("SELECT a.id, a.title_en, a.title_ar, a.price, a.image_url, " . erArtistNameSql('u') . " FROM artworks a JOIN users u ON u.id = a.artist_id
+                          WHERE a.is_approved = 1 AND a.status = 'available' AND u.is_banned = 0" . erNotDraftSql('a') . erNoTestSql('u.id') . " ORDER BY a.created_at DESC, a.id DESC LIMIT 12");
     $choices = $st->fetchAll();
     if ($chosen && !in_array((int) $chosen['id'], array_map(fn($r) => (int) $r['id'], $choices), true)) {
-        $one = getDB()->prepare('SELECT a.id, a.title_en, a.title_ar, a.price, a.image_url, ' . owArtistNameSql('u') . ' FROM artworks a JOIN users u ON u.id = a.artist_id WHERE a.id = :id');
+        $one = getDB()->prepare('SELECT a.id, a.title_en, a.title_ar, a.price, a.image_url, ' . erArtistNameSql('u') . ' FROM artworks a JOIN users u ON u.id = a.artist_id WHERE a.id = :id');
         $one->execute([':id' => (int) $chosen['id']]);
         if ($r = $one->fetch()) array_unshift($choices, $r);
     }
@@ -144,16 +144,16 @@ if (!$choices && ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') $f['mode'] = 
 $v = fn(string $k) => e((string) $f[$k]);
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?> data-title-en="ERTSSAM Gifts · Give a gift that lasts" data-title-ar="هدايا ارتسام · أهدِ ما يبقى">
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(); ?> data-title-en="ERTSSAM Gifts · Give a gift that lasts" data-title-ar="هدايا ارتسام · أهدِ ما يبقى">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'ERTSSAM Gifts: give a gift that lasts', 'ar' => 'هدايا ارتسام: أهدِ ما يبقى', 'desc_en' => 'A handmade artwork stays for years. Choose an original piece for a wedding, graduation, new baby or Eid, and we wrap and deliver it.', 'desc_ar' => 'عمل فني مصنوع باليد يبقى سنوات. اختر عملا أصليا لزواج أو تخرّج أو مولود أو عيد، ونحن نغلّفه ونوصله.', 'path' => 'gifts.php']); ?>
+<?php require_once __DIR__ . '/seo_lib.php'; erSeo(['en' => 'ERTSSAM Gifts: give a gift that lasts', 'ar' => 'هدايا ارتسام: أهدِ ما يبقى', 'desc_en' => 'A handmade artwork stays for years. Choose an original piece for a wedding, graduation, new baby or Eid, and we wrap and deliver it.', 'desc_ar' => 'عمل فني مصنوع باليد يبقى سنوات. اختر عملا أصليا لزواج أو تخرّج أو مولود أو عيد، ونحن نغلّفه ونوصله.', 'path' => 'gifts.php']); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
-<link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
-<link rel="stylesheet" href="<?= owAsset('assets/css/discover.css') ?>">
-<script>document.documentElement.classList.add('js')</script><script defer src="<?= owAsset('assets/js/discover.js') ?>"></script>
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/nav.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/discover.css') ?>">
+<script>document.documentElement.classList.add('js')</script><script defer src="<?= erAsset('assets/js/discover.js') ?>"></script>
 <style>
 /* ERTSSAM Gifts — layout only; colors, buttons, fields and cards come from ertssam.css */
 .g-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-sm);margin:0 0 var(--space-xl);}
@@ -195,106 +195,106 @@ $v = fn(string $k) => e((string) $f[$k]);
 @media(max-width:640px){.g-steps{grid-template-columns:1fr;}.g-form{padding:var(--space-md);}.g-occ{grid-template-columns:repeat(2,1fr);}.g-mode,.g-two{grid-template-columns:1fr;}.g-art{grid-template-columns:repeat(2,1fr);}}
 </style>
 </head>
-<body class="ow">
-<?= owStudioBackdrop('pink-palette') ?>
+<body class="er">
+<?= erStudioBackdrop('pink-palette') ?>
 <div class="bg-wrap" aria-hidden="true"></div>
 <div class="veil" aria-hidden="true"></div>
 <?php include __DIR__ . '/nav.php'; ?>
-<?php if ($owHidPrev) echo owHiddenNotice(); ?>
+<?php if ($erHidPrev) echo erHiddenNotice(); ?>
 
 <main>
   <div class="d-wrap">
     <header class="d-head reveal">
-      <span class="d-badge"><i aria-hidden="true"></i><?= owBi('ERTSSAM Gifts', 'هدايا ارتسام') ?></span>
-      <h1><?= owBi('Give a gift that lasts', 'أهدِ ما يبقى') ?></h1>
-      <p><?= owBi('A handmade artwork stays on the wall for years, and the memory stays with it. Choose a piece, and we wrap it and deliver it with your card.', 'عمل فني مصنوع باليد يبقى على الجدار سنوات، وتبقى معه الذكرى. اختر قطعة، ونحن نغلّفها ونوصلها مع بطاقتك.') ?></p>
+      <span class="d-badge"><i aria-hidden="true"></i><?= erBi('ERTSSAM Gifts', 'هدايا ارتسام') ?></span>
+      <h1><?= erBi('Give a gift that lasts', 'أهدِ ما يبقى') ?></h1>
+      <p><?= erBi('A handmade artwork stays on the wall for years, and the memory stays with it. Choose a piece, and we wrap it and deliver it with your card.', 'عمل فني مصنوع باليد يبقى على الجدار سنوات، وتبقى معه الذكرى. اختر قطعة، ونحن نغلّفها ونوصلها مع بطاقتك.') ?></p>
     </header>
 
 <?php if ($done): ?>
     <div class="card g-done reveal" role="status">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s4 1 6 1zM12 8c2-4 6-4 6-1s-4 1-6 1z"/></svg>
-      <h2><?= owBi('Thank you! Your gift request is with us.', 'شكرا! وصلنا طلب هديتك.') ?></h2>
-      <p><?= owBi('The ERTSSAM team will contact you soon to confirm the details and the price. Nothing is charged yet. We also sent you an email.', 'سيتواصل معك فريق ارتسام قريبا لتأكيد التفاصيل والسعر. لا يُدفع أي مبلغ الآن. وأرسلنا لك بريدا أيضا.') ?></p>
-      <div class="acts"><a class="btn btn-primary" href="marketplace.php"><?= owBi('Back to the Gallery', 'العودة إلى المعرض') ?></a><a class="btn btn-secondary" href="gifts.php"><?= owBi('Send another gift', 'أرسل هدية أخرى') ?></a></div>
+      <h2><?= erBi('Thank you! Your gift request is with us.', 'شكرا! وصلنا طلب هديتك.') ?></h2>
+      <p><?= erBi('The ERTSSAM team will contact you soon to confirm the details and the price. Nothing is charged yet. We also sent you an email.', 'سيتواصل معك فريق ارتسام قريبا لتأكيد التفاصيل والسعر. لا يُدفع أي مبلغ الآن. وأرسلنا لك بريدا أيضا.') ?></p>
+      <div class="acts"><a class="btn btn-primary" href="marketplace.php"><?= erBi('Back to the Gallery', 'العودة إلى المعرض') ?></a><a class="btn btn-secondary" href="gifts.php"><?= erBi('Send another gift', 'أرسل هدية أخرى') ?></a></div>
     </div>
 <?php elseif (!$ready): ?>
-    <div class="card g-done reveal"><h2><?= owBi('ERTSSAM Gifts open very soon', 'هدايا ارتسام تفتح قريبا جدا') ?></h2>
-      <p><?= owBi('Write to us and we will help you choose a gift by hand', 'راسلنا وسنساعدك في اختيار هديتك بأنفسنا') ?> <a href="mailto:<?= e(owContactEmail()) ?>" dir="ltr"><?= e(owContactEmail()) ?></a></p></div>
+    <div class="card g-done reveal"><h2><?= erBi('ERTSSAM Gifts open very soon', 'هدايا ارتسام تفتح قريبا جدا') ?></h2>
+      <p><?= erBi('Write to us and we will help you choose a gift by hand', 'راسلنا وسنساعدك في اختيار هديتك بأنفسنا') ?> <a href="mailto:<?= e(erContactEmail()) ?>" dir="ltr"><?= e(erContactEmail()) ?></a></p></div>
 <?php else: ?>
     <div class="g-steps">
-      <div class="card g-step reveal"><b>1</b><h2><?= owBi('Choose the piece', 'اختر القطعة') ?></h2><p><?= owBi('A ready artwork from the Gallery, or a custom one made for the occasion', 'عمل جاهز من المعرض، أو عمل خاص يُصنع للمناسبة') ?></p></div>
-      <div class="card g-step reveal"><b>2</b><h2><?= owBi('Add your card', 'أضف بطاقتك') ?></h2><p><?= owBi('Your words, gift wrapping, and the day it should arrive', 'كلماتك، والتغليف، واليوم الذي تصل فيه') ?></p></div>
-      <div class="card g-step reveal"><b>3</b><h2><?= owBi('We do the rest', 'ونحن نتكفّل بالباقي') ?></h2><p><?= owBi('We call you to confirm, then wrap and deliver. With "Surprise", the price never shows.', 'نتصل بك للتأكيد، ثم نغلّف ونوصل. ومع «مفاجأة» لا يظهر السعر أبدا.') ?></p></div>
+      <div class="card g-step reveal"><b>1</b><h2><?= erBi('Choose the piece', 'اختر القطعة') ?></h2><p><?= erBi('A ready artwork from the Gallery, or a custom one made for the occasion', 'عمل جاهز من المعرض، أو عمل خاص يُصنع للمناسبة') ?></p></div>
+      <div class="card g-step reveal"><b>2</b><h2><?= erBi('Add your card', 'أضف بطاقتك') ?></h2><p><?= erBi('Your words, gift wrapping, and the day it should arrive', 'كلماتك، والتغليف، واليوم الذي تصل فيه') ?></p></div>
+      <div class="card g-step reveal"><b>3</b><h2><?= erBi('We do the rest', 'ونحن نتكفّل بالباقي') ?></h2><p><?= erBi('We call you to confirm, then wrap and deliver. With "Surprise", the price never shows.', 'نتصل بك للتأكيد، ثم نغلّف ونوصل. ومع «مفاجأة» لا يظهر السعر أبدا.') ?></p></div>
     </div>
 
     <form class="card g-form reveal" method="post" action="gifts.php" novalidate>
       <?= csrfField() ?>
       <input type="hidden" name="lang" value="en" id="g-lang">
       <div class="trap" aria-hidden="true"><label><span class="bi-en">Website</span><span class="bi-ar">الموقع</span> <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-      <?php if ($errors): ?><div class="alert alert-error" role="alert"><?= owBi('Please check these:', 'يرجى مراجعة ما يلي:') ?><ul><?php foreach ($errors as [$en, $ar]): ?><li><?= owBi($en, $ar) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
+      <?php if ($errors): ?><div class="alert alert-error" role="alert"><?= erBi('Please check these:', 'يرجى مراجعة ما يلي:') ?><ul><?php foreach ($errors as [$en, $ar]): ?><li><?= erBi($en, $ar) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
 
-      <h2><?= owBi('1. The occasion', '1. المناسبة') ?></h2>
+      <h2><?= erBi('1. The occasion', '1. المناسبة') ?></h2>
       <div class="g-occ" role="radiogroup" aria-label="Occasion · المناسبة">
         <?php foreach ($OCC as $ok => $o): ?>
-        <label><input type="radio" name="occasion" value="<?= e($ok) ?>"<?= $f['occasion'] === $ok ? ' checked' : '' ?> required><svg viewBox="0 0 24 24" aria-hidden="true"><?= $o['icon'] ?></svg><?= owBi($o['en'], $o['ar']) ?></label>
+        <label><input type="radio" name="occasion" value="<?= e($ok) ?>"<?= $f['occasion'] === $ok ? ' checked' : '' ?> required><svg viewBox="0 0 24 24" aria-hidden="true"><?= $o['icon'] ?></svg><?= erBi($o['en'], $o['ar']) ?></label>
         <?php endforeach; ?>
       </div>
 
-      <h2><?= owBi('2. The artwork', '2. العمل الفني') ?></h2>
+      <h2><?= erBi('2. The artwork', '2. العمل الفني') ?></h2>
       <div class="g-mode">
-        <label><input type="radio" name="mode" value="ready"<?= $f['mode'] === 'ready' ? ' checked' : '' ?><?= $choices ? '' : ' disabled' ?>><?= owBi('A ready artwork', 'عمل جاهز') ?><span><?= owBi('Choose one from the Gallery. It can be delivered soon.', 'اختر عملا من المعرض. يمكن توصيله قريبا.') ?></span></label>
-        <label><input type="radio" name="mode" value="custom"<?= $f['mode'] === 'custom' ? ' checked' : '' ?>><?= owBi('A custom artwork', 'عمل خاص') ?><span><?= owBi('An artist makes something new for this occasion. It takes longer.', 'يصنع فنان شيئا جديدا لهذه المناسبة. يحتاج وقتا أطول.') ?></span></label>
+        <label><input type="radio" name="mode" value="ready"<?= $f['mode'] === 'ready' ? ' checked' : '' ?><?= $choices ? '' : ' disabled' ?>><?= erBi('A ready artwork', 'عمل جاهز') ?><span><?= erBi('Choose one from the Gallery. It can be delivered soon.', 'اختر عملا من المعرض. يمكن توصيله قريبا.') ?></span></label>
+        <label><input type="radio" name="mode" value="custom"<?= $f['mode'] === 'custom' ? ' checked' : '' ?>><?= erBi('A custom artwork', 'عمل خاص') ?><span><?= erBi('An artist makes something new for this occasion. It takes longer.', 'يصنع فنان شيئا جديدا لهذه المناسبة. يحتاج وقتا أطول.') ?></span></label>
       </div>
       <div id="g-ready"<?= $f['mode'] === 'ready' ? '' : ' hidden' ?>>
         <?php if ($choices): ?>
         <div class="g-art" role="radiogroup" aria-label="Artwork · العمل">
-          <?php foreach ($choices as $i => $c): $img = owImgSrc((string) $c['image_url']); $t4 = $img !== '' ? owImgSized($img, 400) : ''; ?>
+          <?php foreach ($choices as $i => $c): $img = erImgSrc((string) $c['image_url']); $t4 = $img !== '' ? erImgSized($img, 400) : ''; ?>
           <label><input type="radio" name="artwork_id" value="<?= (int) $c['id'] ?>"<?= $f['artwork_id'] === (int) $c['id'] ? ' checked' : '' ?>>
-            <span class="aw-img"><?= owArtImgHtml($img, $c['title_en'] . ' · ' . $c['title_ar'], $i < 4) ?></span>
-            <b><?= owBi((string) ($c['title_en'] ?: $c['title_ar']), (string) ($c['title_ar'] ?: $c['title_en'])) ?></b>
-            <span><?= owBi('by ' . $c['artist_en'], 'بواسطة ' . $c['artist_ar']) ?> · <?php require_once __DIR__ . '/vat_lib.php'; ?><?= number_format(owGross((float) $c['price'])) ?> <?= owBi('SAR', 'ر.س') ?><?= owVatTag() ?></span></label>
+            <span class="aw-img"><?= erArtImgHtml($img, $c['title_en'] . ' · ' . $c['title_ar'], $i < 4) ?></span>
+            <b><?= erBi((string) ($c['title_en'] ?: $c['title_ar']), (string) ($c['title_ar'] ?: $c['title_en'])) ?></b>
+            <span><?= erBi('by ' . $c['artist_en'], 'بواسطة ' . $c['artist_ar']) ?> · <?php require_once __DIR__ . '/vat_lib.php'; ?><?= number_format(erGross((float) $c['price'])) ?> <?= erBi('SAR', 'ر.س') ?><?= erVatTag() ?></span></label>
           <?php endforeach; ?>
         </div>
-        <a class="g-more" href="marketplace.php"><?= owBi('See more in the Gallery, then press "Give it as a gift" in the artwork window →', 'شاهد المزيد في المعرض، ثم اضغط «أهدِه» في نافذة العمل ←') ?></a>
+        <a class="g-more" href="marketplace.php"><?= erBi('See more in the Gallery, then press "Give it as a gift" in the artwork window →', 'شاهد المزيد في المعرض، ثم اضغط «أهدِه» في نافذة العمل ←') ?></a>
         <?php endif; ?>
       </div>
       <div id="g-custom"<?= $f['mode'] === 'custom' ? '' : ' hidden' ?>>
-        <div class="field"><label for="g-brief"><?= owBi('What should it be?', 'كيف تتخيّله؟') ?></label>
+        <div class="field"><label for="g-brief"><?= erBi('What should it be?', 'كيف تتخيّله؟') ?></label>
           <textarea id="g-brief" name="custom_brief" rows="4" maxlength="2000" dir="auto" placeholder="<?= e('A calm desert landscape in blue · منظر صحراوي هادئ بالأزرق') ?>"><?= $v('custom_brief') ?></textarea></div>
-        <?php require_once __DIR__ . '/size_lib.php'; echo owSizeSelect((string) ($f['size_code'] ?? ''), (string) ($f['orientation'] ?? ''), true, 'g-size'); ?>
-        <div class="field"><label for="g-budget"><?= owBi('Budget in SAR (optional)', 'الميزانية بالريال (اختياري)') ?></label>
+        <?php require_once __DIR__ . '/size_lib.php'; echo erSizeSelect((string) ($f['size_code'] ?? ''), (string) ($f['orientation'] ?? ''), true, 'g-size'); ?>
+        <div class="field"><label for="g-budget"><?= erBi('Budget in SAR (optional)', 'الميزانية بالريال (اختياري)') ?></label>
           <input id="g-budget" name="budget_sar" inputmode="decimal" dir="ltr" maxlength="12" value="<?= $v('budget_sar') ?>"></div>
-        <?php if (is_file(__DIR__ . '/commission.php') && owCommissionsPageOn()): ?>
-        <p class="g-note g-custom-link"><?= owBi('A portrait from a personal photo? Use a private commission: your photos stay confidential.', 'بورتريه من صورة شخصية؟ استخدم الطلب الخاص: تبقى صورك سرّية.') ?> <a href="commission.php"><?= owBi('Private commissions', 'الأعمال الخاصة') ?></a></p>
+        <?php if (is_file(__DIR__ . '/commission.php') && erCommissionsPageOn()): ?>
+        <p class="g-note g-custom-link"><?= erBi('A portrait from a personal photo? Use a private commission: your photos stay confidential.', 'بورتريه من صورة شخصية؟ استخدم الطلب الخاص: تبقى صورك سرّية.') ?> <a href="commission.php"><?= erBi('Private commissions', 'الأعمال الخاصة') ?></a></p>
         <?php endif; ?>
       </div>
 
-      <h2><?= owBi('3. Wrapping, card and day', '3. التغليف والبطاقة والموعد') ?></h2>
-      <label class="g-check"><input type="checkbox" name="wrapping" value="1"<?= $f['wrapping'] ? ' checked' : '' ?>><span><?= owBi('Gift wrapping', 'تغليف هدية') ?><small><?= owBi('Wrapped with care, ready to hand over', 'مغلّفة بعناية، جاهزة للإهداء') ?></small></span></label>
-      <label class="g-check"><input type="checkbox" name="surprise" value="1"<?= $f['surprise'] ? ' checked' : '' ?>><span><?= owBi('Surprise', 'مفاجأة') ?><small><?= owBi('The recipient never sees the price: not on the package, not in any message', 'لا يرى المُهدى إليه السعر أبدا: لا على الطرد ولا في أي رسالة') ?></small></span></label>
-      <div class="field"><label for="g-card"><?= owBi('Card message (optional)', 'رسالة البطاقة (اختياري)') ?></label>
+      <h2><?= erBi('3. Wrapping, card and day', '3. التغليف والبطاقة والموعد') ?></h2>
+      <label class="g-check"><input type="checkbox" name="wrapping" value="1"<?= $f['wrapping'] ? ' checked' : '' ?>><span><?= erBi('Gift wrapping', 'تغليف هدية') ?><small><?= erBi('Wrapped with care, ready to hand over', 'مغلّفة بعناية، جاهزة للإهداء') ?></small></span></label>
+      <label class="g-check"><input type="checkbox" name="surprise" value="1"<?= $f['surprise'] ? ' checked' : '' ?>><span><?= erBi('Surprise', 'مفاجأة') ?><small><?= erBi('The recipient never sees the price: not on the package, not in any message', 'لا يرى المُهدى إليه السعر أبدا: لا على الطرد ولا في أي رسالة') ?></small></span></label>
+      <div class="field"><label for="g-card"><?= erBi('Card message (optional)', 'رسالة البطاقة (اختياري)') ?></label>
         <textarea id="g-card" name="card_message" rows="3" maxlength="300" dir="auto"><?= $v('card_message') ?></textarea></div>
-      <div class="field"><label for="g-date"><?= owBi('Delivery date', 'تاريخ التوصيل') ?></label>
+      <div class="field"><label for="g-date"><?= erBi('Delivery date', 'تاريخ التوصيل') ?></label>
         <input id="g-date" type="date" name="delivery_date" min="<?= $minDate ?>" required value="<?= $v('delivery_date') ?>"></div>
 
-      <h2><?= owBi('4. Who receives it', '4. لمن الهدية') ?></h2>
+      <h2><?= erBi('4. Who receives it', '4. لمن الهدية') ?></h2>
       <div class="g-two">
-        <div class="field"><label for="g-rn"><?= owBi('Recipient’s name', 'اسم المُهدى إليه') ?></label><input id="g-rn" name="recipient_name" maxlength="150" required dir="auto" value="<?= $v('recipient_name') ?>"></div>
-        <div class="field"><label for="g-rp"><?= owBi('Recipient’s phone (optional, for the delivery)', 'هاتف المُهدى إليه (اختياري، للتوصيل)') ?></label><input id="g-rp" name="recipient_phone" type="tel" maxlength="30" dir="ltr" value="<?= $v('recipient_phone') ?>"></div>
-        <div class="field"><label for="g-rc"><?= owBi('City', 'المدينة') ?></label><input id="g-rc" name="recipient_city" maxlength="100" required dir="auto" value="<?= $v('recipient_city') ?>"></div>
+        <div class="field"><label for="g-rn"><?= erBi('Recipient’s name', 'اسم المُهدى إليه') ?></label><input id="g-rn" name="recipient_name" maxlength="150" required dir="auto" value="<?= $v('recipient_name') ?>"></div>
+        <div class="field"><label for="g-rp"><?= erBi('Recipient’s phone (optional, for the delivery)', 'هاتف المُهدى إليه (اختياري، للتوصيل)') ?></label><input id="g-rp" name="recipient_phone" type="tel" maxlength="30" dir="ltr" value="<?= $v('recipient_phone') ?>"></div>
+        <div class="field"><label for="g-rc"><?= erBi('City', 'المدينة') ?></label><input id="g-rc" name="recipient_city" maxlength="100" required dir="auto" value="<?= $v('recipient_city') ?>"></div>
       </div>
-      <div class="field"><label for="g-ra"><?= owBi('Full address', 'العنوان كاملا') ?></label><textarea id="g-ra" name="recipient_address" rows="2" maxlength="600" required dir="auto" placeholder="<?= e('District, street, building, national short address · الحي، الشارع، المبنى، العنوان الوطني المختصر') ?>"><?= $v('recipient_address') ?></textarea></div>
+      <div class="field"><label for="g-ra"><?= erBi('Full address', 'العنوان كاملا') ?></label><textarea id="g-ra" name="recipient_address" rows="2" maxlength="600" required dir="auto" placeholder="<?= e('District, street, building, national short address · الحي، الشارع، المبنى، العنوان الوطني المختصر') ?>"><?= $v('recipient_address') ?></textarea></div>
 
-      <h2><?= owBi('5. Your details', '5. بياناتك') ?></h2>
+      <h2><?= erBi('5. Your details', '5. بياناتك') ?></h2>
       <div class="g-two">
-        <div class="field"><label for="g-bn"><?= owBi('Your full name', 'اسمك الكامل') ?></label><input id="g-bn" name="buyer_name" maxlength="150" required autocomplete="name" dir="auto" value="<?= $v('buyer_name') ?>"></div>
-        <div class="field"><label for="g-bp"><?= owBi('Your phone', 'هاتفك') ?></label><input id="g-bp" name="buyer_phone" type="tel" maxlength="30" required autocomplete="tel" dir="ltr" value="<?= $v('buyer_phone') ?>"></div>
-        <div class="field"><label for="g-be"><?= owBi('Your email', 'بريدك الإلكتروني') ?></label><input id="g-be" name="buyer_email" type="email" maxlength="190" required autocomplete="email" dir="ltr" value="<?= $v('buyer_email') ?>"></div>
+        <div class="field"><label for="g-bn"><?= erBi('Your full name', 'اسمك الكامل') ?></label><input id="g-bn" name="buyer_name" maxlength="150" required autocomplete="name" dir="auto" value="<?= $v('buyer_name') ?>"></div>
+        <div class="field"><label for="g-bp"><?= erBi('Your phone', 'هاتفك') ?></label><input id="g-bp" name="buyer_phone" type="tel" maxlength="30" required autocomplete="tel" dir="ltr" value="<?= $v('buyer_phone') ?>"></div>
+        <div class="field"><label for="g-be"><?= erBi('Your email', 'بريدك الإلكتروني') ?></label><input id="g-be" name="buyer_email" type="email" maxlength="190" required autocomplete="email" dir="ltr" value="<?= $v('buyer_email') ?>"></div>
       </div>
-      <p class="g-note"><?= owBi('We use these details only to arrange this gift. The recipient’s address is used only for the delivery.', 'نستخدم هذه البيانات فقط لترتيب هذه الهدية. ويُستخدم عنوان المُهدى إليه للتوصيل فقط.') ?> <a href="privacy.php" target="_blank" rel="noopener"><?= owBi('Privacy Policy', 'سياسة الخصوصية') ?></a></p>
+      <p class="g-note"><?= erBi('We use these details only to arrange this gift. The recipient’s address is used only for the delivery.', 'نستخدم هذه البيانات فقط لترتيب هذه الهدية. ويُستخدم عنوان المُهدى إليه للتوصيل فقط.') ?> <a href="privacy.php" target="_blank" rel="noopener"><?= erBi('Privacy Policy', 'سياسة الخصوصية') ?></a></p>
       <div class="g-foot">
-        <p class="g-note" style="margin:0"><?= owBi('No payment now. We confirm the price with you first.', 'لا دفع الآن. نؤكد السعر معك أولا.') ?></p>
-        <button class="btn btn-primary" type="submit"><?= owBi('Send my gift request', 'أرسل طلب الهدية') ?></button>
+        <p class="g-note" style="margin:0"><?= erBi('No payment now. We confirm the price with you first.', 'لا دفع الآن. نؤكد السعر معك أولا.') ?></p>
+        <button class="btn btn-primary" type="submit"><?= erBi('Send my gift request', 'أرسل طلب الهدية') ?></button>
       </div>
     </form>
 <?php endif; ?>

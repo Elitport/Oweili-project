@@ -6,15 +6,15 @@
  *  Layout: legal_lib.php. Tables: none
  * ===================================================================== */
 require_once 'config.php';
-require_once __DIR__ . '/page_cache.php'; owPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
+require_once __DIR__ . '/page_cache.php'; erPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
 require_once __DIR__ . '/legal_lib.php';
 require_once __DIR__ . '/identity_lib.php';   // the keeping years for identity documents (owner, 27 Nov 2026)
-require_once __DIR__ . '/address_lib.php'; $adY = owAddrKeepYears(); $adYen = $adY . ($adY === 1 ? ' year' : ' years'); $adYar = owAddrYearsAr($adY);   // delivery addresses (owner, 29 Nov 2026)
-$idY = owIdKeepYears(); $idYen = $idY . ($idY === 1 ? ' year' : ' years'); $idYar = owIdConsentText()[1]; $idYar = preg_match('/لمدة (.+?) بعد/u', $idYar, $m) ? $m[1] : $idY . ' سنوات';
-$C = OW_LEGAL_CONTACT;
-$CO = OW_COMPANY_NAME; $CR = function_exists('owCompanyCr') ? owCompanyCr() : '';
+require_once __DIR__ . '/address_lib.php'; $adY = erAddrKeepYears(); $adYen = $adY . ($adY === 1 ? ' year' : ' years'); $adYar = erAddrYearsAr($adY);   // delivery addresses (owner, 29 Nov 2026)
+$idY = erIdKeepYears(); $idYen = $idY . ($idY === 1 ? ' year' : ' years'); $idYar = erIdConsentText()[1]; $idYar = preg_match('/لمدة (.+?) بعد/u', $idYar, $m) ? $m[1] : $idY . ' سنوات';
+$C = ER_LEGAL_CONTACT;
+$CO = ER_COMPANY_NAME; $CR = function_exists('erCompanyCr') ? erCompanyCr() : '';
 
-owLegalPage([
+erLegalPage([
     'path' => 'privacy.php',
     'title_en' => 'Privacy Policy', 'title_ar' => 'سياسة الخصوصية', 'centered_head' => true, 'photo' => 'wax-seal',
     'lead_en' => 'Your trust matters more to us than anything. Here is, in plain words, what we keep about you and why.',
@@ -25,12 +25,12 @@ owLegalPage([
     'other' => ['terms.php', 'Terms of Use', 'شروط الاستخدام'],
 ], [
     ['who', 'Who we are', 'من نحن', [
-        'ERTSSAM (' . OW_SITE_HOST . ') is an online gallery for real, handmade art, founded in Saudi Arabia and open to the world.',
-        "ERTSSAM is run by $CO, Saudi Arabia, Unified National Number " . OW_COMPANY_UNN . ($CR !== '' ? ", commercial registration $CR" : '') . '. We are the party responsible for your personal data under the Saudi Personal Data Protection Law (PDPL) and its regulations.',
+        'ERTSSAM (' . ER_SITE_HOST . ') is an online gallery for real, handmade art, founded in Saudi Arabia and open to the world.',
+        "ERTSSAM is run by $CO, Saudi Arabia, Unified National Number " . ER_COMPANY_UNN . ($CR !== '' ? ", commercial registration $CR" : '') . '. We are the party responsible for your personal data under the Saudi Personal Data Protection Law (PDPL) and its regulations.',
         "You can reach us about anything in this policy at $C.",
     ], [
-        'ارتسام (' . OW_SITE_HOST . ') معرض إلكتروني للفن الأصيل المصنوع باليد، انطلق من المملكة العربية السعودية ومفتوح للعالم.',
-        "يُدار ارتسام من قِبل " . OW_COMPANY_NAME_AR . " في المملكة العربية السعودية، الرقم الوطني الموحد " . OW_COMPANY_UNN . ($CR !== '' ? "، سجل تجاري رقم $CR" : '') . '. ونحن الجهة المسؤولة عن بياناتك الشخصية وفق نظام حماية البيانات الشخصية السعودي ولوائحه.',
+        'ارتسام (' . ER_SITE_HOST . ') معرض إلكتروني للفن الأصيل المصنوع باليد، انطلق من المملكة العربية السعودية ومفتوح للعالم.',
+        "يُدار ارتسام من قِبل " . ER_COMPANY_NAME_AR . " في المملكة العربية السعودية، الرقم الوطني الموحد " . ER_COMPANY_UNN . ($CR !== '' ? "، سجل تجاري رقم $CR" : '') . '. ونحن الجهة المسؤولة عن بياناتك الشخصية وفق نظام حماية البيانات الشخصية السعودي ولوائحه.',
         "يمكنك التواصل معنا بخصوص أي شيء في هذه السياسة على $C.",
     ]],
     ['middle', 'ERTSSAM is the middle party', 'ارتسام هو الوسيط', [

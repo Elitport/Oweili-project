@@ -26,20 +26,20 @@ if ($token !== '' && ctype_xdigit($token) && strlen($token) <= 128) {
         );
         $upd->execute([':id' => $row['id']]);
         $state = 'success';
-        owLog('email_verified', 'user', (int) $row['id'], '', ['type' => owActorType($row['role'] ?? ''), 'id' => (int) $row['id']]);
+        erLog('email_verified', 'user', (int) $row['id'], '', ['type' => erActorType($row['role'] ?? ''), 'id' => (int) $row['id']]);
 
         // Send the bilingual welcome email once, only on first verification.
         if (!$alreadyVerified) {
-            $host      = $_SERVER['HTTP_HOST'] ?? OW_SITE_HOST;
-            $dashUrl   = 'https://' . $host . '/' . (($row['role'] ?? '') === 'artist' ? 'artist_dashboard.php?id=' . (int) $row['id'] : owDashFor($row['role'] ?? ''));
+            $host      = $_SERVER['HTTP_HOST'] ?? ER_SITE_HOST;
+            $dashUrl   = 'https://' . $host . '/' . (($row['role'] ?? '') === 'artist' ? 'artist_dashboard.php?id=' . (int) $row['id'] : erDashFor($row['role'] ?? ''));
             $marketUrl = 'https://' . $host . '/marketplace.php';
             $welcome   = welcomeEmailHtml(
-                owRealName($row['full_name_en'] ?? '') ?: (owRealName($row['artist_name'] ?? '') ?: ''),
-                owRealName($row['full_name_ar'] ?? ''),
+                erRealName($row['full_name_en'] ?? '') ?: (erRealName($row['artist_name'] ?? '') ?: ''),
+                erRealName($row['full_name_ar'] ?? ''),
                 $dashUrl,
                 $marketUrl
             );
-            if (!owSendMail($row['email'], 'Welcome to ERTSSAM · مرحبا بك في ارتسام', $welcome, true)) {
+            if (!erSendMail($row['email'], 'Welcome to ERTSSAM · مرحبا بك في ارتسام', $welcome, true)) {
                 error_log('verify.php: welcome email failed to send to ' . $row['email']);
             }
         }
@@ -48,7 +48,7 @@ if ($token !== '' && ctype_xdigit($token) && strlen($token) <= 128) {
 
 /* "Send me a new link" (owner, 9 Nov 2026): for an account that is not confirmed yet.
    The answer is the same whether or not the email has an account, so nobody can
-   use it to find out who is signed up. Limits: owResendVerify (3 per hour per
+   use it to find out who is signed up. Limits: erResendVerify (3 per hour per
    browser, 6 per hour for the whole site). */
 if ($state !== 'success') {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && ($_POST['action'] ?? '') === 'resend') {
@@ -65,7 +65,7 @@ if ($state !== 'success') {
                 $u = $st->fetch();
                 if ($u && (int) $u['is_verified'] !== 1) {
                     require_once __DIR__ . '/account_lib.php';
-                    if (owResendVerify($u) === 'rate') $state = 'rate';
+                    if (erResendVerify($u) === 'rate') $state = 'rate';
                 }
             } else {
                 $state = 'resend_bad';
@@ -84,7 +84,7 @@ function welcomeEmailHtml(string $nameEn, string $nameAr, string $dashUrl, strin
     $en  = htmlspecialchars($nameEn !== '' ? $nameEn : 'there', ENT_QUOTES);
     $ar  = htmlspecialchars($nameAr !== '' ? $nameAr : 'صديقنا', ENT_QUOTES);
     $dU  = htmlspecialchars($dashUrl, ENT_QUOTES);
-    $siteHost = OW_SITE_HOST;   // the site address (one setting: er_paths.php)
+    $siteHost = ER_SITE_HOST;   // the site address (one setting: er_paths.php)
     $mU  = htmlspecialchars($marketUrl, ENT_QUOTES);
     return <<<HTML
 <!DOCTYPE html>
@@ -146,13 +146,13 @@ HTML;
 }
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(true); ?> id="html">
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(true); ?> id="html">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Verify Account · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
 html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var(--font-sans);overflow-x:hidden;}
@@ -168,7 +168,7 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
 </style>
 </head>
 <body>
-<?php require_once __DIR__ . '/studio_lib.php'; echo owStudioBackdrop('envelopes');   /* the owner's photo of paper envelopes (15 Nov 2026) */ ?>
+<?php require_once __DIR__ . '/studio_lib.php'; echo erStudioBackdrop('envelopes');   /* the owner's photo of paper envelopes (15 Nov 2026) */ ?>
 <div class="bg-wrap"></div>
 <div class="overlay"></div>
 
@@ -181,7 +181,7 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
       <div class="v-icon ok">✓</div>
       <h1><span class="bi-en">Check your email</span><span class="bi-ar">راجع بريدك</span></h1>
       <p><span class="bi-en">If this email has an ERTSSAM account that is not confirmed yet, we sent a new link to it. The link works for 48 hours.</span><span class="bi-ar">إن كان لهذا البريد حساب في ارتسام لم يُؤكَّد بعد، فقد أرسلنا إليه رابطا جديدا. يعمل الرابط لمدة 48 ساعة.</span></p>
-      <p><?= owBi(OW_JUNK_HINT[0], OW_JUNK_HINT[1]) ?></p>
+      <p><?= erBi(ER_JUNK_HINT[0], ER_JUNK_HINT[1]) ?></p>
       <a class="btn btn-primary" href="login.php"><span class="bi-en">Sign In</span><span class="bi-ar">تسجيل الدخول</span></a>
     <?php elseif ($state === 'rate'): ?>
       <div class="v-icon bad">✕</div>

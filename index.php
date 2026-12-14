@@ -10,24 +10,24 @@
  *  Tables read: site_settings, users, artworks (gallery_lib.php)
  * ===================================================================== */
 require_once 'config.php';
-require_once __DIR__ . '/page_cache.php'; owPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
-require_once __DIR__ . '/artwork_lib.php';   // owBi(): one text in both languages
+require_once __DIR__ . '/page_cache.php'; erPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
+require_once __DIR__ . '/artwork_lib.php';   // erBi(): one text in both languages
 require_once __DIR__ . '/gallery_lib.php';   // Artist of the week
 $aotw = null;
-try { $aotw = owArtistOfWeek(); } catch (Throwable $e) { $aotw = null; }
+try { $aotw = erArtistOfWeek(); } catch (Throwable $e) { $aotw = null; }
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?>>
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(); ?>>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'Everything here started with real hands', 'ar' => 'كل ما تراه هنا بدأ بيد حقيقية', 'desc_en' => 'ERTSSAM is the home of real art. See how every piece was made, then make it yours.', 'desc_ar' => 'ارتسام بيت الفن الأصيل. شاهد كيف صُنعت كل قطعة، ثم اقتنها.', 'path' => '']); ?>
+<?php require_once __DIR__ . '/seo_lib.php'; erSeo(['en' => 'Everything here started with real hands', 'ar' => 'كل ما تراه هنا بدأ بيد حقيقية', 'desc_en' => 'ERTSSAM is the home of real art. See how every piece was made, then make it yours.', 'desc_ar' => 'ارتسام بيت الفن الأصيل. شاهد كيف صُنعت كل قطعة، ثم اقتنها.', 'path' => '']); ?>
 <meta property="og:title" content="ERTSSAM · Everything here started with real hands · كل ما تراه هنا، بدأ بيد حقيقية">
 <meta property="og:description" content="Every piece here was made by real hands">
 <meta property="og:type" content="website">
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
-<link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/nav.css') ?>">
 <style>
 /* =====================================================================
    Home page, calm style (owner, 19 Nov 2026): the shared calm layer (assets/css/ertssam.css) gives the
@@ -87,15 +87,15 @@ body { overflow-x: hidden; }
 /* the painting: the still frame first (its tiny copy shows at once), then the looping video, behind the hero */
 ob_start(); ?>
 <div class="hero-bg" aria-hidden="true">
-  <style>.hero-bg{background:url(<?= OW_HERO_TINY['paint'] ?>) 40% 50% / cover no-repeat}</style>
+  <style>.hero-bg{background:url(<?= ER_HERO_TINY['paint'] ?>) 40% 50% / cover no-repeat}</style>
   <picture class="hero-still">
-    <source media="(max-width: 640px)" type="image/avif" srcset="<?= owAsset('assets/img/hero/hero-paint-phone.avif') ?>"><source media="(max-width: 640px)" type="image/webp" srcset="<?= owAsset('assets/img/hero/hero-paint-phone.webp') ?>"><source media="(max-width: 640px)" srcset="<?= owAsset('assets/img/hero/hero-paint-phone.jpg') ?>">
-    <source type="image/avif" srcset="<?= owAsset('assets/img/hero/hero-paint.avif') ?>"><source type="image/webp" srcset="<?= owAsset('assets/img/hero/hero-paint.webp') ?>">
-    <img src="<?= owAsset('assets/img/hero/hero-paint.jpg') ?>" alt="A hand painting with a brush on an abstract canvas · يد ترسم بالفرشاة على لوحة تجريدية" width="1280" height="720" fetchpriority="high" decoding="sync">
+    <source media="(max-width: 640px)" type="image/avif" srcset="<?= erAsset('assets/img/hero/hero-paint-phone.avif') ?>"><source media="(max-width: 640px)" type="image/webp" srcset="<?= erAsset('assets/img/hero/hero-paint-phone.webp') ?>"><source media="(max-width: 640px)" srcset="<?= erAsset('assets/img/hero/hero-paint-phone.jpg') ?>">
+    <source type="image/avif" srcset="<?= erAsset('assets/img/hero/hero-paint.avif') ?>"><source type="image/webp" srcset="<?= erAsset('assets/img/hero/hero-paint.webp') ?>">
+    <img src="<?= erAsset('assets/img/hero/hero-paint.jpg') ?>" alt="A hand painting with a brush on an abstract canvas · يد ترسم بالفرشاة على لوحة تجريدية" width="1280" height="720" fetchpriority="high" decoding="sync">
   </picture>
-  <video id="vid" class="bg-now" autoplay muted loop playsinline preload="none" data-src="<?= owAsset('assets/video/hero-paint.mp4') ?>" data-src-phone="<?= owAsset('assets/video/hero-paint-phone.mp4') ?>"></video>
+  <video id="vid" class="bg-now" autoplay muted loop playsinline preload="none" data-src="<?= erAsset('assets/video/hero-paint.mp4') ?>" data-src-phone="<?= erAsset('assets/video/hero-paint-phone.mp4') ?>"></video>
 </div>
-<?php $owPainting = ob_get_clean();
+<?php $erPainting = ob_get_clean();
 
 ?>
 
@@ -103,28 +103,28 @@ ob_start(); ?>
 
 <main class="c-home">
   <section class="c-hero">
-    <?= $owPainting ?>
+    <?= $erPainting ?>
     <div class="c-hero-in">
-      <span class="hero-badge"><?= owBi('✦ A Real Touch', '✦ لمسة حقيقية') ?></span>
-      <h1><?= owBi('Everything here started with real hands', 'كل ما تراه هنا، بدأ بيد حقيقية') ?></h1>
-      <p class="hero-what"><?= owBi('ERTSSAM is an online gallery where you buy original handmade paintings straight from real artists', 'ارتسام معرض إلكتروني تقتني فيه لوحات أصلية مرسومة باليد، مباشرة من فنانين حقيقيين') ?></p>
+      <span class="hero-badge"><?= erBi('✦ A Real Touch', '✦ لمسة حقيقية') ?></span>
+      <h1><?= erBi('Everything here started with real hands', 'كل ما تراه هنا، بدأ بيد حقيقية') ?></h1>
+      <p class="hero-what"><?= erBi('ERTSSAM is an online gallery where you buy original handmade paintings straight from real artists', 'ارتسام معرض إلكتروني تقتني فيه لوحات أصلية مرسومة باليد، مباشرة من فنانين حقيقيين') ?></p>
 <?php ob_start(); ?>
-      <p class="hero-sub"><?= owBi('Every piece here was made by real hands', 'كل قطعة هنا صنعتها يد حقيقية') ?></p>
-<?php $owHeroSub = ob_get_clean(); echo $owHeroSub; ?>
+      <p class="hero-sub"><?= erBi('Every piece here was made by real hands', 'كل قطعة هنا صنعتها يد حقيقية') ?></p>
+<?php $erHeroSub = ob_get_clean(); echo $erHeroSub; ?>
       <div class="hero-btns">
-        <a class="btn btn-primary" href="marketplace.php"><?= owBi('Explore Gallery', 'استكشف المعرض') ?></a>
-        <a class="btn btn-secondary" href="register_artist.php"><?= owBi('Join as Artist', 'انضم كفنان') ?></a>
+        <a class="btn btn-primary" href="marketplace.php"><?= erBi('Explore Gallery', 'استكشف المعرض') ?></a>
+        <a class="btn btn-secondary" href="register_artist.php"><?= erBi('Join as Artist', 'انضم كفنان') ?></a>
       </div>
     </div>
   </section>
   <?php if ($aotw): ?>
   <div class="c-below">
-    <?php $aImg = $aotw['art'] ? owImgSrc((string) $aotw['art']['image_url']) : ''; if ($aImg === '') $aImg = owImgSrc((string) ($aotw['profile_picture'] ?? '')); ?>
+    <?php $aImg = $aotw['art'] ? erImgSrc((string) $aotw['art']['image_url']) : ''; if ($aImg === '') $aImg = erImgSrc((string) ($aotw['profile_picture'] ?? '')); ?>
     <a class="card b-aotw" href="artist_dashboard.php?id=<?= (int) $aotw['id'] ?>">
-      <span class="aotw-pic"><?php if ($aImg !== ''): ?><img src="<?= e(owImgSized($aImg, 800)) ?>" alt="<?= e($aotw['artist_en'] . ' · ' . $aotw['artist_ar']) ?>"<?= owImgFallbackAttrs($aImg, owImgSized($aImg, 800)) ?>><?php endif; ?></span>
-      <span class="aotw-txt"><span><span class="aotw-k"><?= owBi('Artist of the week', 'فنان الأسبوع') ?></span>
-        <span class="aotw-n"><?= owBiName((string) $aotw['artist_en'], (string) $aotw['artist_ar']) ?><?php if ((int) $aotw['verified'] === 1): ?> <?= owVerifiedBadge(true) ?><?php endif; ?></span></span>
-        <span class="aotw-go"><?= owBi('Meet the artist →', 'تعرّف على الفنان ←') ?></span></span>
+      <span class="aotw-pic"><?php if ($aImg !== ''): ?><img src="<?= e(erImgSized($aImg, 800)) ?>" alt="<?= e($aotw['artist_en'] . ' · ' . $aotw['artist_ar']) ?>"<?= erImgFallbackAttrs($aImg, erImgSized($aImg, 800)) ?>><?php endif; ?></span>
+      <span class="aotw-txt"><span><span class="aotw-k"><?= erBi('Artist of the week', 'فنان الأسبوع') ?></span>
+        <span class="aotw-n"><?= erBiName((string) $aotw['artist_en'], (string) $aotw['artist_ar']) ?><?php if ((int) $aotw['verified'] === 1): ?> <?= erVerifiedBadge(true) ?><?php endif; ?></span></span>
+        <span class="aotw-go"><?= erBi('Meet the artist →', 'تعرّف على الفنان ←') ?></span></span>
     </a>
   </div>
   <?php endif; ?>

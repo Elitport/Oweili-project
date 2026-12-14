@@ -23,7 +23,7 @@
 require_once 'config.php';
 require_once __DIR__ . '/platform_lib.php';
 
-function owApiOut(int $code, array $data): void {
+function erApiOut(int $code, array $data): void {
     http_response_code($code);
     header('Content-Type: application/json; charset=UTF-8');
     header('Cache-Control: no-store');
@@ -32,25 +32,25 @@ function owApiOut(int $code, array $data): void {
     exit;
 }
 /* switched off (the normal state): look like a missing page */
-function owApiOff(): void { http_response_code(404); header('Cache-Control: no-store'); exit; }
+function erApiOff(): void { http_response_code(404); header('Cache-Control: no-store'); exit; }
 
 $enabled = defined('BASHRO_API_ENABLED') && BASHRO_API_ENABLED === true;
 $key     = defined('BASHRO_API_KEY') ? (string) BASHRO_API_KEY : '';
-if (!$enabled || strlen($key) < 32) owApiOff();
+if (!$enabled || strlen($key) < 32) erApiOff();
 if (defined('BASHRO_API_IPS') && trim((string) BASHRO_API_IPS) !== '') {
     $ips = array_map('trim', explode(',', (string) BASHRO_API_IPS));
-    if (!in_array(owVisitorIp(), $ips, true)) owApiOff();
+    if (!in_array(erVisitorIp(), $ips, true)) erApiOff();
 }
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') owApiOut(405, ['error' => 'read_only']);
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') erApiOut(405, ['error' => 'read_only']);
 
 $auth = (string) ($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
 if (!preg_match('/^Bearer\s+(\S+)$/', $auth, $m) || !hash_equals($key, $m[1])) {
-    owLog('bashro_denied', null, null, '', ['type' => 'system', 'id' => null]);
-    owApiOut(401, ['error' => 'unauthorized']);
+    erLog('bashro_denied', null, null, '', ['type' => 'system', 'id' => null]);
+    erApiOut(401, ['error' => 'unauthorized']);
 }
 
 /* at most 120 requests a minute (counted in the activity log) */
-if (owRecentCount('bashro_read', 60) >= 120) owApiOut(429, ['error' => 'slow_down']);
+if (erRecentCount('bashro_read', 60) >= 120) erApiOut(429, ['error' => 'slow_down']);
 
 $res   = (string) ($_GET['resource'] ?? 'summary');
 $limit = max(1, min(500, (int) ($_GET['limit'] ?? 200)));
@@ -87,13 +87,13 @@ try {
             ]];
             break;
         case 'people':
-            $out = $page("SELECT t.id, t.public_id, t.role, " . owUserStatusSql('t') . " AS status, t.full_name_en, t.full_name_ar, t.artist_name,
+            $out = $page("SELECT t.id, t.public_id, t.role, " . erUserStatusSql('t') . " AS status, t.full_name_en, t.full_name_ar, t.artist_name,
                                  t.email, t.phone, t.city, t.country, t.preferred_lang, t.is_verified, t.created_at, t.updated_at, t.last_login_at
                           FROM users t WHERE t.role IN ('artist','collector','institute')", [], 'updated_at');
             break;
         case 'artworks':
             $out = $page("SELECT t.id, t.public_id, u.public_id AS artist_public_id, t.title_en, t.title_ar, t.type, t.price, t.status AS sale_status,
-                                 " . owArtworkStatusSql('t') . " AS status, t.rejected_reason, t.view_count, t.created_at, t.updated_at, t.sold_at,
+                                 " . erArtworkStatusSql('t') . " AS status, t.rejected_reason, t.view_count, t.created_at, t.updated_at, t.sold_at,
                                  (SELECT COUNT(*) FROM favorites f WHERE f.artwork_id = t.id) AS favorites,
                                  (SELECT COUNT(*) FROM artwork_inquiries q WHERE q.artwork_id = t.id) AS inquiries
                           FROM artworks t JOIN users u ON u.id = t.artist_id WHERE 1", [], 'updated_at');
@@ -117,11 +117,11 @@ try {
                           FROM activity_log t LEFT JOIN users u ON u.id = t.actor_id AND t.actor_type <> 'admin' WHERE t.action NOT IN ('bashro_read','bashro_denied')", [], 'created_at');
             break;
         default:
-            owApiOut(400, ['error' => 'unknown_resource', 'resources' => ['summary', 'people', 'artworks', 'inquiries', 'favorites', 'activity']]);
+            erApiOut(400, ['error' => 'unknown_resource', 'resources' => ['summary', 'people', 'artworks', 'inquiries', 'favorites', 'activity']]);
     }
 } catch (Throwable $e) {
     error_log('bashro_api: ' . $e->getMessage());
-    owApiOut(500, ['error' => 'server']);
+    erApiOut(500, ['error' => 'server']);
 }
-owLog('bashro_read', null, null, $res, ['type' => 'system', 'id' => null]);
-owApiOut(200, ['resource' => $res] + $out);
+erLog('bashro_read', null, null, $res, ['type' => 'system', 'id' => null]);
+erApiOut(200, ['resource' => $res] + $out);

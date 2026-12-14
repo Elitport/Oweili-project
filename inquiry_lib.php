@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/er_paths.php';   // owContactEmail()
+require_once __DIR__ . '/er_paths.php';   // erContactEmail()
 /* =====================================================================
  *  inquiry_lib.php — "I'm Interested" requests from the Gallery.
  *  A visitor leaves name, phone and email on an artwork; it is saved in
@@ -8,10 +8,10 @@ require_once __DIR__ . '/er_paths.php';   // owContactEmail()
  *  Used by inquire.php (saving) and admin.php (Inquiries tab).
  * ===================================================================== */
 
-define('OW_INQUIRY_TO', owContactEmail());   // who receives every new inquiry (one setting: er_paths.php)
+define('ER_INQUIRY_TO', erContactEmail());   // who receives every new inquiry (one setting: er_paths.php)
 
 /* Creates the table once (safe to call every time). */
-function owEnsureInquiryTable(): void {
+function erEnsureInquiryTable(): void {
     static $done = false;
     if ($done) return;
     getDB()->exec(
@@ -31,7 +31,7 @@ function owEnsureInquiryTable(): void {
 }
 
 /* Checks the three fields. Returns [clean values, error code or ''] */
-function owCheckInquiry(array $in): array {
+function erCheckInquiry(array $in): array {
     $one = fn($k, $max) => mb_substr(trim(preg_replace('/[\x00-\x1F\x7F]/u', ' ', (string) ($in[$k] ?? ''))), 0, $max);
     $v = ['name' => $one('name', 120), 'phone' => $one('phone', 40), 'email' => strtolower($one('email', 190))];
     if ($v['name'] === '' || $v['phone'] === '' || $v['email'] === '') return [$v, 'required'];
@@ -42,13 +42,13 @@ function owCheckInquiry(array $in): array {
 }
 
 /* The artwork a visitor may ask about: approved, for sale, finished, artist not banned. */
-function owInquiryArtwork(int $id): ?array {
+function erInquiryArtwork(int $id): ?array {
     if ($id <= 0) return null;
     $st = getDB()->prepare(
-        "SELECT a.id, a.artist_id, a.title_en, a.title_ar, a.price, " . (function_exists('owHasColumn') && owHasColumn('artworks', 'size_code') ? "a.size_code, a.orientation, " : "") . owArtistNameSql('u') . "
+        "SELECT a.id, a.artist_id, a.title_en, a.title_ar, a.price, " . (function_exists('erHasColumn') && erHasColumn('artworks', 'size_code') ? "a.size_code, a.orientation, " : "") . erArtistNameSql('u') . "
          FROM artworks a JOIN users u ON u.id = a.artist_id
          WHERE a.id = :id AND a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0"
-         . owNotDraftSql('a') . owNoTestSql('u.id') . ' LIMIT 1'
+         . erNotDraftSql('a') . erNoTestSql('u.id') . ' LIMIT 1'
     );
     $st->execute([':id' => $id]);
     return $st->fetch() ?: null;
@@ -57,15 +57,15 @@ function owInquiryArtwork(int $id): ?array {
 /* Saves one inquiry and emails the team. Returns true when it was saved.
    $buyerId: the signed-in buyer's account (0 for guests), so the request
    shows in their Collector dashboard. */
-function owSaveInquiry(array $aw, array $v, int $buyerId = 0): bool {
-    owEnsureInquiryTable();
+function erSaveInquiry(array $aw, array $v, int $buyerId = 0): bool {
+    erEnsureInquiryTable();
     /* the same person asking about the same artwork twice in a day is saved once */
     $dup = getDB()->prepare('SELECT 1 FROM artwork_inquiries WHERE artwork_id = :a AND buyer_email = :e
                              AND created_at > (NOW() - INTERVAL 1 DAY) LIMIT 1');
     $dup->execute([':a' => (int) $aw['id'], ':e' => $v['email']]);
     if ($dup->fetchColumn()) return true;
 
-    $withBuyer = $buyerId > 0 && function_exists('owHasColumn') && owHasColumn('artwork_inquiries', 'buyer_id');
+    $withBuyer = $buyerId > 0 && function_exists('erHasColumn') && erHasColumn('artwork_inquiries', 'buyer_id');
     getDB()->prepare('INSERT INTO artwork_inquiries (artwork_id, artist_id, buyer_name, buyer_phone, buyer_email' . ($withBuyer ? ', buyer_id' : '') . ')
                       VALUES (:a, :ar, :n, :p, :e' . ($withBuyer ? ', :b' : '') . ')')
            ->execute([':a' => (int) $aw['id'], ':ar' => (int) $aw['artist_id'],
@@ -73,15 +73,15 @@ function owSaveInquiry(array $aw, array $v, int $buyerId = 0): bool {
     $newId = (int) getDB()->lastInsertId();
     try {   // Bashro Sales (only when the door key is in config.php)
         require_once __DIR__ . '/bashro_send.php';
-        owBashroInquiry($aw, $v, (($_POST['lang'] ?? '') === 'ar') ? 'ar' : 'en');
+        erBashroInquiry($aw, $v, (($_POST['lang'] ?? '') === 'ar') ? 'ar' : 'en');
     } catch (Throwable $e) { error_log('bashro inquiry: ' . $e->getMessage()); }
-    if (function_exists('owLog')) {
-        owLog('inquiry_sent', 'inquiry', $newId, 'artwork ' . (int) $aw['id'],
+    if (function_exists('erLog')) {
+        erLog('inquiry_sent', 'inquiry', $newId, 'artwork ' . (int) $aw['id'],
               $buyerId > 0 ? ['type' => 'buyer', 'id' => $buyerId] : ['type' => 'guest', 'id' => null]);
     }
 
-    $host = preg_replace('/[^a-z0-9.\-]/i', '', (string) ($_SERVER['HTTP_HOST'] ?? OW_SITE_HOST)) ?: OW_SITE_HOST;
-    owNotifyArtistOfInterest($aw, $host);
+    $host = preg_replace('/[^a-z0-9.\-]/i', '', (string) ($_SERVER['HTTP_HOST'] ?? ER_SITE_HOST)) ?: ER_SITE_HOST;
+    erNotifyArtistOfInterest($aw, $host);
     $body = "New interest in an artwork on ERTSSAM\r\n"
           . "اهتمام جديد بعمل فني على ارتسام\r\n\r\n"
           . 'Artwork / العمل: ' . $aw['title_en'] . ' · ' . $aw['title_ar'] . "\r\n"
@@ -92,14 +92,14 @@ function owSaveInquiry(array $aw, array $v, int $buyerId = 0): bool {
           . 'Phone / الهاتف: ' . $v['phone'] . "\r\n"
           . 'Email / البريد: ' . $v['email'] . "\r\n\r\n"
           . "All inquiries: https://$host/admin.php#inquiries\r\n";
-    if (!owSendMail(OW_INQUIRY_TO, 'ERTSSAM - New inquiry: ' . $aw['title_en'], $body)) {
+    if (!erSendMail(ER_INQUIRY_TO, 'ERTSSAM - New inquiry: ' . $aw['title_en'], $body)) {
         error_log('inquiry: email to the team failed for artwork ' . (int) $aw['id']);   // still saved; shows in admin
     }
     /* a short "we received your request" email to the visitor, in both languages (owner, 8 Nov 2026) */
     try {
         require_once __DIR__ . '/request_lib.php';
         $artEn = (string) ($aw['artist_en'] ?? ''); $artAr = (string) (($aw['artist_ar'] ?? '') ?: $artEn);
-        owReqTellBuyer($v['email'], 'We received your request · وصلنا طلبك',
+        erReqTellBuyer($v['email'], 'We received your request · وصلنا طلبك',
             'Thank you, ' . $v['name'] . '. We received your interest in "' . $aw['title_en'] . '" by ' . $artEn . '. The ERTSSAM team will contact you soon about this artwork. Nothing is charged yet.',
             'شكرا يا ' . $v['name'] . '. وصلنا اهتمامك بعمل «' . (($aw['title_ar'] ?? '') ?: $aw['title_en']) . '» للفنان ' . $artAr . '. سيتواصل معك فريق ارتسام قريبا بخصوص هذا العمل. لا يُدفع أي مبلغ الآن.',
             'artwork.php?id=' . (int) $aw['id']);
@@ -108,10 +108,10 @@ function owSaveInquiry(array $aw, array $v, int $buyerId = 0): bool {
 }
 
 /* All inquiries for the admin panel, newest first. */
-function owListInquiries(int $limit = 500): array {
-    owEnsureInquiryTable();
+function erListInquiries(int $limit = 500): array {
+    erEnsureInquiryTable();
     $st = getDB()->prepare(
-        "SELECT q.*, a.title_en, a.title_ar, " . owArtistNameSql('u') . "
+        "SELECT q.*, a.title_en, a.title_ar, " . erArtistNameSql('u') . "
          FROM artwork_inquiries q
          LEFT JOIN artworks a ON a.id = q.artwork_id
          LEFT JOIN users u ON u.id = q.artist_id
@@ -125,9 +125,9 @@ function owListInquiries(int $limit = 500): array {
 /* Tells the artist that someone is interested, without any buyer details
    (ERTSSAM is the middle party). Only when the artist kept the
    "Tell me when someone is interested" choice on (My Studio → Account). */
-function owNotifyArtistOfInterest(array $aw, string $host): void {
+function erNotifyArtistOfInterest(array $aw, string $host): void {
     try {
-        $hasPref = function_exists('owHasColumn') && owHasColumn('users', 'notify_inquiries');
+        $hasPref = function_exists('erHasColumn') && erHasColumn('users', 'notify_inquiries');
         $st = getDB()->prepare('SELECT email' . ($hasPref ? ', notify_inquiries' : '') . ' FROM users WHERE id = :id AND role = \'artist\' LIMIT 1');
         $st->execute([':id' => (int) $aw['artist_id']]);
         $a = $st->fetch();
@@ -139,8 +139,8 @@ function owNotifyArtistOfInterest(array $aw, string $host): void {
               . "سيتواصل فريقنا معه ويطلعك على المستجدات. تبقى بيانات المقتني لدى ارتسام.\r\n"
               . "شاهد أرقامك: https://$host/artist_studio.php\r\n\r\n"
               . "To stop these emails: My Studio → Account. لإيقاف هذه الرسائل: مرسمي ← الحساب.\r\n";
-        if (!owSendMail((string) $a['email'], 'Someone loves your work · هناك من أعجبه عملك', $body)) {
+        if (!erSendMail((string) $a['email'], 'Someone loves your work · هناك من أعجبه عملك', $body)) {
             error_log('inquiry: notice to the artist failed for artwork ' . (int) $aw['id']);
         }
-    } catch (Throwable $e) { error_log('owNotifyArtistOfInterest: ' . $e->getMessage()); }
+    } catch (Throwable $e) { error_log('erNotifyArtistOfInterest: ' . $e->getMessage()); }
 }

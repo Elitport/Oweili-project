@@ -4,15 +4,15 @@
 if (!function_exists('currentUser')) { @require_once __DIR__ . '/config.php'; }
 $navUser  = function_exists('currentUser') ? currentUser() : null;
 $navIsAdmin = function_exists('isAdmin') && isAdmin();
-$navName  = $navUser ? (function_exists('owRealName') ? (owRealName($navUser['full_name_en']) ?: (owRealName($navUser['full_name_ar']) ?: (string) $navUser['email'])) : trim((string)($navUser['full_name_en'] ?: $navUser['email']))) : '';
+$navName  = $navUser ? (function_exists('erRealName') ? (erRealName($navUser['full_name_en']) ?: (erRealName($navUser['full_name_ar']) ?: (string) $navUser['email'])) : trim((string)($navUser['full_name_en'] ?: $navUser['email']))) : '';
 if ($navName === '') { $navName = 'Account'; }
 $navFirst = $navUser ? (explode(' ', $navName)[0]) : '';
 /* Auctions stays out of the menu until the admin switches the page on (gallery_lib.php) */
-$owAucOn = $owGiftOn = $owComOn = $owCommOn = $owSpotOn = $owInstOn = false;
-try { if (function_exists('getDB')) { require_once __DIR__ . '/gallery_lib.php'; $owAucOn = owAuctionsPageOn(); $owGiftOn = owGiftsPageOn(); $owComOn = owCommunityPageOn(); $owCommOn = owCommissionsPageOn(); $owSpotOn = owSpotlightsOn(); $owInstOn = owPartOn('courses'); } } catch (Throwable $e) { $owAucOn = $owGiftOn = $owComOn = $owCommOn = $owSpotOn = $owInstOn = false; }
+$erAucOn = $erGiftOn = $erComOn = $erCommOn = $erSpotOn = $erInstOn = false;
+try { if (function_exists('getDB')) { require_once __DIR__ . '/gallery_lib.php'; $erAucOn = erAuctionsPageOn(); $erGiftOn = erGiftsPageOn(); $erComOn = erCommunityPageOn(); $erCommOn = erCommissionsPageOn(); $erSpotOn = erSpotlightsOn(); $erInstOn = erPartOn('courses'); } } catch (Throwable $e) { $erAucOn = $erGiftOn = $erComOn = $erCommOn = $erSpotOn = $erInstOn = false; }
 /* Hidden for now, to bring back later (6 Nov 2026): Gifts, Commissions, Community, Artist Spotlights.
    The Collect menu shows only while one of its pages is shown; its top word opens the first of them */
-$owCollectUrl = $owGiftOn ? 'gifts.php' : ($owCommOn ? 'commission.php' : ($owAucOn ? 'auctions.php' : ''));
+$erCollectUrl = $erGiftOn ? 'gifts.php' : ($erCommOn ? 'commission.php' : ($erAucOn ? 'auctions.php' : ''));
 $navId    = $navUser ? (int) $navUser['id'] : 0;
 
 /* Which menu item is the current page (pink underline) */
@@ -38,8 +38,8 @@ function navAct(string $section, string $page = '', string $type = ''): string {
 }
 }
 /* The ERTSSAM mark: a circle made of four quarters, in brand pink */
-if (!function_exists('owLogoMark')) {
-    function owLogoMark(int $size = 24): void {
+if (!function_exists('erLogoMark')) {
+    function erLogoMark(int $size = 24): void {
         echo '<svg width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g style="fill:var(--color-primary)">'
            . '<path d="M11 1A10 10 0 0 0 1 11h10z"/><path d="M13 1v10h10A10 10 0 0 0 13 1z"/>'
            . '<path d="M1 13a10 10 0 0 0 10 10V13z"/><path d="M13 13v10a10 10 0 0 0 10-10z"/></g></svg>';
@@ -48,30 +48,30 @@ if (!function_exists('owLogoMark')) {
 ?>
 <?php /* the language is decided by the server (lang_lib.php); no early switch here any more */ ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
-<link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/nav.css') ?>">
 <nav class="topnav" id="topnav">
-  <a class="nav-logo" href="index.php" aria-label="ERTSSAM · ارتسام"><?php owLogoMark(); ?><span class="nav-word">ERTSSAM</span></a>
+  <a class="nav-logo" href="index.php" aria-label="ERTSSAM · ارتسام"><?php erLogoMark(); ?><span class="nav-word">ERTSSAM</span></a>
   <div class="nav-center" id="nav-center">
     <div class="nav-item"><a href="marketplace.php" id="nav-marketplace-link"<?= navAct('marketplace') ?>><span id="nav-marketplace-label">Gallery</span></a></div>
-<?php if ($owCollectUrl !== ''): ?>
+<?php if ($erCollectUrl !== ''): ?>
     <div class="nav-item">
-      <a href="<?= $owCollectUrl ?>" id="nav-collect-link"<?= navAct('collect') ?>><span class="nav-i18n" data-en="Collect" data-ar="اقتنِ">Collect</span><svg class="chevron" viewBox="0 0 10 6"><polyline points="1,1 5,5 9,1"/></svg></a>
+      <a href="<?= $erCollectUrl ?>" id="nav-collect-link"<?= navAct('collect') ?>><span class="nav-i18n" data-en="Collect" data-ar="اقتنِ">Collect</span><svg class="chevron" viewBox="0 0 10 6"><polyline points="1,1 5,5 9,1"/></svg></a>
       <div class="dropdown" id="dd-collect">
-<?php if ($owGiftOn): ?>        <a href="gifts.php"<?= navAct('', 'gifts.php') ?>><svg class="d-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s4 1 6 1zM12 8c2-4 6-4 6-1s-4 1-6 1z"/></svg><span class="nav-i18n" data-en="Gifts" data-ar="هدايا">Gifts</span></a><?php endif; ?>
-<?php if ($owCommOn): ?>        <a href="commission.php"<?= navAct('', 'commission.php') ?>><svg class="d-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="nav-i18n" data-en="Commissions" data-ar="طلب لوحة خاصة">Commissions</span></a><?php endif; ?>
-        <?php if ($owAucOn): ?>        <a href="auctions.php" id="nav-auctions-link"<?= navAct('', 'auctions.php') ?>><svg class="d-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6M11 7l6 6M13 5l-7 7 3 3 7-7M8 14l-5 5"/><path d="M3 21h9"/></svg><span class="nav-i18n" data-en="Auctions" data-ar="المزاد">Auctions</span><span class="nav-soon nav-i18n" data-en="Soon" data-ar="قريبا">Soon</span></a><?php endif; ?>
+<?php if ($erGiftOn): ?>        <a href="gifts.php"<?= navAct('', 'gifts.php') ?>><svg class="d-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s4 1 6 1zM12 8c2-4 6-4 6-1s-4 1-6 1z"/></svg><span class="nav-i18n" data-en="Gifts" data-ar="هدايا">Gifts</span></a><?php endif; ?>
+<?php if ($erCommOn): ?>        <a href="commission.php"<?= navAct('', 'commission.php') ?>><svg class="d-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="nav-i18n" data-en="Commissions" data-ar="طلب لوحة خاصة">Commissions</span></a><?php endif; ?>
+        <?php if ($erAucOn): ?>        <a href="auctions.php" id="nav-auctions-link"<?= navAct('', 'auctions.php') ?>><svg class="d-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6M11 7l6 6M13 5l-7 7 3 3 7-7M8 14l-5 5"/><path d="M3 21h9"/></svg><span class="nav-i18n" data-en="Auctions" data-ar="المزاد">Auctions</span><span class="nav-soon nav-i18n" data-en="Soon" data-ar="قريبا">Soon</span></a><?php endif; ?>
       </div>
     </div>
 <?php endif; ?>
     <div class="nav-item"><a href="explore.php" id="nav-explore-link"<?= navAct('explore') ?>><span id="nav-explore-label">Art Styles</span></a></div>
     <?php /* the old Discover items, straight in the menu (owner, 6 Nov 2026) */ ?>
     <div class="nav-item"><a href="articles_list.php?type=event" id="nav-events-link"<?= navAct('art_event') ?>><span class="nav-i18n" data-en="Art Events" data-ar="الملتقيات الفنية">Art Events</span></a></div>
-<?php if ($owSpotOn): ?>    <div class="nav-item"><a href="articles_list.php?type=artist_spotlight"<?= navAct('art_artist_spotlight') ?>><span class="nav-i18n" data-en="Artist Spotlights" data-ar="أضواء على الفنانين">Artist Spotlights</span></a></div><?php endif; ?>
+<?php if ($erSpotOn): ?>    <div class="nav-item"><a href="articles_list.php?type=artist_spotlight"<?= navAct('art_artist_spotlight') ?>><span class="nav-i18n" data-en="Artist Spotlights" data-ar="أضواء على الفنانين">Artist Spotlights</span></a></div><?php endif; ?>
     <div class="nav-item"><a href="articles_list.php?type=art_education" id="nav-education-link"<?= navAct('art_art_education') ?>><span class="nav-i18n" data-en="Art Education" data-ar="التثقيف الفني">Art Education</span></a></div>
     <div class="nav-item"><a href="art_map.php" id="nav-institutes-link"<?= navAct('institutes') ?>><span class="nav-i18n" data-en="Art Map" data-ar="وجهات">Art Map</span></a></div>
-<?php if ($owInstOn): /* Art Institutes, back after Art Map (owner, 15 Nov 2026) */ ?>    <div class="nav-item"><a href="institutes.php" id="nav-courses-link"<?= navAct('courses') ?>><span class="nav-i18n" data-en="Art Institutes" data-ar="المعاهد الفنية">Art Institutes</span></a></div><?php endif; ?>
-<?php if ($owComOn): ?>    <div class="nav-item"><a href="community.php" id="nav-community-link"<?= navAct('community') ?>><span id="nav-community-label">Community</span></a></div><?php endif; ?>
+<?php if ($erInstOn): /* Art Institutes, back after Art Map (owner, 15 Nov 2026) */ ?>    <div class="nav-item"><a href="institutes.php" id="nav-courses-link"<?= navAct('courses') ?>><span class="nav-i18n" data-en="Art Institutes" data-ar="المعاهد الفنية">Art Institutes</span></a></div><?php endif; ?>
+<?php if ($erComOn): ?>    <div class="nav-item"><a href="community.php" id="nav-community-link"<?= navAct('community') ?>><span id="nav-community-label">Community</span></a></div><?php endif; ?>
     <div class="nav-item">
       <a href="support.php" id="nav-support-link"<?= navAct('support') ?>><span id="nav-support-label">Support</span><svg class="chevron" viewBox="0 0 10 6"><polyline points="1,1 5,5 9,1"/></svg></a>
       <div class="dropdown" id="dd-support">
@@ -92,7 +92,7 @@ if (!function_exists('owLogoMark')) {
       <a class="nav-btn" href="login.php" id="n-login"><span id="n-login-t">Sign In</span></a>
       <a class="nav-btn" href="register.php" id="n-reg"><span id="n-reg-t">Join Free</span></a>
     <?php endif; ?>
-    <?php owCornerControls('tgl()'); ?>
+    <?php erCornerControls('tgl()'); ?>
   </div>
   <button type="button" class="mnav-btn" id="mnav-btn" aria-expanded="false" aria-controls="mnav-panel" aria-label="Open menu" data-label-en="Open menu" data-label-ar="فتح القائمة" data-close-en="Close menu" data-close-ar="إغلاق القائمة">
     <svg class="mnav-bars" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
@@ -100,17 +100,17 @@ if (!function_exists('owLogoMark')) {
   </button>
   <div class="mnav-panel" id="mnav-panel">
     <a class="mnav-link" href="marketplace.php" id="mnav-marketplace"<?= navAct('marketplace') ? ' data-active="1"' : '' ?>><span class="nav-i18n" data-en="Gallery" data-ar="المعرض">Gallery</span></a>
-<?php if ($owCollectUrl !== ''): ?>    <a class="mnav-link" href="<?= $owCollectUrl ?>"<?= navAct('collect') ? ' data-active="1"' : '' ?>><span class="nav-i18n" data-en="Collect" data-ar="اقتنِ">Collect</span></a>
-<?php if ($owGiftOn): ?>    <a class="mnav-link mnav-sub" href="gifts.php"><span class="nav-i18n" data-en="Gifts" data-ar="هدايا">Gifts</span></a><?php endif; ?>
-<?php if ($owCommOn): ?>    <a class="mnav-link mnav-sub" href="commission.php"><span class="nav-i18n" data-en="Commissions" data-ar="طلب لوحة خاصة">Commissions</span></a><?php endif; ?>
-<?php if ($owAucOn): ?>    <a class="mnav-link mnav-sub" href="auctions.php"><span class="nav-i18n" data-en="Auctions" data-ar="المزاد">Auctions</span> <span class="nav-soon nav-i18n" data-en="Soon" data-ar="قريبا">Soon</span></a><?php endif; ?><?php endif; /* the Collect group */ ?>
+<?php if ($erCollectUrl !== ''): ?>    <a class="mnav-link" href="<?= $erCollectUrl ?>"<?= navAct('collect') ? ' data-active="1"' : '' ?>><span class="nav-i18n" data-en="Collect" data-ar="اقتنِ">Collect</span></a>
+<?php if ($erGiftOn): ?>    <a class="mnav-link mnav-sub" href="gifts.php"><span class="nav-i18n" data-en="Gifts" data-ar="هدايا">Gifts</span></a><?php endif; ?>
+<?php if ($erCommOn): ?>    <a class="mnav-link mnav-sub" href="commission.php"><span class="nav-i18n" data-en="Commissions" data-ar="طلب لوحة خاصة">Commissions</span></a><?php endif; ?>
+<?php if ($erAucOn): ?>    <a class="mnav-link mnav-sub" href="auctions.php"><span class="nav-i18n" data-en="Auctions" data-ar="المزاد">Auctions</span> <span class="nav-soon nav-i18n" data-en="Soon" data-ar="قريبا">Soon</span></a><?php endif; ?><?php endif; /* the Collect group */ ?>
     <a class="mnav-link" href="explore.php"<?= navAct('explore') ? ' data-active="1"' : '' ?>><span class="nav-i18n" data-en="Art Styles" data-ar="الأساليب الفنية">Art Styles</span></a>
     <a class="mnav-link" href="articles_list.php?type=event"<?= navAct('art_event') ? ' data-active="1"' : '' ?>><span class="nav-i18n" data-en="Art Events" data-ar="الملتقيات الفنية">Art Events</span></a>
-<?php if ($owSpotOn): ?>    <a class="mnav-link" href="articles_list.php?type=artist_spotlight"<?= navAct('art_artist_spotlight') ? ' data-active="1"' : '' ?>><span class="nav-i18n" data-en="Artist Spotlights" data-ar="أضواء على الفنانين">Artist Spotlights</span></a><?php endif; ?>
+<?php if ($erSpotOn): ?>    <a class="mnav-link" href="articles_list.php?type=artist_spotlight"<?= navAct('art_artist_spotlight') ? ' data-active="1"' : '' ?>><span class="nav-i18n" data-en="Artist Spotlights" data-ar="أضواء على الفنانين">Artist Spotlights</span></a><?php endif; ?>
     <a class="mnav-link" href="articles_list.php?type=art_education"<?= navAct('art_art_education') ? ' data-active="1"' : '' ?>><span class="nav-i18n" data-en="Art Education" data-ar="التثقيف الفني">Art Education</span></a>
     <a class="mnav-link" href="art_map.php"<?= navAct('institutes') ? ' data-active="1"' : '' ?>><span class="nav-i18n" data-en="Art Map" data-ar="وجهات">Art Map</span></a>
-<?php if ($owInstOn): ?>    <a class="mnav-link" href="institutes.php"<?= navAct('courses') ? ' data-active="1"' : '' ?>><span class="nav-i18n" data-en="Art Institutes" data-ar="المعاهد الفنية">Art Institutes</span></a><?php endif; ?>
-<?php if ($owComOn): ?>    <a class="mnav-link" href="community.php"<?= navAct('community') ? ' data-active="1"' : '' ?>><span class="nav-i18n" data-en="Community" data-ar="المجتمع">Community</span></a><?php endif; ?>
+<?php if ($erInstOn): ?>    <a class="mnav-link" href="institutes.php"<?= navAct('courses') ? ' data-active="1"' : '' ?>><span class="nav-i18n" data-en="Art Institutes" data-ar="المعاهد الفنية">Art Institutes</span></a><?php endif; ?>
+<?php if ($erComOn): ?>    <a class="mnav-link" href="community.php"<?= navAct('community') ? ' data-active="1"' : '' ?>><span class="nav-i18n" data-en="Community" data-ar="المجتمع">Community</span></a><?php endif; ?>
     <a class="mnav-link" href="support.php"<?= navAct('support') ? ' data-active="1"' : '' ?>><span class="nav-i18n" data-en="Support" data-ar="الدعم">Support</span></a>
     <div class="mnav-acct">
     <?php if ($navUser): ?>
@@ -232,16 +232,16 @@ if (!function_exists('owLogoMark')) {
   var h = document.documentElement;
   var MAIN = 'main.nf > .card, .auth-card > .auth-head, .wrap > .head, main.vf > .vf-head, main.legal > .lg-head, .art-card > .art-hd, .dash-wrap > .profile-head, .d-wrap > .d-head, .main-content > .page-header, #pg > .page-header';
   function hero(){
-    if (!document.querySelector('body > .ow-backdrop')) return null;
+    if (!document.querySelector('body > .er-backdrop')) return null;
     return document.querySelector(MAIN) || document.querySelector('.d-wrap > .ap-crumbs');
   }
   function fit(){ var el = hero(); if (!el) return; var r = el.getBoundingClientRect(); h.style.setProperty('--hero-real', Math.ceil(r.bottom + window.scrollY) + 'px'); }
-  function sc(){ h.classList.toggle('ow-scrolled', window.scrollY > 24); }
+  function sc(){ h.classList.toggle('er-scrolled', window.scrollY > 24); }
   /* a small "scroll down" arrow at the bottom of every hero (owner, 20 Nov 2026) */
   function arrow(){
-    var el = hero() || document.querySelector('.c-home .c-hero'); if (!el || el.querySelector(':scope > .ow-down')) return;
+    var el = hero() || document.querySelector('.c-home .c-hero'); if (!el || el.querySelector(':scope > .er-down')) return;
     var ar = (h.getAttribute('lang') || '').indexOf('ar') === 0, b = document.createElement('button');
-    b.type = 'button'; b.className = 'ow-down'; b.setAttribute('aria-label', ar ? 'انزل إلى المحتوى' : 'Scroll down to the content');
+    b.type = 'button'; b.className = 'er-down'; b.setAttribute('aria-label', ar ? 'انزل إلى المحتوى' : 'Scroll down to the content');
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
     b.addEventListener('click', function(){
       var nav = document.querySelector('.topnav'), nh = nav ? nav.getBoundingClientRect().height : 64;

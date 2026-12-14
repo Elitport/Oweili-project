@@ -43,7 +43,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 getDB()->prepare('UPDATE users SET reset_token = :t, reset_expires = NOW() + INTERVAL 24 HOUR WHERE id = :id')
                        ->execute([':t' => $rtok, ':id' => $uid]);
 
-                $resetUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? OW_SITE_HOST) . '/forgot.php?token=' . $rtok;
+                $resetUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? ER_SITE_HOST) . '/forgot.php?token=' . $rtok;
                 $subject  = 'Reset your ERTSSAM password · إعادة تعيين كلمة المرور';
                 $body     = "Hello,\r\n\r\nSomeone asked to reset the password for your ERTSSAM account.\r\n"
                           . "Open this link to choose a new one. It works for 24 hours:\r\n"
@@ -53,7 +53,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                           . $resetUrl . "\r\n\r\nإن لم تطلب ذلك، تجاهل هذه الرسالة.\r\n\r\nERTSSAM · ارتسام\r\n";
 
                 // Mailbox SMTP first, with fallbacks (mail_lib.php)
-                if (!owSendMail($email, $subject, $body)) {
+                if (!erSendMail($email, $subject, $body)) {
                     error_log('forgot.php: password-reset email failed to send to ' . $email);
                 }
             }
@@ -77,7 +77,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                    ->execute([':p' => hashPassword($pass), ':id' => $uid]);
             /* a reset signs out every phone and computer (someone else may have known the old password) */
             getDB()->prepare('DELETE FROM sessions WHERE user_id = :id')->execute([':id' => $uid]);
-            owLog('password_reset', 'user', $uid, 'through the email link', ['type' => 'guest', 'id' => null]);
+            erLog('password_reset', 'user', $uid, 'through the email link', ['type' => 'guest', 'id' => null]);
             $okCode = 'done';
             $mode   = 'done';
         }
@@ -98,20 +98,20 @@ $ERR = [
     'mismatch' => ['en' => 'Passwords do not match', 'ar' => 'كلمتا المرور غير متطابقتين'],
 ];
 $OK = [
-    'sent' => ['en' => 'If that email is registered, a reset link has been sent. Please check your inbox.' . ' ' . OW_JUNK_HINT[0], 'ar' => 'إذا كان هذا البريد مسجلا، فقد أُرسل رابط إعادة التعيين. يرجى مراجعة بريدك.' . ' ' . OW_JUNK_HINT[1]],
+    'sent' => ['en' => 'If that email is registered, a reset link has been sent. Please check your inbox.' . ' ' . ER_JUNK_HINT[0], 'ar' => 'إذا كان هذا البريد مسجلا، فقد أُرسل رابط إعادة التعيين. يرجى مراجعة بريدك.' . ' ' . ER_JUNK_HINT[1]],
     'done' => ['en' => 'Your password has been reset. You can now sign in.', 'ar' => 'تمت إعادة تعيين كلمة المرور. يمكنك الآن تسجيل الدخول.'],
 ];
 $errEn = $errCode ? $ERR[$errCode]['en'] : '';  $errAr = $errCode ? $ERR[$errCode]['ar'] : '';
 $okEn  = $okCode ? $OK[$okCode]['en'] : '';      $okAr  = $okCode ? $OK[$okCode]['ar'] : '';
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(true); ?> id="html">
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(true); ?> id="html">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'Reset Password', 'ar' => 'إعادة تعيين كلمة المرور', 'desc_en' => 'Forgot your password? We will send you a link.', 'desc_ar' => 'نسيت كلمة المرور؟ سنرسل لك رابطا.', 'path' => 'forgot.php', 'noindex' => true]); ?>
+<?php require_once __DIR__ . '/seo_lib.php'; erSeo(['en' => 'Reset Password', 'ar' => 'إعادة تعيين كلمة المرور', 'desc_en' => 'Forgot your password? We will send you a link.', 'desc_ar' => 'نسيت كلمة المرور؟ سنرسل لك رابطا.', 'path' => 'forgot.php', 'noindex' => true]); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
 html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var(--font-sans);overflow-x:hidden;}
@@ -119,8 +119,8 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
 .newlink-note{margin:0 0 12px;font-size:14px;color:var(--color-body);}
 </style>
 </head>
-<body class="ow-short-hero">
-<?php require_once __DIR__ . '/studio_lib.php'; echo owStudioBackdrop('pink-palette');   /* the same photo as Sign in, one of our approved photos (owner, 13 Nov 2026) */ ?>
+<body class="er-short-hero">
+<?php require_once __DIR__ . '/studio_lib.php'; echo erStudioBackdrop('pink-palette');   /* the same photo as Sign in, one of our approved photos (owner, 13 Nov 2026) */ ?>
 <div class="bg-wrap"></div>
 <div class="overlay"></div>
 
@@ -229,7 +229,7 @@ apply(L);
 const v=document.getElementById('vid');
 if(v){{const on=()=>v.classList.add('on');if(v.readyState>=3)on();v.addEventListener('canplay',on,{once:true});v.addEventListener('playing',on,{once:true});}v.play().catch(()=>{});}
 </script>
-<?= owBadScript() ?>
+<?= erBadScript() ?>
 <?php include __DIR__ . '/footer.php'; ?>
 </body>
 </html>

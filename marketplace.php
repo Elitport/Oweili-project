@@ -1,7 +1,7 @@
 <?php
 // marketplace.php — ERTSSAM · The Gallery (live, database-driven; file name kept as marketplace.php)
 require_once 'config.php';
-require_once __DIR__ . '/studio_lib.php'; require_once __DIR__ . '/page_cache.php'; owPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
+require_once __DIR__ . '/studio_lib.php'; require_once __DIR__ . '/page_cache.php'; erPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
 require_once __DIR__ . '/artwork_lib.php';
 require_once __DIR__ . '/platform_lib.php';
 require_once __DIR__ . '/gallery_lib.php';   // filters, collections, Artist of the week, Verified artist
@@ -11,7 +11,7 @@ $ART_TYPES = require __DIR__ . '/art_types.php';
 $ART_CATS  = require __DIR__ . '/art_categories.php';
 
 require_once __DIR__ . '/lang_lib.php';
-$lang = owLang();
+$lang = erLang();
 $ar   = $lang === 'ar';
 
 /* Who is looking: a signed-in buyer gets hearts that save, and the
@@ -19,8 +19,8 @@ $ar   = $lang === 'ar';
    to sign in); artists and staff do not. */
 $viewer  = isLoggedIn() ? currentUser() : null;
 $isBuyer = $viewer && ($viewer['role'] ?? '') === 'collector';
-$showFav = (!$viewer || $isBuyer) && owHasTable('favorites');
-$favIds  = $isBuyer ? array_flip(owFavIds((int) $viewer['id'])) : [];
+$showFav = (!$viewer || $isBuyer) && erHasTable('favorites');
+$favIds  = $isBuyer ? array_flip(erFavIds((int) $viewer['id'])) : [];
 $pre     = $isBuyer ? ['name' => (string) ($viewer['full_name_en'] ?: $viewer['full_name_ar']), 'phone' => (string) ($viewer['phone'] ?? ''), 'email' => (string) $viewer['email']]
                     : ['name' => '', 'phone' => '', 'email' => ''];
 $favLbl  = $ar ? ['on' => 'احفظ في المفضلة', 'off' => 'أزل من المفضلة'] : ['on' => 'Save to favorites', 'off' => 'Remove from favorites'];
@@ -32,12 +32,12 @@ $SORTS   = [
     'newest'     => 'a.created_at DESC, a.id DESC',
     'price_low'  => 'a.price ASC, a.created_at DESC, a.id DESC',
     'price_high' => 'a.price DESC, a.created_at DESC, a.id DESC',
-    'popular'    => (owHasColumn('artworks', 'view_count') ? 'a.view_count DESC, ' : '') . 'a.created_at DESC, a.id DESC',
+    'popular'    => (erHasColumn('artworks', 'view_count') ? 'a.view_count DESC, ' : '') . 'a.created_at DESC, a.id DESC',
 ];
-$MEDIUMS = owMediumFilters(); $PRICES = owPriceFilters(); $SIZES = owSizeFilters(); $ORIENTS = owOrientFilters(); $COLORS = owColorFamilies();
-$CITIES  = owGalleryCities();
-$hasDims = owHasColumn('artworks', 'size_category') && owHasColumn('artworks', 'orientation');   // the standard sizes (size_lib.php)
-$hasMed  = owHasColumn('artworks', 'medium');
+$MEDIUMS = erMediumFilters(); $PRICES = erPriceFilters(); $SIZES = erSizeFilters(); $ORIENTS = erOrientFilters(); $COLORS = erColorFamilies();
+$CITIES  = erGalleryCities();
+$hasDims = erHasColumn('artworks', 'size_category') && erHasColumn('artworks', 'orientation');   // the standard sizes (size_lib.php)
+$hasMed  = erHasColumn('artworks', 'medium');
 $initType = isset($ART_TYPES[$getStr('type')]) ? $getStr('type') : '';      // one exact type (links from Art Styles)
 $cat      = isset($ART_CATS[$getStr('cat')]) ? $getStr('cat') : 'all';
 if ($initType !== '') {                                                      // light up the category that holds this type
@@ -55,8 +55,8 @@ $size     = $hasDims && isset($SIZES[$sizeIn]) ? $sizeIn : '';
 $orient   = $hasDims && isset($ORIENTS[$getStr('orient')]) ? $getStr('orient') : '';
 $city     = in_array($getStr('city'), $CITIES, true) ? $getStr('city') : '';
 $color    = isset($COLORS[$getStr('color')]) ? $getStr('color') : '';
-$vonly    = $getStr('verified') === '1' && owVerifiedReady() ? '1' : '';
-$colObj   = $getStr('col') !== '' ? owCollectionBySlug($getStr('col')) : null;
+$vonly    = $getStr('verified') === '1' && erVerifiedReady() ? '1' : '';
+$colObj   = $getStr('col') !== '' ? erCollectionBySlug($getStr('col')) : null;
 $col      = $colObj ? (string) $colObj['slug'] : '';
 
 /* A link to this page with some choices changed (defaults are left out, so links stay short) */
@@ -80,12 +80,12 @@ function mpHidden(array $skip): string {
 }
 
 /* ---- One set of conditions for the count and the page: approved, for sale, artist not banned, no drafts ---- */
-$where  = "a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a') . owNoTestSql('u.id');
+$where  = "a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . erNotDraftSql('a') . erNoTestSql('u.id');
 $params = [];
 if ($status !== 'all') { $where .= ' AND a.status = :status'; $params[':status'] = $status; }
 $typeList = $initType !== '' ? [$initType] : $ART_CATS[$cat]['types'];
 /* a style from Explore also shows the artworks saved under its topic (e.g. Pencil → "Charcoal and pencil") */
-if ($initType !== '' && $cat !== 'all' && ($tStore = owArtTopics()[$cat]['store'] ?? '') !== '' && $tStore !== $initType) $typeList[] = $tStore;
+if ($initType !== '' && $cat !== 'all' && ($tStore = erArtTopics()[$cat]['store'] ?? '') !== '' && $tStore !== $initType) $typeList[] = $tStore;
 if ($typeList) {
     $ph = [];
     foreach (array_values($typeList) as $i => $t) { $ph[] = ':t' . $i; $params[':t' . $i] = $t; }
@@ -102,7 +102,7 @@ if ($medium !== '') {
     $where .= ' AND (' . implode(' OR ', $mw) . ')';
 }
 if ($price !== '') {
-    $vf = owVatFactor();   // the price groups follow the price visitors see (VAT included while active)
+    $vf = erVatFactor();   // the price groups follow the price visitors see (VAT included while active)
     if ($PRICES[$price]['min'] !== null) { $where .= ' AND a.price >= :pmin'; $params[':pmin'] = $PRICES[$price]['min'] / $vf; }
     if ($PRICES[$price]['max'] !== null) { $where .= ' AND a.price <= :pmax'; $params[':pmax'] = $PRICES[$price]['max'] / $vf; }
 }
@@ -111,13 +111,13 @@ if ($size !== '') {
 }
 if ($orient !== '') { $where .= ' AND a.orientation = :orient'; $params[':orient'] = $orient; }
 if ($city !== '') { $where .= ' AND TRIM(u.city) = :city'; $params[':city'] = $city; }
-if ($color !== '' && ($cn = owColorFamilyNames($color))) {
+if ($color !== '' && ($cn = erColorFamilyNames($color))) {
     $ph = [];
     foreach ($cn as $i => $n) { $ph[] = ':cl' . $i; $params[':cl' . $i] = $n; }
     $where .= ' AND EXISTS (SELECT 1 FROM artwork_colors ac WHERE ac.artwork_id = a.id AND ac.color_name_en IN (' . implode(',', $ph) . '))';
 }
-if ($vonly === '1') $where .= ' AND ' . owVerifiedSql('u') . ' = 1';
-if ($colObj) { [$cc, $cp] = owCollectionCondition($colObj); $where .= ' AND ' . $cc; $params += $cp; }
+if ($vonly === '1') $where .= ' AND ' . erVerifiedSql('u') . ' = 1';
+if ($colObj) { [$cc, $cp] = erCollectionCondition($colObj); $where .= ' AND ' . $cc; $params += $cp; }
 $moreOn = ($medium !== '' ? 1 : 0) + ($price !== '' ? 1 : 0) + ($size !== '' ? 1 : 0) + ($orient !== '' ? 1 : 0) + ($city !== '' ? 1 : 0) + ($color !== '' ? 1 : 0) + ($vonly !== '' ? 1 : 0);
 
 /* ---- Pagination ---- */
@@ -133,7 +133,7 @@ $offset     = ($page - 1) * $perPage;
 $stmt = getDB()->prepare(
     "SELECT a.id, a.title_en, a.title_ar, a.description_en, a.description_ar,
             a.price, a.type, a.status, a.image_url, a.artist_id,
-            " . owArtistNameSql('u') . ", " . owVerifiedSql('u') . " AS verified
+            " . erArtistNameSql('u') . ", " . erVerifiedSql('u') . " AS verified
      FROM artworks a
      JOIN users u ON u.id = a.artist_id
      WHERE $where
@@ -148,14 +148,14 @@ $artworks = $stmt->fetchAll();
 $filtered = $cat !== 'all' || $initType !== '' || $status !== 'all' || $q !== '' || $moreOn > 0 || $col !== '';
 /* DEMO artworks (owner, 20 Nov 2026): only for the signed-in admin, on the first page with no filter; never in the database (demo_lib.php) */
 require_once __DIR__ . '/demo_lib.php';
-$demoArt = (owDemoOn() && !$filtered && $page === 1) ? owDemoArtworks() : [];
+$demoArt = (erDemoOn() && !$filtered && $page === 1) ? erDemoArtworks() : [];
 $total += count($demoArt);
 /* Above the grid, on the first unfiltered page: curated collections and the Artist of the week */
 $showcase  = !$filtered && $page === 1;
-$cols      = $showcase ? owCollections() : [];
-$colCovers = $cols ? owCollectionCovers($cols) : [];
+$cols      = $showcase ? erCollections() : [];
+$colCovers = $cols ? erCollectionCovers($cols) : [];
 $cols      = array_values(array_filter($cols, fn($c) => ($colCovers[(int) $c['id']]['count'] ?? 0) > 0));
-$aotw      = $showcase ? owArtistOfWeek() : null;
+$aotw      = $showcase ? erArtistOfWeek() : null;
 
 /* A shared link (artwork.php, Community) can ask for one artwork's window with ?show=N,
    even when that artwork is not on this page: it is added to the window data only */
@@ -163,28 +163,28 @@ $modalArtworks = $artworks;
 $showId = (int) $getStr('show');
 if ($showId > 0 && !in_array($showId, array_map(fn($r) => (int) $r['id'], $artworks), true)) {
     $one = getDB()->prepare("SELECT a.id, a.title_en, a.title_ar, a.description_en, a.description_ar, a.price, a.type, a.status, a.image_url, a.artist_id,
-                                    " . owArtistNameSql('u') . ", " . owVerifiedSql('u') . " AS verified FROM artworks a JOIN users u ON u.id = a.artist_id
-                             WHERE a.id = :id AND a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a') . owNoTestSql('u.id'));
+                                    " . erArtistNameSql('u') . ", " . erVerifiedSql('u') . " AS verified FROM artworks a JOIN users u ON u.id = a.artist_id
+                             WHERE a.id = :id AND a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . erNotDraftSql('a') . erNoTestSql('u.id'));
     $one->execute([':id' => $showId]);
     if ($row = $one->fetch()) $modalArtworks[] = $row;
 }
 
 /* Creation Journey: stage photos + colors, only for the approved artworks on this page */
 $pageIds  = array_map(fn($r) => (int) $r['id'], $modalArtworks);
-$mpStages = owGetStagesFor($pageIds);
-$mpColors = owGetColorsFor($pageIds);
+$mpStages = erGetStagesFor($pageIds);
+$mpColors = erGetColorsFor($pageIds);
 
-/* Pictures: cleaned up by owImgSrc() (artwork_lib.php) */
-$mpImg = 'owImgSrc';
+/* Pictures: cleaned up by erImgSrc() (artwork_lib.php) */
+$mpImg = 'erImgSrc';
 
 /* Size and certificate for the details window (one read each, only the artworks in the window data) */
 $mpDims = []; $mpCerts = [];
-if ($pageIds && owHasColumn('artworks', 'width_cm')) {
+if ($pageIds && erHasColumn('artworks', 'width_cm')) {
     $in  = implode(',', array_fill(0, count($pageIds), '?'));
-    $sel = 'id, width_cm, height_cm' . ($hasDims && owHasColumn('artworks', 'size_code') ? ', size_code, orientation' : '');
+    $sel = 'id, width_cm, height_cm' . ($hasDims && erHasColumn('artworks', 'size_code') ? ', size_code, orientation' : '');
     $dq  = getDB()->prepare("SELECT $sel FROM artworks WHERE id IN ($in)"); $dq->execute($pageIds);
     foreach ($dq->fetchAll() as $r) $mpDims[(int) $r['id']] = $r;
-    if (owCertReady()) {
+    if (erCertReady()) {
         $cq = getDB()->prepare("SELECT * FROM certificates WHERE status = 'valid' AND artwork_id IN ($in) ORDER BY id"); $cq->execute($pageIds);
         foreach ($cq->fetchAll() as $r) $mpCerts[(int) $r['artwork_id']] = $r;
     }
@@ -202,30 +202,30 @@ foreach ($modalArtworks as $aw) {
         'artist_ar' => $aw['artist_ar'],
         'artist_id' => (int) $aw['artist_id'],
         'verified'  => (int) ($aw['verified'] ?? 0) === 1,
-        'price'     => owGross((float) $aw['price']),
-        'image'     => ($mBig = owImgSized($mOrig = $mpImg((string) $aw['image_url']), 1600)),   // details window: a large copy, not the camera original
-        'image_fb'  => $mOrig === '' ? [] : array_values(array_unique(array_filter([owImgSized($mOrig, 800), owImgSized($mOrig, 400), owImgSized($mOrig, 800, false), $mOrig], fn($u) => $u !== '' && $u !== $mBig))),
+        'price'     => erGross((float) $aw['price']),
+        'image'     => ($mBig = erImgSized($mOrig = $mpImg((string) $aw['image_url']), 1600)),   // details window: a large copy, not the camera original
+        'image_fb'  => $mOrig === '' ? [] : array_values(array_unique(array_filter([erImgSized($mOrig, 800), erImgSized($mOrig, 400), erImgSized($mOrig, 800, false), $mOrig], fn($u) => $u !== '' && $u !== $mBig))),
         'status'    => $aw['status'],
-        'journey'   => owHasJourney($mpStages[(int) $aw['id']] ?? []),
-        'size'      => ($szw = owArtworkSizeWords($mpDims[(int) $aw['id']] ?? [])) ? $szw[$ar ? 1 : 0] : '',
-        'cert'      => isset($mpCerts[(int) $aw['id']]) ? owCertBadgeHtml($mpCerts[(int) $aw['id']]) : '',
+        'journey'   => erHasJourney($mpStages[(int) $aw['id']] ?? []),
+        'size'      => ($szw = erArtworkSizeWords($mpDims[(int) $aw['id']] ?? [])) ? $szw[$ar ? 1 : 0] : '',
+        'cert'      => isset($mpCerts[(int) $aw['id']]) ? erCertBadgeHtml($mpCerts[(int) $aw['id']]) : '',
     ];
 }
 foreach ($demoArt as $d) {   // demo: the window opens, but nothing can be bought, shared or counted
     $modalData[$d['id']] = ['title_en' => $d['title_en'], 'title_ar' => $d['title_ar'], 'desc_en' => $d['desc_en'], 'desc_ar' => $d['desc_ar'],
-        'artist_en' => OW_DEMO_ARTIST[0], 'artist_ar' => OW_DEMO_ARTIST[1], 'artist_id' => 0, 'verified' => false, 'price' => owGross((float) $d['price']),
+        'artist_en' => ER_DEMO_ARTIST[0], 'artist_ar' => ER_DEMO_ARTIST[1], 'artist_id' => 0, 'verified' => false, 'price' => erGross((float) $d['price']),
         'image' => $d['image'], 'image_fb' => [], 'status' => 'available', 'journey' => false, 'size' => '', 'cert' => '', 'demo' => true];
 }
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?>>
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(); ?>>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'The Gallery', 'ar' => 'المعرض', 'desc_en' => 'Original works by real artists, from Saudi Arabia and all over the world. Every piece has a story.', 'desc_ar' => 'أعمال أصلية لفنانين حقيقيين، من السعودية ومن كل العالم. لكل قطعة حكاية.', 'path' => 'marketplace.php' . ($ar ? '?lang=ar' : '')]); ?>
+<?php require_once __DIR__ . '/seo_lib.php'; erSeo(['en' => 'The Gallery', 'ar' => 'المعرض', 'desc_en' => 'Original works by real artists, from Saudi Arabia and all over the world. Every piece has a story.', 'desc_ar' => 'أعمال أصلية لفنانين حقيقيين، من السعودية ومن كل العالم. لكل قطعة حكاية.', 'path' => 'marketplace.php' . ($ar ? '?lang=ar' : '')]); ?>
   <?php include __DIR__ . '/theme_head.php'; ?>
-  <link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
-  <link rel="stylesheet" href="<?= owAsset('assets/css/proof.css') ?>">
+  <link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
+  <link rel="stylesheet" href="<?= erAsset('assets/css/proof.css') ?>">
   <style>
     /* Gallery (marketplace.php) layout only — colors, type sizes and buttons come from ertssam.css */
     .main-content { position: relative; z-index: 10; width:100%; max-width: 1200px; margin: 0 auto; padding: calc(var(--nav-h) + var(--space-xl)) var(--space-lg) var(--space-2xl); }
@@ -233,8 +233,8 @@ foreach ($demoArt as $d) {   // demo: the window opens, but nothing can be bough
     .page-header h1{font-size:var(--fs-section);margin:0 0 var(--space-xs);}
     .page-header p{font-size:var(--fs-body);max-width:600px;margin:0;}
 
-    .ow-backdrop ~ * .mp-count{background:var(--studio-glass);-webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);border:1px solid var(--studio-glass-edge);color:var(--color-dark);text-shadow:none;}
-    .ow-backdrop ~ * .mp-count{width:fit-content;padding:4px 12px;border-radius:var(--radius-card);}
+    .er-backdrop ~ * .mp-count{background:var(--studio-glass);-webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);border:1px solid var(--studio-glass-edge);color:var(--color-dark);text-shadow:none;}
+    .er-backdrop ~ * .mp-count{width:fit-content;padding:4px 12px;border-radius:var(--radius-card);}
     .mp-count{font-size:var(--fs-label);color:var(--color-body);margin:0 0 var(--space-sm);}
     /* ---- Search and filters (owner, 12 Nov 2026): one rounded frosted bar like a travel-site search bar ---- */
     .ph-note{margin:8px auto 0 !important;font-weight:600;color:var(--color-dark);}
@@ -467,20 +467,20 @@ foreach ($demoArt as $d) {   // demo: the window opens, but nothing can be bough
     /* A shorter top part, so artworks show on the first screen (owner, 11 Nov 2026): a smaller title card;
        laptops put Topic, Status, Sort and "More filters" side by side in one row under the search;
        phones put Topic and Sort side by side */
-    .ow-backdrop ~ .main-content .page-header{padding:12px 22px;margin-bottom:12px;}
-    .ow-backdrop ~ .main-content .page-header h1{font-size:28px;margin-bottom:4px;}
-    .ow-backdrop ~ .main-content .page-header p{font-size:14px;}
+    .er-backdrop ~ .main-content .page-header{padding:12px 22px;margin-bottom:12px;}
+    .er-backdrop ~ .main-content .page-header h1{font-size:28px;margin-bottom:4px;}
+    .er-backdrop ~ .main-content .page-header p{font-size:14px;}
     @media(min-width:769px){
       .mp-count{margin-bottom:12px;}
     }
     @media(max-width:768px){
-      .ow-backdrop ~ .main-content .page-header{padding:10px 16px;margin-bottom:10px;}
-      .ow-backdrop ~ .main-content .page-header h1{font-size:24px;}
+      .er-backdrop ~ .main-content .page-header{padding:10px 16px;margin-bottom:10px;}
+      .er-backdrop ~ .main-content .page-header h1{font-size:24px;}
     }
   </style>
 </head>
-<body class="bx ow-short-hero ow-gal-hero">
-<?= owStudioBackdrop('gallery-hall') /* the owner's gallery hall with the bench, always (owner, 8 Nov 2026) */ ?>
+<body class="bx er-short-hero er-gal-hero">
+<?= erStudioBackdrop('gallery-hall') /* the owner's gallery hall with the bench, always (owner, 8 Nov 2026) */ ?>
 
 <div class="bg-wrap">
   
@@ -524,15 +524,15 @@ function tgl(){ window.location.href = <?= json_encode(($u = mpUrl(['lang' => 'e
   </div>
   <?php endif; ?>
 
-  <?php if ($aotw): $aw0 = $aotw['art']; $aImg = $aw0 ? owImgSrc((string) $aw0['image_url']) : ''; $pImg = owImgSrc((string) ($aotw['profile_picture'] ?? ''));
+  <?php if ($aotw): $aw0 = $aotw['art']; $aImg = $aw0 ? erImgSrc((string) $aw0['image_url']) : ''; $pImg = erImgSrc((string) ($aotw['profile_picture'] ?? ''));
     $nEn = $ar ? $aotw['note_ar'] : $aotw['note_en']; if ($nEn === '') $nEn = $ar ? $aotw['note_en'] : $aotw['note_ar']; ?>
   <!-- ARTIST OF THE WEEK (picked by the admin in admin_gallery.php) -->
   <section class="aotw card" aria-label="<?= $ar ? 'فنان الأسبوع' : 'Artist of the week' ?>">
-    <div class="aotw-art"><?php if ($aImg !== ''): ?><?= owArtImgHtml($aImg, ($aw0['title_en'] ?? '') . ' · ' . ($aw0['title_ar'] ?? ''), true) ?><?php else: ?><?= owImgPlaceholder(false) ?><?php endif; ?></div>
+    <div class="aotw-art"><?php if ($aImg !== ''): ?><?= erArtImgHtml($aImg, ($aw0['title_en'] ?? '') . ' · ' . ($aw0['title_ar'] ?? ''), true) ?><?php else: ?><?= erImgPlaceholder(false) ?><?php endif; ?></div>
     <div class="aotw-txt">
       <span class="aotw-kicker"><?= $ar ? 'فنان الأسبوع' : 'Artist of the week' ?></span>
-      <h2><?php if ($pImg !== ''): ?><img class="aotw-face" src="<?= e(owImgSized($pImg, 400)) ?>" alt="" loading="lazy" onerror="this.remove()"><?php endif; ?><?= e($ar ? $aotw['artist_ar'] : $aotw['artist_en']) ?></h2>
-      <?php if ((int) $aotw['verified'] === 1): ?><?= owVerifiedBadge() ?><?php endif; ?>
+      <h2><?php if ($pImg !== ''): ?><img class="aotw-face" src="<?= e(erImgSized($pImg, 400)) ?>" alt="" loading="lazy" onerror="this.remove()"><?php endif; ?><?= e($ar ? $aotw['artist_ar'] : $aotw['artist_en']) ?></h2>
+      <?php if ((int) $aotw['verified'] === 1): ?><?= erVerifiedBadge() ?><?php endif; ?>
       <?php if (trim((string) $aotw['city']) !== ''): ?><p class="aotw-city"><?= e((string) $aotw['city']) ?></p><?php endif; ?>
       <?php if ($nEn !== ''): ?><p class="aotw-note"><?= e($nEn) ?></p><?php endif; ?>
       <a class="btn btn-dark" href="artist_dashboard.php?id=<?= (int) $aotw['id'] ?>&amp;lang=<?= $lang ?>"><?= $ar ? 'تعرّف على أعماله' : 'Meet the artist' ?></a>
@@ -547,7 +547,7 @@ function tgl(){ window.location.href = <?= json_encode(($u = mpUrl(['lang' => 'e
     <div class="cols-row">
       <?php foreach ($cols as $c): $cv = $colCovers[(int) $c['id']]; ?>
       <a class="col-card card card-hover" href="<?= e(mpUrl(['col' => $c['slug']])) ?>">
-        <span class="col-pics n<?= min(3, count($cv['pics'])) ?>"><?php foreach (array_slice($cv['pics'], 0, 3) as $pc): $pi = owImgSrc((string) $pc['image_url']); ?><span class="col-pic"><?php if ($pi !== ''): ?><img loading="lazy" src="<?= e(owImgSized($pi, 400)) ?>" alt="<?= e($pc['title_en'] . ' · ' . $pc['title_ar']) ?>"<?= owImgFallbackAttrs($pi, owImgSized($pi, 400)) ?>><?php endif; ?></span><?php endforeach; ?></span>
+        <span class="col-pics n<?= min(3, count($cv['pics'])) ?>"><?php foreach (array_slice($cv['pics'], 0, 3) as $pc): $pi = erImgSrc((string) $pc['image_url']); ?><span class="col-pic"><?php if ($pi !== ''): ?><img loading="lazy" src="<?= e(erImgSized($pi, 400)) ?>" alt="<?= e($pc['title_en'] . ' · ' . $pc['title_ar']) ?>"<?= erImgFallbackAttrs($pi, erImgSized($pi, 400)) ?>><?php endif; ?></span><?php endforeach; ?></span>
         <span class="col-t"><?= e($ar ? ($c['title_ar'] ?: $c['title_en']) : ($c['title_en'] ?: $c['title_ar'])) ?></span>
         <span class="col-n"><?= $ar ? ($cv['count'] === 1 ? 'عمل واحد' : $cv['count'] . ' أعمال') : ($cv['count'] === 1 ? '1 artwork' : $cv['count'] . ' artworks') ?></span>
       </a>
@@ -556,7 +556,7 @@ function tgl(){ window.location.href = <?= json_encode(($u = mpUrl(['lang' => 'e
   </section>
   <?php endif; ?>
 
-  <?php $mpGift = owGiftsPageOn(); $mpComm = owCommissionsPageOn();   /* hidden for now (6 Nov 2026): their cards, the window's gift link */ ?>
+  <?php $mpGift = erGiftsPageOn(); $mpComm = erCommissionsPageOn();   /* hidden for now (6 Nov 2026): their cards, the window's gift link */ ?>
   <?php if ($showcase && ($mpGift || $mpComm)): ?>
   <!-- GIFTS + PRIVATE COMMISSIONS -->
   <div class="mp-promos<?= $mpGift && $mpComm ? '' : ' one' ?>">
@@ -575,10 +575,10 @@ function tgl(){ window.location.href = <?= json_encode(($u = mpUrl(['lang' => 'e
      the filters button opens "More filters" as a side panel. Phones get [search] [filters button],
      and the button opens a bottom sheet with every filter. Chosen filters show as removable chips.
      Same filters, same web addresses as before. */
-  $mpShownTopics = owArtTopicsShown();
+  $mpShownTopics = erArtTopicsShown();
   $topicOpts = [];
   foreach ($ART_CATS as $ck => $cv) { if ($ck !== 'all' && $ck !== $cat && !isset($mpShownTopics[$ck])) continue; /* hidden topics (owner, 8 Nov 2026) */ $topicOpts[$ck] = $ar ? $cv['ar'] : $cv['en']; }
-  $stOpts = ['all' => ['All', 'الكل'], 'available' => ['Available', 'متاح']]; if (owAuctionsPageOn() || $status === 'auction') $stOpts['auction'] = ['Auction', 'مزاد'];   /* the Auction filter shows only while the Auctions page is switched on */
+  $stOpts = ['all' => ['All', 'الكل'], 'available' => ['Available', 'متاح']]; if (erAuctionsPageOn() || $status === 'auction') $stOpts['auction'] = ['Auction', 'مزاد'];   /* the Auction filter shows only while the Auctions page is switched on */
   $sortOpts = ['newest' => ['Newest First', 'الأحدث أولا'], 'popular' => ['Most viewed', 'الأكثر مشاهدة'], 'price_low' => ['Price: Low to High', 'السعر: من الأقل'], 'price_high' => ['Price: High to Low', 'السعر: من الأعلى']];
   /* the chosen filters, each with a link that removes only that one */
   $mpChips = [];
@@ -648,8 +648,8 @@ function tgl(){ window.location.href = <?= json_encode(($u = mpUrl(['lang' => 'e
         <fieldset class="pn-sec"><legend><?= $ar ? 'الأسلوب' : 'Style' ?></legend>
           <div class="pn-chips"><label class="ch"><input type="radio" name="type" value="" data-def<?= $initType === '' ? ' checked' : '' ?>><span><?= $ar ? 'كل الأساليب' : 'All styles' ?></span></label></div>
           <?php /* while the 15 other styles are hidden (owner, 8 Nov 2026), Al-Qatt Al-Asiri sits under Traditional and the Heritage group is gone */
-          $mpMoreOn = owMoreStylesOn(); $mpGrp = fn($t) => (!$mpMoreOn && ($t['cat'] ?? '') === 'heritage') ? 'traditional' : ($t['cat'] ?? '');
-          foreach (owStyleGroups() as $gk => $g): if (!$mpMoreOn && $gk === 'heritage') continue; $opts = array_filter($ART_TYPES, fn($t) => $mpGrp($t) === $gk && empty($t['legacy']) && empty($t['topic_only'])); if (!$opts) continue; ?>
+          $mpMoreOn = erMoreStylesOn(); $mpGrp = fn($t) => (!$mpMoreOn && ($t['cat'] ?? '') === 'heritage') ? 'traditional' : ($t['cat'] ?? '');
+          foreach (erStyleGroups() as $gk => $g): if (!$mpMoreOn && $gk === 'heritage') continue; $opts = array_filter($ART_TYPES, fn($t) => $mpGrp($t) === $gk && empty($t['legacy']) && empty($t['topic_only'])); if (!$opts) continue; ?>
           <p class="pn-sub"><?= e($ar ? $g['ar'] : $g['en']) ?></p>
           <div class="pn-chips"><?php foreach ($opts as $tk => $tv): ?><label class="ch"><input type="radio" name="type" value="<?= e($tk) ?>"<?= $initType === $tk ? ' checked' : '' ?>><span><?= e($ar ? $tv['ar'] : $tv['en']) ?></span></label><?php endforeach; ?></div>
           <?php endforeach; ?>
@@ -669,7 +669,7 @@ function tgl(){ window.location.href = <?= json_encode(($u = mpUrl(['lang' => 'e
             <?php endforeach; ?>
           </div>
         </fieldset>
-        <?php if (owVerifiedReady()): ?><fieldset class="pn-sec"><legend><?= $ar ? 'الفنانون' : 'Artists' ?></legend><div class="pn-chips"><label class="ch"><input type="checkbox" name="verified" value="1"<?= $vonly ? ' checked' : '' ?>><span><?= $ar ? 'فنانون موثّقون فقط' : 'Verified artists only' ?></span></label></div></fieldset><?php endif; ?>
+        <?php if (erVerifiedReady()): ?><fieldset class="pn-sec"><legend><?= $ar ? 'الفنانون' : 'Artists' ?></legend><div class="pn-chips"><label class="ch"><input type="checkbox" name="verified" value="1"<?= $vonly ? ' checked' : '' ?>><span><?= $ar ? 'فنانون موثّقون فقط' : 'Verified artists only' ?></span></label></div></fieldset><?php endif; ?>
       </div>
       <div class="pn-foot">
         <button type="button" class="pn-clear" id="mpClear"><?= $ar ? 'امسح الكل' : 'Clear all' ?></button>
@@ -759,18 +759,18 @@ function tgl(){ window.location.href = <?= json_encode(($u = mpUrl(['lang' => 'e
       $tlbl = $ART_TYPES[$aw['type']] ?? null; ?>
       <article class="aw-card mp-card" data-open="<?= $id ?>">
         <div class="aw-img">
-          <?= owArtImgHtml($img, $tEn . ' · ' . $tAr, $cardNo++ < 4) ?>
+          <?= erArtImgHtml($img, $tEn . ' · ' . $tAr, $cardNo++ < 4) ?>
           <span class="aw-status"><?= $aw['status'] === 'auction' ? ($ar ? 'مزاد' : 'Auction') : ($ar ? 'متاح' : 'Available') ?></span>
           <?php if ($showFav): $fon = isset($favIds[$id]); ?><button type="button" class="fav-btn" data-fav="<?= $id ?>" aria-pressed="<?= $fon ? 'true' : 'false' ?>" aria-label="<?= e($fon ? $favLbl['off'] : $favLbl['on']) ?>"><?= MP_HEART ?></button><?php endif; ?>
         </div>
         <div class="aw-body">
           <h2 class="aw-title"><?= e($ar ? $tAr : ($tEn ?: $tAr)) ?></h2>
-          <a class="aw-artist" href="artist_dashboard.php?id=<?= (int) $aw['artist_id'] ?>&amp;lang=<?= $lang ?>"><?= $ar ? 'بواسطة' : 'by' ?> <bdi><?= e($ar ? $aw['artist_ar'] : $aw['artist_en']) ?></bdi><?php if ((int) ($aw['verified'] ?? 0) === 1): ?> <?= owVerifiedBadge(true) ?><?php endif; ?></a>
+          <a class="aw-artist" href="artist_dashboard.php?id=<?= (int) $aw['artist_id'] ?>&amp;lang=<?= $lang ?>"><?= $ar ? 'بواسطة' : 'by' ?> <bdi><?= e($ar ? $aw['artist_ar'] : $aw['artist_en']) ?></bdi><?php if ((int) ($aw['verified'] ?? 0) === 1): ?> <?= erVerifiedBadge(true) ?><?php endif; ?></a>
           <div class="mp-meta">
             <?php if ($tlbl): ?><span class="type-pill"><?= e($ar ? $tlbl['ar'] : $tlbl['en']) ?></span><?php endif; ?>
-            <?php if (owHasJourney($mpStages[$id] ?? [])): ?><span class="human-badge"><?= owBi('✦ A Real Touch', '✦ لمسة حقيقية') ?></span><?php endif; ?>
+            <?php if (erHasJourney($mpStages[$id] ?? [])): ?><span class="human-badge"><?= erBi('✦ A Real Touch', '✦ لمسة حقيقية') ?></span><?php endif; ?>
           </div>
-          <div class="aw-price"><?= number_format(owGross((float) $aw['price'])) ?> <?= $ar ? 'ر.س' : 'SAR' ?><?= owVatTag() ?></div>
+          <div class="aw-price"><?= number_format(erGross((float) $aw['price'])) ?> <?= $ar ? 'ر.س' : 'SAR' ?><?= erVatTag() ?></div>
           <button type="button" class="btn btn-dark btn-block" onclick="openModal(<?= $id ?>)"><?= $ar ? 'شاهد القصة' : 'See the Story' ?></button>
         </div>
       </article>
@@ -778,15 +778,15 @@ function tgl(){ window.location.href = <?= json_encode(($u = mpUrl(['lang' => 'e
     <?php foreach ($demoArt as $d): /* DEMO cards, admin only (demo_lib.php) */ ?>
       <article class="aw-card mp-card is-demo" data-open="<?= e($d['id']) ?>">
         <div class="aw-img">
-          <?= owArtImgHtml($d['image_s'], $d['title_en'] . ' · ' . $d['title_ar']) ?>
+          <?= erArtImgHtml($d['image_s'], $d['title_en'] . ' · ' . $d['title_ar']) ?>
           <span class="aw-status"><?= $ar ? 'متاح' : 'Available' ?></span>
-          <?= owDemoBadge() ?>
+          <?= erDemoBadge() ?>
         </div>
         <div class="aw-body">
           <h2 class="aw-title"><?= e($ar ? $d['title_ar'] : $d['title_en']) ?></h2>
-          <span class="aw-artist"><?= $ar ? 'بواسطة' : 'by' ?> <bdi><?= e(OW_DEMO_ARTIST[$ar ? 1 : 0]) ?></bdi></span>
+          <span class="aw-artist"><?= $ar ? 'بواسطة' : 'by' ?> <bdi><?= e(ER_DEMO_ARTIST[$ar ? 1 : 0]) ?></bdi></span>
           <div class="mp-meta"><?php if ($tl = ($ART_TYPES[$d['type']] ?? null)): ?><span class="type-pill"><?= e($ar ? $tl['ar'] : $tl['en']) ?></span><?php endif; ?></div>
-          <div class="aw-price"><?= number_format(owGross((float) $d['price'])) ?> <?= $ar ? 'ر.س' : 'SAR' ?><?= owVatTag() ?></div>
+          <div class="aw-price"><?= number_format(erGross((float) $d['price'])) ?> <?= $ar ? 'ر.س' : 'SAR' ?><?= erVatTag() ?></div>
           <button type="button" class="btn btn-dark btn-block" onclick="openModal('<?= e($d['id']) ?>')"><?= $ar ? 'شاهد القصة' : 'See the Story' ?></button>
         </div>
       </article>
@@ -823,21 +823,21 @@ function tgl(){ window.location.href = <?= json_encode(($u = mpUrl(['lang' => 'e
       <img id="m-img" class="modal-img" alt="" onerror="if(window.modalImgFailed)modalImgFailed(this)">
       <div class="modal-img modal-noimg" id="m-noimg" hidden aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.6"/></svg></div>
       <h2 id="m-title" dir="auto"></h2>
-      <span class="human-badge" id="m-verified" hidden><?= owBi('✦ A Real Touch', '✦ لمسة حقيقية') ?></span>
-      <a class="m-artist" id="m-artist" href="#"></a> <span id="m-vf" hidden><?= owVerifiedBadge(true) ?></span>
+      <span class="human-badge" id="m-verified" hidden><?= erBi('✦ A Real Touch', '✦ لمسة حقيقية') ?></span>
+      <a class="m-artist" id="m-artist" href="#"></a> <span id="m-vf" hidden><?= erVerifiedBadge(true) ?></span>
       <div class="m-label" id="m-desc-h"><?= $ar ? 'عن العمل' : 'About this work' ?></div>
       <p id="m-desc" dir="auto"></p>
       <div class="m-price-row"><div class="m-price" id="m-price"></div>
         <?php if ($showFav): ?><button type="button" class="fav-btn fav-inline" id="m-fav" data-fav="" aria-pressed="false" aria-label="<?= e($favLbl['on']) ?>"><?= MP_HEART ?></button><?php endif; ?>
       </div>
-      <p class="m-next" id="m-next"><?= e(OW_BUY_NEXT[$ar ? 1 : 0]) ?></p>
+      <p class="m-next" id="m-next"><?= e(ER_BUY_NEXT[$ar ? 1 : 0]) ?></p>
       <div class="m-size" id="m-size" hidden><b><?= $ar ? 'المقاس' : 'Size' ?></b> <span id="m-size-v"></span></div>
       <div class="m-cert" id="m-cert" hidden></div>
       <a class="m-share" id="m-share" href="#" hidden onclick="return shareArtwork(this)"><?= $ar ? 'شارك هذا العمل' : 'Share this artwork' ?></a>
-      <?php if (owGiftsPageOn()): ?><a class="m-share m-gift" id="m-gift" href="gifts.php"><?= $ar ? 'قدّمه هدية' : 'Give it as a gift' ?></a><?php endif; ?>
+      <?php if (erGiftsPageOn()): ?><a class="m-share m-gift" id="m-gift" href="gifts.php"><?= $ar ? 'قدّمه هدية' : 'Give it as a gift' ?></a><?php endif; ?>
       <!-- I'm Interested: name, phone, email → inquire.php -->
       <div class="m-interest">
-        <?php if ($demoArt): ?><p class="demo-note" id="m-demo" hidden><?= owDemoNoteHtml() ?></p><?php endif; ?>
+        <?php if ($demoArt): ?><p class="demo-note" id="m-demo" hidden><?= erDemoNoteHtml() ?></p><?php endif; ?>
         <button type="button" class="btn btn-primary btn-block" id="mi-open" onclick="openInterest()"><?= $ar ? 'أنا مهتم' : 'I’m Interested' ?></button>
         <form id="mi-form" class="mi-form" hidden novalidate onsubmit="return sendInterest(event)">
           <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
@@ -859,7 +859,7 @@ function tgl(){ window.location.href = <?= json_encode(($u = mpUrl(['lang' => 'e
       </div>
       <?php foreach ($modalArtworks as $aw):
         $jid = (int) $aw['id'];
-        $jh  = owJourneyHtml($mpStages[$jid] ?? [], $mpColors[$jid] ?? [], (string) $aw['type'], $ART_TYPES);
+        $jh  = erJourneyHtml($mpStages[$jid] ?? [], $mpColors[$jid] ?? [], (string) $aw['type'], $ART_TYPES);
         if ($jh === '') continue; ?>
       <div class="m-journey" data-id="<?= $jid ?>" hidden><?= $jh ?></div>
       <?php endforeach; ?>
@@ -869,18 +869,18 @@ function tgl(){ window.location.href = <?= json_encode(($u = mpUrl(['lang' => 'e
 
 <?php if ($showFav): ?>
 <script>
-window.OW_FAV = {
+window.ER_FAV = {
   buyer: <?= $isBuyer ? 'true' : 'false' ?>, csrf: <?= json_encode(csrfToken()) ?>,
   ids: <?= json_encode(array_map('strval', array_keys($favIds))) ?>,
   labels: <?= json_encode($favLbl, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_UNICODE) ?>,
   login: function(id){ location.href = 'login.php?next=' + encodeURIComponent('marketplace.php?show=' + id + (LANG === 'ar' ? '&lang=ar' : '') + '#artwork-' + id); }
 };
 </script>
-<script src="<?= owAsset('assets/js/favorites.js') ?>"></script>
+<script src="<?= erAsset('assets/js/favorites.js') ?>"></script>
 <?php endif; ?>
 <script>
 const LANG = <?= json_encode($lang) ?>;
-const owBaseJs = <?= json_encode(owBase()) ?>;   // the site's folder ("/"), for full share links
+const erBaseJs = <?= json_encode(erBase()) ?>;   // the site's folder ("/"), for full share links
 const ARTWORKS = <?= json_encode($modalData, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_UNESCAPED_UNICODE) ?>;
 
 /* ---- Details modal ---- */
@@ -915,10 +915,10 @@ function openModal(id){
   document.getElementById('m-desc').hidden = document.getElementById('m-desc-h').hidden = desc === '';
   document.getElementById('m-size-v').textContent = a.size || '';
   document.getElementById('m-size').hidden = !a.size;
-  document.getElementById('m-cert').innerHTML = a.cert || '';   /* made and escaped on the server (owCertBadgeHtml) */
+  document.getElementById('m-cert').innerHTML = a.cert || '';   /* made and escaped on the server (erCertBadgeHtml) */
   document.getElementById('m-cert').hidden = !a.cert;
   document.getElementById('m-price').textContent =
-    Number(a.price).toLocaleString() + ' ' + (LANG==='ar' ? 'ر.س' : 'SAR') + <?= json_encode(owVatTagText() !== '' ? ' · ' . owVatTagText() : '', JSON_UNESCAPED_UNICODE) ?>;
+    Number(a.price).toLocaleString() + ' ' + (LANG==='ar' ? 'ر.س' : 'SAR') + <?= json_encode(erVatTagText() !== '' ? ' · ' . erVatTagText() : '', JSON_UNESCAPED_UNICODE) ?>;
   // Creation Journey + trust badge (only for artworks with stage photos)
   document.getElementById('m-verified').hidden = !a.journey;
   document.querySelectorAll('.m-journey').forEach(function(j){ j.hidden = j.dataset.id !== String(id); });
@@ -933,9 +933,9 @@ function openModal(id){
   const mg = document.getElementById('m-gift'); if (mg) mg.href = 'gifts.php?artwork=' + id;
   /* one view for the artist's numbers (counted once a day per visitor) */
   try { const vf = new FormData(); vf.append('artwork_id', id); navigator.sendBeacon ? navigator.sendBeacon('view.php', vf) : fetch('view.php', {method:'POST', body:vf, credentials:'same-origin', keepalive:true}); } catch (e) {}
-  if (window.owStat) { owStat('artwork', id); owStat('step', 'artwork'); }   // the owner dashboard's anonymous counts (er_stat.js)
+  if (window.erStat) { erStat('artwork', id); erStat('step', 'artwork'); }   // the owner dashboard's anonymous counts (er_stat.js)
   const mf = document.getElementById('m-fav');
-  if (mf && window.owFavSync) { mf.dataset.fav = id; owFavSync(id, owFavHas(id)); }
+  if (mf && window.erFavSync) { mf.dataset.fav = id; erFavSync(id, erFavHas(id)); }
   document.getElementById('modalBg').classList.add('open');
 }
 /* ---- I'm Interested ---- */
@@ -992,7 +992,7 @@ function sendInterest(ev){
   fetch('inquire.php', {method:'POST', body:new FormData(f), credentials:'same-origin'})
     .then(r => r.json().catch(() => ({ok:false, error:'other'})))
     .then(d => {
-      if (d && d.ok) { f.hidden = true; document.getElementById('mi-ok').hidden = false; if (window.owStat) owStat('step', 'interest'); }
+      if (d && d.ok) { f.hidden = true; document.getElementById('mi-ok').hidden = false; if (window.erStat) erStat('step', 'interest'); }
       else { showInterestError(d && d.error); btn.disabled = false; }
     })
     .catch(() => { showInterestError('other'); btn.disabled = false; });
@@ -1022,7 +1022,7 @@ function setShare(id){
 function shareArtwork(el){
   const id = shareId(el.dataset.id);
   if (!id) { setShare(null); return false; }
-  const url = location.origin + owBaseJs + 'artwork.php?id=' + id + (LANG === 'ar' ? '&lang=ar' : '');
+  const url = location.origin + erBaseJs + 'artwork.php?id=' + id + (LANG === 'ar' ? '&lang=ar' : '');
   const a = ARTWORKS[id] || {};
   if (navigator.share) { navigator.share({title: LANG === 'ar' ? a.title_ar : a.title_en, url: url}).catch(function(){}); return false; }
   const done = function(){ el.textContent = LANG === 'ar' ? 'تم نسخ الرابط' : 'Link copied'; };

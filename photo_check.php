@@ -7,7 +7,7 @@
  *  Opened only from admin.php after the admin password check; opening
  *  this file directly shows nothing.
  * ===================================================================== */
-if (!defined('OW_ADMIN_OK')) { http_response_code(404); exit; }
+if (!defined('ER_ADMIN_OK')) { http_response_code(404); exit; }
 
 $gd   = function_exists('gd_info') ? gd_info() : [];
 $memBefore = (string) ini_get('memory_limit');
@@ -15,7 +15,7 @@ if (function_exists('ini_set')) @ini_set('memory_limit', '384M');   // some host
 $memAfter  = (string) ini_get('memory_limit');
 $up    = __DIR__ . '/uploads';
 $thumb = $up . '/thumbs';
-$yes = fn(bool $ok, string $en, string $ar) => '<span class="pc-' . ($ok ? 'ok' : 'bad') . '">' . ($ok ? '✓ ' : '✗ ') . owBi($en, $ar) . '</span>';
+$yes = fn(bool $ok, string $en, string $ar) => '<span class="pc-' . ($ok ? 'ok' : 'bad') . '">' . ($ok ? '✓ ' : '✗ ') . erBi($en, $ar) . '</span>';
 
 $checks = [
     ['GD image library', 'مكتبة الصور GD', $yes(!empty($gd), !empty($gd) ? 'Available ' . ($gd['GD Version'] ?? '') : 'Missing', !empty($gd) ? 'متوفرة' : 'غير متوفرة')],
@@ -41,17 +41,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && isset($_POST['make_copie
     $paths = [];
     try {
         foreach (getDB()->query("SELECT image_url FROM artworks WHERE image_url <> ''")->fetchAll(PDO::FETCH_COLUMN) as $u) $paths[] = $u;
-        if (owStagesReady()) foreach (getDB()->query('SELECT photo_path FROM artwork_stages')->fetchAll(PDO::FETCH_COLUMN) as $u) $paths[] = $u;
+        if (erStagesReady()) foreach (getDB()->query('SELECT photo_path FROM artwork_stages')->fetchAll(PDO::FETCH_COLUMN) as $u) $paths[] = $u;
     } catch (Throwable $e) { /* table missing: nothing to do */ }
     $made = ['done' => 0, 'skip' => 0, 'fail' => 0, 'left' => 0];
     $stop = microtime(true) + 50;                                  // stay well under the server's time limit
     foreach (array_unique($paths) as $u) {
-        $src = owImgSrc((string) $u);
-        if (strpos($src, owBase() . 'uploads/') !== 0) { $made['skip']++; continue; }   // photo on another website
-        $rel = rawurldecode(substr($src, strlen(owBase())));
+        $src = erImgSrc((string) $u);
+        if (strpos($src, erBase() . 'uploads/') !== 0) { $made['skip']++; continue; }   // photo on another website
+        $rel = rawurldecode(substr($src, strlen(erBase())));
         foreach ([400, 800, 1600] as $w) {
             if (microtime(true) > $stop) { $made['left']++; continue 2; }
-            owMakeThumb($rel, $w) !== '' ? $made['done']++ : $made['fail']++;
+            erMakeThumb($rel, $w) !== '' ? $made['done']++ : $made['fail']++;
         }
     }
 }
@@ -62,14 +62,14 @@ try {
 } catch (Throwable $e) { $rows = []; $dbErr = true; }
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?>>
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(); ?>>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>Photo check · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <style>
 .wrap{max-width:1100px;margin:0 auto;padding:var(--space-lg);}
 .pc-ok{color:var(--color-dark);font-weight:700;}
@@ -87,64 +87,64 @@ try {
 <div class="wrap dash role-admin">
   <div class="top">
     <div>
-      <h1><?= owBi('Photo check', 'فحص الصور') ?></h1>
-      <div class="sub"><?= owBi('Can the server make the small phone copies of artwork photos?', 'هل يستطيع الخادم صنع نسخ صغيرة من صور الأعمال للجوال؟') ?></div>
+      <h1><?= erBi('Photo check', 'فحص الصور') ?></h1>
+      <div class="sub"><?= erBi('Can the server make the small phone copies of artwork photos?', 'هل يستطيع الخادم صنع نسخ صغيرة من صور الأعمال للجوال؟') ?></div>
     </div>
     <div class="top-actions">
-      <?php owCornerControls('tgl()'); ?>
-      <a class="btn btn-dark btn-sm" href="admin.php"><?= owBi('Back to Admin', 'العودة للوحة') ?></a>
+      <?php erCornerControls('tgl()'); ?>
+      <a class="btn btn-dark btn-sm" href="admin.php"><?= erBi('Back to Admin', 'العودة للوحة') ?></a>
     </div>
   </div>
 
   <div class="card">
     <table class="table pc-tbl">
       <?php foreach ($checks as $c): ?>
-      <tr><th><?= owBi($c[0], $c[1]) ?></th><td><?= $c[2] ?></td></tr>
+      <tr><th><?= erBi($c[0], $c[1]) ?></th><td><?= $c[2] ?></td></tr>
       <?php endforeach; ?>
     </table>
   </div>
 
   <div class="card">
-    <h2><?= owBi('Make all small copies', 'اصنع كل النسخ الصغيرة') ?></h2>
-    <p><?= owBi('Makes the phone-sized copies of every artwork photo now, one at a time, so phones never wait for them. New uploads get their copies by themselves.', 'يصنع نسخ الجوال لكل صور الأعمال الآن، واحدة تلو الأخرى، حتى لا ينتظرها الجوال أبدا. الصور الجديدة تحصل على نسخها تلقائيا.') ?></p>
+    <h2><?= erBi('Make all small copies', 'اصنع كل النسخ الصغيرة') ?></h2>
+    <p><?= erBi('Makes the phone-sized copies of every artwork photo now, one at a time, so phones never wait for them. New uploads get their copies by themselves.', 'يصنع نسخ الجوال لكل صور الأعمال الآن، واحدة تلو الأخرى، حتى لا ينتظرها الجوال أبدا. الصور الجديدة تحصل على نسخها تلقائيا.') ?></p>
     <form method="post" action="admin.php?photo_check=1" style="margin-top:var(--space-sm)">
       <?= csrfField() ?>
-      <button class="btn btn-primary" type="submit" name="make_copies" value="1"><?= owBi('Make all small copies', 'اصنع كل النسخ الصغيرة') ?></button>
+      <button class="btn btn-primary" type="submit" name="make_copies" value="1"><?= erBi('Make all small copies', 'اصنع كل النسخ الصغيرة') ?></button>
     </form>
     <?php if ($made !== null): ?>
       <p style="margin-top:var(--space-sm)"><?= $yes($made['fail'] === 0,
         'Ready: ' . $made['done'] . ' copies' . ($made['fail'] ? ' · could not make ' . $made['fail'] : '') . ($made['skip'] ? ' · ' . $made['skip'] . ' photos on other websites' : ''),
         'جاهز: ' . $made['done'] . ' نسخة' . ($made['fail'] ? ' · تعذّر صنع ' . $made['fail'] : '') . ($made['skip'] ? ' · ' . $made['skip'] . ' صور على مواقع أخرى' : '')) ?></p>
-      <?php if ($made['left']): ?><p><?= owBi('Some photos are still waiting. Press the button again to finish.', 'ما زالت بعض الصور بانتظار دورها. اضغط الزر مرة أخرى لإكمالها.') ?></p><?php endif; ?>
+      <?php if ($made['left']): ?><p><?= erBi('Some photos are still waiting. Press the button again to finish.', 'ما زالت بعض الصور بانتظار دورها. اضغط الزر مرة أخرى لإكمالها.') ?></p><?php endif; ?>
     <?php endif; ?>
   </div>
 
   <div class="card">
-    <h2><?= owBi('Newest artwork photos', 'أحدث صور الأعمال') ?></h2>
-    <p><?= owBi('Each small copy below is loaded the same way phones load it. "Small copy works" means phones get a light photo.', 'كل نسخة صغيرة هنا تُحمّل كما يحمّلها الجوال. «النسخة الصغيرة تعمل» تعني أن الجوال يحصل على صورة خفيفة.') ?></p>
-    <?php if (!$rows): ?><p><?= !empty($dbErr) ? owBi('Could not read the artworks from the database', 'تعذّرت قراءة الأعمال من قاعدة البيانات') : owBi('No artwork photos found', 'لا توجد صور أعمال') ?></p><?php endif; ?>
+    <h2><?= erBi('Newest artwork photos', 'أحدث صور الأعمال') ?></h2>
+    <p><?= erBi('Each small copy below is loaded the same way phones load it. "Small copy works" means phones get a light photo.', 'كل نسخة صغيرة هنا تُحمّل كما يحمّلها الجوال. «النسخة الصغيرة تعمل» تعني أن الجوال يحصل على صورة خفيفة.') ?></p>
+    <?php if (!$rows): ?><p><?= !empty($dbErr) ? erBi('Could not read the artworks from the database', 'تعذّرت قراءة الأعمال من قاعدة البيانات') : erBi('No artwork photos found', 'لا توجد صور أعمال') ?></p><?php endif; ?>
     <div class="pc-list">
     <?php foreach ($rows as $r):
         $raw   = (string) $r['image_url'];
-        $clean = owImgSrc($raw);
-        $small = owImgSized($clean, 400);
-        $local = strpos($clean, owBase()) === 0 ? __DIR__ . '/' . rawurldecode(substr($clean, strlen(owBase()))) : '';
+        $clean = erImgSrc($raw);
+        $small = erImgSized($clean, 400);
+        $local = strpos($clean, erBase()) === 0 ? __DIR__ . '/' . rawurldecode(substr($clean, strlen(erBase()))) : '';
         $exists = $local !== '' && is_file($local);
         $dim    = $exists ? @getimagesize($local) : false;
     ?>
       <div class="pc-aw">
         <img src="<?= e($small) ?>" alt="<?= e($r['title_en'] . ' · ' . $r['title_ar']) ?>" data-res="res<?= (int) $r['id'] ?>" data-small="<?= $small !== $clean ? '1' : '0' ?>">
         <div>
-          <strong>#<?= (int) $r['id'] ?> · <?= owBi((string) $r['title_en'], (string) $r['title_ar']) ?></strong><br>
-          <?= owBi('Saved address:', 'العنوان المحفوظ:') ?> <code><?= e($raw) ?></code><br>
-          <?= owBi('Used address:', 'العنوان المستخدم:') ?> <code><?= e($clean) ?></code><br>
-          <?= owBi('File on server:', 'الملف على الخادم:') ?>
-          <?= $local === '' ? owBi('on another website', 'في موقع آخر') : ($exists
+          <strong>#<?= (int) $r['id'] ?> · <?= erBi((string) $r['title_en'], (string) $r['title_ar']) ?></strong><br>
+          <?= erBi('Saved address:', 'العنوان المحفوظ:') ?> <code><?= e($raw) ?></code><br>
+          <?= erBi('Used address:', 'العنوان المستخدم:') ?> <code><?= e($clean) ?></code><br>
+          <?= erBi('File on server:', 'الملف على الخادم:') ?>
+          <?= $local === '' ? erBi('on another website', 'في موقع آخر') : ($exists
               ? e(number_format(filesize($local) / 1048576, 1) . ' MB' . ($dim ? ' · ' . $dim[0] . '×' . $dim[1] : ' · not a readable picture'))
-              : '<span class="pc-bad">' . owBi('Not found', 'غير موجود') . '</span>') ?><br>
-          <?= owBi('Phone copy:', 'نسخة الجوال:') ?> <code><?= e($small) ?></code><br>
+              : '<span class="pc-bad">' . erBi('Not found', 'غير موجود') . '</span>') ?><br>
+          <?= erBi('Phone copy:', 'نسخة الجوال:') ?> <code><?= e($small) ?></code><br>
           <span class="pc-res" id="res<?= (int) $r['id'] ?>">…</span>
-          · <a href="<?= e($clean) ?>" target="_blank" rel="noopener"><?= owBi('Open original', 'فتح الأصل') ?></a>
+          · <a href="<?= e($clean) ?>" target="_blank" rel="noopener"><?= erBi('Open original', 'فتح الأصل') ?></a>
         </div>
       </div>
     <?php endforeach; ?>

@@ -13,26 +13,26 @@ require_once __DIR__ . '/cert_lib.php';
 require_once __DIR__ . '/qr_lib.php';
 require_once __DIR__ . '/sig_lib.php';
 
-$cert = owCertByNo((string) ($_GET['no'] ?? ''));
-if (!$cert || !owCertCanView($cert)) {
-    if ($cert && !isLoggedIn() && !owCertIsStaff()) { header('Location: login.php?next=' . rawurlencode('certificate.php?no=' . $cert['cert_no'])); exit; }
+$cert = erCertByNo((string) ($_GET['no'] ?? ''));
+if (!$cert || !erCertCanView($cert)) {
+    if ($cert && !isLoggedIn() && !erCertIsStaff()) { header('Location: login.php?next=' . rawurlencode('certificate.php?no=' . $cert['cert_no'])); exit; }
     http_response_code(404); require __DIR__ . '/404.php'; exit;
 }
 $s       = $cert['snap'];
 $no      = (string) $cert['cert_no'];
 $valid   = $cert['status'] === 'valid';
-$img     = owImgSrc((string) ($s['image'] ?? ''));
-$imgBig  = $img !== '' ? owImgSized($img, 800) : '';
-[$issEn, $issAr] = owDateBi((string) $cert['issued_at']);
-[$decEn, $decAr] = owDateBi((string) ($s['declared_at'] ?? ''), true);
-[$sizeEn, $sizeAr] = owCertSize($s['width_cm'] ?? 0, $s['height_cm'] ?? 0);
-[$edEn, $edAr] = owCertEdition($s['edition_type'] ?? 'original', $s['edition_number'] ?? null, $s['edition_size'] ?? null);
-$verify  = owCertVerifyUrl($no);
-$qr      = owQrSvg($verify, 112, 'Scan to verify · امسح للتحقق');
+$img     = erImgSrc((string) ($s['image'] ?? ''));
+$imgBig  = $img !== '' ? erImgSized($img, 800) : '';
+[$issEn, $issAr] = erDateBi((string) $cert['issued_at']);
+[$decEn, $decAr] = erDateBi((string) ($s['declared_at'] ?? ''), true);
+[$sizeEn, $sizeAr] = erCertSize($s['width_cm'] ?? 0, $s['height_cm'] ?? 0);
+[$edEn, $edAr] = erCertEdition($s['edition_type'] ?? 'original', $s['edition_number'] ?? null, $s['edition_size'] ?? null);
+$verify  = erCertVerifyUrl($no);
+$qr      = erQrSvg($verify, 112, 'Scan to verify · امسح للتحقق');
 $stages  = $s['stages'] ?? [];
 $owner   = trim((string) ($cert['owner_name'] ?? ''));
-[$ownEn, $ownAr] = $owner !== '' && !empty($cert['owner_added_at']) ? owDateBi((string) $cert['owner_added_at']) : ['', ''];
-$sigArtist = owSigDataUri((string) (int) $cert['artist_id']);   // drawn once by the artist (signature.php)
+[$ownEn, $ownAr] = $owner !== '' && !empty($cert['owner_added_at']) ? erDateBi((string) $cert['owner_added_at']) : ['', ''];
+$sigArtist = erSigDataUri((string) (int) $cert['artist_id']);   // drawn once by the artist (signature.php)
 $fileName = 'ERTSSAM-Certificate-' . $no;
 $mark = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><path d="M11 1A10 10 0 0 0 1 11h10z"/><path d="M13 1v10h10A10 10 0 0 0 13 1z"/><path d="M1 13a10 10 0 0 0 10 10V13z"/><path d="M13 13v10a10 10 0 0 0 10-10z"/></g></svg>';
 /* one line of the details: English label · value · Arabic label */
@@ -45,14 +45,14 @@ $row = function (string $en, string $ar, string $valEn, ?string $valAr = null): 
 };
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?>>
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(); ?>>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title><?= e($fileName) ?></title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <style>
 /* ---- the page around the certificate (screen only) ---- */
 body.cert-page{background:var(--color-surface-2);min-height:100vh;margin:0;}
@@ -163,32 +163,32 @@ body.cert-page{background:var(--color-surface-2);min-height:100vh;margin:0;}
 <body class="cert-page">
 <div class="cert-bar">
   <div class="acts">
-    <a class="btn btn-ghost btn-sm" href="<?= owCertIsStaff() && !isLoggedIn() ? 'admin.php#certs' : 'artist_studio.php?tab=certs' ?>">← <?= owBi('Back', 'رجوع') ?></a>
-    <a class="btn btn-secondary btn-sm" href="<?= e($verify) ?>"><?= owBi('Verification page', 'صفحة التحقق') ?></a>
+    <a class="btn btn-ghost btn-sm" href="<?= erCertIsStaff() && !isLoggedIn() ? 'admin.php#certs' : 'artist_studio.php?tab=certs' ?>">← <?= erBi('Back', 'رجوع') ?></a>
+    <a class="btn btn-secondary btn-sm" href="<?= e($verify) ?>"><?= erBi('Verification page', 'صفحة التحقق') ?></a>
   </div>
   <div class="acts">
-    <button type="button" class="btn btn-primary btn-sm" onclick="owSavePdf()"><?= owBi('Download PDF', 'تنزيل PDF') ?></button>
-    <?php owCornerControls('tgl()'); ?>
+    <button type="button" class="btn btn-primary btn-sm" onclick="erSavePdf()"><?= erBi('Download PDF', 'تنزيل PDF') ?></button>
+    <?php erCornerControls('tgl()'); ?>
   </div>
 </div>
-<p class="cert-hint-print"><?= owBi('In the window that opens, choose “Save as PDF”. On a phone, use Share or Print, then Save to Files.', 'في النافذة التي تظهر اختر «حفظ بصيغة PDF». على الجوال استخدم «مشاركة» أو «طباعة» ثم «حفظ في الملفات».') ?></p>
+<p class="cert-hint-print"><?= erBi('In the window that opens, choose “Save as PDF”. On a phone, use Share or Print, then Save to Files.', 'في النافذة التي تظهر اختر «حفظ بصيغة PDF». على الجوال استخدم «مشاركة» أو «طباعة» ثم «حفظ في الملفات».') ?></p>
 
-<?php $sumAr = owIsAr(); $sv = fn($en, $arv) => $sumAr ? ($arv !== '' ? $arv : $en) : $en; ?>
+<?php $sumAr = erIsAr(); $sv = fn($en, $arv) => $sumAr ? ($arv !== '' ? $arv : $en) : $en; ?>
 <section class="cert-sum" aria-label="<?= $sumAr ? 'ملخص الشهادة' : 'Certificate summary' ?>">
-  <span class="st<?= $valid ? '' : ' void' ?>"><?= $valid ? owBi('Valid certificate', 'شهادة سارية') : owBi('Cancelled', 'ملغاة') ?></span>
+  <span class="st<?= $valid ? '' : ' void' ?>"><?= $valid ? erBi('Valid certificate', 'شهادة سارية') : erBi('Cancelled', 'ملغاة') ?></span>
   <h2><?= e($sv((string) ($s['title_en'] ?? ''), (string) ($s['title_ar'] ?? ''))) ?></h2>
   <dl>
-    <dt><?= owBi('Number', 'الرقم') ?></dt><dd><span class="no" dir="ltr"><?= e($no) ?></span></dd>
-    <dt><?= owBi('Artist', 'الفنان') ?></dt><dd><bdi><?= e($sv((string) ($s['artist_en'] ?? ''), (string) ($s['artist_ar'] ?? ''))) ?></bdi></dd>
-    <?php if (($s['medium'] ?? '') !== ''): ?><dt><?= owBi('Medium', 'الخامة') ?></dt><dd><bdi><?= e((string) $s['medium']) ?></bdi></dd><?php endif; ?>
-    <dt><?= owBi('Size', 'المقاس') ?></dt><dd><bdi><?= e($sumAr ? $sizeAr : $sizeEn) ?></bdi></dd>
-    <dt><?= owBi('Year', 'السنة') ?></dt><dd><?= (int) ($s['year_made'] ?? 0) ?></dd>
-    <dt><?= owBi('Type', 'النوع') ?></dt><dd><?= e($sumAr ? $edAr : $edEn) ?></dd>
-    <?php if ($owner !== ''): ?><dt><?= owBi('Owner', 'المالك') ?></dt><dd><bdi><?= e($owner) ?></bdi></dd><?php endif; ?>
-    <dt><?= owBi('Issued', 'تاريخ الإصدار') ?></dt><dd><?= e($sumAr ? $issAr : $issEn) ?></dd>
+    <dt><?= erBi('Number', 'الرقم') ?></dt><dd><span class="no" dir="ltr"><?= e($no) ?></span></dd>
+    <dt><?= erBi('Artist', 'الفنان') ?></dt><dd><bdi><?= e($sv((string) ($s['artist_en'] ?? ''), (string) ($s['artist_ar'] ?? ''))) ?></bdi></dd>
+    <?php if (($s['medium'] ?? '') !== ''): ?><dt><?= erBi('Medium', 'الخامة') ?></dt><dd><bdi><?= e((string) $s['medium']) ?></bdi></dd><?php endif; ?>
+    <dt><?= erBi('Size', 'المقاس') ?></dt><dd><bdi><?= e($sumAr ? $sizeAr : $sizeEn) ?></bdi></dd>
+    <dt><?= erBi('Year', 'السنة') ?></dt><dd><?= (int) ($s['year_made'] ?? 0) ?></dd>
+    <dt><?= erBi('Type', 'النوع') ?></dt><dd><?= e($sumAr ? $edAr : $edEn) ?></dd>
+    <?php if ($owner !== ''): ?><dt><?= erBi('Owner', 'المالك') ?></dt><dd><bdi><?= e($owner) ?></bdi></dd><?php endif; ?>
+    <dt><?= erBi('Issued', 'تاريخ الإصدار') ?></dt><dd><?= e($sumAr ? $issAr : $issEn) ?></dd>
   </dl>
-  <a class="btn btn-secondary btn-sm" href="<?= e($verify) ?>"><?= owBi('Open the verification page', 'افتح صفحة التحقق') ?></a>
-  <p class="hint"><?= owBi('The full certificate is below. Use Download PDF to save it, or zoom in with two fingers', 'الشهادة كاملة في الأسفل. استخدم «تنزيل PDF» لحفظها، أو كبّرها بإصبعين') ?></p>
+  <a class="btn btn-secondary btn-sm" href="<?= e($verify) ?>"><?= erBi('Open the verification page', 'افتح صفحة التحقق') ?></a>
+  <p class="hint"><?= erBi('The full certificate is below. Use Download PDF to save it, or zoom in with two fingers', 'الشهادة كاملة في الأسفل. استخدم «تنزيل PDF» لحفظها، أو كبّرها بإصبعين') ?></p>
 </section>
 <div class="cert-stage"><div class="cert-fit" id="fit">
 <article class="cert" dir="ltr" aria-label="Certificate of Authenticity · شهادة أصالة">
@@ -204,12 +204,12 @@ body.cert-page{background:var(--color-surface-2);min-height:100vh;margin:0;}
 
     <section class="c-body">
       <div class="c-photo">
-        <div class="pic"><?php if ($imgBig !== ''): ?><img src="<?= e($imgBig) ?>" alt="<?= e(($s['title_en'] ?? '') . ' · ' . ($s['title_ar'] ?? '')) ?>"<?= owImgFallbackAttrs($img, $imgBig) ?>><?php else: ?><span class="ph">Photo · الصورة</span><?php endif; ?></div>
+        <div class="pic"><?php if ($imgBig !== ''): ?><img src="<?= e($imgBig) ?>" alt="<?= e(($s['title_en'] ?? '') . ' · ' . ($s['title_ar'] ?? '')) ?>"<?= erImgFallbackAttrs($img, $imgBig) ?>><?php else: ?><span class="ph">Photo · الصورة</span><?php endif; ?></div>
         <?php if ($stages): ?>
         <div class="c-stages" aria-label="Creation journey · رحلة الإبداع">
-          <?php $firstS = true; foreach ([25, 50, 100] as $pct): $st = $stages[(string) $pct] ?? null; if (!$st) continue; $sp = owImgSrc((string) $st['photo']); ?>
+          <?php $firstS = true; foreach ([25, 50, 100] as $pct): $st = $stages[(string) $pct] ?? null; if (!$st) continue; $sp = erImgSrc((string) $st['photo']); ?>
             <?php if (!$firstS): ?><span class="gap" aria-hidden="true"></span><?php endif; $firstS = false; ?>
-            <figure><div class="s"><?php if ($sp !== ''): $s4 = owImgSized($sp, 400); ?><img src="<?= e($s4) ?>" alt="Stage <?= $pct ?>% · مرحلة <?= $pct ?>%"<?= owImgFallbackAttrs($sp, $s4) ?>><?php endif; ?></div><figcaption><?= $pct ?>%</figcaption></figure>
+            <figure><div class="s"><?php if ($sp !== ''): $s4 = erImgSized($sp, 400); ?><img src="<?= e($s4) ?>" alt="Stage <?= $pct ?>% · مرحلة <?= $pct ?>%"<?= erImgFallbackAttrs($sp, $s4) ?>><?php endif; ?></div><figcaption><?= $pct ?>%</figcaption></figure>
           <?php endforeach; ?>
         </div>
         <?php endif; ?>
@@ -229,12 +229,12 @@ body.cert-page{background:var(--color-surface-2);min-height:100vh;margin:0;}
           </tbody>
         </table>
         <div class="c-declare">
-          <q lang="en"><?= e(OW_CERT_DECLARATION[0]) ?></q>
-          <q lang="ar" dir="rtl"><?= e(OW_CERT_DECLARATION[1]) ?></q>
+          <q lang="en"><?= e(ER_CERT_DECLARATION[0]) ?></q>
+          <q lang="ar" dir="rtl"><?= e(ER_CERT_DECLARATION[1]) ?></q>
           <div class="when"><span>Declared by the artist on <?= e($decEn) ?></span><span lang="ar" dir="rtl">أقرّ به الفنان بتاريخ <?= e($decAr) ?></span></div>
         </div>
         <?php if ($owner !== ''): ?><p class="c-owner"><b>Owner · المالك:</b> <span dir="auto"><?= e($owner) ?></span><?php if ($ownEn !== ''): ?> <span class="own-d">· since <?= e($ownEn) ?> · <span lang="ar" dir="rtl">منذ <?= e($ownAr) ?></span></span><?php endif; ?></p><?php endif; ?>
-        <div class="c-rights"><p lang="en"><?= e(OW_CERT_RIGHTS[0]) ?></p><p lang="ar" dir="rtl"><?= e(OW_CERT_RIGHTS[1]) ?></p></div>
+        <div class="c-rights"><p lang="en"><?= e(ER_CERT_RIGHTS[0]) ?></p><p lang="ar" dir="rtl"><?= e(ER_CERT_RIGHTS[1]) ?></p></div>
       </div>
     </section>
 
@@ -255,15 +255,15 @@ body.cert-page{background:var(--color-surface-2);min-height:100vh;margin:0;}
 
 <script>
 /* fit the A4 certificate to the screen width (phones see the whole page); printing uses the real size */
-function owFit2(){ var f = document.getElementById('fit'), c = f.firstElementChild; var k = Math.min(1, (document.documentElement.clientWidth - 24) / 1123);
+function erFit2(){ var f = document.getElementById('fit'), c = f.firstElementChild; var k = Math.min(1, (document.documentElement.clientWidth - 24) / 1123);
   c.style.transformOrigin = 'top left'; c.style.transform = k < 1 ? 'scale(' + k + ')' : '';
   f.style.width = (1123 * k) + 'px'; f.style.height = (794 * k) + 'px'; }
-window.addEventListener('resize', owFit2); owFit2();
-function owSavePdf(){ var c = document.querySelector('.cert'), t = c.style.transform; c.style.transform = ''; window.print(); c.style.transform = t; }
+window.addEventListener('resize', erFit2); erFit2();
+function erSavePdf(){ var c = document.querySelector('.cert'), t = c.style.transform; c.style.transform = ''; window.print(); c.style.transform = t; }
 window.addEventListener('beforeprint', function(){ document.querySelector('.cert').style.transform = ''; });
-window.addEventListener('afterprint', owFit2);
+window.addEventListener('afterprint', erFit2);
 function tgl(){ var ar = document.documentElement.getAttribute('dir') !== 'rtl'; document.documentElement.setAttribute('dir', ar ? 'rtl' : 'ltr'); document.documentElement.lang = ar ? 'ar' : 'en';
-  document.getElementById('lb').textContent = ar ? 'English' : 'العربية'; try { localStorage.setItem('lang', ar ? 'ar' : 'en'); } catch (e) {} owFit2(); }
+  document.getElementById('lb').textContent = ar ? 'English' : 'العربية'; try { localStorage.setItem('lang', ar ? 'ar' : 'en'); } catch (e) {} erFit2(); }
 try { if ((localStorage.getItem('lang') === 'ar') !== (document.documentElement.getAttribute('dir') === 'rtl')) tgl(); } catch (e) {}
 </script>
 </body>

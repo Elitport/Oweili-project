@@ -167,7 +167,7 @@ html.dark-mode {
 }
 /* inputs stay solid so text is always easy to read */
 .dark-mode .input, .dark-mode .field input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),
-.dark-mode .field select, .dark-mode .field textarea, .dark-mode .ow-form input, .dark-mode .ow-form select, .dark-mode .ow-form textarea { background: #172031; }
+.dark-mode .field select, .dark-mode .field textarea, .dark-mode .er-form input, .dark-mode .er-form select, .dark-mode .er-form textarea { background: #172031; }
 
 /* the light / dark button (theme_head.php): moon in light mode, sun in dark mode */
 .theme-btn { min-width: 40px; padding: 0 10px; }
@@ -263,23 +263,23 @@ fieldset { min-width: 0; }
 .field label, .label { font-size: var(--fs-label); font-weight: 700; color: var(--color-dark); }
 .input,
 .field input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),
-.field select, .field textarea, .ow-form input[type=text], .ow-form input[type=email],
-.ow-form input[type=password], .ow-form input[type=date], .ow-form input[type=number], .ow-form input[type=tel], .ow-form input[type=url],
-.ow-form select, .ow-form textarea {
+.field select, .field textarea, .er-form input[type=text], .er-form input[type=email],
+.er-form input[type=password], .er-form input[type=date], .er-form input[type=number], .er-form input[type=tel], .er-form input[type=url],
+.er-form select, .er-form textarea {
   width: 100%; min-height: var(--input-h); padding: 12px 16px;
   border: 1px solid var(--color-border-strong); border-radius: var(--radius-input);
   background: var(--color-surface); color: var(--color-dark);
   font-family: inherit; font-size: var(--fs-input); line-height: 1.4;
   transition: border-color var(--ease), box-shadow var(--ease);
 }
-.field textarea, .ow-form textarea, textarea.input { min-height: 120px; line-height: 1.6; resize: vertical; }
+.field textarea, .er-form textarea, textarea.input { min-height: 120px; line-height: 1.6; resize: vertical; }
 .input:hover, .field input:hover, .field select:hover, .field textarea:hover,
-.ow-form input:hover, .ow-form select:hover, .ow-form textarea:hover { border-color: rgba(var(--rgb-ink),0.32); }
+.er-form input:hover, .er-form select:hover, .er-form textarea:hover { border-color: rgba(var(--rgb-ink),0.32); }
 .input:focus, .field input:focus, .field select:focus, .field textarea:focus,
-.ow-form input:focus, .ow-form select:focus, .ow-form textarea:focus {
+.er-form input:focus, .er-form select:focus, .er-form textarea:focus {
   outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 3px rgba(var(--rgb-accent),0.12);
 }
-.field input[type=file], .ow-form input[type=file] { font-size: var(--fs-label); max-width: 100%; }
+.field input[type=file], .er-form input[type=file] { font-size: var(--fs-label); max-width: 100%; }
 .field.has-error input, .field.has-error select, .field.has-error textarea, .input.has-error,
 input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--color-primary-dark); box-shadow: 0 0 0 1px var(--color-primary-dark); }
 /* the wrong box stays clearly marked, also while it has the focus (owner, 11 Nov 2026) */
@@ -332,13 +332,13 @@ input[aria-invalid="true"]:focus, select[aria-invalid="true"]:focus, textarea[ar
    empty box. theme_head.php adds .ld to every image once it has loaded (or failed). */
 .aw-img img:not(.ld), .aw-photo img:not(.ld), .stage-img img:not(.ld), .live-img img:not(.ld), .inspo-img img:not(.ld),
 .vf-pic img:not(.ld), .aotw-art img:not(.ld), .col-pics img:not(.ld), img.modal-img:not(.ld), .gallery img:not(.ld) {
-  background-color: rgba(var(--rgb-accent),0.07); animation: owPh 1.2s ease-in-out infinite alternate;
+  background-color: rgba(var(--rgb-accent),0.07); animation: erPh 1.2s ease-in-out infinite alternate;
 }
-@keyframes owPh { from { background-color: rgba(var(--rgb-accent),0.05); } to { background-color: rgba(var(--rgb-accent),0.12); } }
+@keyframes erPh { from { background-color: rgba(var(--rgb-accent),0.05); } to { background-color: rgba(var(--rgb-accent),0.12); } }
 @media (prefers-reduced-motion: reduce) { .aw-img img, .aw-photo img, .stage-img img, .live-img img, .inspo-img img, .vf-pic img, .aotw-art img, .col-pics img, img.modal-img, .gallery img { animation: none !important; } }
 .aw-img { position: relative; display: block; aspect-ratio: 4 / 3; background: var(--color-frame); border-bottom: 1px solid var(--color-border); overflow: hidden; }
 .aw-img img { width: 100%; height: 100%; object-fit: contain; display: block; background: var(--color-frame); }
-/* drawn placeholder when an artwork photo is missing or fails to load (owArtImgHtml) */
+/* drawn placeholder when an artwork photo is missing or fails to load (erArtImgHtml) */
 .aw-img-noimg { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; color: var(--color-light); background: var(--color-surface-2); }
 .aw-img-noimg[hidden], .aw-img img[hidden] { display: none; }
 .aw-img-noimg svg { width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -442,22 +442,22 @@ a.stage:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 
 .staff-wrap { max-width: 1100px; margin: 0 auto; padding: var(--space-lg); }
 
 /* ── 11. FOOTER (footer.php — same on every page) ── */
-.ow-footer { position: relative; z-index: 2; margin-top: var(--space-2xl); padding: var(--space-xl) var(--space-lg) var(--space-lg); background: var(--color-surface); border-top: 1px solid var(--color-border); }
-.ow-footer-in { max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); }
-.ow-footer-brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--color-dark); font-weight: 800; letter-spacing: 0.14em; font-size: 16px; }
-.ow-footer-brand svg { width: 22px; height: 22px; }
-.ow-footer-links { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); list-style: none; margin: 0; padding: 0; }
-.ow-footer-links a { font-size: 15px; font-weight: 600; color: var(--color-dark); text-decoration: none; }
-.ow-footer-links a:hover { color: var(--color-accent); }
+.er-footer { position: relative; z-index: 2; margin-top: var(--space-2xl); padding: var(--space-xl) var(--space-lg) var(--space-lg); background: var(--color-surface); border-top: 1px solid var(--color-border); }
+.er-footer-in { max-width: 1200px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.er-footer-brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--color-dark); font-weight: 800; letter-spacing: 0.14em; font-size: 16px; }
+.er-footer-brand svg { width: 22px; height: 22px; }
+.er-footer-links { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); list-style: none; margin: 0; padding: 0; }
+.er-footer-links a { font-size: 15px; font-weight: 600; color: var(--color-dark); text-decoration: none; }
+.er-footer-links a:hover { color: var(--color-accent); }
 /* phones: a bigger tap area (about 44 px tall) that looks and sits exactly the same (owner, 11 Nov 2026) */
-.ow-footer-links a, .ow-footer-mail { display: inline-block; padding: 12px 6px; margin: -12px -6px; }
-.ow-footer-social { display: flex; gap: var(--space-xs); }
-.ow-footer-social a { display: inline-flex; width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: var(--radius-btn); border: 1px solid var(--color-border-strong); color: var(--color-dark); transition: background var(--ease), color var(--ease); }
-.ow-footer-social a:hover { background: var(--color-dark); color:var(--color-on-dark); }
-.ow-footer-social svg { width: 18px; height: 18px; fill: currentColor; }
-.ow-footer-copy { max-width: 1200px; margin: var(--space-md) auto 0; padding-top: var(--space-md); border-top: 1px solid var(--color-border); font-size: var(--fs-caption); color: var(--color-body); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-xs) var(--space-sm); }
-.ow-footer-mail { color: var(--color-dark); font-weight: 600; text-decoration: none; }
-.ow-footer-mail:hover, .ow-footer-mail:focus-visible { text-decoration: underline; }
+.er-footer-links a, .er-footer-mail { display: inline-block; padding: 12px 6px; margin: -12px -6px; }
+.er-footer-social { display: flex; gap: var(--space-xs); }
+.er-footer-social a { display: inline-flex; width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: var(--radius-btn); border: 1px solid var(--color-border-strong); color: var(--color-dark); transition: background var(--ease), color var(--ease); }
+.er-footer-social a:hover { background: var(--color-dark); color:var(--color-on-dark); }
+.er-footer-social svg { width: 18px; height: 18px; fill: currentColor; }
+.er-footer-copy { max-width: 1200px; margin: var(--space-md) auto 0; padding-top: var(--space-md); border-top: 1px solid var(--color-border); font-size: var(--fs-caption); color: var(--color-body); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-xs) var(--space-sm); }
+.er-footer-mail { color: var(--color-dark); font-weight: 600; text-decoration: none; }
+.er-footer-mail:hover, .er-footer-mail:focus-visible { text-decoration: underline; }
 
 /* ── 12a. BACKGROUND VIDEO WITH WHITE VEIL (bg.mp4) ── */
 .bg-wrap { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
@@ -478,17 +478,17 @@ a.stage:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 
 .tag-red  { background: var(--color-tint-pink); color: var(--color-dark); border: 1px solid rgba(var(--rgb-primary),0.25); }
 .tag-dark { background: rgba(var(--rgb-ink),0.06); color: var(--color-dark); border: 1px solid var(--color-border); }
 
-@keyframes ow-riseUp {from{opacity:1}to{opacity:1}}
-@keyframes ow-pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
-.animate-rise { animation:ow-riseUp .15s ease-out both; }
+@keyframes er-riseUp {from{opacity:1}to{opacity:1}}
+@keyframes er-pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
+.animate-rise { animation:er-riseUp .15s ease-out both; }
 
 @media (max-width: 1024px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 768px) {
   .container { padding: 0 var(--space-sm); }
   .dash-wrap { padding: calc(var(--nav-h) + var(--space-md)) var(--space-sm) var(--space-xl); }
   .staff-wrap { padding: var(--space-sm); }
-  .ow-footer { padding: var(--space-lg) var(--space-sm) var(--space-md); }
-  .ow-footer-in { flex-direction: column; align-items: flex-start; }
+  .er-footer { padding: var(--space-lg) var(--space-sm) var(--space-md); }
+  .er-footer-in { flex-direction: column; align-items: flex-start; }
 }
 @media (max-width: 420px) { .stat-grid { grid-template-columns: 1fr 1fr; } .stat-num { font-size: 24px; } }
 @media (prefers-reduced-motion: reduce) {
@@ -500,11 +500,11 @@ a.stage:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 
 .agree-note a { color: var(--color-accent); font-weight: 600; }
 
 /* ---- Language + light / dark buttons: ONE shared look on every page ----
-   Printed only by owCornerControls() / owThemeButton() in theme_head.php.
+   Printed only by erCornerControls() / erThemeButton() in theme_head.php.
    Same height (40px), border, corners, font and spacing everywhere, in both
    languages and both themes. The doubled class wins over older page styles. */
-.ow-ctls { display: inline-flex; align-items: center; gap: var(--space-xs); flex-shrink: 0; }
-button.ow-ctl.ow-ctl {
+.er-ctls { display: inline-flex; align-items: center; gap: var(--space-xs); flex-shrink: 0; }
+button.er-ctl.er-ctl {
   display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
   height: 40px; min-height: 40px; margin: 0; padding: 0 12px; vertical-align: middle;
   border: 1px solid var(--color-border-strong); border-radius: var(--radius-btn);
@@ -513,11 +513,11 @@ button.ow-ctl.ow-ctl {
   white-space: nowrap; cursor: pointer; box-shadow: none;
   transition: background var(--ease), color var(--ease), border-color var(--ease);
 }
-button.ow-ctl.ow-ctl.lang-btn { width: 40px; min-width: 40px; padding: 0; font-weight: 800; }   /* one letter, the same square as the dark-mode button (owner, 11 Nov 2026) */
-button.ow-ctl.ow-ctl.theme-btn { width: 40px; min-width: 40px; padding: 0; }
-button.ow-ctl.ow-ctl:hover { background: var(--color-dark); border-color: var(--color-dark); color: var(--color-on-dark); }
-button.ow-ctl.ow-ctl:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-button.ow-ctl.ow-ctl:active { transform: translateY(1px); }
+button.er-ctl.er-ctl.lang-btn { width: 40px; min-width: 40px; padding: 0; font-weight: 800; }   /* one letter, the same square as the dark-mode button (owner, 11 Nov 2026) */
+button.er-ctl.er-ctl.theme-btn { width: 40px; min-width: 40px; padding: 0; }
+button.er-ctl.er-ctl:hover { background: var(--color-dark); border-color: var(--color-dark); color: var(--color-on-dark); }
+button.er-ctl.er-ctl:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+button.er-ctl.er-ctl:active { transform: translateY(1px); }
 
 /* ---------------------------------------------------------------------
    Certificate of Authenticity: the details form (upload + edit), the
@@ -531,11 +531,11 @@ button.ow-ctl.ow-ctl:active { transform: translateY(1px); }
 .cf-row[hidden] { display: none; }
 .cf-row.cf-one { grid-template-columns: minmax(0, 220px); }
 /* dates as day / month / year (theme_head.php): three lists side by side */
-.ow-date { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-xs); }
+.er-date { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-xs); }
 /* file boxes in the page language (theme_head.php) */
-.ow-file { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
-.ow-file-name { font-size: var(--fs-caption); color: var(--color-body); overflow-wrap: anywhere; }
-.ow-file-input { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none; }
+.er-file { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+.er-file-name { font-size: var(--fs-caption); color: var(--color-body); overflow-wrap: anywhere; }
+.er-file-input { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none; }
 /* standard sizes (size_lib.php): one list + orientation */
 .sz-pick .sz-hint { margin: 4px 0 0; font-size: var(--fs-caption); color: var(--color-body); }
 .sz-pick .sz-orient[hidden], .sz-pick .sz-why[hidden] { display: none; }
@@ -563,7 +563,7 @@ button.ow-ctl.ow-ctl:active { transform: translateY(1px); }
   --cert-paper: #FFFFFF; --cert-tint: rgba(219,128,132,0.07); --cert-line: rgba(35,49,74,0.18);
 }
 
-/* Verified artist badge (gallery_lib.php owVerifiedBadge), every page */
+/* Verified artist badge (gallery_lib.php erVerifiedBadge), every page */
 .vf-badge{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-min);font-weight:700;color:var(--color-accent-dark);vertical-align:middle;}
 .vf-badge svg{width:16px;height:16px;fill:var(--color-accent);stroke:none;}
 .vf-badge .vf-tick{fill:none;stroke:var(--color-on-dark);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
@@ -571,18 +571,18 @@ button.ow-ctl.ow-ctl:active { transform: translateY(1px); }
 .vf-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
 
 /* ── Studio photos (studio_lib.php): the page's own photo. Since 19 Nov 2026 it fills the hero at the top of the page (see the calm style below). ── */
-.ow-studio { position: absolute; inset: 0; display: block; }
-.ow-studio img { display: block; width: 100%; height: 100%; object-fit: cover; background: transparent; }
-.ow-backdrop { position: absolute; left: 0; top: 0; width: 100%; height: var(--hero-real, var(--hero-h)); z-index: 0; overflow: hidden; pointer-events: none;
-  background: var(--ow-tiny, none) var(--ow-pos, 50% 50%) / cover no-repeat; }   /* the tiny copy shows until the photo has loaded (studio_lib.php sets the values) */
-@media (max-aspect-ratio: 1/1) { .ow-backdrop { background-position: 50% 50% !important; } .ow-studio img { object-position: 50% 50% !important; } }
-@media print { .ow-backdrop { display: none; } }
+.er-studio { position: absolute; inset: 0; display: block; }
+.er-studio img { display: block; width: 100%; height: 100%; object-fit: cover; background: transparent; }
+.er-backdrop { position: absolute; left: 0; top: 0; width: 100%; height: var(--hero-real, var(--hero-h)); z-index: 0; overflow: hidden; pointer-events: none;
+  background: var(--er-tiny, none) var(--er-pos, 50% 50%) / cover no-repeat; }   /* the tiny copy shows until the photo has loaded (studio_lib.php sets the values) */
+@media (max-aspect-ratio: 1/1) { .er-backdrop { background-position: 50% 50% !important; } .er-studio img { object-position: 50% 50% !important; } }
+@media print { .er-backdrop { display: none; } }
 
 /* ══ The calm style (owner, 19 Nov 2026), replacing the glass + Bento look on every page except the certificate and its label ══
    1. Hero: the page's own photo (or the home page's painting video) fills the full width and most of the first screen
       (780 px on laptops and PCs, about 70% of the screen on iPads, about 680 px on phones), under a warm soft dark layer.
       The page's title part sits straight on it, centred, in white: a big title in Amiri, a short paragraph, its buttons.
-   2. The top menu is see-through over the hero, white links, and turns solid once the page scrolls (nav.php sets ow-scrolled).
+   2. The top menu is see-through over the hero, white links, and turns solid once the page scrolls (nav.php sets er-scrolled).
    3. Under the hero: pure white (#FFFFFF since 20 Nov 2026, was warm off-white #F6F1EB; ERTSSAM navy in dark mode), clean simple cards with space between them,
       IBM Plex Sans Arabic for the text, the main button in ERTSSAM pink #E2A29C with dark text #2B1F1C.
    4. Search and filter rows: one slim white rounded bar overlapping the bottom of the hero. Empty states calm and centred.
@@ -623,7 +623,7 @@ html.dark-mode:has(> body:not(.cert-page):not(.label-page)) { background: #1A253
 html body:not(.cert-page):not(.label-page) :is(input, select, textarea, button) { font-family: var(--calm-sans); }
 html body:not(.cert-page):not(.label-page) :is(h1, .aotw-n) { font-family: var(--calm-serif); font-weight: 700; letter-spacing: 0; }
 /* the old soft backgrounds behind some pages are gone: the page is calm off-white (or navy) */
-html body:not(.cert-page):not(.label-page) :is(.bg-wrap, .overlay, .veil, .ow-blobs) { display: none !important; }
+html body:not(.cert-page):not(.label-page) :is(.bg-wrap, .overlay, .veil, .er-blobs) { display: none !important; }
 html body:not(.cert-page):not(.label-page)::before { content: none; }
 
 /* ---- cards: clean and simple ---- */
@@ -634,89 +634,89 @@ html body:not(.cert-page):not(.label-page) .card.m-map { box-shadow: var(--calm-
 html body:not(.cert-page):not(.label-page) :is(.btn-primary, .nav-btn.primary) { background: var(--color-primary); border-color: var(--color-primary); color: #2B1F1C; }
 html body:not(.cert-page):not(.label-page) :is(.btn-primary, .nav-btn.primary):hover { background: var(--color-primary-dark); border-color: var(--color-primary-dark); color: #2B1F1C; }
 /* the footer: simple, a thin top line */
-html body:not(.cert-page):not(.label-page) .ow-footer { background: transparent !important; border-top: 1px solid var(--calm-line) !important; -webkit-backdrop-filter: none; backdrop-filter: none; margin-top: 72px; }
-html body:not(.cert-page):not(.label-page) .ow-footer :is(.ow-footer-in, .ow-footer-copy) { background: transparent !important; border: 0 !important; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; padding-left: 0; padding-right: 0; }
+html body:not(.cert-page):not(.label-page) .er-footer { background: transparent !important; border-top: 1px solid var(--calm-line) !important; -webkit-backdrop-filter: none; backdrop-filter: none; margin-top: 72px; }
+html body:not(.cert-page):not(.label-page) .er-footer :is(.er-footer-in, .er-footer-copy) { background: transparent !important; border: 0 !important; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; padding-left: 0; padding-right: 0; }
 /* short pages: the footer at the bottom of the screen */
-body:not(.cert-page):not(.label-page):has(> .ow-footer) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
-body:not(.cert-page):not(.label-page):has(> .ow-footer) > :is(main, .page, .auth-wrap, .wrap, .d-wrap) { flex: 1 0 auto; }
-body:not(.cert-page):not(.label-page):has(> .ow-footer) > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+body:not(.cert-page):not(.label-page):has(> .er-footer) { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+body:not(.cert-page):not(.label-page):has(> .er-footer) > :is(main, .page, .auth-wrap, .wrap, .d-wrap) { flex: 1 0 auto; }
+body:not(.cert-page):not(.label-page):has(> .er-footer) > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
 
 /* ---- the top menu: solid and calm; see-through with white links over the hero ---- */
 html body:not(.cert-page):not(.label-page) .topnav { background: rgba(255,255,255,0.96); border-bottom: 1px solid var(--calm-line); box-shadow: none; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: background .25s ease, border-color .25s ease; }
-html.dark-mode:is(.ow-scrolled, :not(:has(> body > .ow-backdrop, .c-hero))) body:not(.cert-page):not(.label-page) .topnav { background: rgba(26,37,56,0.96); }
-html:not(.ow-scrolled):has(> body > .ow-backdrop, .c-hero) body .topnav { background: transparent; border-bottom-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
-html:not(.ow-scrolled):has(> body > .ow-backdrop, .c-hero) body .topnav :is(.nav-item > a, .nav-word, .nav-logo) { color: #fff; text-shadow: 0 1px 3px rgba(20,12,8,0.55); }
-html:not(.ow-scrolled):has(> body > .ow-backdrop, .c-hero) body .topnav .nav-item > a:hover { color: #fff; opacity: .85; }
-html:not(.ow-scrolled):has(> body > .ow-backdrop, .c-hero) body .topnav :is(.nav-btn:not(.primary), button.ow-ctl.ow-ctl, .mnav-btn) { background: rgba(20,12,8,0.18); text-shadow: 0 1px 3px rgba(20,12,8,0.55); border-color: rgba(255,255,255,0.85); color: #fff; }
-html:not(.ow-scrolled):has(> body > .ow-backdrop, .c-hero) body .topnav :is(.nav-btn:not(.primary), button.ow-ctl.ow-ctl, .mnav-btn):hover { background: rgba(255,255,255,0.16); color: #fff; }
-html:not(.ow-scrolled):has(> body > .ow-backdrop, .c-hero) body .topnav .nav-item > a.active { border-bottom-color: #fff; }
-html:not(.ow-scrolled):has(> body > .ow-backdrop, .c-hero) body .topnav .mnav-btn svg { stroke: #fff; }
+html.dark-mode:is(.er-scrolled, :not(:has(> body > .er-backdrop, .c-hero))) body:not(.cert-page):not(.label-page) .topnav { background: rgba(26,37,56,0.96); }
+html:not(.er-scrolled):has(> body > .er-backdrop, .c-hero) body .topnav { background: transparent; border-bottom-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html:not(.er-scrolled):has(> body > .er-backdrop, .c-hero) body .topnav :is(.nav-item > a, .nav-word, .nav-logo) { color: #fff; text-shadow: 0 1px 3px rgba(20,12,8,0.55); }
+html:not(.er-scrolled):has(> body > .er-backdrop, .c-hero) body .topnav .nav-item > a:hover { color: #fff; opacity: .85; }
+html:not(.er-scrolled):has(> body > .er-backdrop, .c-hero) body .topnav :is(.nav-btn:not(.primary), button.er-ctl.er-ctl, .mnav-btn) { background: rgba(20,12,8,0.18); text-shadow: 0 1px 3px rgba(20,12,8,0.55); border-color: rgba(255,255,255,0.85); color: #fff; }
+html:not(.er-scrolled):has(> body > .er-backdrop, .c-hero) body .topnav :is(.nav-btn:not(.primary), button.er-ctl.er-ctl, .mnav-btn):hover { background: rgba(255,255,255,0.16); color: #fff; }
+html:not(.er-scrolled):has(> body > .er-backdrop, .c-hero) body .topnav .nav-item > a.active { border-bottom-color: #fff; }
+html:not(.er-scrolled):has(> body > .er-backdrop, .c-hero) body .topnav .mnav-btn svg { stroke: #fff; }
 
 /* ---- the hero over the page's own photo ---- */
-html body:not(.cert-page):not(.label-page) > .ow-backdrop { filter: none; }
-html body:not(.cert-page):not(.label-page) > .ow-backdrop::before { content: none; }
-html body:not(.cert-page):not(.label-page) > .ow-backdrop::after { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--calm-veil); }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) { padding-top: 0; }
+html body:not(.cert-page):not(.label-page) > .er-backdrop { filter: none; }
+html body:not(.cert-page):not(.label-page) > .er-backdrop::before { content: none; }
+html body:not(.cert-page):not(.label-page) > .er-backdrop::after { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--calm-veil); }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) { padding-top: 0; }
 /* the page parts around the title start at the very top, so the title sits on the photo */
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) :is(.d-wrap, .main-content, #pg.page, main.legal, main.vf, .art-wrap, .dash-wrap):not(.x) { padding-top: 0 !important; position: relative; z-index: 1; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .auth-wrap { display: block; min-height: 0; padding: 0 16px 24px; position: relative; z-index: 1; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .wrap:has(> .head) { display: block; min-height: 0; padding: 0 16px 24px; position: relative; z-index: 1; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) main.nf { display: block; min-height: 0; padding: 0 16px; position: relative; z-index: 1; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) :is(.d-wrap, .main-content, #pg.page, main.legal, main.vf, .art-wrap, .dash-wrap):not(.x) { padding-top: 0 !important; position: relative; z-index: 1; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .auth-wrap { display: block; min-height: 0; padding: 0 16px 24px; position: relative; z-index: 1; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .wrap:has(> .head) { display: block; min-height: 0; padding: 0 16px 24px; position: relative; z-index: 1; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) main.nf { display: block; min-height: 0; padding: 0 16px; position: relative; z-index: 1; }
 /* the title part itself: no box, straight on the photo, centred, white */
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd, .dash-wrap > .profile-head):not(.x) {
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd, .dash-wrap > .profile-head):not(.x) {
   position: relative; z-index: 1; box-sizing: border-box; min-height: var(--hero-h); width: auto; max-width: 980px; margin: 0 auto !important;
   padding: calc(var(--nav-h) + clamp(12px, 3vh, 40px)) 8px 96px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
   background: none !important; border: 0 !important; border-radius: 0; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; color: #fff; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd, .dash-wrap > .profile-head) :is(h1, h2, h3, p, span:not(.btn *), label, small, li, div, b, strong, a:not(.btn)) {
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd, .dash-wrap > .profile-head) :is(h1, h2, h3, p, span:not(.btn *), label, small, li, div, b, strong, a:not(.btn)) {
   color: #fff !important; text-shadow: 0 1px 3px rgba(20,12,8,0.5), 0 1px 14px rgba(0,0,0,0.28); }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd, .dash-wrap > .profile-head) h1 {
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd, .dash-wrap > .profile-head) h1 {
   font-family: var(--calm-serif); font-weight: 700; font-size: clamp(40px, min(7.6vw, 11vh), 104px); line-height: 1.22; letter-spacing: 0; margin: 0 0 clamp(8px, 1.6vh, 18px); max-width: 18ch; text-wrap: balance; overflow-wrap: normal; word-break: keep-all; hyphens: none; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd, .dash-wrap > .profile-head) > p,
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .main-content > .page-header > p, html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) main.vf > .vf-head > .lead {
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd, .dash-wrap > .profile-head) > p,
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .main-content > .page-header > p, html body:not(.cert-page):not(.label-page):has(> .er-backdrop) main.vf > .vf-head > .lead {
   font-size: clamp(16px, 2.6vh, 21px); line-height: 1.65; max-width: 640px; margin: 0 auto 10px; text-align: center; font-weight: 400; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .main-content > .page-header > .ph-note { font-size: 15px; font-weight: 600; margin: 8px auto 0 !important; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .main-content > .page-header > .ph-note { font-size: 15px; font-weight: 600; margin: 8px auto 0 !important; }
 /* buttons on the photo: the pink button stays pink; the others are white outlines */
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) :is(.d-head, .page-header, .lg-head, .vf-head, .auth-head, .wrap > .head, main.nf > .card, .art-hd, .profile-head) :is(.btn-secondary, .btn-ghost, .btn-dark) { background: transparent !important; border: 1px solid rgba(255,255,255,0.9) !important; color: #fff !important; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) :is(.d-head, .page-header, .lg-head, .vf-head, .auth-head, .wrap > .head, main.nf > .card, .art-hd, .profile-head) :is(.btn-secondary, .btn-ghost, .btn-dark):hover { background: rgba(255,255,255,0.16) !important; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) :is(.d-head, .page-header, .lg-head, .vf-head, .auth-head, .wrap > .head, main.nf > .card, .art-hd, .profile-head) .btn { min-height: 48px; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) :is(.d-head, .page-header, .lg-head, .vf-head, .auth-head, .wrap > .head, main.nf > .card, .art-hd, .profile-head) :is(.btn-secondary, .btn-ghost, .btn-dark) { background: transparent !important; border: 1px solid rgba(255,255,255,0.9) !important; color: #fff !important; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) :is(.d-head, .page-header, .lg-head, .vf-head, .auth-head, .wrap > .head, main.nf > .card, .art-hd, .profile-head) :is(.btn-secondary, .btn-ghost, .btn-dark):hover { background: rgba(255,255,255,0.16) !important; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) :is(.d-head, .page-header, .lg-head, .vf-head, .auth-head, .wrap > .head, main.nf > .card, .art-hd, .profile-head) .btn { min-height: 48px; }
 /* small parts that sit above the title on the photo */
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .d-wrap > .ap-crumbs { position: relative; z-index: 1; background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; margin: 0 auto !important; padding: calc(var(--nav-h) + 24px) 0 0 !important; width: fit-content; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .d-wrap > .ap-crumbs :is(a, span) { color: #fff !important; text-shadow: 0 1px 3px rgba(20,12,8,0.5), 0 1px 10px rgba(0,0,0,0.3); }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .d-wrap > .ap-crumbs + .d-head:not(#ow-none):not(.x) { min-height: calc(var(--hero-h) - var(--nav-h) - 46px); padding-top: 12px !important; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .d-wrap:not(:has(> .d-head)) > .ap-crumbs { min-height: calc(var(--hero-h) * 0.62); display: flex; align-items: center; padding-bottom: 120px !important; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .d-wrap:not(:has(> .d-head)) > .ap-crumbs + .card { margin-top: -96px !important; position: relative; z-index: 2; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .dash-wrap > .section-title:first-child { position: relative; z-index: 1; margin: 0 auto !important; padding: calc(var(--nav-h) + 16px) 0 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; color: #fff !important; text-align: center; width: auto; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .dash-wrap > .section-title:first-child * { color: #fff !important; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .dash-wrap > .section-title:first-child + .profile-head:not(#ow-none):not(.x) { min-height: calc(var(--hero-h) - var(--nav-h) - 16px - var(--ow-st-h, 31px)); padding-top: 12px !important; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .dash-wrap > .profile-head { flex-direction: column; gap: 18px; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .dash-wrap > .profile-head .avatar { border: 3px solid rgba(255,255,255,0.85); }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .dash-wrap > .profile-head :is(.stat, .p-stats, .profile-stats) { justify-content: center; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .d-wrap > .ap-crumbs { position: relative; z-index: 1; background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; margin: 0 auto !important; padding: calc(var(--nav-h) + 24px) 0 0 !important; width: fit-content; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .d-wrap > .ap-crumbs :is(a, span) { color: #fff !important; text-shadow: 0 1px 3px rgba(20,12,8,0.5), 0 1px 10px rgba(0,0,0,0.3); }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .d-wrap > .ap-crumbs + .d-head:not(#er-none):not(.x) { min-height: calc(var(--hero-h) - var(--nav-h) - 46px); padding-top: 12px !important; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .d-wrap:not(:has(> .d-head)) > .ap-crumbs { min-height: calc(var(--hero-h) * 0.62); display: flex; align-items: center; padding-bottom: 120px !important; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .d-wrap:not(:has(> .d-head)) > .ap-crumbs + .card { margin-top: -96px !important; position: relative; z-index: 2; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .dash-wrap > .section-title:first-child { position: relative; z-index: 1; margin: 0 auto !important; padding: calc(var(--nav-h) + 16px) 0 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; color: #fff !important; text-align: center; width: auto; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .dash-wrap > .section-title:first-child * { color: #fff !important; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .dash-wrap > .section-title:first-child + .profile-head:not(#er-none):not(.x) { min-height: calc(var(--hero-h) - var(--nav-h) - 16px - var(--er-st-h, 31px)); padding-top: 12px !important; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .dash-wrap > .profile-head { flex-direction: column; gap: 18px; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .dash-wrap > .profile-head .avatar { border: 3px solid rgba(255,255,255,0.85); }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .dash-wrap > .profile-head :is(.stat, .p-stats, .profile-stats) { justify-content: center; }
 /* the 404 page: the big number, the title, the line and the two buttons, all on the photo */
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) main.nf > .card { max-width: 760px; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) main.nf > .card > .num { font-family: var(--calm-serif); font-size: clamp(72px, 9vw, 120px); line-height: 1; margin: 0 0 8px; color: #fff !important; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) main.nf > .card > .acts { justify-content: center; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) main.nf > .card { max-width: 760px; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) main.nf > .card > .num { font-family: var(--calm-serif); font-size: clamp(72px, 9vw, 120px); line-height: 1; margin: 0 0 8px; color: #fff !important; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) main.nf > .card > .acts { justify-content: center; }
 /* sign in, join: the title on the photo, the form card and its small links under it */
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .auth-card:has(> .auth-head) { max-width: none !important; width: auto; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .auth-card:has(> .auth-head) > :not(.auth-head) { max-width: 460px; margin-left: auto !important; margin-right: auto !important; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .auth-card.wide:has(> .auth-head) > :not(.auth-head) { max-width: 600px; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .auth-card:has(> .auth-head) > form { margin-top: 56px !important; padding: 32px; border-radius: 16px; background: var(--calm-card); border: 1px solid var(--calm-line); box-shadow: var(--calm-shadow); }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .auth-card:has(> .auth-head) > .ja-get { margin-top: 56px !important; padding: 24px; border-radius: 16px; background: var(--calm-card); border: 1px solid var(--calm-line); }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .auth-card:has(> .auth-head) > .ja-get + form { margin-top: 24px !important; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .auth-card:has(> .auth-head) > .err-box { margin-top: 32px !important; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .auth-card:has(> .auth-head) > .err-box + form { margin-top: 16px !important; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .auth-card:has(> .auth-head) > .auth-foot { margin-top: 24px !important; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .auth-card:has(> .auth-head) { max-width: none !important; width: auto; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .auth-card:has(> .auth-head) > :not(.auth-head) { max-width: 460px; margin-left: auto !important; margin-right: auto !important; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .auth-card.wide:has(> .auth-head) > :not(.auth-head) { max-width: 600px; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .auth-card:has(> .auth-head) > form { margin-top: 56px !important; padding: 32px; border-radius: 16px; background: var(--calm-card); border: 1px solid var(--calm-line); box-shadow: var(--calm-shadow); }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .auth-card:has(> .auth-head) > .ja-get { margin-top: 56px !important; padding: 24px; border-radius: 16px; background: var(--calm-card); border: 1px solid var(--calm-line); }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .auth-card:has(> .auth-head) > .ja-get + form { margin-top: 24px !important; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .auth-card:has(> .auth-head) > .err-box { margin-top: 32px !important; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .auth-card:has(> .auth-head) > .err-box + form { margin-top: 16px !important; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .auth-card:has(> .auth-head) > .auth-foot { margin-top: 24px !important; }
 /* the email-confirm page's other messages (no title part): one calm card under a shorter photo band */
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .auth-card:not(:has(> .auth-head)) { margin: calc(var(--hero-h) * 0.55) auto 0; position: relative; z-index: 1; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .auth-card:not(:has(> .auth-head)) { margin: calc(var(--hero-h) * 0.55) auto 0; position: relative; z-index: 1; }
 /* Join: the two ways to join under the title */
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .wrap > .head ~ .choices { margin: 56px auto 0 !important; max-width: 760px; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .wrap > .head ~ .foot { margin: 32px auto 0 !important; width: fit-content; background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; text-shadow: none; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .wrap > .head ~ .choices { margin: 56px auto 0 !important; max-width: 760px; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .wrap > .head ~ .foot { margin: 32px auto 0 !important; width: fit-content; background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; text-shadow: none; }
 /* one article on a photo page: the title part on the photo, the text in a calm reading card under it */
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .art-wrap { max-width: none; padding-left: 16px; padding-right: 16px; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .art-card:has(> .art-hd) { max-width: none; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; margin-top: 0 !important; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .art-card:has(> .art-hd) > :not(.art-hd) { max-width: 760px; margin-left: auto !important; margin-right: auto !important; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .art-card:has(> .art-hd) > .event-box { margin-top: 56px !important; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .art-card:has(> .art-hd) > :is(.article-body) { margin-top: 24px !important; padding: 40px; background: var(--calm-card); border: 1px solid var(--calm-line); border-radius: 16px; box-shadow: var(--calm-shadow); }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .art-card:has(> .art-hd) > .art-hd > .art-type { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.6); }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .art-wrap { max-width: none; padding-left: 16px; padding-right: 16px; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .art-card:has(> .art-hd) { max-width: none; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; margin-top: 0 !important; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .art-card:has(> .art-hd) > :not(.art-hd) { max-width: 760px; margin-left: auto !important; margin-right: auto !important; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .art-card:has(> .art-hd) > .event-box { margin-top: 56px !important; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .art-card:has(> .art-hd) > :is(.article-body) { margin-top: 24px !important; padding: 40px; background: var(--calm-card); border: 1px solid var(--calm-line); border-radius: 16px; box-shadow: var(--calm-shadow); }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .art-card:has(> .art-hd) > .art-hd > .art-type { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.6); }
 
 /* the home page: the painting video fills the hero */
 html body.s-b .c-home .c-hero { position: relative; min-height: var(--hero-h); box-sizing: border-box; display: flex; align-items: center; justify-content: center; text-align: center; padding: calc(var(--nav-h) + clamp(12px, 3vh, 48px)) 20px 92px; color: #fff; }
@@ -731,14 +731,14 @@ html body.s-b .c-home .c-hero .btn-secondary:hover { background: rgba(255,255,25
 
 /* ---- under the hero ---- */
 /* space after the title part */
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) :is(.d-wrap > .d-head, #pg > .page-header, main.vf > .vf-head, .dash-wrap > .profile-head) + * { margin-top: 64px !important; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) :is(.d-wrap > .d-head, #pg > .page-header, main.vf > .vf-head, .dash-wrap > .profile-head) + * { margin-top: 64px !important; }
 /* one slim white bar overlapping the bottom of the hero: the search and filter rows */
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .main-content { display: flex; flex-direction: column; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .main-content > * { order: 2; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .main-content > .page-header { order: 0; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .main-content > .mp-tools { order: 1; margin: -30px auto 40px !important; width: 100%; max-width: 680px; position: relative; z-index: 3; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .main-content > .mp-tools ~ * { margin-top: 0; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .d-wrap > .d-head + :is(.m-bar, .sc-filters, form.ci-bar, .ci-bar) { margin-top: -30px !important; position: relative; z-index: 3; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .main-content { display: flex; flex-direction: column; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .main-content > * { order: 2; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .main-content > .page-header { order: 0; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .main-content > .mp-tools { order: 1; margin: -30px auto 40px !important; width: 100%; max-width: 680px; position: relative; z-index: 3; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .main-content > .mp-tools ~ * { margin-top: 0; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .d-wrap > .d-head + :is(.m-bar, .sc-filters, form.ci-bar, .ci-bar) { margin-top: -30px !important; position: relative; z-index: 3; }
 /* the Gallery's search bar: search and one "Filter" button; Topic, Status and Sort sit in the filter panel (owner, 19 Nov 2026) */
 html body:not(.cert-page):not(.label-page) .mp-bar .mb-seg { display: none !important; }
 html body:not(.cert-page):not(.label-page) .mp-panel .pn-basic { display: block !important; }
@@ -834,25 +834,25 @@ html body:not(.cert-page):not(.label-page) .d-wrap.ab-wrap .ab-card h2 { font-fa
 html body:not(.cert-page):not(.label-page) .d-wrap.ab-wrap .ab-two { grid-template-columns: 1fr; gap: 32px; }
 
 /* ---- pages without a photo (dashboards, admin, edit pages, an article with its own cover, a place with its photo): a small calm header ---- */
-html body:not(.cert-page):not(.label-page):not(:has(> .ow-backdrop)) :is(.d-head, .page-header, .st-head, .bd-head, .ma-head) h1,
-html body:not(.cert-page):not(.label-page):not(:has(> .ow-backdrop)) :is(.dash, .wrap, .page, .bk, .art-card) > h1,
-html body:not(.cert-page):not(.label-page):not(:has(> .ow-backdrop)) :is(.top, .head, .art-hd, .gc, .sig-card) h1 { font-family: var(--calm-serif); font-weight: 700; line-height: 1.35; }
+html body:not(.cert-page):not(.label-page):not(:has(> .er-backdrop)) :is(.d-head, .page-header, .st-head, .bd-head, .ma-head) h1,
+html body:not(.cert-page):not(.label-page):not(:has(> .er-backdrop)) :is(.dash, .wrap, .page, .bk, .art-card) > h1,
+html body:not(.cert-page):not(.label-page):not(:has(> .er-backdrop)) :is(.top, .head, .art-hd, .gc, .sig-card) h1 { font-family: var(--calm-serif); font-weight: 700; line-height: 1.35; }
 html body:not(.cert-page):not(.label-page) .staff-page, html body:not(.cert-page):not(.label-page) .adm-bar { --font-sans: var(--calm-sans); }
 html body:not(.cert-page):not(.label-page) .adm-bar { background: rgba(255,255,255,0.96) !important; border-bottom: 1px solid var(--calm-line) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 html.dark-mode body:not(.cert-page):not(.label-page) .adm-bar { background: rgba(26,37,56,0.96) !important; }
 
 /* ---- iPads and phones ---- */
 @media (max-width: 1180px) {
-  html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd, .dash-wrap > .profile-head):not(.x) { padding: calc(var(--nav-h) + clamp(12px, 2.5vh, 32px)) 8px 92px !important; }
+  html body:not(.cert-page):not(.label-page):has(> .er-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd, .dash-wrap > .profile-head):not(.x) { padding: calc(var(--nav-h) + clamp(12px, 2.5vh, 32px)) 8px 92px !important; }
 }
 @media (max-width: 640px) {
-  html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd, .dash-wrap > .profile-head) h1 { font-size: clamp(36px, min(16vw, 9.5vh), 68px); line-height: 1.25; max-width: 100%; }
-  html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd, .dash-wrap > .profile-head) > p,
-  html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) main.vf > .vf-head > .lead { font-size: clamp(15px, 2.6vh, 18px); }
-  html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) :is(.d-wrap > .d-head, #pg > .page-header, main.vf > .vf-head, .dash-wrap > .profile-head) + * { margin-top: 48px !important; }
-  html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .main-content > .mp-tools { margin: -30px auto 28px !important; padding: 0 4px; }
+  html body:not(.cert-page):not(.label-page):has(> .er-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd, .dash-wrap > .profile-head) h1 { font-size: clamp(36px, min(16vw, 9.5vh), 68px); line-height: 1.25; max-width: 100%; }
+  html body:not(.cert-page):not(.label-page):has(> .er-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd, .dash-wrap > .profile-head) > p,
+  html body:not(.cert-page):not(.label-page):has(> .er-backdrop) main.vf > .vf-head > .lead { font-size: clamp(15px, 2.6vh, 18px); }
+  html body:not(.cert-page):not(.label-page):has(> .er-backdrop) :is(.d-wrap > .d-head, #pg > .page-header, main.vf > .vf-head, .dash-wrap > .profile-head) + * { margin-top: 48px !important; }
+  html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .main-content > .mp-tools { margin: -30px auto 28px !important; padding: 0 4px; }
   html body:not(.cert-page):not(.label-page) .mp-bar .mb-filt { padding: 0 14px; font-size: 14px; }
-  html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .auth-card:has(> .auth-head) > form { padding: 22px; margin-top: 40px !important; }
+  html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .auth-card:has(> .auth-head) > form { padding: 22px; margin-top: 40px !important; }
   html body:not(.cert-page):not(.label-page) :is(.d-wrap > .m-bar, .d-wrap > .sc-filters, .d-wrap > .ci-bar) { border-radius: 24px; width: 100%; }
   html body:not(.cert-page):not(.label-page) main.legal > .card, html body:not(.cert-page):not(.label-page) .d-wrap.ab-wrap .ab-card { padding: 28px 22px !important; }
   html body:not(.cert-page):not(.label-page) main.legal > .card :is(p, li), html body:not(.cert-page):not(.label-page) .d-wrap.ab-wrap .ab-card :is(p, li) { font-size: 17px; }
@@ -867,24 +867,24 @@ html.dark-mode body:not(.cert-page):not(.label-page) .w-wait a { color: var(--co
 /* tap targets at least 44 px (owner, 19 Nov 2026): same look, only the size grows */
 html body:not(.cert-page):not(.label-page) { --btn-h-sm: 44px; }
 html body:not(.cert-page):not(.label-page) :is(.nav-btn, .pill-f) { min-height: 44px; }
-html body:not(.cert-page):not(.label-page) :is(button.ow-ctl.ow-ctl, .mb-go, .fav-btn, .m-search > button, .pw-toggle) { min-width: 44px; min-height: 44px; }
+html body:not(.cert-page):not(.label-page) :is(button.er-ctl.er-ctl, .mb-go, .fav-btn, .m-search > button, .pw-toggle) { min-width: 44px; min-height: 44px; }
 html body:not(.cert-page):not(.label-page) .pw-toggle { display: inline-flex; align-items: center; justify-content: center; }
 /* readable labels (owner, 19 Nov 2026): same look, only the text colour is a little stronger */
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .dash-wrap > .profile-head .avatar.avatar:not(#ow-none) { color: #2B1F1C !important; text-shadow: none; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .dash-wrap > .profile-head .avatar.avatar:not(#er-none) { color: #2B1F1C !important; text-shadow: none; }
 html.dark-mode body:not(.cert-page):not(.label-page) :is(.human-badge, .verified-badge) { color: #A3B3C2; }
 html body:not(.cert-page):not(.label-page) .leaflet-control-attribution a { color: #005f86; }
 
 /* ==== Hero = exactly one screen (owner, 20 Nov 2026) ==== */
 /* the small "scroll down" arrow at the bottom of every hero (added by nav.php) */
-.ow-down { position: absolute; left: 50%; bottom: 22px; z-index: 2; transform: translateX(-50%); width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(255,255,255,0.85); background: rgba(20,12,8,0.18); color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; animation: owDown 2.4s ease-in-out infinite; }
-.ow-down svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.ow-down:hover { background: rgba(255,255,255,0.16); }
-.ow-down:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-@keyframes owDown { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 5px); } }
-@media (prefers-reduced-motion: reduce) { .ow-down { animation: none; } }
+.er-down { position: absolute; left: 50%; bottom: 22px; z-index: 2; transform: translateX(-50%); width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(255,255,255,0.85); background: rgba(20,12,8,0.18); color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; animation: erDown 2.4s ease-in-out infinite; }
+.er-down svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.er-down:hover { background: rgba(255,255,255,0.16); }
+.er-down:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@keyframes erDown { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 5px); } }
+@media (prefers-reduced-motion: reduce) { .er-down { animation: none; } }
 /* pages whose search or filter bar overlaps the bottom of the hero: the arrow sits just above the bar */
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .main-content > .page-header > .ow-down,
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .d-wrap > .d-head:has(+ :is(.m-bar, .sc-filters, form.ci-bar, .ci-bar)) > .ow-down { bottom: 42px; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .main-content > .page-header > .er-down,
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .d-wrap > .d-head:has(+ :is(.m-bar, .sc-filters, form.ci-bar, .ci-bar)) > .er-down { bottom: 42px; }
 /* Join: the two ways to join, as buttons in the hero too */
 .j-hero-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: clamp(12px, 2.4vh, 24px); }
 .j-hero-btns .btn { min-width: 190px; }
@@ -906,7 +906,7 @@ html.dark-mode body:not(.cert-page):not(.label-page) .mp-bar .mb-q input::placeh
 .m-top:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
 /* Region pages on phones: a slightly smaller title (same words) */
 @media (max-width: 640px) {
-  html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .d-wrap > .ap-crumbs + .d-head:not(#ow-none) h1 { font-size: clamp(32px, min(11vw, 7vh), 46px); }
+  html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .d-wrap > .ap-crumbs + .d-head:not(#er-none) h1 { font-size: clamp(32px, min(11vw, 7vh), 46px); }
 }
 /* Home on phones, English: a slightly smaller title so the words sit well and both buttons show */
 @media (max-width: 640px) {
@@ -915,7 +915,7 @@ html.dark-mode body:not(.cert-page):not(.label-page) .mp-bar .mb-q input::placeh
 /* Home hero on short phone screens: slightly smaller text and spacing so everything fits in one screen (owner, 20 Nov 2026) */
 @media (max-width: 640px) and (max-height: 820px) {
   html body.s-b .c-home .c-hero { padding: calc(var(--nav-h) + 8px) 16px 70px; }
-  html body.s-b .c-home .c-hero > .ow-down { bottom: 14px; }
+  html body.s-b .c-home .c-hero > .er-down { bottom: 14px; }
   html body.s-b .c-home .hero-badge { margin-bottom: 8px; font-size: 13px; }
   html body.s-b .c-home .c-hero h1 { margin-bottom: 8px; line-height: 1.18; }
   html body.s-b .c-home .hero-what { font-size: 15px; line-height: 1.5; margin-bottom: 6px; }
@@ -938,20 +938,20 @@ html.dark-mode body:not(.cert-page):not(.label-page) .mp-bar .mb-q input::placeh
 }
 /* the smallest phones (about 320 px wide): long hero titles a little smaller so they fit in one screen */
 @media (max-width: 360px) {
-  html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .d-wrap > .ap-crumbs + .d-head:not(#ow-none) h1 { font-size: 30px; }
-  html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) main.nf > .card > .num { font-size: 60px; }  html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) main.nf > .card:not(#ow-none) h1 { font-size: 34px; }
+  html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .d-wrap > .ap-crumbs + .d-head:not(#er-none) h1 { font-size: 30px; }
+  html body:not(.cert-page):not(.label-page):has(> .er-backdrop) main.nf > .card > .num { font-size: 60px; }  html body:not(.cert-page):not(.label-page):has(> .er-backdrop) main.nf > .card:not(#er-none) h1 { font-size: 34px; }
 }
 /* the artist's public page on short phones: a smaller round photo so the hero fits in one screen */
 @media (max-width: 640px) and (max-height: 640px) {
-  html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .dash-wrap > .profile-head .avatar { width: 84px; height: 84px; font-size: 32px; }  html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .dash-wrap > .profile-head .stats-row { gap: 8px 20px; }
+  html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .dash-wrap > .profile-head .avatar { width: 84px; height: 84px; font-size: 32px; }  html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .dash-wrap > .profile-head .stats-row { gap: 8px 20px; }
 }
 
 /* light mode on white (owner, 20 Nov 2026): the Filter panel keeps a thin light grey edge */
 html:not(.dark-mode) body:not(.cert-page):not(.label-page) .mp-panel { border: 1px solid #ECECEC; }
 /* "Article not found" (owner, 20 Nov 2026): the message card sits in the middle of the photo, below the menu; the footer starts under the photo, on the plain background */
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .d-wrap.a-nf:not(#ow-none) { box-sizing: border-box; min-height: var(--hero-h); padding: calc(var(--nav-h) + 24px) 16px 48px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) .d-wrap.a-nf > .d-empty { margin: 0 auto !important; width: 100%; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop .d-wrap.a-nf) .ow-footer, html body:not(.cert-page):not(.label-page):has(.d-wrap.a-nf) .ow-footer { margin-top: 0; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .d-wrap.a-nf:not(#er-none) { box-sizing: border-box; min-height: var(--hero-h); padding: calc(var(--nav-h) + 24px) 16px 48px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) .d-wrap.a-nf > .d-empty { margin: 0 auto !important; width: 100%; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop .d-wrap.a-nf) .er-footer, html body:not(.cert-page):not(.label-page):has(.d-wrap.a-nf) .er-footer { margin-top: 0; }
 /* DEMO content, admin only (owner, 20 Nov 2026; demo_lib.php): a clear "Demo / تجريبي" badge */
 .demo-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: #23314A; color: #fff; font-size: 12px; font-weight: 700; line-height: 1.5; letter-spacing: .02em; white-space: nowrap; vertical-align: middle; }
 html.dark-mode .demo-badge { background: #F0F4F8; color: #1A2538; }
@@ -962,85 +962,85 @@ html.dark-mode .demo-badge { background: #F0F4F8; color: #1A2538; }
 /* ---- hero text: room between the lines and between the parts (owner, 20 Nov 2026) ----
    Amiri has tall letters (the hamza of «بدأ», the dots), so the hero titles get more line height, in Arabic most;
    the hero paragraphs get easier line spacing; and there is clear space top line → title → paragraph → buttons.
-   :not(#ow-none) makes these win over the older size rules for phones and short screens (they only set sizes) */
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd, .dash-wrap > .profile-head):not(#ow-none) h1,
-html body.s-b .c-home .c-hero:not(#ow-none) h1 { line-height: 1.3; margin-bottom: clamp(14px, 2.6vh, 28px); }
-html[lang="ar"] body:not(.cert-page):not(.label-page):has(> .ow-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd, .dash-wrap > .profile-head):not(#ow-none) h1,
-html[lang="ar"] body.s-b .c-home .c-hero:not(#ow-none) h1 { line-height: 1.6; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd):not(#ow-none) > :is(p, .lead) { line-height: 1.85; }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd):not(#ow-none) > :has(+ h1) { margin-bottom: clamp(14px, 2.6vh, 28px); }
-html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd):not(#ow-none) > :is(p, .lead) + :is(div, form) { margin-top: clamp(14px, 2.8vh, 28px); }
+   :not(#er-none) makes these win over the older size rules for phones and short screens (they only set sizes) */
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd, .dash-wrap > .profile-head):not(#er-none) h1,
+html body.s-b .c-home .c-hero:not(#er-none) h1 { line-height: 1.3; margin-bottom: clamp(14px, 2.6vh, 28px); }
+html[lang="ar"] body:not(.cert-page):not(.label-page):has(> .er-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd, .dash-wrap > .profile-head):not(#er-none) h1,
+html[lang="ar"] body.s-b .c-home .c-hero:not(#er-none) h1 { line-height: 1.6; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd):not(#er-none) > :is(p, .lead) { line-height: 1.85; }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd):not(#er-none) > :has(+ h1) { margin-bottom: clamp(14px, 2.6vh, 28px); }
+html body:not(.cert-page):not(.label-page):has(> .er-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd):not(#er-none) > :is(p, .lead) + :is(div, form) { margin-top: clamp(14px, 2.8vh, 28px); }
 /* the home hero */
-html body.s-b .c-home .c-hero:not(#ow-none) .hero-badge { margin-bottom: clamp(14px, 2.6vh, 28px); }
-html body.s-b .c-home .c-hero:not(#ow-none) :is(.hero-what, .hero-sub) { line-height: 1.85; }
-html body.s-b .c-home .c-hero:not(#ow-none) .hero-what { margin-bottom: 12px; }
-html body.s-b .c-home .c-hero:not(#ow-none) .hero-sub { margin-bottom: clamp(22px, 3.6vh, 38px); }
+html body.s-b .c-home .c-hero:not(#er-none) .hero-badge { margin-bottom: clamp(14px, 2.6vh, 28px); }
+html body.s-b .c-home .c-hero:not(#er-none) :is(.hero-what, .hero-sub) { line-height: 1.85; }
+html body.s-b .c-home .c-hero:not(#er-none) .hero-what { margin-bottom: 12px; }
+html body.s-b .c-home .c-hero:not(#er-none) .hero-sub { margin-bottom: clamp(22px, 3.6vh, 38px); }
 @media (max-width: 640px) {
-  html body.s-b .c-home .c-hero:not(#ow-none) { padding-left: 24px; padding-right: 24px; }
-  html body.s-b .c-home .c-hero:not(#ow-none) :is(.hero-sub, .c-trust) { display: none; }
-  html body.s-b .c-home .c-hero:not(#ow-none) .hero-what { margin-bottom: clamp(20px, 3.4vh, 34px); }
+  html body.s-b .c-home .c-hero:not(#er-none) { padding-left: 24px; padding-right: 24px; }
+  html body.s-b .c-home .c-hero:not(#er-none) :is(.hero-sub, .c-trust) { display: none; }
+  html body.s-b .c-home .c-hero:not(#er-none) .hero-what { margin-bottom: clamp(20px, 3.4vh, 34px); }
 }
 /* short screens: the same parts, a little tighter, so the hero still fits in one screen with the buttons visible */
 @media (min-width: 641px) and (max-height: 820px) {
-  html body.s-b .c-home .c-hero:not(#ow-none) { padding-bottom: 80px; }
-  html body.s-b .c-home .c-hero:not(#ow-none) :is(.hero-what, .hero-sub) { line-height: 1.75; }
-  html[lang="en"] body.s-b .c-home .c-hero:not(#ow-none) h1 { line-height: 1.26; }
+  html body.s-b .c-home .c-hero:not(#er-none) { padding-bottom: 80px; }
+  html body.s-b .c-home .c-hero:not(#er-none) :is(.hero-what, .hero-sub) { line-height: 1.75; }
+  html[lang="en"] body.s-b .c-home .c-hero:not(#er-none) h1 { line-height: 1.26; }
 }
 @media (max-width: 640px) and (max-height: 700px) {
-  html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd, .dash-wrap > .profile-head):not(#ow-none) h1 { margin-bottom: 12px; }
-  html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd):not(#ow-none) > :has(+ h1) { margin-bottom: 12px; }
-  html body:not(.cert-page):not(.label-page):has(> .ow-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd):not(#ow-none) > :is(p, .lead) + :is(div, form) { margin-top: 12px; }
+  html body:not(.cert-page):not(.label-page):has(> .er-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd, .dash-wrap > .profile-head):not(#er-none) h1 { margin-bottom: 12px; }
+  html body:not(.cert-page):not(.label-page):has(> .er-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd):not(#er-none) > :has(+ h1) { margin-bottom: 12px; }
+  html body:not(.cert-page):not(.label-page):has(> .er-backdrop) :is(.d-wrap > .d-head, .main-content > .page-header, #pg > .page-header, main.legal > .lg-head, main.vf > .vf-head, .auth-card > .auth-head, .wrap > .head, main.nf > .card, .art-card > .art-hd):not(#er-none) > :is(p, .lead) + :is(div, form) { margin-top: 12px; }
 }
 /* the 404 page in English on short phones: its long title a little smaller (same words) so the hero fits */
 @media (min-width: 361px) and (max-width: 640px) and (max-height: 700px) {
-  html[lang="en"] body:not(.cert-page):not(.label-page):has(> .ow-backdrop) main.nf > .card:not(#ow-none) h1 { font-size: 50px; }
+  html[lang="en"] body:not(.cert-page):not(.label-page):has(> .er-backdrop) main.nf > .card:not(#er-none) h1 { font-size: 50px; }
 }
 
 /* Arabic "خرائط Google" button keeps "Google" as written, not GOOGLE (owner, 21 Nov 2026; the English label stays as before) */
-.btn.ow-gmaps .bi-ar { text-transform: none; }
+.btn.er-gmaps .bi-ar { text-transform: none; }
 
 /* Footer: legal company line and the (hidden for now) e-commerce badge place (owner, 21 Nov 2026) */
-.ow-footer-legal { max-width: 1200px; margin: var(--space-xs) auto 0; font-size: 12px; line-height: 1.7; color: var(--color-body); text-align: start; }
-.ow-footer-ecom { max-width: 1200px; margin: var(--space-xs) auto 0; display: flex; align-items: center; gap: var(--space-xs); font-size: 12px; color: var(--color-body); }
-.ow-footer-ecom[hidden] { display: none; }
-.ow-footer-ecom img { width: 56px; height: 56px; object-fit: contain; }
+.er-footer-legal { max-width: 1200px; margin: var(--space-xs) auto 0; font-size: 12px; line-height: 1.7; color: var(--color-body); text-align: start; }
+.er-footer-ecom { max-width: 1200px; margin: var(--space-xs) auto 0; display: flex; align-items: center; gap: var(--space-xs); font-size: 12px; color: var(--color-body); }
+.er-footer-ecom[hidden] { display: none; }
+.er-footer-ecom img { width: 56px; height: 56px; object-fit: contain; }
 
 /* =====================================================================
    Compact footer (owner, 24 Nov 2026): small text (12 to 13 px), a small logo, the links, the email and the
    company line on as few lines as possible, little space at the bottom. Readable on phones (tap areas kept)
    ===================================================================== */
-html body:not(.cert-page):not(.label-page) .ow-footer { padding: 16px 24px 14px; }
-html body:not(.cert-page):not(.label-page) .ow-footer .ow-footer-in { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; }
-html body:not(.cert-page):not(.label-page) .ow-footer .ow-footer-brand { font-size: 13px; gap: 6px; }
-html body:not(.cert-page):not(.label-page) .ow-footer .ow-footer-brand svg { width: 16px; height: 16px; }
-html body:not(.cert-page):not(.label-page) .ow-footer .ow-footer-links { gap: 4px 18px; }
-html body:not(.cert-page):not(.label-page) .ow-footer .ow-footer-links a,
-html body:not(.cert-page):not(.label-page) .ow-footer .ow-footer-mail { font-size: 13px; padding: 12px 4px; margin: -12px -4px; }
-html body:not(.cert-page):not(.label-page) .ow-footer .ow-footer-social a { width: 32px; height: 32px; }
-html body:not(.cert-page):not(.label-page) .ow-footer .ow-footer-copy { margin: 8px auto 0; padding-top: 0; font-size: 12px; line-height: 1.6; gap: 2px 16px; justify-content: space-between; }
-html body:not(.cert-page):not(.label-page) .ow-footer .ow-footer-copy .ow-footer-legal { margin: 0; max-width: none; font-size: 12px; line-height: 1.6; }
-html body:not(.cert-page):not(.label-page) .ow-footer .ow-footer-ecom { margin-top: 6px; }
+html body:not(.cert-page):not(.label-page) .er-footer { padding: 16px 24px 14px; }
+html body:not(.cert-page):not(.label-page) .er-footer .er-footer-in { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; }
+html body:not(.cert-page):not(.label-page) .er-footer .er-footer-brand { font-size: 13px; gap: 6px; }
+html body:not(.cert-page):not(.label-page) .er-footer .er-footer-brand svg { width: 16px; height: 16px; }
+html body:not(.cert-page):not(.label-page) .er-footer .er-footer-links { gap: 4px 18px; }
+html body:not(.cert-page):not(.label-page) .er-footer .er-footer-links a,
+html body:not(.cert-page):not(.label-page) .er-footer .er-footer-mail { font-size: 13px; padding: 12px 4px; margin: -12px -4px; }
+html body:not(.cert-page):not(.label-page) .er-footer .er-footer-social a { width: 32px; height: 32px; }
+html body:not(.cert-page):not(.label-page) .er-footer .er-footer-copy { margin: 8px auto 0; padding-top: 0; font-size: 12px; line-height: 1.6; gap: 2px 16px; justify-content: space-between; }
+html body:not(.cert-page):not(.label-page) .er-footer .er-footer-copy .er-footer-legal { margin: 0; max-width: none; font-size: 12px; line-height: 1.6; }
+html body:not(.cert-page):not(.label-page) .er-footer .er-footer-ecom { margin-top: 6px; }
 @media (max-width: 640px) {
-  html body:not(.cert-page):not(.label-page) .ow-footer { padding: 14px 16px 12px; }
-  html body:not(.cert-page):not(.label-page) .ow-footer .ow-footer-in { justify-content: center; gap: 4px 18px; }
-  html body:not(.cert-page):not(.label-page) .ow-footer .ow-footer-copy { flex-direction: column; align-items: center; text-align: center; gap: 2px; }
-  html body:not(.cert-page):not(.label-page) .ow-footer .ow-footer-copy .ow-footer-legal { text-align: center; }
+  html body:not(.cert-page):not(.label-page) .er-footer { padding: 14px 16px 12px; }
+  html body:not(.cert-page):not(.label-page) .er-footer .er-footer-in { justify-content: center; gap: 4px 18px; }
+  html body:not(.cert-page):not(.label-page) .er-footer .er-footer-copy { flex-direction: column; align-items: center; text-align: center; gap: 2px; }
+  html body:not(.cert-page):not(.label-page) .er-footer .er-footer-copy .er-footer-legal { text-align: center; }
 }
 /* Home page (owner, 24 Nov 2026): the hero, then straight to the footer, with no empty space between them */
-html body:not(.cert-page):not(.label-page):has(.c-home) .ow-footer { margin-top: 0; }
+html body:not(.cert-page):not(.label-page):has(.c-home) .er-footer { margin-top: 0; }
 /* The "Free" badge (owner, 27 Nov 2026): free-entry places and events, free courses. Pink mark, dark text (readable in light and dark) */
-.ow-free { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: var(--radius-pill); background: var(--color-primary); color: var(--color-on-primary); font-size: var(--fs-min); font-weight: 700; line-height: 1.6; white-space: nowrap; vertical-align: middle; }
+.er-free { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: var(--radius-pill); background: var(--color-primary); color: var(--color-on-primary); font-size: var(--fs-min); font-weight: 700; line-height: 1.6; white-space: nowrap; vertical-align: middle; }
 
-/* "VAT included / شامل الضريبة" next to a price, only while VAT is active (vat_lib.php owVatTag; owner, 28 Nov 2026) */
-.ow-vat-tag { display: inline-block; margin-inline-start: 6px; font-size: var(--fs-min); font-weight: 500; color: var(--color-body); white-space: nowrap; vertical-align: middle; }
+/* "VAT included / شامل الضريبة" next to a price, only while VAT is active (vat_lib.php erVatTag; owner, 28 Nov 2026) */
+.er-vat-tag { display: inline-block; margin-inline-start: 6px; font-size: var(--fs-min); font-weight: 500; color: var(--color-body); white-space: nowrap; vertical-align: middle; }
 
 /* Shorter hero (owner, 28 Nov 2026): on Sign in, the sign-up pages and the Gallery the form or the
    artworks show on the first screen. The pages still use the same hero; only its height is smaller */
-body.ow-short-hero { --hero-h: clamp(300px, 46vh, 460px); }
-@supports (height: 100svh) { body.ow-short-hero { --hero-h: clamp(300px, 46svh, 460px); } }
-body.ow-short-hero.ow-gal-hero { --hero-h: clamp(300px, 52vh, 480px); }
-@supports (height: 100svh) { body.ow-short-hero.ow-gal-hero { --hero-h: clamp(300px, 52svh, 480px); } }
-body.ow-short-hero .ow-down { display: none; }
+body.er-short-hero { --hero-h: clamp(300px, 46vh, 460px); }
+@supports (height: 100svh) { body.er-short-hero { --hero-h: clamp(300px, 46svh, 460px); } }
+body.er-short-hero.er-gal-hero { --hero-h: clamp(300px, 52vh, 480px); }
+@supports (height: 100svh) { body.er-short-hero.er-gal-hero { --hero-h: clamp(300px, 52svh, 480px); } }
+body.er-short-hero .er-down { display: none; }
 /* Small tap targets on phones: at least 44 x 44 px with an invisible area around them, the look unchanged (owner, 29 Nov 2026) */
 @media (max-width: 640px) {
   :is(.auth-card .remember, a#t-forgot, a#t-login, .j-inst > a, a.nav-logo, .ap-crumbs a, .m-photo figcaption a, .ap-photo figcaption a, label.m-free, label.ev-free) { position: relative; }
@@ -1052,7 +1052,7 @@ body.ow-short-hero .ow-down { display: none; }
 html body:not(.cert-page):not(.label-page) .mp-barwrap.stuck::before { content: ""; position: fixed; z-index: 149; left: 0; right: 0; top: var(--nav-h); height: 68px; background: var(--calm-bg); border-bottom: 1px solid var(--calm-line); pointer-events: none; }
 /* 404 page, English, phones (owner, 11 Dec 2026): the title fits in two lines, so the buttons show well inside the first screen */
 @media (min-width: 376px) and (max-width: 640px) {
-  html:not([dir="rtl"]) body:not(.cert-page):not(.label-page):has(> .ow-backdrop) main.nf > .card:not(#ow-none):not(#ow-nf) h1 { font-size: clamp(32px, 11vw, 44px); }
+  html:not([dir="rtl"]) body:not(.cert-page):not(.label-page):has(> .er-backdrop) main.nf > .card:not(#er-none):not(#er-nf) h1 { font-size: clamp(32px, 11vw, 44px); }
 }
 /* More small tap targets on phones (owner, 11 Dec 2026): the Art Map card names, "Is this your place?", and the ticks on
    Join as an art institute and Join as a museum get the same invisible 44 x 44 px area; the look is unchanged */
@@ -1063,8 +1063,8 @@ html body:not(.cert-page):not(.label-page) .mp-barwrap.stuck::before { content: 
 }
 
 /* The four Join forms (artist, collector, art institute, museum) start at the same height: one hero height and one gap (owner, 12 Dec 2026) */
-body.ow-short-hero.ow-join-form { --hero-h: clamp(480px, 58vh, 520px); }
-@supports (height: 100svh) { body.ow-short-hero.ow-join-form { --hero-h: clamp(480px, 58svh, 520px); } }
+body.er-short-hero.er-join-form { --hero-h: clamp(480px, 58vh, 520px); }
+@supports (height: 100svh) { body.er-short-hero.er-join-form { --hero-h: clamp(480px, 58svh, 520px); } }
 
-html body.ow-join-form .bk > .d-wrap + form.card { margin-top: 56px !important; }
-@media (max-width: 640px) { html body.ow-join-form .bk > .d-wrap + form.card { margin-top: 40px !important; } }
+html body.er-join-form .bk > .d-wrap + form.card { margin-top: 56px !important; }
+@media (max-width: 640px) { html body.er-join-form .bk > .d-wrap + form.card { margin-top: 40px !important; } }

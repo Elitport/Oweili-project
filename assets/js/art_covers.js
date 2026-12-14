@@ -4,7 +4,7 @@
  *  mode through the .ill classes in ertssam.css).
  *  Shared by explore.php (style cards and window) and upload_artwork.php
  *  (the guided art type picker), so every style looks the same everywhere.
- *  Use: window.OW_ART_COVER(id, label, fit) returns the <svg> as text.
+ *  Use: window.ER_ART_COVER(id, label, fit) returns the <svg> as text.
  * ===================================================================== */
 (function () {
   'use strict';
@@ -619,7 +619,7 @@
   };
   /* id: a style id from art_styles.js; label: the picture's text for screen
      readers; fit: true shows the whole picture, false fills the frame */
-  window.OW_ART_COVER = function (id, label, fit) {
+  window.ER_ART_COVER = function (id, label, fit) {
     var f = Object.prototype.hasOwnProperty.call(ART, id) ? ART[id] : null;
     uid += 1;
     return '<svg class="ill" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid ' + (fit ? 'meet' : 'slice') + '" role="img" aria-label="' +

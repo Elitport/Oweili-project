@@ -1,6 +1,6 @@
 <?php
 require_once 'config.php';
-require_once __DIR__ . '/page_cache.php'; if (isset($_GET['id']) && (int) $_GET['id'] !== (int) ($_SESSION['user_id'] ?? 0)) owPublicPage();   // the public profile only, never the artist's own panel
+require_once __DIR__ . '/page_cache.php'; if (isset($_GET['id']) && (int) $_GET['id'] !== (int) ($_SESSION['user_id'] ?? 0)) erPublicPage();   // the public profile only, never the artist's own panel
 require_once __DIR__ . '/artwork_lib.php';
 require_once __DIR__ . '/platform_lib.php';
 require_once __DIR__ . '/cert_lib.php';      // a deleted artwork's certificate is cancelled
@@ -56,7 +56,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     if (!isLoggedIn()) { header('Location: login.php?next=' . rawurlencode('artist_studio.php')); exit; }
     /* An old or expired form: say so clearly (and keep a record) instead of a bare error page */
     if (!verifyCsrf($_POST['csrf_token'] ?? null)) {
-        owLog('artwork_delete_fail', 'artwork', $artId ?: null, 'expired form', ['type' => 'artist', 'id' => $viewerId]);
+        erLog('artwork_delete_fail', 'artwork', $artId ?: null, 'expired form', ['type' => 'artist', 'id' => $viewerId]);
         $_SESSION['dash_msg'] = 'expired';
         header('Location: artist_studio.php');
         exit;
@@ -68,7 +68,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $stmt->execute([':id' => $artId, ':uid' => $viewerId]);
         $row = $stmt->fetch();
         $done = false;
-        $stageFiles = $row ? array_map(fn($st) => (string) $st['photo_path'], owGetStages($artId)) : [];
+        $stageFiles = $row ? array_map(fn($st) => (string) $st['photo_path'], erGetStages($artId)) : [];
         if ($row) {
             $del = getDB()->prepare('DELETE FROM artworks WHERE id = :id AND artist_id = :uid');
             $del->execute([':id' => $artId, ':uid' => $viewerId]);
@@ -76,18 +76,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         }
         if ($done) {
             /* gone from the Gallery, the profile and the admin counts; tidy what pointed at it */
-            foreach ($stageFiles as $sf) owDeleteStageFile($sf);   // the stage rows went with the artwork
+            foreach ($stageFiles as $sf) erDeleteStageFile($sf);   // the stage rows went with the artwork
             try { getDB()->prepare('DELETE FROM artwork_stages WHERE artwork_id = :id')->execute([':id' => $artId]); } catch (Throwable $e) {}
             try { getDB()->prepare('DELETE FROM favorites WHERE artwork_id = :id')->execute([':id' => $artId]); } catch (Throwable $e) {}
             try { getDB()->prepare("UPDATE pending_changes SET status = 'replaced', decided_at = NOW() WHERE target_type = 'artwork' AND target_id = :id AND status = 'pending'")
                        ->execute([':id' => $artId]); } catch (Throwable $e) {}
-            if (function_exists('owCancelCertificatesOfArtwork')) owCancelCertificatesOfArtwork($artId, 'Artwork deleted by the artist');
-            owLog('artwork_delete', 'artwork', $artId, (string) $row['title_en'], ['type' => 'artist', 'id' => $viewerId]);
+            if (function_exists('erCancelCertificatesOfArtwork')) erCancelCertificatesOfArtwork($artId, 'Artwork deleted by the artist');
+            erLog('artwork_delete', 'artwork', $artId, (string) $row['title_en'], ['type' => 'artist', 'id' => $viewerId]);
             $path = __DIR__ . '/' . ltrim((string) $row['image_url'], '/');
             if ($row['image_url'] && strpos($row['image_url'], 'uploads/artworks/') === 0 && is_file($path)) @unlink($path);
             $_SESSION['dash_msg'] = 'deleted';
         } else {
-            owLog('artwork_delete_fail', 'artwork', $artId ?: null, $row ? 'not removed' : 'not found or not yours', ['type' => 'artist', 'id' => $viewerId]);
+            erLog('artwork_delete_fail', 'artwork', $artId ?: null, $row ? 'not removed' : 'not found or not yours', ['type' => 'artist', 'id' => $viewerId]);
             $_SESSION['dash_msg'] = 'not_deleted';
         }
         header('Location: artist_studio.php');
@@ -100,13 +100,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 /* ---------------------------------------------------------------------
  *  Load profile + artworks.
  * ------------------------------------------------------------------- */
-$stmt = getDB()->prepare('SELECT u.*, ' . owArtistNameSql('u') . ' FROM users u WHERE u.id = :id LIMIT 1');
+$stmt = getDB()->prepare('SELECT u.*, ' . erArtistNameSql('u') . ' FROM users u WHERE u.id = :id LIMIT 1');
 $stmt->execute([':id' => $profileId]);
 $artist = $stmt->fetch();
 
 /* Visitors can only see real, active artist profiles (not collectors, admins or banned accounts). */
 /* A new artist's profile stays hidden until the admin approves the account. */
-if ($artist && !$isSelf && (($artist['role'] ?? '') !== 'artist' || !empty($artist['is_banned']) || (int) ($artist['is_approved'] ?? 0) !== 1 || owIsTestUser((int) $artist['id']))) {   // TEST accounts: only they see their page (13 Dec 2026)
+if ($artist && !$isSelf && (($artist['role'] ?? '') !== 'artist' || !empty($artist['is_banned']) || (int) ($artist['is_approved'] ?? 0) !== 1 || erIsTestUser((int) $artist['id']))) {   // TEST accounts: only they see their page (13 Dec 2026)
     $artist = null;
 }
 if (!$artist) {
@@ -123,7 +123,7 @@ $artworks = [];
 $soldCount = 0;
 if ($artist) {
     // Unfinished drafts are listed separately (owner only); visitors only see approved work.
-    $stmt = getDB()->prepare('SELECT * FROM artworks WHERE artist_id = :id' . owNotDraftSql()
+    $stmt = getDB()->prepare('SELECT * FROM artworks WHERE artist_id = :id' . erNotDraftSql()
         . ($isOwner ? '' : ' AND is_approved = 1') . ' ORDER BY created_at DESC');
     $stmt->execute([':id' => $profileId]);
     $artworks = $stmt->fetchAll();
@@ -133,8 +133,8 @@ if ($artist) {
 }
 
 /* Creation Journey for each artwork shown (stage photos + colors) */
-$artStages = owGetStagesFor(array_column($artworks, 'id'));
-$artColors = owGetColorsFor(array_column($artworks, 'id'));
+$artStages = erGetStagesFor(array_column($artworks, 'id'));
+$artColors = erGetColorsFor(array_column($artworks, 'id'));
 
 $memberSince = $artist && !empty($artist['created_at']) ? date('Y', strtotime($artist['created_at'])) : 'N/A';
 $totalCount  = count($artworks);
@@ -144,9 +144,9 @@ $byArts = [];
 if ($artist) {
     try {
         require_once __DIR__ . '/article_lib.php';
-        if (owArticlesReady()) {
+        if (erArticlesReady()) {
             $stmt = getDB()->prepare('SELECT a.slug, a.type, a.title_en, a.title_ar, a.published_at FROM articles a
-                                      WHERE a.author_user_id = :id AND ' . owArticlePublicSql('a') . ' ORDER BY a.published_at DESC, a.id DESC LIMIT 24');
+                                      WHERE a.author_user_id = :id AND ' . erArticlePublicSql('a') . ' ORDER BY a.published_at DESC, a.id DESC LIMIT 24');
             $stmt->execute([':id' => $profileId]);
             $byArts = $stmt->fetchAll();
         }
@@ -159,21 +159,21 @@ $tw  = $artist['twitter']   ?? '';
 $web = $artist['website']   ?? '';
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(true); ?> id="html">
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(true); ?> id="html">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <?php require_once __DIR__ . '/seo_lib.php';
 $seoImg = '';
-foreach ($artworks as $sa) { if ((int) $sa['is_approved'] === 1 && ($si = owImgSrc((string) $sa['image_url'])) !== '') { $seoImg = owImgSized($si, 800); break; } }
-if ($seoImg === '' && $artist && ($pp = owImgSrc((string) ($artist['profile_picture'] ?? ''))) !== '') $seoImg = $pp;
-owSeo($artist ? ['en' => $artist['artist_en'] . ', artist on ERTSSAM', 'ar' => $artist['artist_ar'] . '، فنان في ارتسام',
+foreach ($artworks as $sa) { if ((int) $sa['is_approved'] === 1 && ($si = erImgSrc((string) $sa['image_url'])) !== '') { $seoImg = erImgSized($si, 800); break; } }
+if ($seoImg === '' && $artist && ($pp = erImgSrc((string) ($artist['profile_picture'] ?? ''))) !== '') $seoImg = $pp;
+erSeo($artist ? ['en' => $artist['artist_en'] . ', artist on ERTSSAM', 'ar' => $artist['artist_ar'] . '، فنان في ارتسام',
                  'desc_en' => trim(mb_substr((string) ($artist['bio_en'] ?: 'Original works, made by hand'), 0, 150)),
                  'desc_ar' => trim(mb_substr((string) ($artist['bio_ar'] ?: 'أعمال أصلية مصنوعة باليد'), 0, 150)),
                  'image' => $seoImg, 'path' => 'artist_dashboard.php?id=' . (int) $profileId, 'type' => 'profile', 'noindex' => !$hasId]
               : ['en' => 'Artist not found', 'ar' => 'الفنان غير موجود', 'path' => 'marketplace.php', 'noindex' => true]); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <style>
 /* Artist dashboard / public profile — layout only; cards, buttons, stats, tables,
    artwork cards and stage squares come from ertssam.css (role color: artist pink) */
@@ -245,10 +245,10 @@ owSeo($artist ? ['en' => $artist['artist_en'] . ', artist on ERTSSAM', 'ar' => $
 .self-note a{color:var(--color-dark);font-weight:700;text-decoration:underline;}
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.self-note{background:var(--color-surface);}}
 </style>
-<link rel="stylesheet" href="<?= owAsset('assets/css/proof.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/proof.css') ?>">
 </head>
 <body>
-<?php require_once __DIR__ . '/studio_lib.php'; echo owStudioBackdrop('easels-class');   /* the classroom with easels, one of our approved photos (owner, 13 Nov 2026) */ ?>
+<?php require_once __DIR__ . '/studio_lib.php'; echo erStudioBackdrop('easels-class');   /* the classroom with easels, one of our approved photos (owner, 13 Nov 2026) */ ?>
 <div class="bg-wrap"></div>
 <div class="overlay"></div>
 
@@ -260,7 +260,7 @@ owSeo($artist ? ['en' => $artist['artist_en'] . ', artist on ERTSSAM', 'ar' => $
   <div class="card empty-state">Artist not found</div>
 <?php else: ?>
 
-  <?php if ($isSelf): /* on a frosted card, easy to read over the photo (owner, 13 Nov 2026) */ ?><div class="self-note" role="status"><?= owBi('This is your public page, as visitors see it', 'هذه صفحتك العامة كما يراها الزوار') ?> <a href="artist_studio.php"><?= owBi('Back to My Studio', 'العودة إلى مرسمي') ?></a></div><?php endif; ?>
+  <?php if ($isSelf): /* on a frosted card, easy to read over the photo (owner, 13 Nov 2026) */ ?><div class="self-note" role="status"><?= erBi('This is your public page, as visitors see it', 'هذه صفحتك العامة كما يراها الزوار') ?> <a href="artist_studio.php"><?= erBi('Back to My Studio', 'العودة إلى مرسمي') ?></a></div><?php endif; ?>
   <!-- SECTION 1: PROFILE HEADER -->
   <p class="section-title" id="t-profile-title">Artist Profile</p>
   <div class="card profile-head">
@@ -271,14 +271,14 @@ owSeo($artist ? ['en' => $artist['artist_en'] . ', artist on ERTSSAM', 'ar' => $
     <?php endif; ?>
 
     <div class="profile-info">
-      <h1><?= owBiName((string) $artist['artist_en'], (string) ($artist['artist_ar'] ?: $artist['artist_en'])) /* the page language only (owner, 11 Nov 2026) */ ?></h1>
-      <?php if ((int) ($artist['is_verified_artist'] ?? 0) === 1): require_once __DIR__ . '/gallery_lib.php'; ?><div class="p-verified"><?= owVerifiedBadge() ?></div><?php endif; ?>
+      <h1><?= erBiName((string) $artist['artist_en'], (string) ($artist['artist_ar'] ?: $artist['artist_en'])) /* the page language only (owner, 11 Nov 2026) */ ?></h1>
+      <?php if ((int) ($artist['is_verified_artist'] ?? 0) === 1): require_once __DIR__ . '/gallery_lib.php'; ?><div class="p-verified"><?= erVerifiedBadge() ?></div><?php endif; ?>
       <?php if (!empty($artist['city']) || !empty($artist['country'])): ?>
         <div class="city">📍 <?= e(implode(', ', array_filter([(string) ($artist['city'] ?? ''), (string) ($artist['country'] ?? '')]))) ?></div>
       <?php endif; ?>
-      <?php $pStyles = array_filter(explode(',', (string) ($artist['art_styles'] ?? '')), fn($x) => isset($ART_TYPES[$x]) && (owMoreStylesOn() || !in_array($x, OW_MORE_STYLES, true)));   // the 15 hidden styles do not show (owner, 8 Nov 2026)
+      <?php $pStyles = array_filter(explode(',', (string) ($artist['art_styles'] ?? '')), fn($x) => isset($ART_TYPES[$x]) && (erMoreStylesOn() || !in_array($x, ER_MORE_STYLES, true)));   // the 15 hidden styles do not show (owner, 8 Nov 2026)
       if ($pStyles): ?>
-        <div class="p-styles"><?php foreach ($pStyles as $ps): ?><a class="type-pill" href="explore.php#<?= e($ps) ?>"><?= owBi($ART_TYPES[$ps]['en'], $ART_TYPES[$ps]['ar']) ?></a><?php endforeach; ?></div>
+        <div class="p-styles"><?php foreach ($pStyles as $ps): ?><a class="type-pill" href="explore.php#<?= e($ps) ?>"><?= erBi($ART_TYPES[$ps]['en'], $ART_TYPES[$ps]['ar']) ?></a><?php endforeach; ?></div>
       <?php endif; ?>
       <?php if (!empty($artist['bio_en'])): ?>
         <p class="bio"><?= e($artist['bio_en']) ?></p>
@@ -298,15 +298,15 @@ owSeo($artist ? ['en' => $artist['artist_en'] . ', artist on ERTSSAM', 'ar' => $
       <?php /* Follow (owner, 24 Nov 2026): signed-in collectors only; the artist sees only how many follow, never who */
       if (!$isSelf && $viewer && ($viewer['role'] ?? '') === 'collector' && empty($viewer['is_banned'])):
         require_once __DIR__ . '/collector_lib.php';
-        if (owFollowReady()): $fwOn = owIsFollowing((int) $viewer['id'], (int) $profileId); ?>
+        if (erFollowReady()): $fwOn = erIsFollowing((int) $viewer['id'], (int) $profileId); ?>
         <form method="post" action="follow.php" id="follow" class="fw-form"><?= csrfField() ?><input type="hidden" name="artist_id" value="<?= (int) $profileId ?>"><input type="hidden" name="do" value="<?= $fwOn ? 'unfollow' : 'follow' ?>">
-          <button type="submit" class="btn <?= $fwOn ? 'btn-secondary' : 'btn-primary' ?> fw-btn" aria-pressed="<?= $fwOn ? 'true' : 'false' ?>"><?= $fwOn ? owBi('Following', 'تتابعه') : owBi('Follow', 'تابع') ?></button>
-          <?php if ($fwOn): ?><span class="fw-note"><?= owBi('New works will show on your dashboard', 'ستظهر أعماله الجديدة في لوحتك') ?></span><?php endif; ?>
-          <?php if (($_GET['fw'] ?? '') === 'expired'): ?><span class="fw-note" role="alert"><?= owBi('This page was open for a long time. Please press again', 'كانت الصفحة مفتوحة لوقت طويل. يرجى الضغط مرة أخرى') ?></span><?php endif; ?>
+          <button type="submit" class="btn <?= $fwOn ? 'btn-secondary' : 'btn-primary' ?> fw-btn" aria-pressed="<?= $fwOn ? 'true' : 'false' ?>"><?= $fwOn ? erBi('Following', 'تتابعه') : erBi('Follow', 'تابع') ?></button>
+          <?php if ($fwOn): ?><span class="fw-note"><?= erBi('New works will show on your dashboard', 'ستظهر أعماله الجديدة في لوحتك') ?></span><?php endif; ?>
+          <?php if (($_GET['fw'] ?? '') === 'expired'): ?><span class="fw-note" role="alert"><?= erBi('This page was open for a long time. Please press again', 'كانت الصفحة مفتوحة لوقت طويل. يرجى الضغط مرة أخرى') ?></span><?php endif; ?>
         </form>
       <?php endif; endif; ?>
       <?php if ($isOwner): ?>
-        <a class="btn btn-primary" href="artist_studio.php"><?= owBi('My Studio', 'مرسمي') ?></a>
+        <a class="btn btn-primary" href="artist_studio.php"><?= erBi('My Studio', 'مرسمي') ?></a>
         <a class="btn btn-secondary" href="edit_profile.php" id="t-edit">Edit Profile</a>
       <?php endif; ?>
       <?php if ($ig || $tw || $web): ?>
@@ -330,7 +330,7 @@ owSeo($artist ? ['en' => $artist['artist_en'] . ', artist on ERTSSAM', 'ar' => $
       ?>
       <article class="aw-card">
         <div class="aw-img">
-          <?= owArtImgHtml(owImgSrc($aw['image_url']), $aw['title_en'] . ($aw['title_ar'] !== '' ? ' · ' . $aw['title_ar'] : ''), ($awNo = ($awNo ?? 0) + 1) <= 4) ?>
+          <?= erArtImgHtml(erImgSrc($aw['image_url']), $aw['title_en'] . ($aw['title_ar'] !== '' ? ' · ' . $aw['title_ar'] : ''), ($awNo = ($awNo ?? 0) + 1) <= 4) ?>
           <?php if ($isOwner && (int) $aw['is_approved'] === 0 && !empty($aw['rejected_at'])): ?>
           <span class="aw-status aw-review badge" data-status="rejected">Not approved</span>
           <?php elseif ($isOwner && (int) $aw['is_approved'] === 0): ?>
@@ -340,20 +340,20 @@ owSeo($artist ? ['en' => $artist['artist_en'] . ', artist on ERTSSAM', 'ar' => $
           <?php endif; ?>
         </div>
         <div class="aw-body">
-          <div class="aw-title"><?= owBi((string) ($aw['title_en'] ?: $aw['title_ar']), (string) ($aw['title_ar'] ?: $aw['title_en'])) ?></div>
+          <div class="aw-title"><?= erBi((string) ($aw['title_en'] ?: $aw['title_ar']), (string) ($aw['title_ar'] ?: $aw['title_en'])) ?></div>
           <?php $stg = $artStages[(int) $aw['id']] ?? [];
-          if (owHasJourney($stg)): ?>
-          <span class="human-badge"><?= owBi('✦ A Real Touch', '✦ لمسة حقيقية') ?></span>
-          <?= owStagesHtml($stg, 'strip') ?>
+          if (erHasJourney($stg)): ?>
+          <span class="human-badge"><?= erBi('✦ A Real Touch', '✦ لمسة حقيقية') ?></span>
+          <?= erStagesHtml($stg, 'strip') ?>
           <details class="journey-toggle">
-            <summary><?= owBi('See the creation journey', 'شاهد رحلة الإبداع') ?></summary>
-            <?= owJourneyHtml($stg, $artColors[(int) $aw['id']] ?? [], (string) $aw['type'], $ART_TYPES) ?>
+            <summary><?= erBi('See the creation journey', 'شاهد رحلة الإبداع') ?></summary>
+            <?= erJourneyHtml($stg, $artColors[(int) $aw['id']] ?? [], (string) $aw['type'], $ART_TYPES) ?>
           </details>
           <?php endif; ?>
           <?php require_once __DIR__ . '/vat_lib.php'; ?>
-          <div class="aw-price"><?= number_format(owGross((float) $aw['price'])) ?> <span class="sar">SAR</span><?= owVatTag() ?></div>
+          <div class="aw-price"><?= number_format(erGross((float) $aw['price'])) ?> <span class="sar">SAR</span><?= erVatTag() ?></div>
           <?php if ($isOwner && (int) $aw['is_approved'] === 0 && !empty($aw['rejected_at'])): ?>
-          <p class="aw-reason"><?= owBi('Why: ', 'السبب: ') ?><?= e((string) ($aw['rejected_reason'] ?? '')) ?></p>
+          <p class="aw-reason"><?= erBi('Why: ', 'السبب: ') ?><?= e((string) ($aw['rejected_reason'] ?? '')) ?></p>
           <?php endif; ?>
           <?php if ($isOwner): ?>
           <div class="art-actions">
@@ -375,13 +375,13 @@ owSeo($artist ? ['en' => $artist['artist_en'] . ', artist on ERTSSAM', 'ar' => $
 
   <?php if ($byArts): $BYT = ['event' => ['Art Event', 'ملتقى فني'], 'art_education' => ['Art Education', 'تثقيف فني'], 'artist_spotlight' => ['Artist Spotlight', 'أضواء على فنان']]; ?>
   <!-- SECTION 3: ARTICLES BY THIS ARTIST (owner, 16 Nov 2026) -->
-  <p class="section-title"><?= owBi('Articles by this artist', 'مقالات بقلم هذا الفنان') ?></p>
+  <p class="section-title"><?= erBi('Articles by this artist', 'مقالات بقلم هذا الفنان') ?></p>
   <div class="by-arts">
-    <?php foreach ($byArts as $ba): $bt = $BYT[$ba['type']] ?? ['Article', 'مقال']; [$bde, $bda] = owDateBi((string) $ba['published_at']); ?>
+    <?php foreach ($byArts as $ba): $bt = $BYT[$ba['type']] ?? ['Article', 'مقال']; [$bde, $bda] = erDateBi((string) $ba['published_at']); ?>
     <a class="card card-hover by-art" href="article.php?slug=<?= e(rawurlencode((string) $ba['slug'])) ?>">
-      <span class="by-type"><?= owBi($bt[0], $bt[1]) ?></span>
-      <span class="by-title"><?= owBi((string) ($ba['title_en'] ?: $ba['title_ar']), (string) ($ba['title_ar'] ?: $ba['title_en'])) ?></span>
-      <span class="by-date"><?= owBi($bde, $bda) ?></span>
+      <span class="by-type"><?= erBi($bt[0], $bt[1]) ?></span>
+      <span class="by-title"><?= erBi((string) ($ba['title_en'] ?: $ba['title_ar']), (string) ($ba['title_ar'] ?: $ba['title_en'])) ?></span>
+      <span class="by-date"><?= erBi($bde, $bda) ?></span>
     </a>
     <?php endforeach; ?>
   </div>
@@ -389,15 +389,15 @@ owSeo($artist ? ['en' => $artist['artist_en'] . ', artist on ERTSSAM', 'ar' => $
 
   <?php /* "Workshops by this artist" (owner, 25 Nov 2026): only while the switch "Artist workshops" is on, approved workshops only */
   $byWs = [];
-  if ($artist) { try { require_once __DIR__ . '/workshop_lib.php'; if (owWsOn()) $byWs = owWsPublicList((int) $profileId); } catch (Throwable $e) { $byWs = []; } }
+  if ($artist) { try { require_once __DIR__ . '/workshop_lib.php'; if (erWsOn()) $byWs = erWsPublicList((int) $profileId); } catch (Throwable $e) { $byWs = []; } }
   if ($byWs): require_once __DIR__ . '/article_lib.php'; ?>
-  <p class="section-title"><?= owBi('Workshops by this artist', 'ورش يقدمها هذا الفنان') ?></p>
+  <p class="section-title"><?= erBi('Workshops by this artist', 'ورش يقدمها هذا الفنان') ?></p>
   <div class="by-arts">
-    <?php foreach ($byWs as $bw): [$wde, $wda] = owDateRangeBi($bw['start_date'], $bw['end_date']); ?>
+    <?php foreach ($byWs as $bw): [$wde, $wda] = erDateRangeBi($bw['start_date'], $bw['end_date']); ?>
     <a class="card card-hover by-art" href="workshop.php?id=<?= (int) $bw['id'] ?>">
-      <span class="by-type"><?= $bw['mode'] === 'online' ? owBi('Online workshop', 'ورشة عن بعد') : owBi('Workshop in ' . $bw['city'], 'ورشة في ' . $bw['city']) ?></span>
-      <span class="by-title"><?= owBi((string) $bw['title_en'], (string) $bw['title_ar']) ?></span>
-      <span class="by-date"><?= owBi($wde, $wda) ?></span>
+      <span class="by-type"><?= $bw['mode'] === 'online' ? erBi('Online workshop', 'ورشة عن بعد') : erBi('Workshop in ' . $bw['city'], 'ورشة في ' . $bw['city']) ?></span>
+      <span class="by-title"><?= erBi((string) $bw['title_en'], (string) $bw['title_ar']) ?></span>
+      <span class="by-date"><?= erBi($wde, $wda) ?></span>
     </a>
     <?php endforeach; ?>
   </div>

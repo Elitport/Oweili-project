@@ -4,45 +4,45 @@
  *  it was admin only before, so the lines below about "the admin is signed in" describe the first version
  *  Purpose: let the owner see the Gallery, Art Events, Art Education and Art Institutes "full".
  *  Safety by design: NOTHING is in the database. The demo items live only in this file and are
- *  added to those four pages (and the demo article pages) only when owDemoOn() is true:
- *  the admin is signed in (owIsAdmin) AND the demo was not deleted. So visitors, other accounts,
+ *  added to those four pages (and the demo article pages) only when erDemoOn() is true:
+ *  the admin is signed in (erIsAdmin) AND the demo was not deleted. So visitors, other accounts,
  *  Google, the sitemap, the Art Map, emails, certificates and Bashro can never see them, and
  *  nothing can be bought, booked or sent (demo buttons are switched off).
  *  Admin → Settings → "Delete all demo content" switches them off for good
  *  (site_settings demo_content = '0'; no table or column is added).
  *  Pictures: public-domain paintings already on Art Styles (assets/img/styles/), with their credit.
- *  Tables: site_settings (one row, read and written by gallery_lib.php owSetting / owSetSetting)
+ *  Tables: site_settings (one row, read and written by gallery_lib.php erSetting / erSetSetting)
  * ===================================================================== */
 require_once __DIR__ . '/admin_shell.php';
 require_once __DIR__ . '/gallery_lib.php';
 
-function owDemoOn(): bool {
+function erDemoOn(): bool {
     static $on = null;
     /* shown to EVERYONE for now (owner, 20 Nov 2026, temporary; was admin only). Still never in the database, the sitemap or Google (demo article pages are noindex) */
-    if ($on === null) $on = owSetting('demo_content', '1') !== '0';
+    if ($on === null) $on = erSetting('demo_content', '1') !== '0';
     return $on;
 }
-function owDemoDelete(): bool { return owSetSetting('demo_content', '0'); }
+function erDemoDelete(): bool { return erSetSetting('demo_content', '0'); }
 /* Brings the demo back after a delete (owner, 20 Nov 2026): one row back to '1' */
-function owDemoRestore(): bool { return owSetSetting('demo_content', '1'); }
+function erDemoRestore(): bool { return erSetSetting('demo_content', '1'); }
 
 /* The "Demo" badge, in the page language */
-function owDemoBadge(): string {
-    return '<span class="demo-badge">' . owBi('Demo', 'تجريبي') . '</span>';
+function erDemoBadge(): string {
+    return '<span class="demo-badge">' . erBi('Demo', 'تجريبي') . '</span>';
 }
-function owDemoImg(string $key, bool $small = false): string {
-    return owBase() . 'assets/img/styles/' . $key . ($small ? '-s' : '') . '.jpg';
+function erDemoImg(string $key, bool $small = false): string {
+    return erBase() . 'assets/img/styles/' . $key . ($small ? '-s' : '') . '.jpg';
 }
-const OW_DEMO_ARTIST = ['Demo Artist', 'فنان تجريبي'];
-const OW_DEMO_INSTITUTE = ['Demo Institute', 'معهد تجريبي'];
-const OW_DEMO_NOTE = ['Demo content: only you (the admin) can see it. Nothing can be bought, booked or sent.',
+const ER_DEMO_ARTIST = ['Demo Artist', 'فنان تجريبي'];
+const ER_DEMO_INSTITUTE = ['Demo Institute', 'معهد تجريبي'];
+const ER_DEMO_NOTE = ['Demo content: only you (the admin) can see it. Nothing can be bought, booked or sent.',
                       'محتوى تجريبي: تراه أنت فقط (الإدارة). لا يمكن شراء شيء أو حجزه أو إرساله.'];
 /* The note above speaks to the admin, so only the admin reads it; everyone else sees the Demo badge only (owner, 28 Nov 2026) */
-function owDemoNoteFor(): bool { require_once __DIR__ . '/admin_shell.php'; return owIsAdmin(); }
-function owDemoNoteHtml(): string { return owDemoBadge() . (owDemoNoteFor() ? ' ' . owBi(OW_DEMO_NOTE[0], OW_DEMO_NOTE[1]) : ''); }
+function erDemoNoteFor(): bool { require_once __DIR__ . '/admin_shell.php'; return erIsAdmin(); }
+function erDemoNoteHtml(): string { return erDemoBadge() . (erDemoNoteFor() ? ' ' . erBi(ER_DEMO_NOTE[0], ER_DEMO_NOTE[1]) : ''); }
 
 /* ---- Gallery: 8 demo artworks (key = the Art Styles picture) ---- */
-function owDemoArtworks(): array {
+function erDemoArtworks(): array {
     $L = [
         ['oil', 'Night Over the Village', 'ليل فوق القرية', 4800, 'Vincent van Gogh, The Starry Night, 1889', 'فنسنت فان غوخ، «ليلة النجوم»، 1889'],
         ['watercolor', 'Blue Mountain at Dawn', 'جبل أزرق عند الفجر', 1200, 'J. M. W. Turner, The Blue Rigi, Sunrise, 1842', 'ج. م. و. تيرنر، «ريغي الزرقاء عند الشروق»، 1842'],
@@ -56,7 +56,7 @@ function owDemoArtworks(): array {
     $out = [];
     foreach ($L as $i => [$k, $tEn, $tAr, $price, $cEn, $cAr]) {
         $out[] = ['id' => 'd' . ($i + 1), 'type' => $k, 'title_en' => $tEn, 'title_ar' => $tAr, 'price' => $price, 'status' => 'available',
-                  'image' => owDemoImg($k), 'image_s' => owDemoImg($k, true),
+                  'image' => erDemoImg($k), 'image_s' => erDemoImg($k, true),
                   'desc_en' => 'A demo artwork to preview the Gallery. Picture: ' . $cEn . ' (public domain).',
                   'desc_ar' => 'عمل تجريبي لمعاينة المعرض. الصورة: ' . $cAr . ' (ملكية عامة).'];
     }
@@ -64,7 +64,7 @@ function owDemoArtworks(): array {
 }
 
 /* ---- Art Events (4) and Art Education (4): demo articles, opened at article.php?slug=demo-… ---- */
-function owDemoArticles(string $type): array {
+function erDemoArticles(string $type): array {
     $note = ["\n\nThis is demo content. Only the admin can see it.", "\n\nهذا محتوى تجريبي. لا يراه إلا المدير."];
     $all = [
         'event' => [
@@ -103,7 +103,7 @@ function owDemoArticles(string $type): array {
     $out = [];
     foreach ($all[$type] ?? [] as $i => [$slug, $k, $tEn, $tAr, $s, $e, $lEn, $lAr, $bEn, $bAr, $cEn, $cAr]) {
         $out[] = ['id' => 0, 'demo' => true, 'slug' => $slug, 'type' => $type, 'status' => 'published', 'author_user_id' => null, 'free_entry' => $slug === 'demo-event-5' ? 1 : 0,
-                  'title_en' => $tEn, 'title_ar' => $tAr, 'cover_image_path' => owDemoImg($k),
+                  'title_en' => $tEn, 'title_ar' => $tAr, 'cover_image_path' => erDemoImg($k),
                   'published_at' => date('Y-m-d H:i:s', strtotime('-' . ($i + 1) . ' days')),
                   'event_start_date' => $s, 'event_end_date' => $e, 'event_location_en' => $lEn, 'event_location_ar' => $lAr,
                   'body_en' => $bEn . "\n\nPicture: " . $cEn . ' (public domain).' . $note[0],
@@ -111,13 +111,13 @@ function owDemoArticles(string $type): array {
     }
     return $out;
 }
-function owDemoArticle(string $slug): ?array {
-    foreach (['event', 'art_education'] as $t) foreach (owDemoArticles($t) as $a) if ($a['slug'] === $slug) return $a;
+function erDemoArticle(string $slug): ?array {
+    foreach (['event', 'art_education'] as $t) foreach (erDemoArticles($t) as $a) if ($a['slug'] === $slug) return $a;
     return null;
 }
 
 /* ---- Art Institutes: 6 demo courses (two cities and two online, all painting; + one wood carving and one beadwork, owner 21 Nov 2026) ---- */
-function owDemoCourses(): array {
+function erDemoCourses(): array {
     $L = [
         ['Watercolor Basics', 'أساسيات الألوان المائية', 'in_person', 'Riyadh', 'الرياض', 'beginner', 450, 8, '2027-01-10', '2027-01-31', 'painting', 'watercolor'],
         ['Charcoal Drawing', 'الرسم بالفحم', 'in_person', 'Jeddah', 'جدة', 'intermediate', 750, 5, '2027-01-18', '2027-02-15', 'painting', 'charcoal'],
@@ -129,7 +129,7 @@ function owDemoCourses(): array {
     ];
     $out = [];
     foreach ($L as $i => [$tEn, $tAr, $type, $cEn, $cAr, $lvl, $price, $seats, $s, $e, $art, $sty]) {
-        $out[] = ['id' => 0, 'demo' => true, 'institute_id' => 0, 'inst_en' => OW_DEMO_INSTITUTE[0], 'inst_ar' => OW_DEMO_INSTITUTE[1], 'inst_logo' => '',
+        $out[] = ['id' => 0, 'demo' => true, 'institute_id' => 0, 'inst_en' => ER_DEMO_INSTITUTE[0], 'inst_ar' => ER_DEMO_INSTITUTE[1], 'inst_logo' => '',
                   'inst_city_en' => $cEn, 'inst_city_ar' => $cAr, 'title_en' => $tEn, 'title_ar' => $tAr, 'course_type' => $type,
                   'level' => $lvl, 'price' => $price, 'seats_remaining' => $seats, 'start_date' => $s, 'end_date' => $e, 'art_type' => $art, 'art_style' => $sty];
     }
@@ -137,7 +137,7 @@ function owDemoCourses(): array {
 }
 
 /* ---- Art Map: one demo museum with free entry (owner, 27 Nov 2026). Never in the database, the sitemap or the map pins; no place page ---- */
-function owDemoPlace(): array {
+function erDemoPlace(): array {
     return ['id' => 0, 'demo' => true, 'kind' => 'museum', 'status' => 'published', 'region' => 'riyadh',
             'name_en' => 'Demo Museum of Handmade Art', 'name_ar' => 'متحف تجريبي للفن اليدوي', 'city_en' => 'Riyadh', 'city_ar' => 'الرياض',
             'desc_en' => 'A demo museum to preview free entry on the Art Map', 'desc_ar' => 'متحف تجريبي لمعاينة الدخول المجاني في وجهات الفن',

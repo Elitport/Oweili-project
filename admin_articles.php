@@ -2,7 +2,7 @@
 /* =====================================================================
  *  admin_articles.php — ERTSSAM team tool for articles
  *  Tabs: Art Events · Artist Spotlights · Art Education
- *  Only sub-admins and admins (see owArticleStaff in article_lib.php).
+ *  Only sub-admins and admins (see erArticleStaff in article_lib.php).
  *  Photos → uploads/articles/ · consent proofs → uploads/consents/ (private)
  *  Consent records are never deleted — they can only be marked withdrawn.
  *  Tables: articles, article_images, photo_consents
@@ -11,33 +11,33 @@ require_once 'config.php';
 require_once __DIR__ . '/article_lib.php';
 require_once __DIR__ . '/approval_lib.php';   // a sub-admin's "publish" waits for the admin
 /* An article title for the admin: the page's language big, the other language small under it (owner, 13 Nov 2026) */
-if (!function_exists('owTitleStack')) {
-function owTitleStack(string $en, string $ar): string {
+if (!function_exists('erTitleStack')) {
+function erTitleStack(string $en, string $ar): string {
     $en = $en !== '' ? $en : $ar; $ar = $ar !== '' ? $ar : $en;
     return '<span class="bi-en" lang="en"><span class="ttl-big">' . e($en) . '</span><span class="ttl-sub" lang="ar" dir="rtl">' . e($ar) . '</span></span>'
          . '<span class="bi-ar" lang="ar"><span class="ttl-big">' . e($ar) . '</span><span class="ttl-sub" lang="en" dir="ltr">' . e($en) . '</span></span>';
 }
 }
 
-$TYPES   = owArticleTypes();
-$METHODS = owConsentMethods();
-$staff   = owArticleStaff();
+$TYPES   = erArticleTypes();
+$METHODS = erConsentMethods();
+$staff   = erArticleStaff();
 
 /* ---- Staff only ---- */
 if (!$staff) {
     http_response_code(403);
-    ?><!DOCTYPE html><html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?>><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    ?><!DOCTYPE html><html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(); ?>><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php include __DIR__ . '/theme_head.php'; ?>
-    <title>Staff only · ERTSSAM</title><meta name="robots" content="noindex"><link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
+    <title>Staff only · ERTSSAM</title><meta name="robots" content="noindex"><link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
     <script>try{if(localStorage.getItem('lang')==='ar'){document.documentElement.dir='rtl';document.documentElement.lang='ar';}}catch(e){}</script>
-    <style>body.ow{background:var(--color-surface-2);display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px;}.box{max-width:420px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:16px;padding:32px;text-align:center;}.box h1{font-size:22px;font-weight:700;margin:0 0 8px;}.box a{display:inline-block;margin:8px 6px 0;font-weight:700;color:var(--color-accent);}</style></head>
-    <body class="ow"><div class="box"><h1><?= owBi('Staff only', 'للفريق فقط') ?></h1>
-    <p><?= owBi('This page is for the ERTSSAM team. Please sign in with a team account.', 'هذه الصفحة لفريق ارتسام. يرجى تسجيل الدخول بحساب الفريق.') ?></p>
-    <a href="login.php"><?= owBi('Sign in', 'تسجيل الدخول') ?></a><a href="admin.php"><?= owBi('Admin login', 'دخول الإدارة') ?></a><a href="index.php"><?= owBi('Homepage', 'الصفحة الرئيسية') ?></a></div></body></html><?php
+    <style>body.er{background:var(--color-surface-2);display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px;}.box{max-width:420px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:16px;padding:32px;text-align:center;}.box h1{font-size:22px;font-weight:700;margin:0 0 8px;}.box a{display:inline-block;margin:8px 6px 0;font-weight:700;color:var(--color-accent);}</style></head>
+    <body class="er"><div class="box"><h1><?= erBi('Staff only', 'للفريق فقط') ?></h1>
+    <p><?= erBi('This page is for the ERTSSAM team. Please sign in with a team account.', 'هذه الصفحة لفريق ارتسام. يرجى تسجيل الدخول بحساب الفريق.') ?></p>
+    <a href="login.php"><?= erBi('Sign in', 'تسجيل الدخول') ?></a><a href="admin.php"><?= erBi('Admin login', 'دخول الإدارة') ?></a><a href="index.php"><?= erBi('Homepage', 'الصفحة الرئيسية') ?></a></div></body></html><?php
     exit;
 }
 
-$ready = owArticlesReady();
+$ready = erArticlesReady();
 $db    = $ready ? getDB() : null;
 
 /* ---- Open a consent proof file (private, staff only) ---- */
@@ -45,7 +45,7 @@ if ($ready && isset($_GET['proof'])) {
     $st = $db->prepare('SELECT proof_path FROM photo_consents WHERE id = :id');
     $st->execute([':id' => (int) $_GET['proof']]);
     $p = (string) $st->fetchColumn();
-    if (!owSafeConsentPath($p) || !is_file(__DIR__ . '/' . $p)) { http_response_code(404); exit('Not found'); }
+    if (!erSafeConsentPath($p) || !is_file(__DIR__ . '/' . $p)) { http_response_code(404); exit('Not found'); }
     $types = ['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'pdf' => 'application/pdf'];
     header('Content-Type: ' . $types[pathinfo($p, PATHINFO_EXTENSION)]);
     header('Content-Disposition: inline; filename="consent-proof.' . pathinfo($p, PATHINFO_EXTENSION) . '"');
@@ -95,8 +95,8 @@ if ($ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $a = loadArticle($db, (int) ($_POST['id'] ?? 0));
         if ($a) {
             $db->prepare('DELETE FROM articles WHERE id = :id')->execute([':id' => $a['id']]);
-            owDeleteArticleFile((string) $a['cover_image_path']);
-            foreach ($a['images'] as $im) owDeleteArticleFile((string) $im['image_path']);
+            erDeleteArticleFile((string) $a['cover_image_path']);
+            foreach ($a['images'] as $im) erDeleteArticleFile((string) $im['image_path']);
             flash('Article deleted', 'تم حذف المقال');
             $tab = $a['type'];
         }
@@ -170,8 +170,8 @@ if ($ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
         $start = $end = null;
         if ($type === 'event') {
-            $start = owFormDate($f['event_start_date']);
-            $end   = $f['event_end_date'] !== '' ? owFormDate($f['event_end_date']) : null;
+            $start = erFormDate($f['event_start_date']);
+            $end   = $f['event_end_date'] !== '' ? erFormDate($f['event_end_date']) : null;
             if (!$start) $errors[] = ['Please choose the event start date', 'يرجى اختيار تاريخ بداية الملتقى'];
             if ($f['event_end_date'] !== '' && !$end) $errors[] = ['The event end date is not a real date', 'تاريخ نهاية الملتقى غير صحيح'];
             if ($start && $end && $end < $start) $errors[] = ['The end date cannot be before the start date', 'لا يمكن أن يكون تاريخ النهاية قبل تاريخ البداية'];
@@ -192,8 +192,8 @@ if ($ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             }
         }
         $keptImages = $existing ? array_values(array_filter($existing['images'], fn($im) => !in_array((int) $im['id'], $f['remove_images'], true))) : [];
-        if (count($keptImages) + count($imgFiles) > OW_ARTICLE_MAX_IMAGES) {
-            $errors[] = ['An article can have ' . OW_ARTICLE_MAX_IMAGES . ' extra photos at most.', 'يمكن أن يحتوي المقال على ' . OW_ARTICLE_MAX_IMAGES . ' صورة إضافية كحد أقصى.'];
+        if (count($keptImages) + count($imgFiles) > ER_ARTICLE_MAX_IMAGES) {
+            $errors[] = ['An article can have ' . ER_ARTICLE_MAX_IMAGES . ' extra photos at most.', 'يمكن أن يحتوي المقال على ' . ER_ARTICLE_MAX_IMAGES . ' صورة إضافية كحد أقصى.'];
         }
         $willHaveCover = $newCover || ($existing && $existing['cover_image_path'] !== '' && !$f['remove_cover']);
         $hasPhotos     = $willHaveCover || $keptImages || $imgFiles;
@@ -207,7 +207,7 @@ if ($ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
             $any = $f['c_name_en'] !== '' || $f['c_name_ar'] !== '' || $f['c_contact'] !== '' || $f['c_method'] !== '' || $f['c_date'] !== '' || $proofGiven;
             if ($any) {
                 $newConsent = true;
-                $cDate = owFormDate($f['c_date']);
+                $cDate = erFormDate($f['c_date']);
                 if ($f['c_name_en'] === '') $errors[] = ['Consent: please write the artist name in English', 'الموافقة: يرجى كتابة اسم الفنان بالإنجليزية'];
                 if ($f['c_name_ar'] === '') $errors[] = ['Consent: please write the artist name in Arabic', 'الموافقة: يرجى كتابة اسم الفنان بالعربية'];
                 if ($f['c_contact'] === '') $errors[] = ['Consent: please add the artist email or phone', 'الموافقة: يرجى إضافة بريد الفنان أو هاتفه'];
@@ -231,7 +231,7 @@ if ($ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
            (The admin signed in on admin.php, or an admin account, publishes directly.) */
         $askPublish = false;
         $staffIsAdmin = $staff['user_id'] === null || (currentUser()['role'] ?? '') === 'admin';
-        if (!$errors && !$staffIsAdmin && $f['status'] === 'published' && !($existing && $existing['status'] === 'published') && owApprovalsReady()) {
+        if (!$errors && !$staffIsAdmin && $f['status'] === 'published' && !($existing && $existing['status'] === 'published') && erApprovalsReady()) {
             $f['status'] = 'draft';
             $askPublish = true;
         }
@@ -240,30 +240,30 @@ if ($ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $stored = [];   // new files, removed again if anything fails
         $coverPath = null; $newImagePaths = []; $proofPath = '';
         if (!$errors && $newCover) {
-            $r = owStoreImage($coverFile, OW_ARTICLE_DIR);
+            $r = erStoreImage($coverFile, ER_ARTICLE_DIR);
             if ($r['ok']) { $coverPath = $r['path']; $stored[] = $r['path']; }
-            else $errors[] = owUploadErrBi($r['err'], 'Cover image', 'صورة الغلاف');
+            else $errors[] = erUploadErrBi($r['err'], 'Cover image', 'صورة الغلاف');
         }
         if (!$errors) {
             foreach ($imgFiles as $k => $file) {
-                $r = owStoreImage($file, OW_ARTICLE_DIR);
+                $r = erStoreImage($file, ER_ARTICLE_DIR);
                 if ($r['ok']) { $newImagePaths[] = $r['path']; $stored[] = $r['path']; }
-                else { $errors[] = owUploadErrBi($r['err'], 'Extra photo ' . ($k + 1), 'الصورة الإضافية ' . ($k + 1)); break; }
+                else { $errors[] = erUploadErrBi($r['err'], 'Extra photo ' . ($k + 1), 'الصورة الإضافية ' . ($k + 1)); break; }
             }
         }
         if (!$errors && $newConsent && $proofGiven) {
-            $r = owStoreConsentProof($proofFile);
+            $r = erStoreConsentProof($proofFile);
             if ($r['ok']) $proofPath = $r['path'];
             else $errors[] = $r['err'] === 'type'
                 ? ['Consent proof: please choose a photo (JPG, PNG, WEBP) or a PDF', 'إثبات الموافقة: يرجى اختيار صورة (JPG أو PNG أو WEBP) أو ملف PDF']
-                : owUploadErrBi($r['err'], 'Consent proof', 'إثبات الموافقة');
+                : erUploadErrBi($r['err'], 'Consent proof', 'إثبات الموافقة');
         }
 
         if (!$errors) {
             try {
                 $db->beginTransaction();
                 $everPublished = $existing && $existing['published_at'] !== null;
-                $slug = ($existing && $everPublished) ? $existing['slug'] : owUniqueSlug($f['title_en'], $id);
+                $slug = ($existing && $everPublished) ? $existing['slug'] : erUniqueSlug($f['title_en'], $id);
                 $publishedAt = $existing['published_at'] ?? null;
                 if ($f['status'] === 'published' && !$publishedAt) $publishedAt = date('Y-m-d H:i:s');
                 $cover = $coverPath ?? (($existing && !$f['remove_cover']) ? $existing['cover_image_path'] : '');
@@ -284,7 +284,7 @@ if ($ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                        ->execute($vals + [':type' => $type, ':author' => $staff['user_id']]);
                     $id = (int) $db->lastInsertId();
                 }
-                if (owHasColumn('articles', 'free_entry'))   // Art Events: free entry yes / no (owner, 27 Nov 2026; free_entry.sql)
+                if (erHasColumn('articles', 'free_entry'))   // Art Events: free entry yes / no (owner, 27 Nov 2026; free_entry.sql)
                     $db->prepare('UPDATE articles SET free_entry = :f WHERE id = :id')->execute([':f' => $type === 'event' ? $f['free_entry'] : 0, ':id' => $id]);
                 $removed = [];
                 if ($existing) {
@@ -312,8 +312,8 @@ if ($ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                                   ':d' => $cDate . ' 00:00:00', ':p' => $proofPath, ':by' => $staff['user_id']]);
                 }
                 $db->commit();
-                foreach ($removed as $p) owDeleteArticleFile((string) $p);
-                if ($askPublish && owSubmitChange((int) $staff['user_id'], 'article', $id, ['publish' => 1])) {
+                foreach ($removed as $p) erDeleteArticleFile((string) $p);
+                if ($askPublish && erSubmitChange((int) $staff['user_id'], 'article', $id, ['publish' => 1])) {
                     flash('Saved. It will be published once the admin approves it.', 'تم الحفظ. سيُنشر بعد موافقة الإدارة.');
                 } else
                 flash($f['status'] === 'published' ? 'Saved and published' : 'Saved as a draft',
@@ -326,8 +326,8 @@ if ($ready && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                 $errors[] = ['Something went wrong while saving. Nothing was changed — please try again.', 'حدث خطأ أثناء الحفظ. لم يتغير شيء — يرجى المحاولة مرة أخرى.'];
             }
         }
-        foreach ($stored as $p) owDeleteArticleFile($p);
-        if ($proofPath !== '' && owSafeConsentPath($proofPath)) @unlink(__DIR__ . '/' . $proofPath);
+        foreach ($stored as $p) erDeleteArticleFile($p);
+        if ($proofPath !== '' && erSafeConsentPath($proofPath)) @unlink(__DIR__ . '/' . $proofPath);
         $form = $f + ['id' => $existing ? $id : 0, 'type' => $type];
     }
 }
@@ -366,7 +366,7 @@ unset($_SESSION['art_flash']);
 $v = fn(string $k) => e((string) ($form[$k] ?? ''));
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?>>
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(); ?>>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -374,7 +374,7 @@ $v = fn(string $k) => e((string) ($form[$k] ?? ''));
 <meta name="robots" content="noindex">
 <script>try{if(localStorage.getItem('lang')==='ar'){document.documentElement.dir='rtl';document.documentElement.lang='ar';}}catch(e){}</script>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <style>
 /* Articles tool — staff layout only; buttons, tabs, cards, inputs and pills come from ertssam.css */
 .wrap{max-width:1000px;margin:0 auto;padding:var(--space-lg);}
@@ -435,35 +435,35 @@ legend{font-size:var(--fs-subtitle);font-weight:700;color:var(--color-dark);marg
 <div class="wrap">
   <div class="top">
     <div>
-      <h1><?= owBi('Articles', 'المقالات') ?></h1>
-      <p class="sub"><?= owBi('Events, artist spotlights and art education — written by the ERTSSAM team', 'الملتقيات وأضواء الفنانين والتثقيف الفني — بقلم فريق ارتسام') ?></p>
+      <h1><?= erBi('Articles', 'المقالات') ?></h1>
+      <p class="sub"><?= erBi('Events, artist spotlights and art education — written by the ERTSSAM team', 'الملتقيات وأضواء الفنانين والتثقيف الفني — بقلم فريق ارتسام') ?></p>
     </div>
     <div class="top-links">
-      <?php owCornerControls('tgl()'); ?>
+      <?php erCornerControls('tgl()'); ?>
       <?php if ($staff['user_id'] === null || (currentUser()['role'] ?? '') === 'admin'): ?>
-        <a class="btn btn-ghost btn-sm" href="admin.php"><?= owBi('Admin panel', 'لوحة الإدارة') ?></a>
+        <a class="btn btn-ghost btn-sm" href="admin.php"><?= erBi('Admin panel', 'لوحة الإدارة') ?></a>
       <?php else: ?>
-        <a class="btn btn-ghost btn-sm" href="subadmin_dashboard.php"><?= owBi('Review panel', 'لوحة المراجعة') ?></a>
+        <a class="btn btn-ghost btn-sm" href="subadmin_dashboard.php"><?= erBi('Review panel', 'لوحة المراجعة') ?></a>
       <?php endif; ?>
-      <a class="btn btn-ghost btn-sm" href="index.php"><?= owBi('View site', 'عرض الموقع') ?></a>
+      <a class="btn btn-ghost btn-sm" href="index.php"><?= erBi('View site', 'عرض الموقع') ?></a>
     </div>
   </div>
 
   <?php if (!$ready): ?>
     <div class="card empty">
-      <?= owBi('The articles system is being set up. It will open as soon as the database update (database_update.sql) is run in phpMyAdmin.',
+      <?= erBi('The articles system is being set up. It will open as soon as the database update (database_update.sql) is run in phpMyAdmin.',
                'نظام المقالات قيد الإعداد. سيعمل فور تشغيل تحديث قاعدة البيانات (database_update.sql) في phpMyAdmin.') ?>
     </div>
   <?php else: ?>
 
   <?php if ($flash): ?>
-    <div class="msg <?= $flash[2] ? 'bad' : 'ok' ?>" role="status"><?= owBi(($flash[2] ? '⚠ ' : '✓ ') . $flash[0], ($flash[2] ? '⚠ ' : '✓ ') . $flash[1]) ?></div>
+    <div class="msg <?= $flash[2] ? 'bad' : 'ok' ?>" role="status"><?= erBi(($flash[2] ? '⚠ ' : '✓ ') . $flash[0], ($flash[2] ? '⚠ ' : '✓ ') . $flash[1]) ?></div>
   <?php endif; ?>
 
   <nav class="tabs" aria-label="Article types">
     <?php foreach ($TYPES as $k => [$en, $ar]): ?>
       <a class="tab<?= $k === $tab ? ' on' : '' ?>" href="admin_articles.php?tab=<?= e($k) ?>"<?= $k === $tab ? ' aria-current="page"' : '' ?>>
-        <?= owBi($en, $ar) ?><?php if ($mode === 'list'): ?><span class="n"><?= $counts[$k] ?></span><?php endif; ?>
+        <?= erBi($en, $ar) ?><?php if ($mode === 'list'): ?><span class="n"><?= $counts[$k] ?></span><?php endif; ?>
       </a>
     <?php endforeach; ?>
   </nav>
@@ -471,32 +471,32 @@ legend{font-size:var(--fs-subtitle);font-weight:700;color:var(--color-dark);marg
   <?php if ($mode === 'list'): ?>
     <div class="card">
       <div class="list-head">
-        <h2><?= owBi($TYPES[$tab][0], $TYPES[$tab][1]) ?></h2>
-        <a class="btn btn-primary" href="admin_articles.php?new=1&amp;tab=<?= e($tab) ?>"><?= owBi('+ New Article', '+ مقال جديد') ?></a>
+        <h2><?= erBi($TYPES[$tab][0], $TYPES[$tab][1]) ?></h2>
+        <a class="btn btn-primary" href="admin_articles.php?new=1&amp;tab=<?= e($tab) ?>"><?= erBi('+ New Article', '+ مقال جديد') ?></a>
       </div>
       <?php if (!$list): ?>
-        <div class="empty"><?= owBi('No articles here yet. Press "New Article" to write the first one.', 'لا توجد مقالات هنا بعد. اضغط «مقال جديد» لكتابة أول مقال.') ?></div>
+        <div class="empty"><?= erBi('No articles here yet. Press "New Article" to write the first one.', 'لا توجد مقالات هنا بعد. اضغط «مقال جديد» لكتابة أول مقال.') ?></div>
       <?php endif; ?>
-      <?php foreach ($list as $r): [$dEn, $dAr] = owDateBi($r['created_at']); ?>
+      <?php foreach ($list as $r): [$dEn, $dAr] = erDateBi($r['created_at']); ?>
         <div class="row">
           <div>
-            <div class="row-title"><?= owTitleStack((string) $r['title_en'], (string) $r['title_ar']) ?></div>
+            <div class="row-title"><?= erTitleStack((string) $r['title_en'], (string) $r['title_ar']) ?></div>
             <div class="row-meta">
-              <?= $r['status'] === 'published' ? '<span class="pill pub">' . owBi('Published', 'منشور') . '</span>' : '<span class="pill draft">' . owBi('Draft', 'مسودة') . '</span>' ?>
-              <?php if ($r['status'] !== 'published' && owPendingChange('article', (int) $r['id'])): ?><span class="pill draft"><?= owBi('Waiting for approval', 'بانتظار الموافقة') ?></span><?php endif; ?>
-              <span><?= owBi('Created ' . $dEn, 'أُنشئ في ' . $dAr) ?></span>
+              <?= $r['status'] === 'published' ? '<span class="pill pub">' . erBi('Published', 'منشور') . '</span>' : '<span class="pill draft">' . erBi('Draft', 'مسودة') . '</span>' ?>
+              <?php if ($r['status'] !== 'published' && erPendingChange('article', (int) $r['id'])): ?><span class="pill draft"><?= erBi('Waiting for approval', 'بانتظار الموافقة') ?></span><?php endif; ?>
+              <span><?= erBi('Created ' . $dEn, 'أُنشئ في ' . $dAr) ?></span>
             </div>
           </div>
           <div class="row-actions">
             <?php if ($r['status'] === 'published'): ?>
-              <a class="btn btn-ghost btn-sm" href="article.php?slug=<?= e(rawurlencode($r['slug'])) ?>" target="_blank" rel="noopener"><?= owBi('View', 'عرض') ?></a>
+              <a class="btn btn-ghost btn-sm" href="article.php?slug=<?= e(rawurlencode($r['slug'])) ?>" target="_blank" rel="noopener"><?= erBi('View', 'عرض') ?></a>
             <?php endif; ?>
-            <a class="btn btn-secondary btn-sm" href="admin_articles.php?edit=<?= (int) $r['id'] ?>"><?= owBi('Edit', 'تعديل') ?></a>
+            <a class="btn btn-secondary btn-sm" href="admin_articles.php?edit=<?= (int) $r['id'] ?>"><?= erBi('Edit', 'تعديل') ?></a>
             <form method="post" action="admin_articles.php?tab=<?= e($tab) ?>" class="js-confirm"
                   data-confirm-en="Delete “<?= e($r['title_en']) ?>”? Its photos will be deleted too. This cannot be undone."
                   data-confirm-ar="حذف «<?= e($r['title_ar']) ?>»؟ ستُحذف صوره أيضا. لا يمكن التراجع عن ذلك.">
               <?= csrfField() ?><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
-              <button class="btn btn-danger btn-sm" type="submit"><?= owBi('Delete', 'حذف') ?></button>
+              <button class="btn btn-danger btn-sm" type="submit"><?= erBi('Delete', 'حذف') ?></button>
             </form>
           </div>
         </div>
@@ -509,9 +509,9 @@ legend{font-size:var(--fs-subtitle);font-weight:700;color:var(--color-dark);marg
   ?>
     <?php if ($errors): ?>
       <div class="msg bad" role="alert">
-        <?= owBi('⚠ Please fix these and save again:', '⚠ يرجى تصحيح ما يلي ثم الحفظ مرة أخرى:') ?>
-        <ul><?php foreach ($errors as [$en, $ar]): ?><li><?= owBi($en, $ar) ?></li><?php endforeach; ?></ul>
-        <?php if (!empty($_FILES)): ?><div class="hint"><?= owBi('Photos you chose were not saved — please choose them again', 'الصور التي اخترتها لم تُحفظ — يرجى اختيارها مرة أخرى') ?></div><?php endif; ?>
+        <?= erBi('⚠ Please fix these and save again:', '⚠ يرجى تصحيح ما يلي ثم الحفظ مرة أخرى:') ?>
+        <ul><?php foreach ($errors as [$en, $ar]): ?><li><?= erBi($en, $ar) ?></li><?php endforeach; ?></ul>
+        <?php if (!empty($_FILES)): ?><div class="hint"><?= erBi('Photos you chose were not saved — please choose them again', 'الصور التي اخترتها لم تُحفظ — يرجى اختيارها مرة أخرى') ?></div><?php endif; ?>
       </div>
     <?php endif; ?>
 
@@ -522,147 +522,147 @@ legend{font-size:var(--fs-subtitle);font-weight:700;color:var(--color-dark);marg
       <input type="hidden" name="type" value="<?= e($type) ?>">
 
       <div class="list-head">
-        <h2><?= $isEdit ? owBi('Edit article — ' . $TYPES[$type][0], 'تعديل مقال — ' . $TYPES[$type][1]) : owBi('New article — ' . $TYPES[$type][0], 'مقال جديد — ' . $TYPES[$type][1]) ?></h2>
-        <a class="btn btn-ghost btn-sm" href="admin_articles.php?tab=<?= e($type) ?>"><?= owBi('← Back to list', '→ العودة للقائمة') ?></a>
+        <h2><?= $isEdit ? erBi('Edit article — ' . $TYPES[$type][0], 'تعديل مقال — ' . $TYPES[$type][1]) : erBi('New article — ' . $TYPES[$type][0], 'مقال جديد — ' . $TYPES[$type][1]) ?></h2>
+        <a class="btn btn-ghost btn-sm" href="admin_articles.php?tab=<?= e($type) ?>"><?= erBi('← Back to list', '→ العودة للقائمة') ?></a>
       </div>
       <?php if ($article): ?>
-        <p class="slug"><?= owBi('Web address:', 'عنوان الصفحة:') ?> article.php?slug=<?= e($article['slug']) ?>
-          <?= $article['published_at'] ? '' : owBi(' (made from the English title; it stays fixed once published)', ' (من العنوان الإنجليزي؛ ويثبت بعد النشر)') ?></p>
+        <p class="slug"><?= erBi('Web address:', 'عنوان الصفحة:') ?> article.php?slug=<?= e($article['slug']) ?>
+          <?= $article['published_at'] ? '' : erBi(' (made from the English title; it stays fixed once published)', ' (من العنوان الإنجليزي؛ ويثبت بعد النشر)') ?></p>
       <?php else: ?>
-        <p class="slug"><?= owBi('The web address is made from the English title automatically', 'يُنشأ عنوان الصفحة من العنوان الإنجليزي تلقائيا') ?></p>
+        <p class="slug"><?= erBi('The web address is made from the English title automatically', 'يُنشأ عنوان الصفحة من العنوان الإنجليزي تلقائيا') ?></p>
       <?php endif; ?>
 
       <fieldset>
-        <legend><?= owBi('Title and text', 'العنوان والنص') ?></legend>
+        <legend><?= erBi('Title and text', 'العنوان والنص') ?></legend>
         <div class="grid2">
-          <div class="field"><label for="title_en"><?= owBi('Title in English', 'العنوان بالإنجليزية') ?> <span class="req">*</span></label>
+          <div class="field"><label for="title_en"><?= erBi('Title in English', 'العنوان بالإنجليزية') ?> <span class="req">*</span></label>
             <input type="text" id="title_en" name="title_en" dir="ltr" lang="en" maxlength="255" required value="<?= $v('title_en') ?>"></div>
-          <div class="field"><label for="title_ar"><?= owBi('Title in Arabic', 'العنوان بالعربية') ?> <span class="req">*</span></label>
+          <div class="field"><label for="title_ar"><?= erBi('Title in Arabic', 'العنوان بالعربية') ?> <span class="req">*</span></label>
             <input type="text" id="title_ar" name="title_ar" dir="rtl" lang="ar" maxlength="255" required value="<?= $v('title_ar') ?>"></div>
         </div>
-        <div class="field"><label for="body_en"><?= owBi('Text in English', 'النص بالإنجليزية') ?> <span class="req">*</span></label>
+        <div class="field"><label for="body_en"><?= erBi('Text in English', 'النص بالإنجليزية') ?> <span class="req">*</span></label>
           <textarea id="body_en" name="body_en" dir="ltr" lang="en" required><?= $v('body_en') ?></textarea>
-          <span class="hint"><?= owBi('Leave an empty line between paragraphs', 'اترك سطرا فارغا بين الفقرات') ?></span></div>
-        <div class="field"><label for="body_ar"><?= owBi('Text in Arabic', 'النص بالعربية') ?> <span class="req">*</span></label>
+          <span class="hint"><?= erBi('Leave an empty line between paragraphs', 'اترك سطرا فارغا بين الفقرات') ?></span></div>
+        <div class="field"><label for="body_ar"><?= erBi('Text in Arabic', 'النص بالعربية') ?> <span class="req">*</span></label>
           <textarea id="body_ar" name="body_ar" dir="rtl" lang="ar" required><?= $v('body_ar') ?></textarea></div>
       </fieldset>
 
       <?php if ($type === 'event'): ?>
       <fieldset>
-        <legend><?= owBi('Event details', 'تفاصيل الملتقى') ?></legend>
+        <legend><?= erBi('Event details', 'تفاصيل الملتقى') ?></legend>
         <div class="grid2">
-          <div class="field"><label for="event_start_date"><?= owBi('Start date', 'تاريخ البداية') ?> <span class="req">*</span></label>
+          <div class="field"><label for="event_start_date"><?= erBi('Start date', 'تاريخ البداية') ?> <span class="req">*</span></label>
             <input type="date" id="event_start_date" name="event_start_date" required value="<?= $v('event_start_date') ?>"></div>
-          <div class="field"><label for="event_end_date"><?= owBi('End date (optional)', 'تاريخ النهاية (اختياري)') ?></label>
+          <div class="field"><label for="event_end_date"><?= erBi('End date (optional)', 'تاريخ النهاية (اختياري)') ?></label>
             <input type="date" id="event_end_date" name="event_end_date" value="<?= $v('event_end_date') ?>"></div>
-          <div class="field"><label for="event_location_en"><?= owBi('Location in English', 'المكان بالإنجليزية') ?> <span class="req">*</span></label>
+          <div class="field"><label for="event_location_en"><?= erBi('Location in English', 'المكان بالإنجليزية') ?> <span class="req">*</span></label>
             <input type="text" id="event_location_en" name="event_location_en" dir="ltr" lang="en" maxlength="255" required value="<?= $v('event_location_en') ?>"></div>
-          <div class="field"><label for="event_location_ar"><?= owBi('Location in Arabic', 'المكان بالعربية') ?> <span class="req">*</span></label>
+          <div class="field"><label for="event_location_ar"><?= erBi('Location in Arabic', 'المكان بالعربية') ?> <span class="req">*</span></label>
             <input type="text" id="event_location_ar" name="event_location_ar" dir="rtl" lang="ar" maxlength="255" required value="<?= $v('event_location_ar') ?>"></div>
         </div>
-        <?php if (owHasColumn('articles', 'free_entry')): ?>
-        <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" name="free_entry" value="1"<?= !empty($form['free_entry']) ? ' checked' : '' ?>> <?= owBi('Free entry (shows the "Free entry" badge and the Free filter on Art Events)', 'دخول مجاني (تظهر شارة «دخول مجاني» وفلتر المجاني في الملتقيات الفنية)') ?></label>
+        <?php if (erHasColumn('articles', 'free_entry')): ?>
+        <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" name="free_entry" value="1"<?= !empty($form['free_entry']) ? ' checked' : '' ?>> <?= erBi('Free entry (shows the "Free entry" badge and the Free filter on Art Events)', 'دخول مجاني (تظهر شارة «دخول مجاني» وفلتر المجاني في الملتقيات الفنية)') ?></label>
         <?php endif; ?>
       </fieldset>
       <?php endif; ?>
 
       <fieldset>
-        <legend><?= owBi('Photos', 'الصور') ?></legend>
+        <legend><?= erBi('Photos', 'الصور') ?></legend>
         <?php if ($type === 'artist_spotlight'): ?>
-          <p class="hint" style="margin:0 0 12px;"><?= owBi('Photos of a local artist can only be published after their consent is recorded below', 'لا تُنشر صور فنان محلي إلا بعد تسجيل موافقته في الأسفل') ?></p>
+          <p class="hint" style="margin:0 0 12px;"><?= erBi('Photos of a local artist can only be published after their consent is recorded below', 'لا تُنشر صور فنان محلي إلا بعد تسجيل موافقته في الأسفل') ?></p>
         <?php endif; ?>
         <div class="field">
-          <span class="lbl" id="cover-lbl"><?= owBi('Cover image', 'صورة الغلاف') ?></span>
-          <?php if ($article && $article['cover_image_path'] !== '' && owSafeArticlePath($article['cover_image_path'])): ?>
+          <span class="lbl" id="cover-lbl"><?= erBi('Cover image', 'صورة الغلاف') ?></span>
+          <?php if ($article && $article['cover_image_path'] !== '' && erSafeArticlePath($article['cover_image_path'])): ?>
             <div class="cover-now">
               <img src="<?= e($article['cover_image_path']) ?>" alt="<?= e($article['title_en'] . ' · ' . $article['title_ar']) ?>">
-              <label class="radio"><input type="checkbox" name="remove_cover" value="1"<?= !empty($form['remove_cover']) ? ' checked' : '' ?>> <?= owBi('Remove cover', 'إزالة الغلاف') ?></label>
+              <label class="radio"><input type="checkbox" name="remove_cover" value="1"<?= !empty($form['remove_cover']) ? ' checked' : '' ?>> <?= erBi('Remove cover', 'إزالة الغلاف') ?></label>
             </div>
-            <span class="hint"><?= owBi('Choose a new photo to replace it', 'اختر صورة جديدة لاستبدالها') ?></span>
+            <span class="hint"><?= erBi('Choose a new photo to replace it', 'اختر صورة جديدة لاستبدالها') ?></span>
           <?php endif; ?>
           <input type="file" name="cover" accept="image/jpeg,image/png,image/webp" aria-labelledby="cover-lbl">
-          <span class="hint"><?= owBi('JPG, PNG or WEBP, up to 10MB. A wide photo looks best.', 'JPG أو PNG أو WEBP حتى 10 ميغابايت. الصورة العريضة أجمل.') ?></span>
+          <span class="hint"><?= erBi('JPG, PNG or WEBP, up to 10MB. A wide photo looks best.', 'JPG أو PNG أو WEBP حتى 10 ميغابايت. الصورة العريضة أجمل.') ?></span>
         </div>
         <div class="field">
-          <span class="lbl" id="imgs-lbl"><?= owBi('Extra photos (shown under the text)', 'صور إضافية (تظهر تحت النص)') ?></span>
+          <span class="lbl" id="imgs-lbl"><?= erBi('Extra photos (shown under the text)', 'صور إضافية (تظهر تحت النص)') ?></span>
           <?php if ($article && $article['images']): ?>
             <div class="thumbs">
-              <?php foreach ($article['images'] as $im): if (!owSafeArticlePath($im['image_path'])) continue; ?>
+              <?php foreach ($article['images'] as $im): if (!erSafeArticlePath($im['image_path'])) continue; ?>
                 <div class="thumb"><img src="<?= e($im['image_path']) ?>" alt="<?= e($im['alt_en'] . ' · ' . $im['alt_ar']) ?>">
-                  <label><input type="checkbox" name="remove_images[]" value="<?= (int) $im['id'] ?>"<?= in_array((int) $im['id'], $form['remove_images'] ?? [], true) ? ' checked' : '' ?>> <?= owBi('Remove', 'إزالة') ?></label></div>
+                  <label><input type="checkbox" name="remove_images[]" value="<?= (int) $im['id'] ?>"<?= in_array((int) $im['id'], $form['remove_images'] ?? [], true) ? ' checked' : '' ?>> <?= erBi('Remove', 'إزالة') ?></label></div>
               <?php endforeach; ?>
             </div>
           <?php endif; ?>
           <input type="file" name="images[]" multiple accept="image/jpeg,image/png,image/webp" aria-labelledby="imgs-lbl">
-          <span class="hint"><?= owBi('You can choose several at once (up to ' . OW_ARTICLE_MAX_IMAGES . ' in total).', 'يمكنك اختيار عدة صور معا (حتى ' . OW_ARTICLE_MAX_IMAGES . ' صورة).') ?></span>
+          <span class="hint"><?= erBi('You can choose several at once (up to ' . ER_ARTICLE_MAX_IMAGES . ' in total).', 'يمكنك اختيار عدة صور معا (حتى ' . ER_ARTICLE_MAX_IMAGES . ' صورة).') ?></span>
         </div>
       </fieldset>
 
       <?php if ($type === 'artist_spotlight'): ?>
       <fieldset class="box-blue">
-        <legend><?= owBi('Photo consent', 'موافقة الفنان على الصور') ?></legend>
+        <legend><?= erBi('Photo consent', 'موافقة الفنان على الصور') ?></legend>
         <?php if ($article && $article['consents']): ?>
           <div style="margin-bottom:14px;">
-          <?php foreach ($article['consents'] as $c): [$cdEn, $cdAr] = owDateBi($c['consent_given_at']); $m = $METHODS[$c['consent_method']] ?? ['Other', 'أخرى']; ?>
+          <?php foreach ($article['consents'] as $c): [$cdEn, $cdAr] = erDateBi($c['consent_given_at']); $m = $METHODS[$c['consent_method']] ?? ['Other', 'أخرى']; ?>
             <div class="consent">
-              <b><?= owBi($c['artist_name_en'], $c['artist_name_ar']) ?></b> · <?= e($c['artist_contact']) ?><br>
-              <?= owBi('Agreed by ' . $m[0] . ' on ' . $cdEn, 'وافق عبر ' . $m[1] . ' في ' . $cdAr) ?>
-              <?php if ($c['withdrawn_at']): [$wEn, $wAr] = owDateBi($c['withdrawn_at']); ?>
-                · <span class="pill wd"><?= owBi('Withdrawn ' . $wEn, 'سُحبت في ' . $wAr) ?></span>
+              <b><?= erBi($c['artist_name_en'], $c['artist_name_ar']) ?></b> · <?= e($c['artist_contact']) ?><br>
+              <?= erBi('Agreed by ' . $m[0] . ' on ' . $cdEn, 'وافق عبر ' . $m[1] . ' في ' . $cdAr) ?>
+              <?php if ($c['withdrawn_at']): [$wEn, $wAr] = erDateBi($c['withdrawn_at']); ?>
+                · <span class="pill wd"><?= erBi('Withdrawn ' . $wEn, 'سُحبت في ' . $wAr) ?></span>
               <?php else: ?>
-                · <span class="pill pub"><?= owBi('Active', 'سارية') ?></span>
+                · <span class="pill pub"><?= erBi('Active', 'سارية') ?></span>
               <?php endif; ?>
               <div class="consent-actions">
                 <?php if ($c['proof_path'] !== ''): ?>
-                  <a class="btn btn-ghost btn-sm" href="admin_articles.php?proof=<?= (int) $c['id'] ?>" target="_blank" rel="noopener"><?= owBi('Open proof', 'فتح الإثبات') ?></a>
+                  <a class="btn btn-ghost btn-sm" href="admin_articles.php?proof=<?= (int) $c['id'] ?>" target="_blank" rel="noopener"><?= erBi('Open proof', 'فتح الإثبات') ?></a>
                 <?php else: ?>
-                  <span class="hint"><?= owBi('No proof file uploaded', 'لم يُرفع ملف إثبات') ?></span>
+                  <span class="hint"><?= erBi('No proof file uploaded', 'لم يُرفع ملف إثبات') ?></span>
                 <?php endif; ?>
                 <?php if (!$c['withdrawn_at']): ?>
-                  <button class="btn btn-danger btn-sm" type="submit" form="wd-<?= (int) $c['id'] ?>"><?= owBi('Mark as withdrawn', 'تسجيل سحب الموافقة') ?></button>
+                  <button class="btn btn-danger btn-sm" type="submit" form="wd-<?= (int) $c['id'] ?>"><?= erBi('Mark as withdrawn', 'تسجيل سحب الموافقة') ?></button>
                 <?php endif; ?>
               </div>
             </div>
           <?php endforeach; ?>
           </div>
-          <p class="hint" style="margin:0 0 10px;"><?= owBi('Consent records are kept as a legal record and cannot be deleted. Add another one below if needed.', 'سجلات الموافقة تُحفظ كسجل قانوني ولا يمكن حذفها. أضف سجلا آخر في الأسفل عند الحاجة.') ?></p>
+          <p class="hint" style="margin:0 0 10px;"><?= erBi('Consent records are kept as a legal record and cannot be deleted. Add another one below if needed.', 'سجلات الموافقة تُحفظ كسجل قانوني ولا يمكن حذفها. أضف سجلا آخر في الأسفل عند الحاجة.') ?></p>
         <?php else: ?>
-          <p class="hint" style="margin:0 0 12px;"><?= owBi('Record how the artist agreed to have their photos published. This record is kept and cannot be deleted.', 'سجّل كيف وافق الفنان على نشر صوره. يُحفظ هذا السجل ولا يمكن حذفه.') ?></p>
+          <p class="hint" style="margin:0 0 12px;"><?= erBi('Record how the artist agreed to have their photos published. This record is kept and cannot be deleted.', 'سجّل كيف وافق الفنان على نشر صوره. يُحفظ هذا السجل ولا يمكن حذفه.') ?></p>
         <?php endif; ?>
         <div class="grid2">
-          <div class="field"><label for="c_name_en"><?= owBi('Artist name in English', 'اسم الفنان بالإنجليزية') ?></label>
+          <div class="field"><label for="c_name_en"><?= erBi('Artist name in English', 'اسم الفنان بالإنجليزية') ?></label>
             <input type="text" id="c_name_en" name="c_name_en" dir="ltr" lang="en" maxlength="200" value="<?= $v('c_name_en') ?>"></div>
-          <div class="field"><label for="c_name_ar"><?= owBi('Artist name in Arabic', 'اسم الفنان بالعربية') ?></label>
+          <div class="field"><label for="c_name_ar"><?= erBi('Artist name in Arabic', 'اسم الفنان بالعربية') ?></label>
             <input type="text" id="c_name_ar" name="c_name_ar" dir="rtl" lang="ar" maxlength="200" value="<?= $v('c_name_ar') ?>"></div>
-          <div class="field"><label for="c_contact"><?= owBi('Artist contact (email or phone)', 'تواصل الفنان (بريد أو هاتف)') ?></label>
+          <div class="field"><label for="c_contact"><?= erBi('Artist contact (email or phone)', 'تواصل الفنان (بريد أو هاتف)') ?></label>
             <input type="text" id="c_contact" name="c_contact" dir="ltr" maxlength="190" value="<?= $v('c_contact') ?>"></div>
-          <div class="field"><label for="c_method"><?= owBi('How the artist agreed', 'طريقة الموافقة') ?></label>
+          <div class="field"><label for="c_method"><?= erBi('How the artist agreed', 'طريقة الموافقة') ?></label>
             <select id="c_method" name="c_method">
               <option value="">— · —</option>
               <?php foreach ($METHODS as $k => [$en, $ar]): ?>
                 <option value="<?= e($k) ?>"<?= ($form['c_method'] ?? '') === $k ? ' selected' : '' ?>><?= e($en . ' · ' . $ar) ?></option>
               <?php endforeach; ?>
             </select></div>
-          <div class="field"><label for="c_date"><?= owBi('Date consent was given', 'تاريخ الموافقة') ?></label>
+          <div class="field"><label for="c_date"><?= erBi('Date consent was given', 'تاريخ الموافقة') ?></label>
             <input type="date" id="c_date" name="c_date" max="<?= date('Y-m-d') ?>" value="<?= $v('c_date') ?>"></div>
-          <div class="field"><span class="lbl" id="proof-lbl"><?= owBi('Proof (screenshot or signed form)', 'الإثبات (لقطة شاشة أو نموذج موقّع)') ?></span>
+          <div class="field"><span class="lbl" id="proof-lbl"><?= erBi('Proof (screenshot or signed form)', 'الإثبات (لقطة شاشة أو نموذج موقّع)') ?></span>
             <input type="file" name="c_proof" accept="image/jpeg,image/png,image/webp,application/pdf" aria-labelledby="proof-lbl">
-            <span class="hint"><?= owBi('Photo or PDF, up to 10MB. Kept private — only the team can open it.', 'صورة أو PDF حتى 10 ميغابايت. يبقى خاصا — لا يفتحه إلا الفريق.') ?></span></div>
+            <span class="hint"><?= erBi('Photo or PDF, up to 10MB. Kept private — only the team can open it.', 'صورة أو PDF حتى 10 ميغابايت. يبقى خاصا — لا يفتحه إلا الفريق.') ?></span></div>
         </div>
       </fieldset>
       <?php endif; ?>
 
       <fieldset>
-        <legend><?= owBi('Status', 'الحالة') ?></legend>
+        <legend><?= erBi('Status', 'الحالة') ?></legend>
         <div class="radios">
-          <label class="radio"><input type="radio" name="status" value="draft"<?= ($form['status'] ?? 'draft') !== 'published' ? ' checked' : '' ?>> <?= owBi('Draft — only the team sees it', 'مسودة — يراها الفريق فقط') ?></label>
-          <label class="radio"><input type="radio" name="status" value="published"<?= ($form['status'] ?? '') === 'published' ? ' checked' : '' ?>> <?= owBi('Published — visible to everyone', 'منشور — يراه الجميع') ?></label>
+          <label class="radio"><input type="radio" name="status" value="draft"<?= ($form['status'] ?? 'draft') !== 'published' ? ' checked' : '' ?>> <?= erBi('Draft — only the team sees it', 'مسودة — يراها الفريق فقط') ?></label>
+          <label class="radio"><input type="radio" name="status" value="published"<?= ($form['status'] ?? '') === 'published' ? ' checked' : '' ?>> <?= erBi('Published — visible to everyone', 'منشور — يراه الجميع') ?></label>
         </div>
       </fieldset>
 
       <div class="form-foot">
-        <a class="btn btn-ghost" href="admin_articles.php?tab=<?= e($type) ?>"><?= owBi('Cancel', 'إلغاء') ?></a>
-        <button class="btn btn-primary" type="submit"><?= owBi('Save Article', 'حفظ المقال') ?></button>
+        <a class="btn btn-ghost" href="admin_articles.php?tab=<?= e($type) ?>"><?= erBi('Cancel', 'إلغاء') ?></a>
+        <button class="btn btn-primary" type="submit"><?= erBi('Save Article', 'حفظ المقال') ?></button>
       </div>
     </form>
 

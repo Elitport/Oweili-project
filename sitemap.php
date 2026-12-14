@@ -19,7 +19,7 @@ header('X-Robots-Tag: noindex');
 
 $urls = [];
 $add = function (string $path, ?string $when = null, string $freq = 'weekly', string $prio = '0.6') use (&$urls) {
-    $urls[] = ['loc' => owAbsUrl($path), 'when' => $when ? gmdate('Y-m-d', strtotime($when)) : null, 'freq' => $freq, 'prio' => $prio];
+    $urls[] = ['loc' => erAbsUrl($path), 'when' => $when ? gmdate('Y-m-d', strtotime($when)) : null, 'freq' => $freq, 'prio' => $prio];
 };
 foreach ([['', 'daily', '1.0'], ['marketplace.php', 'daily', '0.9'], ['explore.php', 'monthly', '0.8'],
           ['art_map.php', 'weekly', '0.6'], ['articles_list.php?type=event', 'weekly', '0.6'],
@@ -32,48 +32,48 @@ $add('register.php', null, 'monthly', '0.5');          // the Join page with its
 $add('register_museum.php', null, 'monthly', '0.4');   // Join as a museum (always open)
 $add('about.php', null, 'yearly', '0.3');
 $add('about.php?lang=ar', null, 'yearly', '0.3');
-/* Auctions only while the admin has the page switched on (gallery_lib.php owAuctionsPageOn) */
+/* Auctions only while the admin has the page switched on (gallery_lib.php erAuctionsPageOn) */
 /* the Art Map's region pages and every public place's own page (owner, 13 Nov 2026) */
 try {
     require_once __DIR__ . '/artmap_lib.php';
-    $mapDir = owMapDirectory();
+    $mapDir = erMapDirectory();
     foreach (array_unique(array_column($mapDir, 'region')) as $rg) $add('art-map/' . $rg, null, 'weekly', '0.6');
     foreach ($mapDir as $r) $add($r['url'], $r['updated_at'] ?? null, 'monthly', '0.6');
 } catch (Throwable $e) {}
-try { require_once __DIR__ . '/gallery_lib.php'; if (owAuctionsPageOn()) $add('auctions', null, 'weekly', '0.7'); } catch (Throwable $e) {}
+try { require_once __DIR__ . '/gallery_lib.php'; if (erAuctionsPageOn()) $add('auctions', null, 'weekly', '0.7'); } catch (Throwable $e) {}
 /* Community and Gifts only while switched on (hidden for now, 6 Nov 2026) */
-try { if (owCommunityPageOn()) $add('community.php', null, 'daily', '0.6'); if (owGiftsPageOn()) $add('gifts.php', null, 'weekly', '0.7'); if (owCommissionsPageOn()) $add('commission.php', null, 'monthly', '0.6'); if (owSpotlightsOn()) $add('articles_list.php?type=artist_spotlight', null, 'weekly', '0.6'); } catch (Throwable $e) {}
+try { if (erCommunityPageOn()) $add('community.php', null, 'daily', '0.6'); if (erGiftsPageOn()) $add('gifts.php', null, 'weekly', '0.7'); if (erCommissionsPageOn()) $add('commission.php', null, 'monthly', '0.6'); if (erSpotlightsOn()) $add('articles_list.php?type=artist_spotlight', null, 'weekly', '0.6'); } catch (Throwable $e) {}
 $db = getDB();
 try {
-    $upd = owHasColumn('artworks', 'updated_at') ? 'a.updated_at' : 'a.created_at';
+    $upd = erHasColumn('artworks', 'updated_at') ? 'a.updated_at' : 'a.created_at';
     $st = $db->query("SELECT a.id, $upd AS changed FROM artworks a JOIN users u ON u.id = a.artist_id
-                      WHERE a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . owNotDraftSql('a') . owNoTestSql('u.id') . " ORDER BY a.id DESC LIMIT 5000");
+                      WHERE a.is_approved = 1 AND a.status IN ('available','auction') AND u.is_banned = 0" . erNotDraftSql('a') . erNoTestSql('u.id') . " ORDER BY a.id DESC LIMIT 5000");
     foreach ($st as $r) $add('artwork.php?id=' . (int) $r['id'], $r['changed'], 'weekly', '0.8');
     $st = $db->query("SELECT u.id, MAX($upd) AS changed FROM users u JOIN artworks a ON a.artist_id = u.id
-                      WHERE u.role = 'artist' AND u.is_approved = 1 AND u.is_banned = 0 AND a.is_approved = 1" . owNotDraftSql('a') . owNoTestSql('u.id') . " GROUP BY u.id LIMIT 5000");
+                      WHERE u.role = 'artist' AND u.is_approved = 1 AND u.is_banned = 0 AND a.is_approved = 1" . erNotDraftSql('a') . erNoTestSql('u.id') . " GROUP BY u.id LIMIT 5000");
     foreach ($st as $r) $add('artist_dashboard.php?id=' . (int) $r['id'], $r['changed'], 'weekly', '0.7');
 } catch (Throwable $e) { error_log('sitemap artworks: ' . $e->getMessage()); }
 try {
-    if (owArticlesReady()) {
-        $st = $db->query('SELECT a.slug, a.updated_at FROM articles a WHERE ' . owArticlePublicSql('a') . ' ORDER BY a.id DESC LIMIT 5000');
+    if (erArticlesReady()) {
+        $st = $db->query('SELECT a.slug, a.updated_at FROM articles a WHERE ' . erArticlePublicSql('a') . ' ORDER BY a.id DESC LIMIT 5000');
         foreach ($st as $r) $add('article.php?slug=' . rawurlencode((string) $r['slug']), $r['updated_at'], 'monthly', '0.6');
     }
 } catch (Throwable $e) { error_log('sitemap articles: ' . $e->getMessage()); }
 
 try {   // the Art Institutes page and the course pages (booking_lib.php): only while "Art Institutes and course booking" is switched on (owner, 14 / 15 Nov 2026)
     require_once __DIR__ . '/booking_lib.php';
-    if (owBookingsReady() && owCoursesOn()) {
+    if (erBookingsReady() && erCoursesOn()) {
         $add('institutes.php', null, 'weekly', '0.6');
         $add('register_institute.php', null, 'monthly', '0.4');   // Join as an art institute: public only while this switch is on (owner, 12 Dec 2026)
         $st = getDB()->query("SELECT c.id, c.updated_at FROM courses c JOIN institutes i ON i.id = c.institute_id
-                              WHERE c.bookable = 1 AND c.status = 'approved' AND c.is_active = 1 AND i.is_active = 1 AND (c.end_date IS NULL OR c.end_date >= CURDATE())" . owNoTestInstSql('i.id') . " ORDER BY c.id");
+                              WHERE c.bookable = 1 AND c.status = 'approved' AND c.is_active = 1 AND i.is_active = 1 AND (c.end_date IS NULL OR c.end_date >= CURDATE())" . erNoTestInstSql('i.id') . " ORDER BY c.id");
         foreach ($st as $r) $add('course.php?id=' . (int) $r['id'], $r['updated_at'], 'weekly', '0.6');
     }
 } catch (Throwable $e) { error_log('sitemap courses: ' . $e->getMessage()); }
 
 try {   // curated collections (made by the admin); never commissions: they are not artworks
     require_once __DIR__ . '/gallery_lib.php';
-    foreach (owCollections() as $c) $add('marketplace.php?col=' . rawurlencode((string) $c['slug']), $c['updated_at'] ?? null, 'weekly', '0.6');
+    foreach (erCollections() as $c) $add('marketplace.php?col=' . rawurlencode((string) $c['slug']), $c['updated_at'] ?? null, 'weekly', '0.6');
 } catch (Throwable $e) { error_log('sitemap collections: ' . $e->getMessage()); }
 
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";

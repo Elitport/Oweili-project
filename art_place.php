@@ -9,48 +9,48 @@ require_once __DIR__ . '/studio_lib.php';   // the studio photo behind the page
  *    breadcrumb).
  *  /art-map/<region>  (art_place.php?region=…): "Museums and art galleries
  *    in Riyadh": every public place of one region, linked to its page.
- *  Addresses come from owMapDirectory() (artmap_lib.php); .htaccess turns
+ *  Addresses come from erMapDirectory() (artmap_lib.php); .htaccess turns
  *  the clean addresses into this page. Unknown addresses get the 404 page.
  *  Tables: art_places, institutes (read)
  * ===================================================================== */
 require_once 'config.php';
-require_once __DIR__ . '/page_cache.php'; owPublicPage();
+require_once __DIR__ . '/page_cache.php'; erPublicPage();
 require_once __DIR__ . '/artmap_lib.php';
 require_once __DIR__ . '/lang_lib.php';
 require_once __DIR__ . '/seo_lib.php';
 
 $rg = (string) ($_GET['region'] ?? '');
 $slug = (string) ($_GET['slug'] ?? '');
-if (!isset(OW_MAP_REGIONS[$rg]) || ($slug !== '' && !preg_match('/^[a-z0-9-]{1,90}$/', $slug))) { http_response_code(404); require __DIR__ . '/404.php'; exit; }
-$all = owMapDirectory();
+if (!isset(ER_MAP_REGIONS[$rg]) || ($slug !== '' && !preg_match('/^[a-z0-9-]{1,90}$/', $slug))) { http_response_code(404); require __DIR__ . '/404.php'; exit; }
+$all = erMapDirectory();
 $place = null;
 if ($slug !== '') { foreach ($all as $r) if ($r['region'] === $rg && $r['slug'] === $slug) { $place = $r; break; } if (!$place) { http_response_code(404); require __DIR__ . '/404.php'; exit; } }
 $inRegion = array_values(array_filter($all, fn($r) => $r['region'] === $rg));
-$R = OW_MAP_REGIONS[$rg];
-[$rtEn, $rtAr] = owMapRegionTitle($rg);
+$R = ER_MAP_REGIONS[$rg];
+[$rtEn, $rtAr] = erMapRegionTitle($rg);
 $regionUrl = 'art-map/' . $rg;
 $PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
-$cut = function (string $s, int $n): string { $s = owMapPlain($s); return mb_strlen($s) > $n ? rtrim(mb_substr($s, 0, $n - 1), " ,.;:،") . '…' : $s; };
+$cut = function (string $s, int $n): string { $s = erMapPlain($s); return mb_strlen($s) > $n ? rtrim(mb_substr($s, 0, $n - 1), " ,.;:،") . '…' : $s; };
 
 if ($place) {
-    $K = OW_MAP_KINDS[$place['kind']] ?? OW_MAP_KINDS['museum'];
+    $K = ER_MAP_KINDS[$place['kind']] ?? ER_MAP_KINDS['museum'];
     $nEn = (string) $place['name_en']; $nAr = (string) $place['name_ar'];
     $cEn = (string) $place['city_en']; $cAr = (string) $place['city_ar'];
-    $ph = owPlacePhotoBase($place);
-    $web = owMapUrl((string) $place['website']); $insta = owInstaUrl((string) $place['instagram']);
-    $maps = owMapsLink($nEn, $cEn, (string) $place['maps_url']);
+    $ph = erPlacePhotoBase($place);
+    $web = erMapUrl((string) $place['website']); $insta = erInstaUrl((string) $place['instagram']);
+    $maps = erMapsLink($nEn, $cEn, (string) $place['maps_url']);
     $dEn = (string) ($place['desc_en'] ?: $place['desc_ar']); $dAr = (string) ($place['desc_ar'] ?: $place['desc_en']);
     $seo = ['en' => $nEn . ', ' . $cEn, 'ar' => $nAr . '، ' . $cAr,
             'desc_en' => $cut($dEn !== '' ? $dEn : $K[2] . ' in ' . $cEn . ', Saudi Arabia.', 150) . ' Address, website and map on ERTSSAM.',
             'desc_ar' => $cut($dAr !== '' ? $dAr : $K[3] . ' في ' . $cAr . '، السعودية.', 150) . ' العنوان والموقع والخريطة على ارتسام.',
-            'path' => $place['url'], 'image' => $ph !== '' ? owAbsUrl($ph . '.jpg') : ''];
+            'path' => $place['url'], 'image' => $ph !== '' ? erAbsUrl($ph . '.jpg') : ''];
     /* Google place data */
     $ld = ['@context' => 'https://schema.org', '@type' => ['museum' => 'Museum', 'gallery' => 'ArtGallery', 'institute' => 'School'][$place['kind']] ?? 'Place',
-           'name' => $nEn, 'alternateName' => $nAr, 'url' => owAbsUrl($place['url'])];
-    if ($dEn !== '') $ld['description'] = owMapPlain($dEn);
+           'name' => $nEn, 'alternateName' => $nAr, 'url' => erAbsUrl($place['url'])];
+    if ($dEn !== '') $ld['description'] = erMapPlain($dEn);
     $ld['address'] = array_filter(['@type' => 'PostalAddress', 'streetAddress' => trim((string) $place['address']) ?: null, 'addressLocality' => $cEn, 'addressRegion' => $R[0], 'addressCountry' => 'SA']);
-    if (($tel = owTelHref((string) $place['phone'])) !== '') $ld['telephone'] = substr($tel, 4);
-    if ($ph !== '') $ld['image'] = owAbsUrl($ph . '.jpg');
+    if (($tel = erTelHref((string) $place['phone'])) !== '') $ld['telephone'] = substr($tel, 4);
+    if ($ph !== '') $ld['image'] = erAbsUrl($ph . '.jpg');
     $ld['hasMap'] = $maps;
     if (is_numeric($place['lat'] ?? null) && is_numeric($place['lng'] ?? null)) $ld['geo'] = ['@type' => 'GeoCoordinates', 'latitude' => (float) $place['lat'], 'longitude' => (float) $place['lng']];
     $same = array_values(array_filter([$web, $insta])); if ($same) $ld['sameAs'] = $same;
@@ -60,27 +60,27 @@ if ($place) {
             'desc_en' => 'Museums, art galleries and art institutes in ' . $R[0] . ', Saudi Arabia: ' . count($inRegion) . ' places with addresses, websites and maps, on ERTSSAM\'s Art Map.',
             'desc_ar' => 'المتاحف والمعارض والمعاهد الفنية في ' . $R[1] . ': ' . count($inRegion) . ' وجهة بعناوينها ومواقعها وخرائطها، على وجهات الفن في ارتسام.',
             'path' => $regionUrl];
-    $ld = ['@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' => $rtEn, 'alternateName' => $rtAr, 'url' => owAbsUrl($regionUrl),
-           'mainEntity' => ['@type' => 'ItemList', 'numberOfItems' => count($inRegion), 'itemListElement' => array_map(fn($r, $n) => ['@type' => 'ListItem', 'position' => $n + 1, 'url' => owAbsUrl($r['url']), 'name' => $r['name_en']], $inRegion, array_keys($inRegion))]];
+    $ld = ['@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' => $rtEn, 'alternateName' => $rtAr, 'url' => erAbsUrl($regionUrl),
+           'mainEntity' => ['@type' => 'ItemList', 'numberOfItems' => count($inRegion), 'itemListElement' => array_map(fn($r, $n) => ['@type' => 'ListItem', 'position' => $n + 1, 'url' => erAbsUrl($r['url']), 'name' => $r['name_en']], $inRegion, array_keys($inRegion))]];
     $crumbs = [['Art Map', 'art_map.php'], [$R[0], $regionUrl]];
 }
-$bc = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => array_map(fn($c, $n) => ['@type' => 'ListItem', 'position' => $n + 1, 'name' => $c[0], 'item' => owAbsUrl($c[1])], $crumbs, array_keys($crumbs))];
+$bc = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => array_map(fn($c, $n) => ['@type' => 'ListItem', 'position' => $n + 1, 'name' => $c[0], 'item' => erAbsUrl($c[1])], $crumbs, array_keys($crumbs))];
 $json = fn(array $a) => str_replace('</', '<\/', json_encode($a, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
 $kindOrder = ['museum' => 0, 'gallery' => 1, 'institute' => 2];
 ?>
 <!DOCTYPE html>
-<html <?php owHtmlAttrs(); ?> data-title-en="<?= e($seo['en']) ?> · ERTSSAM" data-title-ar="<?= e($seo['ar']) ?> · ارتسام">
+<html <?php erHtmlAttrs(); ?> data-title-en="<?= e($seo['en']) ?> · ERTSSAM" data-title-ar="<?= e($seo['ar']) ?> · ارتسام">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<base href="<?= e(owBase()) ?>"><!-- links work from the clean address /art-map/… -->
-<?php require_once __DIR__ . '/seo_lib.php'; owSeo($seo + ['type' => 'website']); ?>
+<base href="<?= e(erBase()) ?>"><!-- links work from the clean address /art-map/… -->
+<?php require_once __DIR__ . '/seo_lib.php'; erSeo($seo + ['type' => 'website']); ?>
 <script type="application/ld+json"><?= $json($ld) ?></script>
 <script type="application/ld+json"><?= $json($bc) ?></script>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
-<link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
-<link rel="stylesheet" href="<?= owAsset('assets/css/discover.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/nav.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/discover.css') ?>">
 <style>
 /* Art Map place and region pages — layout only; colours, buttons and cards come from ertssam.css */
 .ap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:var(--space-sm);}
@@ -98,7 +98,7 @@ $kindOrder = ['museum' => 0, 'gallery' => 1, 'institute' => 2];
 .m-kind{align-self:flex-start;padding:2px 10px;border-radius:var(--radius-pill);font-size:var(--fs-min);font-weight:700;color:var(--color-dark);background:var(--color-tint-pink);border:1px solid rgba(var(--rgb-primary),0.35);}
 .ap-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}   /* the kind and the "Free entry" badge (owner, 27 Nov 2026) */
 .ap-info .m-entry-src{font-size:var(--fs-caption);}
-.rg-item .ow-free{align-self:flex-start;margin-inline-start:var(--space-sm);}
+.rg-item .er-free{align-self:flex-start;margin-inline-start:var(--space-sm);}
 .ap-desc{margin:0;}
 .ap-info{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:var(--fs-body);color:var(--color-body);}
 .ap-info b{color:var(--color-dark);}
@@ -130,79 +130,79 @@ html.dark-mode .m-band{background:linear-gradient(120deg,hsl(var(--rh) 28% 22%),
 .rg-item b{padding:0 var(--space-sm);color:var(--color-dark);line-height:1.35;}
 .rg-item span.c{padding:0 var(--space-sm);font-size:var(--fs-caption);color:var(--color-body);}
 .rg-item:hover b{text-decoration:underline;}
-html.dark-mode .ow-backdrop ~ * .card{background:var(--color-card);}
+html.dark-mode .er-backdrop ~ * .card{background:var(--color-card);}
 @media (max-width:900px){.rg-list > .rg-item{flex-basis:calc((100% - var(--space-sm)) / 2);}}
 @media (max-width:560px){.rg-list > .rg-item{flex-basis:100%;}}
 </style>
 </head>
-<body class="ow">
-<?= ($place && ($ph ?? '') !== '') ? '' : owStudioBackdrop('easels-corridor') /* a place with its own photo gets a calm plain background, not a second photo (owner, 13 Nov 2026) */ ?>
+<body class="er">
+<?= ($place && ($ph ?? '') !== '') ? '' : erStudioBackdrop('easels-corridor') /* a place with its own photo gets a calm plain background, not a second photo (owner, 13 Nov 2026) */ ?>
 <div class="bg-wrap" aria-hidden="true"></div>
 <?php include __DIR__ . '/nav.php'; ?>
 <main>
   <div class="d-wrap">
-    <nav class="ap-crumbs" aria-label="<?= owIsAr() ? 'مسار الصفحة' : 'Breadcrumb' ?>">
-      <a href="art_map.php"><?= owBi('Art Map', 'وجهات الفن') ?></a><span aria-hidden="true">›</span>
-      <?php if ($place): ?><a href="<?= e($regionUrl) ?>"><?= owBi($R[0], $R[1]) ?></a><span aria-hidden="true">›</span><span><?= owBi($nEn, $nAr) ?></span>
-      <?php else: ?><span><?= owBi($R[0], $R[1]) ?></span><?php endif; ?>
+    <nav class="ap-crumbs" aria-label="<?= erIsAr() ? 'مسار الصفحة' : 'Breadcrumb' ?>">
+      <a href="art_map.php"><?= erBi('Art Map', 'وجهات الفن') ?></a><span aria-hidden="true">›</span>
+      <?php if ($place): ?><a href="<?= e($regionUrl) ?>"><?= erBi($R[0], $R[1]) ?></a><span aria-hidden="true">›</span><span><?= erBi($nEn, $nAr) ?></span>
+      <?php else: ?><span><?= erBi($R[0], $R[1]) ?></span><?php endif; ?>
     </nav>
 <?php if ($place): ?>
     <article class="card ap">
       <?php if ($ph !== ''): ?>
-        <?php $phW = (int) (@getimagesize(__DIR__ . '/' . $ph . '.jpg')[0] ?? 0); ?><figure class="ap-photo"<?= $phW > 0 ? ' style="--nat:' . $phW . 'px"' : '' ?>><?= owPlacePicture($ph, $nEn . ' · ' . $nAr, 800, 450, false) ?>
-          <?php if ((string) $place['photo_credit'] !== ''): ?><figcaption><?= owBi('Photo: ', 'الصورة: ') ?><?= owMapUrl((string) $place['photo_page']) !== '' ? '<a href="' . e((string) $place['photo_page']) . '" target="_blank" rel="noopener nofollow">' . owPhotoCreditBi((string) $place['photo_credit']) . '</a>' : owPhotoCreditBi((string) $place['photo_credit']) ?></figcaption><?php endif; ?></figure>
+        <?php $phW = (int) (@getimagesize(__DIR__ . '/' . $ph . '.jpg')[0] ?? 0); ?><figure class="ap-photo"<?= $phW > 0 ? ' style="--nat:' . $phW . 'px"' : '' ?>><?= erPlacePicture($ph, $nEn . ' · ' . $nAr, 800, 450, false) ?>
+          <?php if ((string) $place['photo_credit'] !== ''): ?><figcaption><?= erBi('Photo: ', 'الصورة: ') ?><?= erMapUrl((string) $place['photo_page']) !== '' ? '<a href="' . e((string) $place['photo_page']) . '" target="_blank" rel="noopener nofollow">' . erPhotoCreditBi((string) $place['photo_credit']) . '</a>' : erPhotoCreditBi((string) $place['photo_credit']) ?></figcaption><?php endif; ?></figure>
       <?php else: ?>
-        <div class="m-band r-<?= e($rg) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><?= owMapKindIcon((string) $place['kind']) ?></svg></div><?php /* city shown once, in .ap-city below (21 Nov 2026) */ ?>
+        <div class="m-band r-<?= e($rg) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><?= erMapKindIcon((string) $place['kind']) ?></svg></div><?php /* city shown once, in .ap-city below (21 Nov 2026) */ ?>
       <?php endif; ?>
-      <h1><?= owBi($nEn, $nAr) ?></h1>
-      <div class="ap-city"><?= $PIN ?><?= mb_strtolower($cEn) === mb_strtolower($R[0]) ? owBi($cEn, $cAr) : owBi($cEn . ', ' . $R[0], $cAr . '، ' . $R[1]) ?></div>
-      <span class="ap-tags"><span class="m-kind"><?= owBi($K[2], $K[3]) ?></span><?= owPlaceEntry($place) === 'free' ? owFreeBadge() : '' ?></span>
-      <?php if ($dEn !== ''): ?><p class="ap-desc"><?= owBi(owMapPlain($dEn), owMapPlain($dAr)) ?></p><?php endif; ?>
+      <h1><?= erBi($nEn, $nAr) ?></h1>
+      <div class="ap-city"><?= $PIN ?><?= mb_strtolower($cEn) === mb_strtolower($R[0]) ? erBi($cEn, $cAr) : erBi($cEn . ', ' . $R[0], $cAr . '، ' . $R[1]) ?></div>
+      <span class="ap-tags"><span class="m-kind"><?= erBi($K[2], $K[3]) ?></span><?= erPlaceEntry($place) === 'free' ? erFreeBadge() : '' ?></span>
+      <?php if ($dEn !== ''): ?><p class="ap-desc"><?= erBi(erMapPlain($dEn), erMapPlain($dAr)) ?></p><?php endif; ?>
       <?php $info = '';
-        if (trim((string) $place['address']) !== '') $info .= '<li><b>' . owBi('Address', 'العنوان') . '</b> <bdi>' . owBi((string) $place['address'], owPlaceAddressAr($place)) . '</bdi></li>';
-        if (($tel = owTelHref((string) $place['phone'])) !== '') $info .= '<li><b>' . owBi('Phone', 'الهاتف') . '</b> <a href="' . e($tel) . '" dir="ltr">' . e((string) $place['phone']) . '</a></li>';
+        if (trim((string) $place['address']) !== '') $info .= '<li><b>' . erBi('Address', 'العنوان') . '</b> <bdi>' . erBi((string) $place['address'], erPlaceAddressAr($place)) . '</bdi></li>';
+        if (($tel = erTelHref((string) $place['phone'])) !== '') $info .= '<li><b>' . erBi('Phone', 'الهاتف') . '</b> <a href="' . e($tel) . '" dir="ltr">' . e((string) $place['phone']) . '</a></li>';
         $hE = trim((string) ($place['hours_en'] ?? '')); $hA = trim((string) ($place['hours_ar'] ?? ''));   // opening hours a museum keeps up to date, approved by the owner (11 Dec 2026)
-        if ($hE !== '' || $hA !== '') $info .= '<li><b>' . owBi('Opening hours', 'أوقات الزيارة') . '</b> ' . owBi(nl2br(e($hE !== '' ? $hE : $hA)), nl2br(e($hA !== '' ? $hA : $hE))) . '</li>';
-        $info .= owPlaceEntryHtml($place);   // Entry, its official source and when it was last checked (owner, 27 Nov 2026); nothing when not set
+        if ($hE !== '' || $hA !== '') $info .= '<li><b>' . erBi('Opening hours', 'أوقات الزيارة') . '</b> ' . erBi(nl2br(e($hE !== '' ? $hE : $hA)), nl2br(e($hA !== '' ? $hA : $hE))) . '</li>';
+        $info .= erPlaceEntryHtml($place);   // Entry, its official source and when it was last checked (owner, 27 Nov 2026); nothing when not set
         if ($info !== '') echo '<ul class="ap-info">' . $info . '</ul>'; ?>
-      <?= owMapActs($web, $maps, $nEn, $insta, ($place['src'] === 'i' || ($place['kind'] ?? '') === 'institute') ? owInstCoursesUrl((string) $place['src'], (int) $place['id']) : '') ?>
-      <?php if ($place['src'] === 'p' && is_file(__DIR__ . '/booking_lib.php')) { require_once __DIR__ . '/booking_lib.php'; $tb = owTicketButton($place); if ($tb !== '') echo '<div class="m-acts">' . $tb . '</div>'; }   /* museums: Buy ticket / Official tickets, only once switched on (14 Nov 2026) */ ?>
-      <?= owMapClaimLink(($place['src'] === 'p' ? 'p=' : 'i=') . (int) $place['id']) ?>
+      <?= erMapActs($web, $maps, $nEn, $insta, ($place['src'] === 'i' || ($place['kind'] ?? '') === 'institute') ? erInstCoursesUrl((string) $place['src'], (int) $place['id']) : '') ?>
+      <?php if ($place['src'] === 'p' && is_file(__DIR__ . '/booking_lib.php')) { require_once __DIR__ . '/booking_lib.php'; $tb = erTicketButton($place); if ($tb !== '') echo '<div class="m-acts">' . $tb . '</div>'; }   /* museums: Buy ticket / Official tickets, only once switched on (14 Nov 2026) */ ?>
+      <?= erMapClaimLink(($place['src'] === 'p' ? 'p=' : 'i=') . (int) $place['id']) ?>
     </article>
     <div class="ap ap-more" style="margin-top:var(--space-md);justify-content:center">
-      <a class="btn btn-secondary" href="<?= e($regionUrl) ?>"><?= owBi('More in ' . $R[0], 'المزيد في ' . $R[1]) ?></a>
-      <a class="btn btn-primary" href="art_map.php"><?= owBi('Back to the Art Map', 'العودة إلى وجهات الفن') ?></a>
+      <a class="btn btn-secondary" href="<?= e($regionUrl) ?>"><?= erBi('More in ' . $R[0], 'المزيد في ' . $R[1]) ?></a>
+      <a class="btn btn-primary" href="art_map.php"><?= erBi('Back to the Art Map', 'العودة إلى وجهات الفن') ?></a>
     </div>
 <?php else: ?>
     <header class="d-head">
-      <h1><?= owBi($rtEn, $rtAr) ?></h1>
-      <p><?= owBi(count($inRegion) . ' museums, art galleries and art institutes in ' . $R[0] . ', on one page.', 'المتاحف والمعارض والمعاهد الفنية في ' . $R[1] . ' في صفحة واحدة: ' . count($inRegion) . ' وجهة.') ?></p>
+      <h1><?= erBi($rtEn, $rtAr) ?></h1>
+      <p><?= erBi(count($inRegion) . ' museums, art galleries and art institutes in ' . $R[0] . ', on one page.', 'المتاحف والمعارض والمعاهد الفنية في ' . $R[1] . ' في صفحة واحدة: ' . count($inRegion) . ' وجهة.') ?></p>
     </header>
     <?php if (!$inRegion): ?>
-      <div class="card empty-state d-empty"><?= owBi('No art places in this region on our map yet', 'لا وجهات فنية في هذه المنطقة على خريطتنا بعد') ?><div><a class="btn btn-primary" href="art_map.php"><?= owBi('Back to the Art Map', 'العودة إلى وجهات الفن') ?></a></div></div>
+      <div class="card empty-state d-empty"><?= erBi('No art places in this region on our map yet', 'لا وجهات فنية في هذه المنطقة على خريطتنا بعد') ?><div><a class="btn btn-primary" href="art_map.php"><?= erBi('Back to the Art Map', 'العودة إلى وجهات الفن') ?></a></div></div>
     <?php endif; ?>
     <?php foreach (['museum', 'gallery', 'institute'] as $k):
       $list = array_values(array_filter($inRegion, fn($r) => $r['kind'] === $k));
-      usort($list, fn($a, $b) => [owPlacePhotoBase($b) !== '', $a['name_en']] <=> [owPlacePhotoBase($a) !== '', $b['name_en']]);   // photo places first
-      if (!$list) continue; $KK = OW_MAP_KINDS[$k]; ?>
+      usort($list, fn($a, $b) => [erPlacePhotoBase($b) !== '', $a['name_en']] <=> [erPlacePhotoBase($a) !== '', $b['name_en']]);   // photo places first
+      if (!$list) continue; $KK = ER_MAP_KINDS[$k]; ?>
     <section class="rg-group">
-      <h2><?= owBi($KK[0], $KK[1]) ?></h2>
-      <?php foreach ([array_values(array_filter($list, fn($r) => owPlacePhotoBase($r) !== '')), array_values(array_filter($list, fn($r) => owPlacePhotoBase($r) === ''))] as $part): if (!$part) continue; ?>
+      <h2><?= erBi($KK[0], $KK[1]) ?></h2>
+      <?php foreach ([array_values(array_filter($list, fn($r) => erPlacePhotoBase($r) !== '')), array_values(array_filter($list, fn($r) => erPlacePhotoBase($r) === ''))] as $part): if (!$part) continue; ?>
       <div class="rg-list">
-        <?php foreach ($part as $r): $rp = owPlacePhotoBase($r); ?>
+        <?php foreach ($part as $r): $rp = erPlacePhotoBase($r); ?>
         <a class="card rg-item" href="<?= e($r['url']) ?>">
-          <?php if ($rp !== ''): ?><span class="rg-img"><?= owPlacePicture($rp, $r['name_en'] . ' · ' . $r['name_ar']) ?></span>
-          <?php else: ?><span class="m-band r-<?= e($rg) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><?= owMapKindIcon($k) ?></svg></span><?php endif; ?>
-          <b><?= owBi((string) $r['name_en'], (string) $r['name_ar']) ?></b>
-          <span class="c"><?= owBi((string) $r['city_en'], (string) $r['city_ar']) ?></span>
-          <?= owPlaceEntry($r) === 'free' ? owFreeBadge() : '' ?>
+          <?php if ($rp !== ''): ?><span class="rg-img"><?= erPlacePicture($rp, $r['name_en'] . ' · ' . $r['name_ar']) ?></span>
+          <?php else: ?><span class="m-band r-<?= e($rg) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><?= erMapKindIcon($k) ?></svg></span><?php endif; ?>
+          <b><?= erBi((string) $r['name_en'], (string) $r['name_ar']) ?></b>
+          <span class="c"><?= erBi((string) $r['city_en'], (string) $r['city_ar']) ?></span>
+          <?= erPlaceEntry($r) === 'free' ? erFreeBadge() : '' ?>
         </a>
         <?php endforeach; ?>
       </div>
       <?php endforeach; ?>
     </section>
     <?php endforeach; ?>
-    <div style="text-align:center"><a class="btn btn-primary" href="art_map.php?region=<?= e($rg) ?>"><?= owBi('See them on the Art Map', 'شاهدها في وجهات الفن') ?></a></div>
+    <div style="text-align:center"><a class="btn btn-primary" href="art_map.php?region=<?= e($rg) ?>"><?= erBi('See them on the Art Map', 'شاهدها في وجهات الفن') ?></a></div>
 <?php endif; ?>
   </div>
 </main>

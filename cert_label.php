@@ -12,26 +12,26 @@ require_once 'config.php';
 require_once __DIR__ . '/cert_lib.php';
 require_once __DIR__ . '/qr_lib.php';
 
-$cert = owCertByNo((string) ($_GET['no'] ?? ''));
-if (!$cert || !owCertCanView($cert) || $cert['status'] !== 'valid') {
-    if ($cert && !isLoggedIn() && !owCertIsStaff()) { header('Location: login.php?next=' . rawurlencode('cert_label.php?no=' . $cert['cert_no'])); exit; }
+$cert = erCertByNo((string) ($_GET['no'] ?? ''));
+if (!$cert || !erCertCanView($cert) || $cert['status'] !== 'valid') {
+    if ($cert && !isLoggedIn() && !erCertIsStaff()) { header('Location: login.php?next=' . rawurlencode('cert_label.php?no=' . $cert['cert_no'])); exit; }
     http_response_code(404); require __DIR__ . '/404.php'; exit;
 }
 $s = $cert['snap'];
 $no = (string) $cert['cert_no'];
-$verify = owCertVerifyUrl($no);
-$qr = owQrSvg($verify, 100, 'Scan to verify · امسح للتحقق');
+$verify = erCertVerifyUrl($no);
+$qr = erQrSvg($verify, 100, 'Scan to verify · امسح للتحقق');
 $mark = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><path d="M11 1A10 10 0 0 0 1 11h10z"/><path d="M13 1v10h10A10 10 0 0 0 13 1z"/><path d="M1 13a10 10 0 0 0 10 10V13z"/><path d="M13 13v10a10 10 0 0 0 10-10z"/></g></svg>';
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?>>
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(); ?>>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>ERTSSAM-Label-<?= e($no) ?></title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <style>
 body.label-page{background:var(--color-surface-2);margin:0;min-height:100vh;}
 .lb-bar{display:flex;flex-wrap:wrap;gap:var(--space-xs);align-items:center;justify-content:space-between;padding:12px var(--space-sm);background:var(--color-surface);border-bottom:1px solid var(--color-border);}
@@ -67,10 +67,10 @@ body.label-page{background:var(--color-surface-2);margin:0;min-height:100vh;}
 </head>
 <body class="label-page">
 <div class="lb-bar">
-  <div class="acts"><a class="btn btn-ghost btn-sm" href="<?= owCertIsStaff() && !isLoggedIn() ? 'admin.php#certs' : 'artist_studio.php?tab=certs' ?>">← <?= owBi('Back', 'رجوع') ?></a></div>
-  <div class="acts"><button type="button" class="btn btn-primary btn-sm" onclick="window.print()"><?= owBi('Print label', 'اطبع الملصق') ?></button><?php owCornerControls(); ?></div>
+  <div class="acts"><a class="btn btn-ghost btn-sm" href="<?= erCertIsStaff() && !isLoggedIn() ? 'admin.php#certs' : 'artist_studio.php?tab=certs' ?>">← <?= erBi('Back', 'رجوع') ?></a></div>
+  <div class="acts"><button type="button" class="btn btn-primary btn-sm" onclick="window.print()"><?= erBi('Print label', 'اطبع الملصق') ?></button><?php erCornerControls(); ?></div>
 </div>
-<p class="lb-hint"><?= owBi('Print at 100% size (10 × 7 cm) and stick it on the back of the artwork. Anyone can scan the code to check the certificate.', 'اطبعه بالحجم الحقيقي 100% (10 × 7 سم) والصقه على ظهر العمل. يمكن لأي شخص مسح الرمز للتحقق من الشهادة.') ?></p>
+<p class="lb-hint"><?= erBi('Print at 100% size (10 × 7 cm) and stick it on the back of the artwork. Anyone can scan the code to check the certificate.', 'اطبعه بالحجم الحقيقي 100% (10 × 7 سم) والصقه على ظهر العمل. يمكن لأي شخص مسح الرمز للتحقق من الشهادة.') ?></p>
 <div class="lb-stage">
   <article class="lb" dir="ltr" aria-label="Back label · ملصق الظهر">
     <div>

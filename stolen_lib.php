@@ -11,31 +11,31 @@
  *     .logs/img_hash.json (private) so each photo is read only once.
  *  2. Photo time check: when a stage photo (25%, 50%, 100%) is uploaded, its camera
  *     make, model and whether it carries the camera's own date are read BEFORE the
- *     photo is cleaned (owStoreImage) and kept in the activity log (action
+ *     photo is cleaned (erStoreImage) and kept in the activity log (action
  *     stage_photo, actor "system", so the artist's own Activity list does not show
- *     it). Warns when all the stage photos were taken within OW_STAGE_SPAN_MIN
+ *     it). Warns when all the stage photos were taken within ER_STAGE_SPAN_MIN
  *     minutes, or with different cameras.
  *  Tables: artworks, artwork_stages, activity_log, users (names). No structure change.
  * ===================================================================== */
 require_once __DIR__ . '/artwork_lib.php';
 require_once __DIR__ . '/platform_lib.php';
 
-const OW_DUP_MAX_DIST   = 5;    // of 64 bits: 0 = the same picture. Measured 11 Nov 2026: a resized or cropped copy = 1; 65 different paintings = 8 or more
-const OW_STAGE_SPAN_MIN = 30;   // all stage photos within this many minutes = a warning
+const ER_DUP_MAX_DIST   = 5;    // of 64 bits: 0 = the same picture. Measured 11 Nov 2026: a resized or cropped copy = 1; 65 different paintings = 8 or more
+const ER_STAGE_SPAN_MIN = 30;   // all stage photos within this many minutes = a warning
 
 /* Called by upload_artwork.php right after a stage photo is saved */
-function owLogStageCamera(int $artworkId, int $stage, array $res): void {
+function erLogStageCamera(int $artworkId, int $stage, array $res): void {
     $c = $res['camera'] ?? [];
     $d = json_encode(['s' => $stage, 'make' => mb_substr((string) ($c['make'] ?? ''), 0, 60), 'model' => mb_substr((string) ($c['model'] ?? ''), 0, 60),
                       'cd' => !empty($c['cam_date']) ? 1 : 0, 't' => (string) ($res['taken_at'] ?? ''), 'p' => (string) ($res['path'] ?? '')], JSON_UNESCAPED_UNICODE);
-    owLog('stage_photo', 'artwork', $artworkId, (string) $d, ['type' => 'system', 'id' => null]);
+    erLog('stage_photo', 'artwork', $artworkId, (string) $d, ['type' => 'system', 'id' => null]);
 }
 
 /* The latest camera note for each stage photo still in place: [stage => [...]] */
-function owStageCameras(int $artworkId, array $stages): array {
+function erStageCameras(int $artworkId, array $stages): array {
     $out = [];
     try {
-        if (!owHasTable('activity_log')) return [];
+        if (!erHasTable('activity_log')) return [];
         $st = getDB()->prepare("SELECT details FROM activity_log WHERE action = 'stage_photo' AND target_type = 'artwork' AND target_id = :id ORDER BY id");
         $st->execute([':id' => $artworkId]);
         foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $j) {
@@ -49,13 +49,13 @@ function owStageCameras(int $artworkId, array $stages): array {
 }
 
 /* ---------------- picture fingerprints ---------------- */
-function owImgFile(string $src): string {
-    $rel = ltrim(preg_replace('#^https?://[^/]+/#', '', owImgSrc($src)), '/');
+function erImgFile(string $src): string {
+    $rel = ltrim(preg_replace('#^https?://[^/]+/#', '', erImgSrc($src)), '/');
     if ($rel === '' || strpos($rel, 'uploads/') !== 0 || strpos($rel, '..') !== false) return '';
     $f = __DIR__ . '/' . $rel;
     return is_file($f) ? $f : '';
 }
-function owDHash($img, int $x, int $y, int $w, int $h): string {
+function erDHash($img, int $x, int $y, int $w, int $h): string {
     $t = imagecreatetruecolor(9, 8);
     imagecopyresampled($t, $img, 0, 0, $x, $y, 9, 8, $w, $h);
     $bits = '';
@@ -72,7 +72,7 @@ function owDHash($img, int $x, int $y, int $w, int $h): string {
     return $bits;
 }
 /* [whole, centre 80%, centre 60%] fingerprints of one photo, or [] */
-function owImgHashes(string $file): array {
+function erImgHashes(string $file): array {
     static $cache = null; static $dirty = false;
     $store = __DIR__ . '/.logs/img_hash.json';
     if ($cache === null) { $cache = is_file($store) ? (json_decode((string) @file_get_contents($store), true) ?: []) : []; register_shutdown_function(function () use (&$cache, &$dirty, $store) { if ($dirty) { if (!is_dir(dirname($store))) @mkdir(dirname($store), 0700, true); @file_put_contents($store, json_encode($cache), LOCK_EX); } }); }
@@ -81,47 +81,47 @@ function owImgHashes(string $file): array {
     if (isset($cache[$key])) return $cache[$key];
     $img = @imagecreatefromstring((string) @file_get_contents($file));   // read once; the fingerprint is kept
     if (!$img) return [];
-    $w = imagesx($img); $h = imagesy($img); $out = [owDHash($img, 0, 0, $w, $h)];
-    foreach ([0.8, 0.6] as $k) { $cw = (int) round($w * $k); $ch = (int) round($h * $k); $out[] = owDHash($img, (int) (($w - $cw) / 2), (int) (($h - $ch) / 2), $cw, $ch); }
+    $w = imagesx($img); $h = imagesy($img); $out = [erDHash($img, 0, 0, $w, $h)];
+    foreach ([0.8, 0.6] as $k) { $cw = (int) round($w * $k); $ch = (int) round($h * $k); $out[] = erDHash($img, (int) (($w - $cw) / 2), (int) (($h - $ch) / 2), $cw, $ch); }
     imagedestroy($img);
     $cache[$key] = $out; $dirty = true;
     return $out;
 }
-function owHashDist(array $a, array $b): int {
+function erHashDist(array $a, array $b): int {
     $best = 64;
     foreach ($a as $x) foreach ($b as $y) if (strlen($x) === 64 && strlen($y) === 64) $best = min($best, substr_count($x ^ $y, "\x01"));
     return $best;
 }
 
 /* Other artworks whose main photo looks like this one: [[artwork row, distance], ...] */
-function owLooksLike(array $art): array {
-    $mine = owImgHashes(owImgFile((string) $art['image_url']));
+function erLooksLike(array $art): array {
+    $mine = erImgHashes(erImgFile((string) $art['image_url']));
     if (!$mine) return [];
-    $st = getDB()->prepare('SELECT a.id, a.title_en, a.title_ar, a.image_url, a.artist_id, a.is_approved, ' . owArtistNameSql('u') . '
-                            FROM artworks a JOIN users u ON u.id = a.artist_id WHERE a.id <> :id AND a.image_url <> \'\'' . owNotDraftSql('a'));
+    $st = getDB()->prepare('SELECT a.id, a.title_en, a.title_ar, a.image_url, a.artist_id, a.is_approved, ' . erArtistNameSql('u') . '
+                            FROM artworks a JOIN users u ON u.id = a.artist_id WHERE a.id <> :id AND a.image_url <> \'\'' . erNotDraftSql('a'));
     $st->execute([':id' => (int) $art['id']]);
     $hits = [];
     foreach ($st->fetchAll() as $o) {
-        $h = owImgHashes(owImgFile((string) $o['image_url']));
-        if ($h && ($d = owHashDist($mine, $h)) <= OW_DUP_MAX_DIST) $hits[] = [$o, $d];
+        $h = erImgHashes(erImgFile((string) $o['image_url']));
+        if ($h && ($d = erHashDist($mine, $h)) <= ER_DUP_MAX_DIST) $hits[] = [$o, $d];
     }
     usort($hits, fn($x, $y) => $x[1] <=> $y[1]);
     return array_slice($hits, 0, 5);
 }
 
 /* The warnings box for one artwork waiting for approval ('' when there is nothing to say) */
-function owStolenWarningsHtml(array $art, array $stages): string {
+function erStolenWarningsHtml(array $art, array $stages): string {
     $rows = [];
-    foreach (owLooksLike($art) as [$o, $d]) {
-        $t = owImgSized(owImgSrc((string) $o['image_url']), 400); $m = owImgSized(owImgSrc((string) $art['image_url']), 400);
-        $rows[] = '<div class="sw-dup"><span class="warn">⚠ ' . owBi('Looks like an artwork by ' . $o['artist_en'], 'يشبه عملا للفنان ' . $o['artist_ar']) . ' (' . owBi($d === 0 ? 'the same picture' : 'very close', $d === 0 ? 'الصورة نفسها' : 'قريب جدا') . ')'
-                . ((int) $o['artist_id'] === (int) $art['artist_id'] ? ' · ' . owBi('the same artist', 'الفنان نفسه') : '') . '</span>'
-                . '<span class="sw-pics"><figure><img src="' . e($m) . '" alt="' . e((string) $art['title_en']) . '"><figcaption>' . owBi('This upload', 'هذا العمل') . '</figcaption></figure>'
+    foreach (erLooksLike($art) as [$o, $d]) {
+        $t = erImgSized(erImgSrc((string) $o['image_url']), 400); $m = erImgSized(erImgSrc((string) $art['image_url']), 400);
+        $rows[] = '<div class="sw-dup"><span class="warn">⚠ ' . erBi('Looks like an artwork by ' . $o['artist_en'], 'يشبه عملا للفنان ' . $o['artist_ar']) . ' (' . erBi($d === 0 ? 'the same picture' : 'very close', $d === 0 ? 'الصورة نفسها' : 'قريب جدا') . ')'
+                . ((int) $o['artist_id'] === (int) $art['artist_id'] ? ' · ' . erBi('the same artist', 'الفنان نفسه') : '') . '</span>'
+                . '<span class="sw-pics"><figure><img src="' . e($m) . '" alt="' . e((string) $art['title_en']) . '"><figcaption>' . erBi('This upload', 'هذا العمل') . '</figcaption></figure>'
                 . '<figure><img src="' . e($t) . '" alt="' . e((string) $o['title_en']) . '"><figcaption>' . e((string) ($o['title_en'] ?: $o['title_ar'])) . ' · <a href="artwork.php?id=' . (int) $o['id'] . '" target="_blank" rel="noopener">#' . (int) $o['id'] . '</a>'
-                . ((int) $o['is_approved'] === 1 ? '' : ' (' . owBi('not in the Gallery', 'ليس في المعرض') . ')') . '</figcaption></figure></span></div>';
+                . ((int) $o['is_approved'] === 1 ? '' : ' (' . erBi('not in the Gallery', 'ليس في المعرض') . ')') . '</figcaption></figure></span></div>';
     }
     /* photo times and cameras */
-    $cams = owStageCameras((int) $art['id'], $stages);
+    $cams = erStageCameras((int) $art['id'], $stages);
     $withDate = []; $noDate = 0; $models = [];
     foreach ($stages as $s => $row) {
         $m = $cams[$s] ?? null;
@@ -130,10 +130,10 @@ function owStolenWarningsHtml(array $art, array $stages): string {
     }
     if (count($stages) >= 2 && count($withDate) === count($stages)) {
         $span = (int) round((max($withDate) - min($withDate)) / 60);
-        if ($span <= OW_STAGE_SPAN_MIN) $rows[] = '<div class="warn">⚠ ' . owBi('All ' . count($stages) . ' stage photos were taken within ' . $span . ' minute' . ($span === 1 ? '' : 's') . ' of each other (camera time).', 'التُقطت صور المراحل الـ' . count($stages) . ' كلها خلال ' . $span . ' دقيقة من بعضها (وقت الكاميرا).') . '</div>';
+        if ($span <= ER_STAGE_SPAN_MIN) $rows[] = '<div class="warn">⚠ ' . erBi('All ' . count($stages) . ' stage photos were taken within ' . $span . ' minute' . ($span === 1 ? '' : 's') . ' of each other (camera time).', 'التُقطت صور المراحل الـ' . count($stages) . ' كلها خلال ' . $span . ' دقيقة من بعضها (وقت الكاميرا).') . '</div>';
     }
-    if (count($models) > 1) $rows[] = '<div class="warn">⚠ ' . owBi('The stage photos come from different cameras: ', 'صور المراحل من كاميرات مختلفة: ') . '<span dir="ltr">' . e(implode(' · ', array_keys($models))) . '</span></div>';
-    if ($stages && $cams && $noDate > 0) $rows[] = '<div class="mini">' . owBi($noDate . ' of the ' . count($stages) . ' stage photos carry no camera date (for example a screenshot, an edited photo, or a photo sent through an app).', $noDate . ' من ' . count($stages) . ' صور مراحل بلا تاريخ كاميرا (مثل لقطة شاشة أو صورة معدّلة أو مرسلة عبر تطبيق).') . '</div>';
+    if (count($models) > 1) $rows[] = '<div class="warn">⚠ ' . erBi('The stage photos come from different cameras: ', 'صور المراحل من كاميرات مختلفة: ') . '<span dir="ltr">' . e(implode(' · ', array_keys($models))) . '</span></div>';
+    if ($stages && $cams && $noDate > 0) $rows[] = '<div class="mini">' . erBi($noDate . ' of the ' . count($stages) . ' stage photos carry no camera date (for example a screenshot, an edited photo, or a photo sent through an app).', $noDate . ' من ' . count($stages) . ' صور مراحل بلا تاريخ كاميرا (مثل لقطة شاشة أو صورة معدّلة أو مرسلة عبر تطبيق).') . '</div>';
     if (!$rows) return '';
-    return '<div class="sw-box"><b>' . owBi('Checks for copied art (only you see this; nothing is blocked)', 'فحص الأعمال المنسوخة (تراه أنت فقط، ولا يُمنع شيء)') . '</b>' . implode('', $rows) . '</div>';
+    return '<div class="sw-box"><b>' . erBi('Checks for copied art (only you see this; nothing is blocked)', 'فحص الأعمال المنسوخة (تراه أنت فقط، ولا يُمنع شيء)') . '</b>' . implode('', $rows) . '</div>';
 }

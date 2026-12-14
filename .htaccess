@@ -12,7 +12,7 @@ Options -Indexes
   RewriteEngine On
   # One address (owner, 13 Dec 2026): www.ertssam.com (http or https, any port, a trailing dot)
   # answers 301 to the same page and query on https://ertssam.com. /.well-known/ is left alone
-  # so the www SSL certificate keeps renewing. The address here must match OW_SITE_HOST (er_paths.php)
+  # so the www SSL certificate keeps renewing. The address here must match ER_SITE_HOST (er_paths.php)
   RewriteCond %{HTTP_HOST} ^www\.ertssam\.com\.?(:\d+)?$ [NC]
   RewriteCond %{REQUEST_URI} !^/\.well-known/
   RewriteRule ^ https://ertssam.com%{REQUEST_URI} [R=301,L,NE]
@@ -78,7 +78,7 @@ ErrorDocument 404 /404.php
 </IfModule>
 
 # Browser caching (4 Nov 2026): style files and scripts are always linked with a
-# version number (owAsset(): ?v=<last change>), so the browser may keep them for a
+# version number (erAsset(): ?v=<last change>), so the browser may keep them for a
 # year; a changed file gets a new number and is loaded fresh. Fonts never change
 # (a new font gets a new file name). Photos have random names, so they never change
 # either. The homepage video has no number, so it is kept for 30 days.

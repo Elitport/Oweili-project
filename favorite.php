@@ -11,7 +11,7 @@
 require_once 'config.php';
 require_once __DIR__ . '/platform_lib.php';
 require_once __DIR__ . '/mail_lib.php';
-require_once __DIR__ . '/inquiry_lib.php';    // owInquiryArtwork(): the artworks visitors can see
+require_once __DIR__ . '/inquiry_lib.php';    // erInquiryArtwork(): the artworks visitors can see
 
 header('Content-Type: application/json; charset=UTF-8');
 header('Cache-Control: no-store');
@@ -26,7 +26,7 @@ if (!verifyCsrf($_POST['csrf_token'] ?? null))          $reply(false, ['error' =
 if (!isLoggedIn())                                      $reply(false, ['error' => 'login'], 401);
 $me = currentUser();
 if (!$me || ($me['role'] ?? '') !== 'collector')        $reply(false, ['error' => 'role'], 403);
-if (!owHasTable('favorites'))                           $reply(false, ['error' => 'setup'], 503);
+if (!erHasTable('favorites'))                           $reply(false, ['error' => 'setup'], 503);
 
 $now  = time();
 $hits = array_values(array_filter((array) ($_SESSION['er_fav_hits'] ?? []), fn($t) => is_int($t) && $t > $now - 600));
@@ -38,9 +38,9 @@ $aid = (int) ($_POST['artwork_id'] ?? 0);
 $on  = (string) ($_POST['on'] ?? '1') === '1';
 if ($aid <= 0) $reply(false, ['error' => 'artwork'], 422);
 try {
-    if ($on && !owInquiryArtwork($aid)) $reply(false, ['error' => 'artwork'], 404);
-    if (owFavSet((int) $me['id'], $aid, $on)) {
-        owLog($on ? 'favorite_add' : 'favorite_remove', 'artwork', $aid, '', ['type' => 'buyer', 'id' => (int) $me['id']]);
+    if ($on && !erInquiryArtwork($aid)) $reply(false, ['error' => 'artwork'], 404);
+    if (erFavSet((int) $me['id'], $aid, $on)) {
+        erLog($on ? 'favorite_add' : 'favorite_remove', 'artwork', $aid, '', ['type' => 'buyer', 'id' => (int) $me['id']]);
     }
 } catch (Throwable $e) {
     error_log('favorite.php: ' . $e->getMessage());

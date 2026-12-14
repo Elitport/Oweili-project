@@ -13,35 +13,35 @@ $cfNum = fn(string $x) => preg_match('/^\d+\.\d+$/', $x) ? rtrim(rtrim($x, '0'),
    width × height shows the closest standard size, ready to confirm */
 require_once __DIR__ . '/size_lib.php'; require_once __DIR__ . '/lang_lib.php';
 $cfSize = html_entity_decode($cv('size_code'), ENT_QUOTES, 'UTF-8'); $cfOrient = html_entity_decode($cv('orientation'), ENT_QUOTES, 'UTF-8');
-if ($cfSize === '' && (float) $cv('width_cm') > 0 && (float) $cv('height_cm') > 0 && ($cfN = owSizeNearest((float) $cv('width_cm'), (float) $cv('height_cm')))) { $cfSize = $cfN[0]; $cfOrient = $cfN[2]; }
+if ($cfSize === '' && (float) $cv('width_cm') > 0 && (float) $cv('height_cm') > 0 && ($cfN = erSizeNearest((float) $cv('width_cm'), (float) $cv('height_cm')))) { $cfSize = $cfN[0]; $cfOrient = $cfN[2]; }
 ?>
 <fieldset class="cert-fields">
-  <legend><?= owBi('Details for the Certificate of Authenticity', 'تفاصيل شهادة الأصالة') ?></legend>
-  <p class="cert-hint"><?= owBi('Every approved artwork gets a certificate that collectors can check. These details are printed on it.', 'يحصل كل عمل معتمد على شهادة يستطيع المقتني التحقق منها. تُطبع هذه التفاصيل عليها.') ?></p>
+  <legend><?= erBi('Details for the Certificate of Authenticity', 'تفاصيل شهادة الأصالة') ?></legend>
+  <p class="cert-hint"><?= erBi('Every approved artwork gets a certificate that collectors can check. These details are printed on it.', 'يحصل كل عمل معتمد على شهادة يستطيع المقتني التحقق منها. تُطبع هذه التفاصيل عليها.') ?></p>
   <div class="field">
-    <label for="cf-medium"><?= owBi('Medium', 'الخامة') ?></label>
+    <label for="cf-medium"><?= erBi('Medium', 'الخامة') ?></label>
     <input id="cf-medium" name="medium" type="text" maxlength="150" required dir="auto" list="cf-mediums" value="<?= $cv('medium') ?>"
            placeholder="Oil on canvas · زيت على قماش">
     <datalist id="cf-mediums">
-      <?php foreach (array_column(OW_MEDIUMS, owIsAr() ? 1 : 0) as $cfM): ?><option value="<?= e($cfM) ?>"><?php endforeach; ?>
+      <?php foreach (array_column(ER_MEDIUMS, erIsAr() ? 1 : 0) as $cfM): ?><option value="<?= e($cfM) ?>"><?php endforeach; ?>
     </datalist>
   </div>
-  <?= owSizeSelect($cfSize, $cfOrient, false, 'cf-size') ?>
+  <?= erSizeSelect($cfSize, $cfOrient, false, 'cf-size') ?>
   <div class="cf-row cf-one">
-    <div class="field"><label for="cf-y"><?= owBi('Year made', 'سنة الإنجاز') ?></label>
+    <div class="field"><label for="cf-y"><?= erBi('Year made', 'سنة الإنجاز') ?></label>
       <input id="cf-y" name="year_made" type="text" inputmode="numeric" dir="ltr" maxlength="4" required pattern="[0-9٠-٩]{4}" placeholder="<?= date('Y') ?>" value="<?= $cv('year_made') ?>"></div>
   </div>
   <div class="field">
-    <span class="cf-label"><?= owBi('Type', 'النوع') ?></span>
+    <span class="cf-label"><?= erBi('Type', 'النوع') ?></span>
     <div class="cf-choice">
-      <label><input type="radio" name="edition_type" value="original" required<?= $etype === 'original' ? ' checked' : '' ?>> <?= owBi('Original, one of a kind', 'عمل أصلي فريد') ?></label>
-      <label><input type="radio" name="edition_type" value="limited"<?= $etype === 'limited' ? ' checked' : '' ?>> <?= owBi('Limited print', 'نسخة مطبوعة محدودة') ?></label>
+      <label><input type="radio" name="edition_type" value="original" required<?= $etype === 'original' ? ' checked' : '' ?>> <?= erBi('Original, one of a kind', 'عمل أصلي فريد') ?></label>
+      <label><input type="radio" name="edition_type" value="limited"<?= $etype === 'limited' ? ' checked' : '' ?>> <?= erBi('Limited print', 'نسخة مطبوعة محدودة') ?></label>
     </div>
   </div>
   <div class="cf-row cf-edition"<?= $etype === 'limited' ? '' : ' hidden' ?>>
-    <div class="field"><label for="cf-en"><?= owBi('Print number', 'رقم النسخة') ?></label>
+    <div class="field"><label for="cf-en"><?= erBi('Print number', 'رقم النسخة') ?></label>
       <input id="cf-en" name="edition_number" type="text" inputmode="numeric" dir="ltr" maxlength="6" pattern="[0-9٠-٩]+" placeholder="3" value="<?= $cv('edition_number') ?>"></div>
-    <div class="field"><label for="cf-es"><?= owBi('of (prints in total)', 'من (عدد النسخ)') ?></label>
+    <div class="field"><label for="cf-es"><?= erBi('of (prints in total)', 'من (عدد النسخ)') ?></label>
       <input id="cf-es" name="edition_size" type="text" inputmode="numeric" dir="ltr" maxlength="6" pattern="[0-9٠-٩]+" placeholder="50" value="<?= $cv('edition_size') ?>"></div>
   </div>
 </fieldset>

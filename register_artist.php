@@ -1,6 +1,6 @@
 <?php
 require_once 'config.php';
-require_once __DIR__ . '/studio_lib.php'; require_once __DIR__ . '/page_cache.php'; owPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
+require_once __DIR__ . '/studio_lib.php'; require_once __DIR__ . '/page_cache.php'; erPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
 require_once __DIR__ . '/mail_lib.php';
 require_once __DIR__ . '/platform_lib.php';
 require_once __DIR__ . '/identity_lib.php';   // identity check at sign-up (owner, 27 Nov 2026)
@@ -70,17 +70,17 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     /* When the files together are bigger than the server allows, the server
        throws the whole form away and nothing arrives (not even the security
        token). Say so clearly instead of "security check failed". */
-    [$idv, $idErr, $idBad] = owIdReady() ? owIdArtistFromPost($_POST, $_FILES) : [$idv, '', ''];
+    [$idv, $idErr, $idBad] = erIdReady() ? erIdArtistFromPost($_POST, $_FILES) : [$idv, '', ''];
     $tooBig = empty($_POST) && empty($_FILES) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0;
     if ($tooBig) {
         $errCode = 'too_big';
     } elseif (!verifyCsrf($_POST['csrf_token'] ?? null)) {
         $errCode = 'csrf';
-    } elseif (owSignupLimited()) {
+    } elseif (erSignupLimited()) {
         $errCode = 'rate';
     } elseif ($old['first']==='' || $old['artist']==='' || $old['email']==='' || $old['phone']==='' || $old['city']==='') {
         $errCode = 'required';
-    } elseif (owNameProblem($old['first'], true) !== '' || owNameProblem($old['last'], false) !== '' || owNameProblem($old['artist'], true) !== '' || owNameProblem($old['nameAr'], false) !== '') {
+    } elseif (erNameProblem($old['first'], true) !== '' || erNameProblem($old['last'], false) !== '' || erNameProblem($old['artist'], true) !== '' || erNameProblem($old['nameAr'], false) !== '') {
         $errCode = 'name_letters';
     } elseif (!filter_var($old['email'], FILTER_VALIDATE_EMAIL)) {
         $errCode = 'email';
@@ -145,12 +145,12 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                     ':pic'=>$photoRel, ':vid'=>$videoRel, ':tok'=>$token, ':exp'=>$expires,
                 ]);
                 $newId = (int) getDB()->lastInsertId();
-                if (owIdReady()) owIdSaveArtist($newId, $fullName, $old['email'], $idv, $_FILES['id_photo']);   // encrypted, private (identity_lib.php)
-                owSignupCounted($newId, 'artist');
+                if (erIdReady()) erIdSaveArtist($newId, $fullName, $old['email'], $idv, $_FILES['id_photo']);   // encrypted, private (identity_lib.php)
+                erSignupCounted($newId, 'artist');
                 require_once __DIR__ . '/alert_lib.php';   // tell the admin (grouped, see alert_lib.php)
-                owAdminAlert('artist', 'New artist sign-up: ' . ($old['artist'] ?: $fullName) . ($old['city'] !== '' ? ' (' . $old['city'] . ')' : ''),
+                erAdminAlert('artist', 'New artist sign-up: ' . ($old['artist'] ?: $fullName) . ($old['city'] !== '' ? ' (' . $old['city'] . ')' : ''),
                              'فنان جديد: ' . ($old['artist'] ?: $fullName) . ($old['city'] !== '' ? ' (' . $old['city'] . ')' : ''), 'admin.php#pending');
-                if (is_file(__DIR__ . '/bashro_send.php')) { require_once __DIR__ . '/bashro_send.php'; owBashroSignup($newId, 'artist'); }   // off until Bashro accepts sign-ups
+                if (is_file(__DIR__ . '/bashro_send.php')) { require_once __DIR__ . '/bashro_send.php'; erBashroSignup($newId, 'artist'); }   // off until Bashro accepts sign-ups
                 // Save portfolio images
                 $podir = __DIR__ . '/uploads/portfolio/'; if (!is_dir($podir)) @mkdir($podir, 0755, true);
                 $sort = 0;
@@ -165,13 +165,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                     $fn = safeUploadName($c['ext']);
                     if (move_uploaded_file($one['tmp_name'], $podir . $fn)) {
                         /* the live table is an older version that still has user_id (9 Nov 2026): fill it too */
-                        $piOld = function_exists('owHasColumn') && owHasColumn('portfolio_images', 'user_id');
+                        $piOld = function_exists('erHasColumn') && erHasColumn('portfolio_images', 'user_id');
                         getDB()->prepare('INSERT INTO portfolio_images (artist_id,' . ($piOld ? 'user_id,' : '') . 'image_url,sort_order) VALUES (:a,' . ($piOld ? ':a2,' : '') . ':u,:s)')
                                ->execute([':a'=>$newId, ':u'=>'uploads/portfolio/'.$fn, ':s'=>$sort++] + ($piOld ? [':a2'=>$newId] : []));
                     }
                 }
-                $verifyUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? OW_SITE_HOST) . '/verify.php?token=' . $token;
-                if (!owSendMail($old['email'], 'Confirm your email · تأكيد بريدك الإلكتروني', owVerifyEmailBody($verifyUrl, true), true)) {
+                $verifyUrl = 'https://' . ($_SERVER['HTTP_HOST'] ?? ER_SITE_HOST) . '/verify.php?token=' . $token;
+                if (!erSendMail($old['email'], 'Confirm your email · تأكيد بريدك الإلكتروني', erVerifyEmailBody($verifyUrl, true), true)) {
                     error_log('register_artist: verification email failed to ' . $old['email']);
                 }
                 $okCode = 'check_email';
@@ -209,11 +209,11 @@ $ERR = [
     'exists'=>['en'=>'An account with this email already exists','ar'=>'يوجد حساب بهذا البريد الإلكتروني بالفعل'],
     'rate'=>['en'=>'Too many new accounts from here. Please try again in an hour.','ar'=>'حسابات جديدة كثيرة من هنا. حاول مرة أخرى بعد ساعة.'],
 ];
-$OK = ['check_email'=>['en'=>'Thanks! Check your email to verify. Our team will review your portfolio before approval.' . ' ' . OW_JUNK_HINT[0],'ar'=>'شكرا! راجع بريدك للتفعيل. سيراجع فريقنا أعمالك قبل الموافقة.' . ' ' . OW_JUNK_HINT[1]]];
+$OK = ['check_email'=>['en'=>'Thanks! Check your email to verify. Our team will review your portfolio before approval.' . ' ' . ER_JUNK_HINT[0],'ar'=>'شكرا! راجع بريدك للتفعيل. سيراجع فريقنا أعمالك قبل الموافقة.' . ' ' . ER_JUNK_HINT[1]]];
 /* The exact boxes that are wrong (marked on the form) */
 $bad = match ($errCode) {
     'required'      => array_keys(array_filter(['first_name' => $old['first'], 'artist_name' => $old['artist'], 'email' => $old['email'], 'phone' => $old['phone'], 'city' => $old['city']], fn($v) => $v === '')),
-    'name_letters'  => array_keys(array_filter(['first_name' => owNameProblem($old['first'], true), 'last_name' => owNameProblem($old['last'], false), 'artist_name' => owNameProblem($old['artist'], true), 'full_name_ar' => owNameProblem($old['nameAr'], false)], fn($v) => $v !== '')),
+    'name_letters'  => array_keys(array_filter(['first_name' => erNameProblem($old['first'], true), 'last_name' => erNameProblem($old['last'], false), 'artist_name' => erNameProblem($old['artist'], true), 'full_name_ar' => erNameProblem($old['nameAr'], false)], fn($v) => $v !== '')),
     'email', 'exists' => ['email'],
     'phone'         => ['phone'],
     'weak'          => ['password'],
@@ -228,13 +228,13 @@ $errEn = $errCode ? $ERR[$errCode]['en'] : ''; $errAr = $errCode ? $ERR[$errCode
 $okEn = $okCode ? $OK[$okCode]['en'] : ''; $okAr = $okCode ? $OK[$okCode]['ar'] : '';
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(true); ?> id="html">
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(true); ?> id="html">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'Join as an Artist', 'ar' => 'انضم كفنان', 'desc_en' => 'Show your work and the journey behind it. Joining is free.', 'desc_ar' => 'اعرض أعمالك ورحلتها. الانضمام مجاني.', 'path' => 'register_artist.php']); ?>
+<?php require_once __DIR__ . '/seo_lib.php'; erSeo(['en' => 'Join as an Artist', 'ar' => 'انضم كفنان', 'desc_en' => 'Show your work and the journey behind it. Joining is free.', 'desc_ar' => 'اعرض أعمالك ورحلتها. الانضمام مجاني.', 'path' => 'register_artist.php']); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
 html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var(--font-sans);overflow-x:hidden;}
@@ -255,8 +255,8 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
 .opt-badge{display:inline-block;font-size:var(--fs-min);font-weight:700;line-height:1.4;padding:2px 8px;border-radius:999px;background:rgba(var(--rgb-ink),0.07);color:var(--color-dark);margin-inline-start:6px;vertical-align:middle;}
 </style>
 </head>
-<body class="ow-short-hero ow-join-form">
-<?= owStudioBackdrop('pink-palette') /* the pink palette with brushes, like Sign in and Join (owner, 6 Nov 2026: wide photos only) */ ?>
+<body class="er-short-hero er-join-form">
+<?= erStudioBackdrop('pink-palette') /* the pink palette with brushes, like Sign in and Join (owner, 6 Nov 2026: wide photos only) */ ?>
 <div class="bg-wrap"></div>
 <div class="overlay"></div>
 <?php include __DIR__ . "/nav.php"; ?>
@@ -265,12 +265,12 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
   <div class="auth-card wide">
     <div class="auth-head"><h1 id="t-title">Join as an Artist</h1><p id="t-sub">We are glad you are here. Our team reviews every profile by hand.</p></div>
     <section class="ja-get" aria-labelledby="ja-get-h">
-      <h2 id="ja-get-h"><?= owBi('What you get', 'ما تحصل عليه') ?></h2>
+      <h2 id="ja-get-h"><?= erBi('What you get', 'ما تحصل عليه') ?></h2>
       <ul>
-        <li><?= owBi('Free to join', 'الانضمام مجاني') ?></li>
-        <li><?= owBi('ERTSSAM takes ' . owCommissionText() . ' only when a work sells.', 'تأخذ ارتسام ' . owCommissionText() . ' فقط عند بيع العمل.') ?></li>
-        <li><?= owBi('You are paid after the collector confirms receipt with a photo of your artwork (or 7 days after delivery with no complaint) and ERTSSAM approves the payment', 'تحصل على المبلغ بعد أن يؤكد المقتني الاستلام مع صورة لعملك (أو بعد 7 أيام من التسليم دون شكوى) ويعتمد ارتسام الدفعة') ?></li>
-        <li><?= owBi('Every artist is reviewed by our team', 'يراجع فريقنا كل فنان') ?></li>
+        <li><?= erBi('Free to join', 'الانضمام مجاني') ?></li>
+        <li><?= erBi('ERTSSAM takes ' . erCommissionText() . ' only when a work sells.', 'تأخذ ارتسام ' . erCommissionText() . ' فقط عند بيع العمل.') ?></li>
+        <li><?= erBi('You are paid after the collector confirms receipt with a photo of your artwork (or 7 days after delivery with no complaint) and ERTSSAM approves the payment', 'تحصل على المبلغ بعد أن يؤكد المقتني الاستلام مع صورة لعملك (أو بعد 7 أيام من التسليم دون شكوى) ويعتمد ارتسام الدفعة') ?></li>
+        <li><?= erBi('Every artist is reviewed by our team', 'يراجع فريقنا كل فنان') ?></li>
       </ul>
     </section>
     <div class="err-box" id="err" data-en="<?= e($errEn) ?>" data-ar="<?= e($errAr) ?>" style="display:<?= $errCode?'block':'none' ?>;"><?= e($errEn) ?></div>
@@ -278,55 +278,55 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
     <form method="post" action="register_artist.php" enctype="multipart/form-data" onsubmit="return checkSizes()" data-total="<?= (int) $arTotalMax ?>">
       <?= csrfField() ?>
       <div class="grid2">
-        <div class="field<?= owBadField($bad, 'first_name') ?>"><label id="t-l-first" for="f-first">First name</label><input type="text" id="f-first" name="first_name"<?= owBadAttr($bad, 'first_name') ?> required value="<?= e($old['first']) ?>"></div>
-        <div class="field<?= owBadField($bad, 'last_name') ?>"><label id="t-l-last" for="f-last">Last name</label><input type="text" id="f-last" name="last_name"<?= owBadAttr($bad, 'last_name') ?> value="<?= e($old['last']) ?>"></div>
+        <div class="field<?= erBadField($bad, 'first_name') ?>"><label id="t-l-first" for="f-first">First name</label><input type="text" id="f-first" name="first_name"<?= erBadAttr($bad, 'first_name') ?> required value="<?= e($old['first']) ?>"></div>
+        <div class="field<?= erBadField($bad, 'last_name') ?>"><label id="t-l-last" for="f-last">Last name</label><input type="text" id="f-last" name="last_name"<?= erBadAttr($bad, 'last_name') ?> value="<?= e($old['last']) ?>"></div>
       </div>
-      <div class="field<?= owBadField($bad, 'full_name_ar') ?>"><label for="full_name_ar"><?= owBi('Your name in Arabic (optional)', 'اسمك بالعربية (اختياري)') ?></label><input type="text" id="full_name_ar" name="full_name_ar"<?= owBadAttr($bad, 'full_name_ar') ?> dir="rtl" maxlength="150" autocomplete="off" value="<?= e($old['nameAr']) ?>"></div>
-      <div class="field<?= owBadField($bad, 'artist_name') ?>"><label id="t-l-artist" for="f-artist">Public name: shown to visitors</label><input type="text" id="f-artist" name="artist_name"<?= owBadAttr($bad, 'artist_name') ?> required value="<?= e($old['artist']) ?>"></div>
+      <div class="field<?= erBadField($bad, 'full_name_ar') ?>"><label for="full_name_ar"><?= erBi('Your name in Arabic (optional)', 'اسمك بالعربية (اختياري)') ?></label><input type="text" id="full_name_ar" name="full_name_ar"<?= erBadAttr($bad, 'full_name_ar') ?> dir="rtl" maxlength="150" autocomplete="off" value="<?= e($old['nameAr']) ?>"></div>
+      <div class="field<?= erBadField($bad, 'artist_name') ?>"><label id="t-l-artist" for="f-artist">Public name: shown to visitors</label><input type="text" id="f-artist" name="artist_name"<?= erBadAttr($bad, 'artist_name') ?> required value="<?= e($old['artist']) ?>"></div>
       <div class="grid2">
-        <div class="field<?= owBadField($bad, 'email') ?>"><label id="t-l-email" for="f-email">Email</label><input type="email" id="f-email" name="email"<?= owBadAttr($bad, 'email') ?> required value="<?= e($old['email']) ?>"></div>
-        <div class="field<?= owBadField($bad, 'phone') ?>"><label id="t-l-phone" for="f-phone">Mobile number</label><input type="tel" id="f-phone" name="phone"<?= owBadAttr($bad, 'phone') ?> dir="ltr" required value="<?= e($old['phone']) ?>" placeholder="+966 5X XXX XXXX"></div>
+        <div class="field<?= erBadField($bad, 'email') ?>"><label id="t-l-email" for="f-email">Email</label><input type="email" id="f-email" name="email"<?= erBadAttr($bad, 'email') ?> required value="<?= e($old['email']) ?>"></div>
+        <div class="field<?= erBadField($bad, 'phone') ?>"><label id="t-l-phone" for="f-phone">Mobile number</label><input type="tel" id="f-phone" name="phone"<?= erBadAttr($bad, 'phone') ?> dir="ltr" required value="<?= e($old['phone']) ?>" placeholder="+966 5X XXX XXXX"></div>
       </div>
-      <div class="field<?= owBadField($bad, 'city') ?>"><label id="t-l-city" for="f-city">City</label><input type="text" id="f-city" name="city"<?= owBadAttr($bad, 'city') ?> required value="<?= e($old['city']) ?>"></div>
+      <div class="field<?= erBadField($bad, 'city') ?>"><label id="t-l-city" for="f-city">City</label><input type="text" id="f-city" name="city"<?= erBadAttr($bad, 'city') ?> required value="<?= e($old['city']) ?>"></div>
       <div class="grid2">
         <div class="field"><label id="t-l-bioen" for="f-bioen">About you in English (optional)</label><textarea id="f-bioen" name="bio_en"><?= e($old['bioEn']) ?></textarea></div>
         <div class="field"><label id="t-l-bioar" for="f-bioar">About you in Arabic (optional)</label><textarea id="f-bioar" name="bio_ar" dir="rtl"><?= e($old['bioAr']) ?></textarea></div>
       </div>
-      <div class="field<?= owBadField($bad, 'profile_picture') ?>"><label id="t-l-photo" for="f-photo">Your photo (required)</label>
-        <input type="file" id="f-photo" name="profile_picture"<?= owBadAttr($bad, 'profile_picture') ?> accept="image/jpeg,image/png" required data-max="<?= (int) $arPhotoMax ?>">
+      <div class="field<?= erBadField($bad, 'profile_picture') ?>"><label id="t-l-photo" for="f-photo">Your photo (required)</label>
+        <input type="file" id="f-photo" name="profile_picture"<?= erBadAttr($bad, 'profile_picture') ?> accept="image/jpeg,image/png" required data-max="<?= (int) $arPhotoMax ?>">
         <p class="hint" id="t-photo-hint">JPG or PNG, up to <?= e($LIM['photo']) ?>MB</p></div>
-      <div class="field<?= owBadField($bad, 'portfolio') ?>"><label id="t-l-port" for="f-port">Your past artworks (required, 3 to 5 photos)</label>
-        <input type="file" id="f-port" name="portfolio[]"<?= owBadAttr($bad, 'portfolio') ?> accept="image/jpeg,image/png" multiple required data-max="<?= (int) $arPhotoMax ?>">
+      <div class="field<?= erBadField($bad, 'portfolio') ?>"><label id="t-l-port" for="f-port">Your past artworks (required, 3 to 5 photos)</label>
+        <input type="file" id="f-port" name="portfolio[]"<?= erBadAttr($bad, 'portfolio') ?> accept="image/jpeg,image/png" multiple required data-max="<?= (int) $arPhotoMax ?>">
         <p class="hint" id="t-port-hint">Pick the pieces you are most proud of. JPG or PNG, up to <?= e($LIM['photo']) ?>MB each</p>
         <p class="hint" id="t-port-note">These are samples for our review. After approval, you add each artwork with its 3 stage photos (25%, 50%, 100%).</p></div>
-      <div class="field<?= owBadField($bad, 'art_video') ?>"><label for="f-video"><span id="t-l-video">A short video of you at work</span> <span class="opt-badge" id="t-opt"><?= owIsAr() ? 'اختياري' : 'Optional' ?></span></label>
-        <input type="file" id="f-video" name="art_video"<?= owBadAttr($bad, 'art_video') ?> accept="video/mp4,video/quicktime,.mp4,.mov" data-max="<?= (int) $arVideoMax ?>">
+      <div class="field<?= erBadField($bad, 'art_video') ?>"><label for="f-video"><span id="t-l-video">A short video of you at work</span> <span class="opt-badge" id="t-opt"><?= erIsAr() ? 'اختياري' : 'Optional' ?></span></label>
+        <input type="file" id="f-video" name="art_video"<?= erBadAttr($bad, 'art_video') ?> accept="video/mp4,video/quicktime,.mp4,.mov" data-max="<?= (int) $arVideoMax ?>">
         <p class="hint" id="t-video-hint">Film your hands drawing or painting. It shows us the art is truly yours. MP4 or MOV, up to <?= e($LIM['video']) ?>MB</p></div>
-      <?php if (owIdReady()): $cT = owIdConsentText(); ?>
+      <?php if (erIdReady()): $cT = erIdConsentText(); ?>
       <fieldset class="id-box">
-        <legend><?= owBi('Your identity (private)', 'هويتك (خاصة)') ?></legend>
-        <p class="hint"><?= owBi('We check every artist is a real person. Only the ERTSSAM owner can see your document. It is encrypted and never shown on the site', 'نتحقق أن كل فنان شخص حقيقي. لا يرى وثيقتك إلا مالك ارتسام، وهي مشفّرة ولا تظهر في الموقع أبدا') ?></p>
+        <legend><?= erBi('Your identity (private)', 'هويتك (خاصة)') ?></legend>
+        <p class="hint"><?= erBi('We check every artist is a real person. Only the ERTSSAM owner can see your document. It is encrypted and never shown on the site', 'نتحقق أن كل فنان شخص حقيقي. لا يرى وثيقتك إلا مالك ارتسام، وهي مشفّرة ولا تظهر في الموقع أبدا') ?></p>
         <div class="grid2">
-          <div class="field<?= owBadField($bad, 'id_type') ?>"><label for="f-idtype"><?= owBi('Identity document', 'وثيقة الهوية') ?></label>
-            <select id="f-idtype" name="id_type"<?= owBadAttr($bad, 'id_type') ?> required><option value=""><?= owIsAr() ? 'اختر' : 'Choose' ?></option>
-              <?php foreach (OW_ID_TYPES as $k => $t): ?><option value="<?= $k ?>"<?= $idv['type'] === $k ? ' selected' : '' ?>><?= e(owIsAr() ? $t[1] : $t[0]) ?></option><?php endforeach; ?></select></div>
-          <div class="field<?= owBadField($bad, 'id_number') ?>"><label for="f-idno"><?= owBi('Document number', 'رقم الوثيقة') ?></label>
-            <input type="text" id="f-idno" name="id_number"<?= owBadAttr($bad, 'id_number') ?> dir="ltr" inputmode="text" autocomplete="off" maxlength="20" required value="<?= e($idv['number']) ?>"></div>
+          <div class="field<?= erBadField($bad, 'id_type') ?>"><label for="f-idtype"><?= erBi('Identity document', 'وثيقة الهوية') ?></label>
+            <select id="f-idtype" name="id_type"<?= erBadAttr($bad, 'id_type') ?> required><option value=""><?= erIsAr() ? 'اختر' : 'Choose' ?></option>
+              <?php foreach (ER_ID_TYPES as $k => $t): ?><option value="<?= $k ?>"<?= $idv['type'] === $k ? ' selected' : '' ?>><?= e(erIsAr() ? $t[1] : $t[0]) ?></option><?php endforeach; ?></select></div>
+          <div class="field<?= erBadField($bad, 'id_number') ?>"><label for="f-idno"><?= erBi('Document number', 'رقم الوثيقة') ?></label>
+            <input type="text" id="f-idno" name="id_number"<?= erBadAttr($bad, 'id_number') ?> dir="ltr" inputmode="text" autocomplete="off" maxlength="20" required value="<?= e($idv['number']) ?>"></div>
         </div>
-        <div class="field<?= owBadField($bad, 'id_expiry') ?>"><label for="f-idexp"><?= owBi('Expiry date', 'تاريخ الانتهاء') ?></label>
-          <input type="date" id="f-idexp" name="id_expiry"<?= owBadAttr($bad, 'id_expiry') ?> min="<?= date('Y-m-d', strtotime('+1 day')) ?>" max="<?= (date('Y') + 15) ?>-12-31" required value="<?= e($idv['expiry']) ?>"></div>
-        <div class="field<?= owBadField($bad, 'id_photo') ?>"><label for="f-idphoto"><?= owBi('A clear photo of the document', 'صورة واضحة للوثيقة') ?></label>
-          <input type="file" id="f-idphoto" name="id_photo"<?= owBadAttr($bad, 'id_photo') ?> accept="image/jpeg,image/png,image/webp" required data-max="<?= OW_ID_FILE_MAX ?>">
-          <p class="hint"><?= owBi('The whole document, in good light, every number readable. JPG, PNG or WebP, up to 10MB', 'الوثيقة كاملة، بإضاءة جيدة، وكل الأرقام مقروءة. JPG أو PNG أو WebP حتى 10 ميغابايت') ?></p></div>
-        <div class="field<?= owBadField($bad, 'review_link') ?>"><label for="f-link"><?= owBi('Instagram or website (optional)', 'إنستغرام أو موقعك (اختياري)') ?></label>
-          <input type="text" id="f-link" name="review_link"<?= owBadAttr($bad, 'review_link') ?> dir="ltr" maxlength="255" placeholder="@yourname · https://" value="<?= e($idv['link']) ?>">
-          <p class="hint"><?= owBi('Only for our review, never shown on the site', 'لمراجعتنا فقط، ولا يظهر في الموقع') ?></p></div>
-        <label class="id-consent<?= $errCode === 'id_consent' ? ' has-error' : '' ?>" for="f-idok"><input type="checkbox" id="f-idok" name="id_consent" value="1" required<?= $idv['consent'] ? ' checked' : '' ?><?= owBadAttr($bad, 'id_consent') ?>>
-          <span><?= owBi($cT[0], $cT[1]) ?>. <a href="privacy.php#keep" target="_blank" rel="noopener"><?= owBi('Privacy Policy', 'سياسة الخصوصية') ?></a></span></label>
+        <div class="field<?= erBadField($bad, 'id_expiry') ?>"><label for="f-idexp"><?= erBi('Expiry date', 'تاريخ الانتهاء') ?></label>
+          <input type="date" id="f-idexp" name="id_expiry"<?= erBadAttr($bad, 'id_expiry') ?> min="<?= date('Y-m-d', strtotime('+1 day')) ?>" max="<?= (date('Y') + 15) ?>-12-31" required value="<?= e($idv['expiry']) ?>"></div>
+        <div class="field<?= erBadField($bad, 'id_photo') ?>"><label for="f-idphoto"><?= erBi('A clear photo of the document', 'صورة واضحة للوثيقة') ?></label>
+          <input type="file" id="f-idphoto" name="id_photo"<?= erBadAttr($bad, 'id_photo') ?> accept="image/jpeg,image/png,image/webp" required data-max="<?= ER_ID_FILE_MAX ?>">
+          <p class="hint"><?= erBi('The whole document, in good light, every number readable. JPG, PNG or WebP, up to 10MB', 'الوثيقة كاملة، بإضاءة جيدة، وكل الأرقام مقروءة. JPG أو PNG أو WebP حتى 10 ميغابايت') ?></p></div>
+        <div class="field<?= erBadField($bad, 'review_link') ?>"><label for="f-link"><?= erBi('Instagram or website (optional)', 'إنستغرام أو موقعك (اختياري)') ?></label>
+          <input type="text" id="f-link" name="review_link"<?= erBadAttr($bad, 'review_link') ?> dir="ltr" maxlength="255" placeholder="@yourname · https://" value="<?= e($idv['link']) ?>">
+          <p class="hint"><?= erBi('Only for our review, never shown on the site', 'لمراجعتنا فقط، ولا يظهر في الموقع') ?></p></div>
+        <label class="id-consent<?= $errCode === 'id_consent' ? ' has-error' : '' ?>" for="f-idok"><input type="checkbox" id="f-idok" name="id_consent" value="1" required<?= $idv['consent'] ? ' checked' : '' ?><?= erBadAttr($bad, 'id_consent') ?>>
+          <span><?= erBi($cT[0], $cT[1]) ?>. <a href="privacy.php#keep" target="_blank" rel="noopener"><?= erBi('Privacy Policy', 'سياسة الخصوصية') ?></a></span></label>
       </fieldset>
       <?php endif; ?>
       <?php if ($LIM['total'] !== ''): ?><p class="hint" id="t-total-hint">All files together: up to <?= e($LIM['total']) ?>MB</p><?php endif; ?>
-      <div class="field<?= owBadField($bad, 'password') ?>"><label id="t-l-pass" for="password">Password</label><input type="password" id="password" name="password"<?= owBadAttr($bad, 'password') ?> required oninput="checkRules()">
+      <div class="field<?= erBadField($bad, 'password') ?>"><label id="t-l-pass" for="password">Password</label><input type="password" id="password" name="password"<?= erBadAttr($bad, 'password') ?> required oninput="checkRules()">
         <ul class="pw-rules">
           <li id="r-len"><span class="mark">✓</span><span id="t-r-len">Minimum 8 characters</span></li>
           <li id="r-upper"><span class="mark">✓</span><span id="t-r-upper">At least one uppercase letter</span></li>
@@ -334,8 +334,8 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
           <li id="r-spec"><span class="mark">✓</span><span id="t-r-spec">At least one special character (!@#$%^&*)</span></li>
         </ul>
       </div>
-      <div class="field<?= owBadField($bad, 'confirm') ?>"><label id="t-l-confirm" for="f-confirm">Confirm password</label><input type="password" id="f-confirm" name="confirm"<?= owBadAttr($bad, 'confirm') ?> required></div>
-      <p class="agree-note"><?= owBi('By joining you agree to our', 'بانضمامك فإنك توافق على') ?> <a href="terms.php" target="_blank" rel="noopener"><?= owBi('Terms of Use', 'شروط الاستخدام') ?></a> <?= owBi('and', 'و') ?> <a href="privacy.php" target="_blank" rel="noopener"><?= owBi('Privacy Policy', 'سياسة الخصوصية') ?></a>.</p>
+      <div class="field<?= erBadField($bad, 'confirm') ?>"><label id="t-l-confirm" for="f-confirm">Confirm password</label><input type="password" id="f-confirm" name="confirm"<?= erBadAttr($bad, 'confirm') ?> required></div>
+      <p class="agree-note"><?= erBi('By joining you agree to our', 'بانضمامك فإنك توافق على') ?> <a href="terms.php" target="_blank" rel="noopener"><?= erBi('Terms of Use', 'شروط الاستخدام') ?></a> <?= erBi('and', 'و') ?> <a href="privacy.php" target="_blank" rel="noopener"><?= erBi('Privacy Policy', 'سياسة الخصوصية') ?></a>.</p>
       <button type="submit" class="btn btn-primary btn-block btn-submit" id="t-submit">Send for Review</button>
     </form>
     <div class="auth-foot"><span id="t-have">Already one of us?</span> <a class="link" href="login.php" id="t-login">Sign In</a></div>
@@ -416,7 +416,7 @@ apply(L);
 const v=document.getElementById('vid');
 if(v){{const on=()=>v.classList.add('on');if(v.readyState>=3)on();v.addEventListener('canplay',on,{once:true});v.addEventListener('playing',on,{once:true});}v.play().catch(()=>{});}
 </script>
-<?= owBadScript() ?>
+<?= erBadScript() ?>
 <?php include __DIR__ . '/footer.php'; ?>
 </body>
 </html>

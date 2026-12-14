@@ -3,7 +3,7 @@ require_once 'config.php';
 
 require_once __DIR__ . '/platform_lib.php';
 if (!empty($_SESSION['user_id']) && isLoggedIn() && ($u = currentUser())) {
-    owLog('logout', 'user', (int) $u['id'], '', ['type' => owActorType($u['role'] ?? ''), 'id' => (int) $u['id']]);
+    erLog('logout', 'user', (int) $u['id'], '', ['type' => erActorType($u['role'] ?? ''), 'id' => (int) $u['id']]);
 }
 
 // End the session everywhere (deletes the sessions-table row + clears cookie).

@@ -9,9 +9,9 @@ require_once __DIR__ . '/booking_lib.php';
 require_once __DIR__ . '/qr_lib.php';
 $k = (string) ($_GET['k'] ?? '');
 $t = null;
-if (owBookingsReady() && preg_match('/^[a-f0-9]{40}$/', $k)) { $st = getDB()->prepare("SELECT * FROM museum_tickets WHERE qr_token = :k AND status = 'paid'"); $st->execute([':k' => $k]); $t = $st->fetch() ?: null; }
+if (erBookingsReady() && preg_match('/^[a-f0-9]{40}$/', $k)) { $st = getDB()->prepare("SELECT * FROM museum_tickets WHERE qr_token = :k AND status = 'paid'"); $st->execute([':k' => $k]); $t = $st->fetch() ?: null; }
 if (!$t || !function_exists('imagecreatetruecolor')) { http_response_code(404); exit; }
-$m = owQrMatrix(owTicketCheckUrl($t)); $n = count($m); $q = 4; $s = 8; $size = ($n + 2 * $q) * $s;
+$m = erQrMatrix(erTicketCheckUrl($t)); $n = count($m); $q = 4; $s = 8; $size = ($n + 2 * $q) * $s;
 $im = imagecreatetruecolor($size, $size);
 $white = imagecolorallocate($im, 255, 255, 255); $black = imagecolorallocate($im, 0, 0, 0);
 imagefilledrectangle($im, 0, 0, $size, $size, $white);

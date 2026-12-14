@@ -3,7 +3,7 @@
    iPad: the menu shrinks to icons. Phone: a menu button opens it. Light and dark. */
 html, body.o-body { background: var(--calm-bg, #fff); }
 body.o-body { margin: 0; font-family: var(--calm-sans); color: var(--color-body); font-variant-numeric: lining-nums tabular-nums; }
-body.o-body .bg-video, body.o-body .ow-backdrop { display: none; }
+body.o-body .bg-video, body.o-body .er-backdrop { display: none; }
 .o-ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -291,7 +291,7 @@ section.o-t + section.o-t { margin-top: 0; }
   .o-rank.bars li { grid-template-columns: 26px 1fr auto; }
   .o-rank.bars .o-bb { grid-column: 2 / -1; }
   .o-kvl { grid-template-columns: 1fr; }
-  .o-top-r .ow-ctls { gap: 6px; }
+  .o-top-r .er-ctls { gap: 6px; }
 }
 @media (max-width: 640px) { .o-kpis .o-kv { font-size: 21px; } }
 @media (prefers-reduced-motion: reduce) { .o-side, .o-main { transition: none; } }

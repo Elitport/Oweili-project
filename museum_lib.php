@@ -22,19 +22,19 @@
  * ===================================================================== */
 require_once __DIR__ . '/platform_lib.php';
 require_once __DIR__ . '/artwork_lib.php';
-require_once __DIR__ . '/gallery_lib.php';    // owSetting
-require_once __DIR__ . '/inst_lib.php';       // OW_SA_CITIES, owInstDocStore / owInstDocPath / owInstDocDelete (the same private folder)
-require_once __DIR__ . '/artmap_lib.php';     // owMapRegionKey, OW_ENTRY_KINDS, owPlaceReadUpload, owPlaceSaveGd, owPlaceWriteImage
+require_once __DIR__ . '/gallery_lib.php';    // erSetting
+require_once __DIR__ . '/inst_lib.php';       // ER_SA_CITIES, erInstDocStore / erInstDocPath / erInstDocDelete (the same private folder)
+require_once __DIR__ . '/artmap_lib.php';     // erMapRegionKey, ER_ENTRY_KINDS, erPlaceReadUpload, erPlaceSaveGd, erPlaceWriteImage
 
-const OW_MUSEUM_REG_TYPES = ['cr' => ['Commercial Register', 'السجل التجاري'], 'letter' => ['Official letter or licence', 'خطاب رسمي أو ترخيص']];
-const OW_MUSEUM_PHOTO_DIR = '.private/museum-photos/';   // a museum's new photo waits here until the owner approves it
+const ER_MUSEUM_REG_TYPES = ['cr' => ['Commercial Register', 'السجل التجاري'], 'letter' => ['Official letter or licence', 'خطاب رسمي أو ترخيص']];
+const ER_MUSEUM_PHOTO_DIR = '.private/museum-photos/';   // a museum's new photo waits here until the owner approves it
 
-function owMuseumSignupReady(): bool { return owHasTable('museum_signups') && owHasColumn('art_places', 'user_id'); }
-function owMuseumHoursReady(): bool { return owHasColumn('art_places', 'hours_en') && owHasColumn('art_places', 'hours_ar'); }
+function erMuseumSignupReady(): bool { return erHasTable('museum_signups') && erHasColumn('art_places', 'user_id'); }
+function erMuseumHoursReady(): bool { return erHasColumn('art_places', 'hours_en') && erHasColumn('art_places', 'hours_ar'); }
 
 /* Published Art Map museums that have no account yet (the place a museum may choose at sign-up) */
-function owMuseumPlaceChoices(): array {
-    if (!owMuseumSignupReady()) return [];
+function erMuseumPlaceChoices(): array {
+    if (!erMuseumSignupReady()) return [];
     try {
         return getDB()->query("SELECT id, name_en, name_ar, city_en, city_ar FROM art_places
                                WHERE kind = 'museum' AND status = 'published' AND (user_id IS NULL OR user_id = 0)
@@ -43,58 +43,58 @@ function owMuseumPlaceChoices(): array {
 }
 
 /* ---------------- who may open the private documents ---------------- */
-function owMuseumDocsSubadmins(): array {
-    $j = json_decode((string) owSetting('subadmin_museum_docs', '[]'), true);
+function erMuseumDocsSubadmins(): array {
+    $j = json_decode((string) erSetting('subadmin_museum_docs', '[]'), true);
     return is_array($j) ? array_values(array_map('intval', $j)) : [];
 }
-function owMuseumDocsAllowed(): bool {
+function erMuseumDocsAllowed(): bool {
     require_once __DIR__ . '/admin_shell.php';
-    if (owIsAdmin()) return true;
+    if (erIsAdmin()) return true;
     if (function_exists('isLoggedIn') && isLoggedIn() && ($u = currentUser()) && ($u['role'] ?? '') === 'sub_admin' && empty($u['is_banned']))
-        return in_array((int) $u['id'], owMuseumDocsSubadmins(), true);
+        return in_array((int) $u['id'], erMuseumDocsSubadmins(), true);
     return false;
 }
 
 /* ---------------- the sign-ups ---------------- */
-function owMuseumSignupOf(int $userId): ?array {
-    if (!owMuseumSignupReady()) return null;
+function erMuseumSignupOf(int $userId): ?array {
+    if (!erMuseumSignupReady()) return null;
     $st = getDB()->prepare('SELECT * FROM museum_signups WHERE user_id = :u'); $st->execute([':u' => $userId]);
     return $st->fetch() ?: null;
 }
 /* Museums that joined and wait for the owner */
-function owMuseumWaiting(): array {
-    if (!owMuseumSignupReady()) return [];
+function erMuseumWaiting(): array {
+    if (!erMuseumSignupReady()) return [];
     try {
         return getDB()->query("SELECT m.*, u.email, u.is_verified, u.created_at AS joined, p.name_en AS place_en, p.name_ar AS place_ar
                                FROM museum_signups m JOIN users u ON u.id = m.user_id LEFT JOIN art_places p ON p.id = m.place_id
                                WHERE m.status = 'pending' AND u.role = 'museum' AND u.is_approved = 0 ORDER BY m.id")->fetchAll();
     } catch (Throwable $e) { return []; }
 }
-function owMuseumDocUrl(int $signupId): string { return 'museum_doc.php?m=' . $signupId . '&d=reg'; }
+function erMuseumDocUrl(int $signupId): string { return 'museum_doc.php?m=' . $signupId . '&d=reg'; }
 
 /* The block the owner (and allowed sub-admins) see under each waiting museum */
-function owMuseumDocsHtml(array $m): string {
+function erMuseumDocsHtml(array $m): string {
     static $css = false;
     $o = $css ? '' : '<style>.mus-docs{display:grid;grid-template-columns:max-content 1fr;gap:4px 12px;margin:8px 0 0;font-size:14px;line-height:1.6}.mus-docs dt{font-weight:700;color:var(--color-dark)}.mus-docs dd{margin:0;overflow-wrap:anywhere}.mus-docs a{font-weight:700}@media(max-width:700px){.mus-docs{grid-template-columns:1fr}.mus-docs dd{margin-bottom:6px}}</style>';
     $css = true;
-    $allowed = owMuseumDocsAllowed();
-    $rt = OW_MUSEUM_REG_TYPES[$m['reg_type'] ?? ''] ?? null;
+    $allowed = erMuseumDocsAllowed();
+    $rt = ER_MUSEUM_REG_TYPES[$m['reg_type'] ?? ''] ?? null;
     $o .= '<dl class="mus-docs">';
-    $o .= '<dt>' . owBi('Registration', 'التسجيل') . '</dt><dd>' . ($rt ? owBi($rt[0], $rt[1]) . ' · <bdi dir="ltr">' . e((string) $m['reg_number']) . '</bdi>' : owBi('Not given', 'لم يُذكر'))
-        . ((string) ($m['reg_file'] ?? '') !== '' ? ' · ' . ($allowed ? '<a href="' . e(owMuseumDocUrl((int) $m['id'])) . '" target="_blank" rel="noopener" data-no-prefetch>' . owBi('Open the document', 'افتح المستند') . '</a>' : owBi('Uploaded', 'مرفوع')) : '') . '</dd>';
-    $o .= '<dt>' . owBi('Art Map place', 'المكان على وجهات') . '</dt><dd>' . (!empty($m['place_id']) && ($m['place_en'] ?? '') !== ''
-        ? owBi((string) $m['place_en'], (string) (($m['place_ar'] ?? '') ?: $m['place_en'])) . ' · <a href="admin_art_map.php?k=museum&amp;s=' . e(rawurlencode((string) $m['place_en'])) . '" target="_blank" rel="noopener">' . owBi('See it in Admin → Art Map', 'اعرضه في الإدارة ← وجهات') . '</a>'
-        : owBi('Not listed yet: a new draft place is made when you approve', 'غير مدرج بعد: يُنشأ مكان جديد كمسودة عند موافقتك')) . '</dd>';
-    if ($allowed && (string) ($m['review_link'] ?? '') !== '') $o .= '<dt>' . owBi('Website or social link (only for you)', 'الموقع أو رابط التواصل (لك فقط)') . '</dt><dd><a href="' . e((string) $m['review_link']) . '" target="_blank" rel="noopener noreferrer nofollow" dir="ltr">' . e((string) $m['review_link']) . '</a></dd>';
-    if (!empty($m['docs_confirmed_at'])) { [$en, $ar] = owDateBi((string) $m['docs_confirmed_at'], true); $o .= '<dt>' . owBi('Confirmed the documents are valid and theirs', 'أكد أن المستندات سارية وتخصه') . '</dt><dd>' . owBi($en, $ar) . '</dd>'; }
-    if (!$allowed) $o .= '<dt></dt><dd class="mini">' . owBi('Only the owner, and the sub-admins the owner allows, can open museum documents', 'لا يفتح مستندات المتاحف إلا المالك ومن يسمح له من المشرفين') . '</dd>';
+    $o .= '<dt>' . erBi('Registration', 'التسجيل') . '</dt><dd>' . ($rt ? erBi($rt[0], $rt[1]) . ' · <bdi dir="ltr">' . e((string) $m['reg_number']) . '</bdi>' : erBi('Not given', 'لم يُذكر'))
+        . ((string) ($m['reg_file'] ?? '') !== '' ? ' · ' . ($allowed ? '<a href="' . e(erMuseumDocUrl((int) $m['id'])) . '" target="_blank" rel="noopener" data-no-prefetch>' . erBi('Open the document', 'افتح المستند') . '</a>' : erBi('Uploaded', 'مرفوع')) : '') . '</dd>';
+    $o .= '<dt>' . erBi('Art Map place', 'المكان على وجهات') . '</dt><dd>' . (!empty($m['place_id']) && ($m['place_en'] ?? '') !== ''
+        ? erBi((string) $m['place_en'], (string) (($m['place_ar'] ?? '') ?: $m['place_en'])) . ' · <a href="admin_art_map.php?k=museum&amp;s=' . e(rawurlencode((string) $m['place_en'])) . '" target="_blank" rel="noopener">' . erBi('See it in Admin → Art Map', 'اعرضه في الإدارة ← وجهات') . '</a>'
+        : erBi('Not listed yet: a new draft place is made when you approve', 'غير مدرج بعد: يُنشأ مكان جديد كمسودة عند موافقتك')) . '</dd>';
+    if ($allowed && (string) ($m['review_link'] ?? '') !== '') $o .= '<dt>' . erBi('Website or social link (only for you)', 'الموقع أو رابط التواصل (لك فقط)') . '</dt><dd><a href="' . e((string) $m['review_link']) . '" target="_blank" rel="noopener noreferrer nofollow" dir="ltr">' . e((string) $m['review_link']) . '</a></dd>';
+    if (!empty($m['docs_confirmed_at'])) { [$en, $ar] = erDateBi((string) $m['docs_confirmed_at'], true); $o .= '<dt>' . erBi('Confirmed the documents are valid and theirs', 'أكد أن المستندات سارية وتخصه') . '</dt><dd>' . erBi($en, $ar) . '</dd>'; }
+    if (!$allowed) $o .= '<dt></dt><dd class="mini">' . erBi('Only the owner, and the sub-admins the owner allows, can open museum documents', 'لا يفتح مستندات المتاحف إلا المالك ومن يسمح له من المشرفين') . '</dd>';
     return $o . '</dl>';
 }
 
 /* ---------------- the owner's decision ---------------- */
 /* $placeChoice: '' = the museum's own choice, 'new' = a new draft place, or an art_places id. Returns errorBi or null */
-function owMuseumDecide(int $signupId, bool $approve, string $reason, array $actor, string $placeChoice = ''): ?array {
-    if (!owMuseumSignupReady()) return ['Not ready', 'غير جاهز'];
+function erMuseumDecide(int $signupId, bool $approve, string $reason, array $actor, string $placeChoice = ''): ?array {
+    if (!erMuseumSignupReady()) return ['Not ready', 'غير جاهز'];
     $db = getDB();
     $st = $db->prepare("SELECT m.*, u.email, u.role FROM museum_signups m JOIN users u ON u.id = m.user_id WHERE m.id = :id"); $st->execute([':id' => $signupId]);
     $m = $st->fetch();
@@ -108,9 +108,9 @@ function owMuseumDecide(int $signupId, bool $approve, string $reason, array $act
         if (mb_strlen($reason) < 3) return ['Please write the reason', 'يرجى كتابة السبب'];
         $db->prepare("UPDATE museum_signups SET status = 'refused', reject_reason = :r, decided_at = NOW() WHERE id = :id")->execute([':r' => $reason, ':id' => $signupId]);
         $db->prepare('UPDATE users SET is_approved = 0 WHERE id = :u')->execute([':u' => $uid]);
-        owIdDecide($uid, 'refused', $reason);
-        owLog('museum_reject', 'museum_signup', $signupId, $reason, $actor);
-        owReqTellBuyer((string) $m['email'], 'About your museum · بخصوص متحفك', 'We could not approve your museum yet. Reason: ' . $reason, 'لم نتمكن من اعتماد متحفك بعد. السبب: ' . $reason);
+        erIdDecide($uid, 'refused', $reason);
+        erLog('museum_reject', 'museum_signup', $signupId, $reason, $actor);
+        erReqTellBuyer((string) $m['email'], 'About your museum · بخصوص متحفك', 'We could not approve your museum yet. Reason: ' . $reason, 'لم نتمكن من اعتماد متحفك بعد. السبب: ' . $reason);
         return null;
     }
     /* which Art Map place: the chosen one (only when it is a museum with no account yet), or a new draft */
@@ -130,7 +130,7 @@ function owMuseumDecide(int $signupId, bool $approve, string $reason, array $act
             /* not listed yet: a new DRAFT place (visitors never see it until the owner publishes it in Admin → Art Map) */
             $db->prepare("INSERT INTO art_places (kind, status, name_en, name_ar, city_en, city_ar, region, desc_en, desc_ar, phone, confidence, src_ref, user_id)
                           VALUES ('museum', 'draft', :ne, :na, :ce, :ca, :rg, '', '', :ph, 'medium', :src, :u)")
-               ->execute([':ne' => $m['name_en'], ':na' => $m['name_ar'], ':ce' => $m['city_en'], ':ca' => $m['city_ar'], ':rg' => owMapRegionKey((string) $m['city_en']),
+               ->execute([':ne' => $m['name_en'], ':na' => $m['name_ar'], ':ce' => $m['city_en'], ':ca' => $m['city_ar'], ':rg' => erMapRegionKey((string) $m['city_en']),
                           ':ph' => mb_substr((string) $m['phone'], 0, 40), ':src' => 'mus-signup-' . $signupId, ':u' => $uid]);
             $placeId = (int) $db->lastInsertId();
         }
@@ -139,33 +139,33 @@ function owMuseumDecide(int $signupId, bool $approve, string $reason, array $act
         $db->commit();
     } catch (Throwable $e) {
         if ($db->inTransaction()) $db->rollBack();
-        error_log('owMuseumDecide: ' . $e->getMessage());
+        error_log('erMuseumDecide: ' . $e->getMessage());
         return ['Something went wrong. Please try again.', 'حدث خطأ. يرجى المحاولة مرة أخرى.'];
     }
-    owIdDecide($uid, 'approved');
-    owLog('museum_approve', 'museum_signup', $signupId, 'place ' . $placeId, $actor);
-    owReqTellBuyer((string) $m['email'], 'Your museum is approved · تم اعتماد متحفك',
+    erIdDecide($uid, 'approved');
+    erLog('museum_approve', 'museum_signup', $signupId, 'place ' . $placeId, $actor);
+    erReqTellBuyer((string) $m['email'], 'Your museum is approved · تم اعتماد متحفك',
         'Welcome to ERTSSAM! Your museum is approved and linked to its place on the Art Map. Keep its details up to date from your dashboard. Every change is checked by our team before visitors see it.',
         'أهلا بك في ارتسام! تم اعتماد متحفك وربطه بمكانه على وجهات. حدّث بياناته من لوحتك. يراجع فريقنا كل تعديل قبل أن يراه الزوار.', 'museum_dashboard.php');
     return null;
 }
 
 /* ---------------- the museum's own place details (they wait for approval) ---------------- */
-const OW_MUSEUM_PLACE_FIELDS = ['desc_en', 'desc_ar', 'hours_en', 'hours_ar', 'entry_kind', 'entry_price', 'entry_source'];
-const OW_MUSEUM_PLACE_WORDS = [
+const ER_MUSEUM_PLACE_FIELDS = ['desc_en', 'desc_ar', 'hours_en', 'hours_ar', 'entry_kind', 'entry_price', 'entry_source'];
+const ER_MUSEUM_PLACE_WORDS = [
     'desc_en' => ['Description (English)', 'الوصف (بالإنجليزية)'], 'desc_ar' => ['Description (Arabic)', 'الوصف (بالعربية)'],
     'hours_en' => ['Opening hours (English)', 'أوقات الزيارة (بالإنجليزية)'], 'hours_ar' => ['Opening hours (Arabic)', 'أوقات الزيارة (بالعربية)'],
     'entry_kind' => ['Entry', 'الدخول'], 'entry_price' => ['Entry price (SAR)', 'سعر الدخول (ريال)'], 'entry_source' => ['Official source link', 'رابط المصدر الرسمي'],
     'photo' => ['Photo', 'الصورة'],
 ];
 /* Checks what the museum sent. Returns [data (only what changed), errorBi|null] */
-function owMuseumPlaceClean(array $place, array $post): array {
+function erMuseumPlaceClean(array $place, array $post): array {
     $t = fn(string $k, int $max) => mb_substr(trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', (string) ($post[$k] ?? ''))), 0, $max);
     $v = ['desc_en' => $t('desc_en', 1500), 'desc_ar' => $t('desc_ar', 1500), 'hours_en' => $t('hours_en', 400), 'hours_ar' => $t('hours_ar', 400)];
     if ($v['desc_en'] === '' && $v['desc_ar'] === '') return [[], ['Please write a short description (Arabic or English)', 'يرجى كتابة وصف قصير (بالعربية أو الإنجليزية)']];
-    if (owEntryReady()) {
+    if (erEntryReady()) {
         $k = (string) ($post['entry_kind'] ?? '');
-        if ($k !== '' && !isset(OW_ENTRY_KINDS[$k])) return [[], ['Please choose the entry', 'يرجى اختيار نوع الدخول']];
+        if ($k !== '' && !isset(ER_ENTRY_KINDS[$k])) return [[], ['Please choose the entry', 'يرجى اختيار نوع الدخول']];
         $price = strtr(trim((string) ($post['entry_price'] ?? '')), ['٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9', '٫' => '.']);
         $src = $t('entry_source', 500);
         if (in_array($k, ['paid', 'paid_from'], true) && (!is_numeric($price) || (float) $price <= 0 || (float) $price > 100000)) return [[], ['Please write the entry price in SAR', 'يرجى كتابة سعر الدخول بالريال']];
@@ -174,7 +174,7 @@ function owMuseumPlaceClean(array $place, array $post): array {
     }
     $data = [];
     foreach ($v as $k => $val) {
-        if (!owHasColumn('art_places', $k)) continue;
+        if (!erHasColumn('art_places', $k)) continue;
         $now = $place[$k] ?? null;
         $same = $k === 'entry_price' ? ((float) $now === (float) $val && ($now === null) === ($val === null)) : (string) $now === (string) $val;
         if (!$same) $data[$k] = $val;
@@ -182,29 +182,29 @@ function owMuseumPlaceClean(array $place, array $post): array {
     return [$data, null];
 }
 /* A new photo from the museum: redrawn (no hidden data), kept privately until approved. ['ok', 'name'] or an error */
-function owMuseumPhotoStore(array $file): array {
-    $r = owPlaceReadUpload($file);
+function erMuseumPhotoStore(array $file): array {
+    $r = erPlaceReadUpload($file);
     if (!$r['ok']) return $r;
-    $dir = __DIR__ . '/' . OW_MUSEUM_PHOTO_DIR;
+    $dir = __DIR__ . '/' . ER_MUSEUM_PHOTO_DIR;
     if (!is_dir($dir) && !@mkdir($dir, 0700, true)) return ['ok' => false, 'err' => ['The photo could not be saved', 'تعذّر حفظ الصورة']];
     if (!is_file($dir . '.htaccess')) @file_put_contents($dir . '.htaccess', "Require all denied\nDeny from all\n");
     $name = bin2hex(random_bytes(16));
-    if (!owPlaceSaveGd($r['img'], $dir . $name, 1600, false)) return ['ok' => false, 'err' => ['The photo could not be saved', 'تعذّر حفظ الصورة']];
+    if (!erPlaceSaveGd($r['img'], $dir . $name, 1600, false)) return ['ok' => false, 'err' => ['The photo could not be saved', 'تعذّر حفظ الصورة']];
     @chmod($dir . $name . '.jpg', 0600);
     return ['ok' => true, 'name' => $name];
 }
-function owMuseumPhotoPath(string $name): string { return preg_match('/^[a-f0-9]{32}$/', $name) ? __DIR__ . '/' . OW_MUSEUM_PHOTO_DIR . $name . '.jpg' : ''; }
-function owMuseumPhotoDelete(string $name): void { $p = owMuseumPhotoPath($name); if ($p !== '' && is_file($p)) @unlink($p); }
+function erMuseumPhotoPath(string $name): string { return preg_match('/^[a-f0-9]{32}$/', $name) ? __DIR__ . '/' . ER_MUSEUM_PHOTO_DIR . $name . '.jpg' : ''; }
+function erMuseumPhotoDelete(string $name): void { $p = erMuseumPhotoPath($name); if ($p !== '' && is_file($p)) @unlink($p); }
 /* Approved: the details go live (called inside the approval, approval_lib.php) */
-function owMuseumPlaceApply(array $mus, array $d): void {
+function erMuseumPlaceApply(array $mus, array $d): void {
     $db = getDB(); $set = []; $args = [':id' => (int) $mus['id']];
-    foreach (OW_MUSEUM_PLACE_FIELDS as $f) if (array_key_exists($f, $d) && owHasColumn('art_places', $f)) { $set[] = "$f = :$f"; $args[":$f"] = $d[$f]; }
-    if (array_key_exists('entry_kind', $d) && owHasColumn('art_places', 'entry_checked')) $set[] = 'entry_checked = ' . ((string) $d['entry_kind'] === '' ? 'NULL' : 'CURDATE()');
+    foreach (ER_MUSEUM_PLACE_FIELDS as $f) if (array_key_exists($f, $d) && erHasColumn('art_places', $f)) { $set[] = "$f = :$f"; $args[":$f"] = $d[$f]; }
+    if (array_key_exists('entry_kind', $d) && erHasColumn('art_places', 'entry_checked')) $set[] = 'entry_checked = ' . ((string) $d['entry_kind'] === '' ? 'NULL' : 'CURDATE()');
     $photo = (string) ($d['photo'] ?? '');
-    if ($photo !== '' && ($pp = owMuseumPhotoPath($photo)) !== '' && is_file($pp) && ($img = @imagecreatefromjpeg($pp))) {
-        $w = owPlaceWriteImage($img, (int) $mus['id']);
+    if ($photo !== '' && ($pp = erMuseumPhotoPath($photo)) !== '' && is_file($pp) && ($img = @imagecreatefromjpeg($pp))) {
+        $w = erPlaceWriteImage($img, (int) $mus['id']);
         if ($w['ok']) {
-            $GLOBALS['OW_MUSEUM_OLD_PHOTO'] = (string) ($mus['photo_path'] ?? '');
+            $GLOBALS['ER_MUSEUM_OLD_PHOTO'] = (string) ($mus['photo_path'] ?? '');
             $set[] = 'photo_path = :pb'; $args[':pb'] = $w['base'];
             $set[] = 'photo_credit = :pc'; $args[':pc'] = mb_substr((string) $mus['name_en'], 0, 300);
             $set[] = "photo_page = ''"; $set[] = "photo_license = ''";
@@ -213,14 +213,14 @@ function owMuseumPlaceApply(array $mus, array $d): void {
     if ($set) $db->prepare('UPDATE art_places SET ' . implode(', ', $set) . ' WHERE id = :id')->execute($args);
 }
 /* After the approval is saved: the pending photo and the replaced upload are removed */
-function owMuseumPlaceAfter(array $d): void {
-    if (($p = (string) ($d['photo'] ?? '')) !== '') owMuseumPhotoDelete($p);
-    if (!empty($GLOBALS['OW_MUSEUM_OLD_PHOTO'])) { owPlaceDropUpload((string) $GLOBALS['OW_MUSEUM_OLD_PHOTO']); unset($GLOBALS['OW_MUSEUM_OLD_PHOTO']); }
+function erMuseumPlaceAfter(array $d): void {
+    if (($p = (string) ($d['photo'] ?? '')) !== '') erMuseumPhotoDelete($p);
+    if (!empty($GLOBALS['ER_MUSEUM_OLD_PHOTO'])) { erPlaceDropUpload((string) $GLOBALS['ER_MUSEUM_OLD_PHOTO']); unset($GLOBALS['ER_MUSEUM_OLD_PHOTO']); }
 }
 /* One value in plain words for Admin (Now / Asked for) */
-function owMuseumPlaceShow(string $k, $v): string {
-    if ($k === 'entry_kind') { $w = OW_ENTRY_KINDS[(string) $v] ?? null; return $w ? owBi($w[0], $w[1]) : owBi('Not set', 'غير محدد'); }
-    if ($k === 'entry_price') return $v === null || $v === '' ? '—' : e(rtrim(rtrim((string) $v, '0'), '.')) . ' ' . owBi('SAR', 'ريال');
+function erMuseumPlaceShow(string $k, $v): string {
+    if ($k === 'entry_kind') { $w = ER_ENTRY_KINDS[(string) $v] ?? null; return $w ? erBi($w[0], $w[1]) : erBi('Not set', 'غير محدد'); }
+    if ($k === 'entry_price') return $v === null || $v === '' ? '—' : e(rtrim(rtrim((string) $v, '0'), '.')) . ' ' . erBi('SAR', 'ريال');
     $s = trim((string) $v);
-    return $s === '' ? '<span class="mini">' . owBi('(empty)', '(فارغ)') . '</span>' : nl2br(e(mb_substr($s, 0, 600)));
+    return $s === '' ? '<span class="mini">' . erBi('(empty)', '(فارغ)') . '</span>' : nl2br(e(mb_substr($s, 0, 600)));
 }

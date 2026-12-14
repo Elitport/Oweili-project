@@ -25,16 +25,16 @@ if (!$me || ($me['role'] ?? '') !== 'artist' || !empty($me['is_banned'])) {
 $uid = (int) $me['id'];
 
 $ART_TYPES = require __DIR__ . '/art_types.php';
-$certOn    = owCertReady();   // the certificate details + declaration are asked once the database has them
-$COLORS    = owColors();
-$TOPICS    = owArtTopics();   // the 9 topics (owner, 6 Nov 2026: handmade only)
-$ready     = owStagesReady();
+$certOn    = erCertReady();   // the certificate details + declaration are asked once the database has them
+$COLORS    = erColors();
+$TOPICS    = erArtTopics();   // the 9 topics (owner, 6 Nov 2026: handmade only)
+$ready     = erStagesReady();
 
 $error = '';                       // error code for the current step
 $done  = isset($_GET['done']);
 
 /* ---- Load the draft being worked on (must belong to this artist) ---- */
-function owLoadDraft(int $id, int $uid): ?array {
+function erLoadDraft(int $id, int $uid): ?array {
     $st = getDB()->prepare('SELECT * FROM artworks WHERE id = :id AND artist_id = :uid AND is_draft = 1 LIMIT 1');
     $st->execute([':id' => $id, ':uid' => $uid]);
     $row = $st->fetch();
@@ -44,7 +44,7 @@ function owLoadDraft(int $id, int $uid): ?array {
 $draft = null;
 $artId = (int) ($_POST['artwork_id'] ?? $_GET['id'] ?? 0);
 if ($ready && $artId > 0) {
-    $draft = owLoadDraft($artId, $uid);
+    $draft = erLoadDraft($artId, $uid);
     if (!$draft) {                 // not theirs, already submitted, or deleted
         header('Location: artist_studio.php');
         exit;
@@ -94,20 +94,20 @@ if ($ready && !$tooBig && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     /* Steps 2–4 — save one stage photo (replaces an earlier one = "retake") */
     if ($action === 'save_stage' && $draft) {
         $stage = (int) ($_POST['stage'] ?? 0);
-        if (!in_array($stage, OW_STAGES, true)) {
+        if (!in_array($stage, ER_STAGES, true)) {
             $error = 'none';
         } else {
-            $res = owStoreStagePhoto($_FILES['photo'] ?? []);
+            $res = erStoreStagePhoto($_FILES['photo'] ?? []);
             if (!$res['ok']) {
                 $error = $res['err'];
             } else {
-                $old = owGetStages((int) $draft['id'])[$stage]['photo_path'] ?? '';
+                $old = erGetStages((int) $draft['id'])[$stage]['photo_path'] ?? '';
                 $db->prepare('INSERT INTO artwork_stages (artwork_id, stage, photo_path, taken_at)
                               VALUES (:aid, :st, :p, :t)
                               ON DUPLICATE KEY UPDATE photo_path = VALUES(photo_path), taken_at = VALUES(taken_at), created_at = CURRENT_TIMESTAMP')
                    ->execute([':aid' => $draft['id'], ':st' => $stage, ':p' => $res['path'], ':t' => $res['taken_at']]);
-                if ($old !== '' && $old !== $res['path']) { owDeleteStageFile($old); }
-                require_once __DIR__ . '/stolen_lib.php'; owLogStageCamera((int) $draft['id'], $stage, $res);   // camera make, model and date, for the admin's checks
+                if ($old !== '' && $old !== $res['path']) { erDeleteStageFile($old); }
+                require_once __DIR__ . '/stolen_lib.php'; erLogStageCamera((int) $draft['id'], $stage, $res);   // camera make, model and date, for the admin's checks
                 $next = $stage === 25 ? 3 : 4;
                 header('Location: upload_artwork.php?id=' . (int) $draft['id'] . '&step=' . $next . ($stage === 100 ? '#choices' : ''));
                 exit;
@@ -117,12 +117,12 @@ if ($ready && !$tooBig && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
     /* Step 4 — colors used + art type */
     if ($action === 'save_choices' && $draft) {
-        $stages = owGetStages((int) $draft['id']);
+        $stages = erGetStages((int) $draft['id']);
         $type   = (string) ($_POST['type'] ?? '');
         $picked = array_values(array_unique(array_intersect((array) ($_POST['colors'] ?? []), array_keys($COLORS))));
         if (!isset($stages[100])) {
             $error = 'need100';
-        } elseif (owTopicOfStore($type) === '' || !isset(owArtTopicsShown((string) $draft['type'])[owTopicOfStore($type)])) {   // one of the topics offered (owner, 6 and 8 Nov 2026)
+        } elseif (erTopicOfStore($type) === '' || !isset(erArtTopicsShown((string) $draft['type'])[erTopicOfStore($type)])) {   // one of the topics offered (owner, 6 and 8 Nov 2026)
             $error = 'type';
         } else {
             $db->beginTransaction();
@@ -146,13 +146,13 @@ if ($ready && !$tooBig && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
     /* Step 5 — price, then submit for review */
     if ($action === 'submit' && $draft) {
-        $stages = owGetStages((int) $draft['id']);
+        $stages = erGetStages((int) $draft['id']);
         $raw    = str_replace([',', ' '], '', (string) ($_POST['price'] ?? ''));
         if (!isset($stages[25]) || !isset($stages[100]) || $draft['type'] === '') {
             $error = 'incomplete';
         } elseif (!preg_match('/^\d{1,7}(\.\d{1,2})?$/', $raw) || (float) $raw < 1) {
             $error = 'price';
-        } elseif ($certOn && ($detailErr = owCertDetailsFromPost($_POST)[1]) !== '') {
+        } elseif ($certOn && ($detailErr = erCertDetailsFromPost($_POST)[1]) !== '') {
             $error = $detailErr;
         } elseif ($certOn && empty($_POST['declare'])) {
             $error = 'declare';     // the artwork cannot be sent without the artist's declaration
@@ -162,19 +162,19 @@ if ($ready && !$tooBig && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
                            WHERE id = :id AND artist_id = :uid AND is_draft = 1')
                ->execute([':p' => (float) $raw, ':img' => $stages[100]['photo_path'], ':id' => $draft['id'], ':uid' => $uid]);
             if ($certOn) {
-                [$dv] = owCertDetailsFromPost($_POST);
+                [$dv] = erCertDetailsFromPost($_POST);
                 $db->prepare('UPDATE artworks SET medium = :m, width_cm = :w, height_cm = :h, year_made = :y, edition_type = :t,
                                      edition_number = :en, edition_size = :es, declared_at = NOW()
                                WHERE id = :id AND artist_id = :uid')
                    ->execute([':m' => $dv['medium'], ':w' => $dv['width_cm'], ':h' => $dv['height_cm'], ':y' => $dv['year_made'], ':t' => $dv['edition_type'],
                               ':en' => $dv['edition_number'], ':es' => $dv['edition_size'], ':id' => $draft['id'], ':uid' => $uid]);
-                owSaveArtworkSize((int) $draft['id'], $dv, $uid);   // the standard size (size_lib.php)
-                owLog('artwork_declare', 'artwork', (int) $draft['id'], OW_CERT_DECLARATION[0], ['type' => 'artist', 'id' => $uid]);
+                erSaveArtworkSize((int) $draft['id'], $dv, $uid);   // the standard size (size_lib.php)
+                erLog('artwork_declare', 'artwork', (int) $draft['id'], ER_CERT_DECLARATION[0], ['type' => 'artist', 'id' => $uid]);
             }
-            owLog('artwork_submit', 'artwork', (int) $draft['id'], '', ['type' => 'artist', 'id' => $uid]);
+            erLog('artwork_submit', 'artwork', (int) $draft['id'], '', ['type' => 'artist', 'id' => $uid]);
             require_once __DIR__ . '/alert_lib.php';   // tell the admin (grouped, see alert_lib.php)
-            $who = owRealName($me['artist_name'] ?? '') ?: (owRealName($me['full_name_en'] ?? '') ?: 'an artist');
-            owAdminAlert('artwork', 'New artwork waiting for approval: ' . $draft['title_en'] . ' by ' . $who,
+            $who = erRealName($me['artist_name'] ?? '') ?: (erRealName($me['full_name_en'] ?? '') ?: 'an artist');
+            erAdminAlert('artwork', 'New artwork waiting for approval: ' . $draft['title_en'] . ' by ' . $who,
                          'عمل جديد بانتظار الموافقة: ' . ($draft['title_ar'] ?: $draft['title_en']) . ' للفنان ' . $who, 'admin.php#pending');
             header('Location: upload_artwork.php?done=1');
             exit;
@@ -183,7 +183,7 @@ if ($ready && !$tooBig && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 }
 
 /* ---- Work out which steps are open ---- */
-$stages = $draft ? owGetStages((int) $draft['id']) : [];
+$stages = $draft ? erGetStages((int) $draft['id']) : [];
 $savedColors = [];
 if ($draft) {
     $st = getDB()->prepare('SELECT color_name_en FROM artwork_colors WHERE artwork_id = :id');
@@ -207,7 +207,7 @@ $ERR = [
     'need100'    => ['Please take the finished (100%) photo first', 'يرجى التقاط صورة العمل المكتمل (100%) أولا'],
     'incomplete' => ['The 25% photo, the 100% photo and the art type are required before submitting', 'صورة 25% وصورة 100% ونوع الفن مطلوبة قبل الإرسال'],
     'price'      => ['Please enter a price of at least 1 SAR (numbers only)', 'يرجى إدخال سعر لا يقل عن 1 ريال (أرقام فقط)'],
-] + owCertDetailErrors();
+] + erCertDetailErrors();
 if ($error === 'type' && ($_POST['action'] ?? '') === 'save_choices') {
     $ERR['type'] = ['Please choose the type of art', 'يرجى اختيار نوع الفن'];
 }
@@ -225,7 +225,7 @@ function t2(string $en, string $ar, string $tag = 'span', string $attrs = ''): s
 /* Camera block used by steps 2, 3 and 4 */
 function cameraBlock(array $draft, int $stage, array $stages): string {
     $saved = $stages[$stage] ?? null;
-    $txt   = owStageText($stage);
+    $txt   = erStageText($stage);
     $num = $stage === 25 ? 1 : ($stage === 50 ? 2 : 3);
     ob_start(); ?>
     <?php /* guidance only (owner, 25 Nov 2026): where the artist is in the 3 photos, and how to take a good one. The steps, checks and saving are unchanged */ ?>
@@ -242,7 +242,7 @@ function cameraBlock(array $draft, int $stage, array $stages): string {
       <li><?= t2('Hold the phone straight in front of the artwork', 'أمسك الجوال مستقيما أمام العمل') ?></li>
       <li><?= t2('No people or faces in the photo', 'بدون أشخاص أو وجوه في الصورة') ?></li>
     </ul>
-    <form method="post" action="upload_artwork.php" enctype="multipart/form-data" class="cam-form" data-max="<?= OW_STAGE_MAX_SIZE ?>">
+    <form method="post" action="upload_artwork.php" enctype="multipart/form-data" class="cam-form" data-max="<?= ER_STAGE_MAX_SIZE ?>">
       <?= csrfField() ?>
       <input type="hidden" name="action" value="save_stage">
       <input type="hidden" name="artwork_id" value="<?= (int) $draft['id'] ?>">
@@ -269,15 +269,15 @@ function cameraBlock(array $draft, int $stage, array $stages): string {
 }
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(true); ?>>
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(true); ?>>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Start New Artwork · ERTSSAM</title>
 <meta name="robots" content="noindex">
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
-<link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/nav.css') ?>">
 <style>
 /* 3-stage upload — layout only; buttons, cards, inputs and alerts come from ertssam.css */
 .wrap h1{font-size:var(--fs-section);margin:0 0 var(--space-xs);}
@@ -285,7 +285,7 @@ function cameraBlock(array $draft, int $stage, array $stages): string {
 .panel h2{font-size:var(--fs-card);margin:0 0 var(--space-sm);}
 .field .opt{font-weight:400;color:var(--color-body);}
 .btn[disabled]{opacity:0.4;cursor:wait;}
-.ow{background:var(--color-bg);}
+.er{background:var(--color-bg);}
 .wrap{max-width:720px;margin:0 auto;padding:calc(var(--nav-h) + var(--space-lg)) var(--space-sm) var(--space-xl);}
 .lead{color:var(--color-body);margin-bottom:24px;}
 /* progress bar — flex follows the page direction, so it fills right-to-left in Arabic */
@@ -295,7 +295,7 @@ function cameraBlock(array $draft, int $stage, array $stages): string {
 .bars a,.bars span{flex:1;height:6px;border-radius:999px;background:rgba(var(--rgb-ink),0.08);}
 .bars .on{background:var(--color-accent);}
 .bars a:focus-visible{outline:2px solid var(--color-accent);outline-offset:3px;}
-.ow .panel h2{font-size:20px;margin-bottom:14px;}
+.er .panel h2{font-size:20px;margin-bottom:14px;}
 .stage-msg{font-size:16px;line-height:1.7;color:var(--color-dark);margin-bottom:16px;}
 .cam-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}
 .preview{display:none;position:relative;margin-bottom:14px;border-radius:14px;overflow:hidden;background:var(--color-surface-2);}
@@ -362,7 +362,7 @@ function cameraBlock(array $draft, int $stage, array $stages): string {
 @media (prefers-reduced-motion:reduce){*{transition:none!important;}}
 </style>
 </head>
-<body class="ow">
+<body class="er">
 <?php include __DIR__ . '/nav.php'; ?>
 
 <main class="wrap">
@@ -417,11 +417,11 @@ function cameraBlock(array $draft, int $stage, array $stages): string {
         <input type="hidden" name="step" value="1">
         <?php if ($draft): ?><input type="hidden" name="artwork_id" value="<?= (int) $draft['id'] ?>"><?php endif; ?>
         <p class="hint"><?= t2('Write the title in Arabic, in English, or in both', 'اكتب العنوان بالعربية أو بالإنجليزية أو بكلتيهما') ?></p>
-        <div class="field<?= owBadField($error === 'titles' ? ['title'] : [], 'title') ?>">
+        <div class="field<?= erBadField($error === 'titles' ? ['title'] : [], 'title') ?>">
           <label for="title_ar"><?= t2('Title in Arabic', 'العنوان بالعربية') ?></label>
           <input id="title_ar" name="title_ar" dir="rtl" lang="ar" maxlength="200"<?= $error === 'titles' ? ' aria-invalid="true"' : '' ?> value="<?= e($_POST['title_ar'] ?? ($draft['title_ar'] ?? '')) ?>">
         </div>
-        <div class="field<?= owBadField($error === 'titles' ? ['title'] : [], 'title') ?>">
+        <div class="field<?= erBadField($error === 'titles' ? ['title'] : [], 'title') ?>">
           <label for="title_en"><?= t2('Title in English', 'العنوان بالإنجليزية') ?></label>
           <input id="title_en" name="title_en" dir="ltr" lang="en" maxlength="200"<?= $error === 'titles' ? ' aria-invalid="true"' : '' ?> value="<?= e($_POST['title_en'] ?? ($draft['title_en'] ?? '')) ?>">
         </div>
@@ -498,7 +498,7 @@ function cameraBlock(array $draft, int $stage, array $stages): string {
           <?php $selType = (string) ($_POST['type'] ?? $draft['type']);
           ?>
           <div class="types">
-            <?php foreach (owArtTopicsShown((string) ($draft['type'] ?? '')) as $tk => $tp): $key = $tp['store']; /* hidden topics left out (owner, 8 Nov 2026) */ ?>
+            <?php foreach (erArtTopicsShown((string) ($draft['type'] ?? '')) as $tk => $tp): $key = $tp['store']; /* hidden topics left out (owner, 8 Nov 2026) */ ?>
               <label class="type-card">
                 <input type="radio" name="type" value="<?= e($key) ?>" required<?= $selType === $key ? ' checked' : '' ?>>
                 <span>
@@ -536,13 +536,13 @@ function cameraBlock(array $draft, int $stage, array $stages): string {
             <b class="nav-i18n" data-en="SAR" data-ar="ر.س">SAR</b>
           </div>
         </div>
-        <p class="note"><?php $cKeep = owCommissionText(100 - owCommissionPct()); ?><?= t2('ERTSSAM charges ' . owCommissionText() . ' commission on the sale price, which covers shipping and advertising. You receive ' . $cKeep . ' of your price.', 'تأخذ ارتسام ' . owCommissionText() . ' عمولة من سعر البيع، تشمل الشحن والإعلانات. تستلم أنت ' . $cKeep . ' من سعرك.') ?></p>
+        <p class="note"><?php $cKeep = erCommissionText(100 - erCommissionPct()); ?><?= t2('ERTSSAM charges ' . erCommissionText() . ' commission on the sale price, which covers shipping and advertising. You receive ' . $cKeep . ' of your price.', 'تأخذ ارتسام ' . erCommissionText() . ' عمولة من سعر البيع، تشمل الشحن والإعلانات. تستلم أنت ' . $cKeep . ' من سعرك.') ?></p>
         <p class="note"><?= t2('Packaging is the artist\'s responsibility and must protect the work during shipping', 'التغليف على الفنان، ويجب أن يحمي العمل أثناء الشحن') ?></p>
         <?php if ($certOn): $cv = fn($k) => e((string) ($_POST[$k] ?? ($draft[$k] ?? ''))); $etype = (string) ($_POST['edition_type'] ?? ($draft['edition_type'] ?? '')); ?>
         <?php include __DIR__ . '/cert_fields.php'; ?>
         <label class="declare">
           <input type="checkbox" name="declare" value="1" required<?= !empty($_POST['declare']) ? ' checked' : '' ?>>
-          <span><?= t2(OW_CERT_DECLARATION[0], OW_CERT_DECLARATION[1]) ?></span>
+          <span><?= t2(ER_CERT_DECLARATION[0], ER_CERT_DECLARATION[1]) ?></span>
         </label>
         <?php endif; ?>
         <div class="actions">
@@ -555,11 +555,11 @@ function cameraBlock(array $draft, int $stage, array $stages): string {
 <?php endif; ?>
 </main>
 
-<script src="<?= owAsset('assets/js/art_covers.js') ?>"></script>
+<script src="<?= erAsset('assets/js/art_covers.js') ?>"></script>
 <script>
 /* Draw the example picture on every art type card (same drawings as Art Styles) */
-if (window.OW_ART_COVER) document.querySelectorAll('.tp-art[data-style]').forEach(function (el) {
-  el.innerHTML = window.OW_ART_COVER(el.getAttribute('data-style'), '', false);
+if (window.ER_ART_COVER) document.querySelectorAll('.tp-art[data-style]').forEach(function (el) {
+  el.innerHTML = window.ER_ART_COVER(el.getAttribute('data-style'), '', false);
 });
 </script>
 <script>
@@ -625,7 +625,7 @@ document.querySelectorAll('.submit-form').forEach(function(f){
 /* Show the saved language straight away (nav.php may already have set the direction) */
 applyLang(document.documentElement.getAttribute('dir') === 'rtl' ? 'ar' : 'en');
 </script>
-<?= owBadScript() ?>
+<?= erBadScript() ?>
 <?php include __DIR__ . '/footer.php'; ?>
 </body>
 </html>

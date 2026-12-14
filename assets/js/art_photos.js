@@ -1,7 +1,7 @@
 /* One real, free artwork per art style (owner, 7 Nov 2026): shown on the Art Styles cards and, whole, in each style's window
    with its credit. Every file is public domain or under a licence that allows commercial use, checked on Wikimedia Commons.
    Pictures: assets/img/styles/<style id>-s.webp / .jpg (cards, 440 px) and <style id>.webp / .jpg (window, at most 800 px). A style that is not listed keeps its drawing. */
-window.OW_ART_PHOTO = {
+window.ER_ART_PHOTO = {
  "watercolor": {"w":800,"h":1130,"en":"John Singer Sargent, Rushing Water, watercolor (Nationalmuseum, Stockholm)","ar":"جون سنجر سارجنت، «ماء متدفق»، ألوان مائية (المتحف الوطني، ستوكهولم)","lic":"Public domain","page":"https://commons.wikimedia.org/wiki/File:John_Singer_Sargent_-_Rushing_Water_-_Inl%C3%A5n_JSS_522-05_-_Nationalmuseum.jpg","v":"2"},
  "oil": {
   "w": 800,

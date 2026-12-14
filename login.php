@@ -1,6 +1,6 @@
 <?php
 require_once 'config.php';
-require_once __DIR__ . '/page_cache.php'; owPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
+require_once __DIR__ . '/page_cache.php'; erPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
 require_once __DIR__ . '/platform_lib.php';
 
 /* Checks a password and quietly upgrades old saves.
@@ -9,7 +9,7 @@ require_once __DIR__ . '/platform_lib.php';
    so password_verify() always said "wrong password" for them. When one of
    those matches, it is replaced by a proper hash straight away, so it is
    never kept the old way again. */
-function owPasswordMatches(string $pass, string $stored, int $uid): bool {
+function erPasswordMatches(string $pass, string $stored, int $uid): bool {
     $stored = trim($stored);
     if ($stored === '' || $pass === '') return false;
     $modern = (bool) password_get_info($stored)['algo'];
@@ -37,7 +37,7 @@ $errCode = '';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     if (!verifyCsrf($_POST['csrf_token'] ?? null)) {
         $errCode = 'csrf';
-    } elseif (owLoginBlocked()) {
+    } elseif (erLoginBlocked()) {
         $errCode = 'rate';
     } else {
         $email = strtolower(sanitize($_POST['email'] ?? ''));
@@ -48,18 +48,18 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $stmt->execute([':e' => $email]);
         $u = $stmt->fetch();
 
-        if ($u && owPasswordMatches($pass, (string) $u['password'], (int) $u['id'])) {
-            owLoginRecord($email, true);
-            owLoginStart((int) $u['id']);            // regenerates session + stores token + last_login_at
+        if ($u && erPasswordMatches($pass, (string) $u['password'], (int) $u['id'])) {
+            erLoginRecord($email, true);
+            erLoginStart((int) $u['id']);            // regenerates session + stores token + last_login_at
             $role = $u['role'];
-            owLog('login', 'user', (int) $u['id'], '', ['type' => owActorType($role), 'id' => (int) $u['id']]);
+            erLog('login', 'user', (int) $u['id'], '', ['type' => erActorType($role), 'id' => (int) $u['id']]);
             /* back to the page that sent them here (e.g. the heart on an artwork), never another site */
-            $next = owSafeNext($_POST['next'] ?? '');
+            $next = erSafeNext($_POST['next'] ?? '');
             /* every account goes to its own dashboard by itself; institutes and museums always do (their pages are not collector pages) */
-            header('Location: ' . ($next !== '' && in_array($role, ['artist', 'collector'], true) ? $next : owDashFor($role)));
+            header('Location: ' . ($next !== '' && in_array($role, ['artist', 'collector'], true) ? $next : erDashFor($role)));
             exit;
         } else {
-            owLoginRecord($email, false);
+            erLoginRecord($email, false);
             $errCode = 'invalid';
         }
     }
@@ -75,13 +75,13 @@ $errEn = $errCode ? $ERR[$errCode]['en'] : '';
 $errAr = $errCode ? $ERR[$errCode]['ar'] : '';
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(true); ?> id="html">
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(true); ?> id="html">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'Sign In', 'ar' => 'تسجيل الدخول', 'desc_en' => 'Welcome back to ERTSSAM', 'desc_ar' => 'أهلا بعودتك إلى ارتسام', 'path' => 'login.php']); ?>
+<?php require_once __DIR__ . '/seo_lib.php'; erSeo(['en' => 'Sign In', 'ar' => 'تسجيل الدخول', 'desc_en' => 'Welcome back to ERTSSAM', 'desc_ar' => 'أهلا بعودتك إلى ارتسام', 'path' => 'login.php']); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
 html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var(--font-sans);overflow-x:hidden;}
@@ -93,11 +93,11 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
 .remember{display:flex;align-items:center;gap:7px;color:var(--color-body);cursor:pointer;padding:12px 8px;margin:-12px -8px;}   /* a bigger tap area, same look (owner, 11 Nov 2026) */
 .remember input{width:15px;height:15px;accent-color:var(--color-primary);cursor:pointer;}
 @keyframes riseUp {from{opacity:1}to{opacity:1}}
-.ow-newlink{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;margin-top:var(--space-sm);}
+.er-newlink{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;margin-top:var(--space-sm);}
 </style>
 </head>
-<body class="ow-short-hero">
-<?php require_once __DIR__ . '/studio_lib.php'; echo owStudioBackdrop('pink-palette');   /* the pink palette, whole (owner, 6 Nov 2026) */ ?>
+<body class="er-short-hero">
+<?php require_once __DIR__ . '/studio_lib.php'; echo erStudioBackdrop('pink-palette');   /* the pink palette, whole (owner, 6 Nov 2026) */ ?>
 <div class="bg-wrap"></div>
 <div class="overlay"></div>
 
@@ -118,7 +118,7 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
 
     <form method="post" action="login.php" autocomplete="on">
       <?= csrfField() ?>
-      <?php if (($nextPage = owSafeNext($_POST['next'] ?? $_GET['next'] ?? '')) !== ''): ?><input type="hidden" name="next" value="<?= e($nextPage) ?>"><?php endif; ?>
+      <?php if (($nextPage = erSafeNext($_POST['next'] ?? $_GET['next'] ?? '')) !== ''): ?><input type="hidden" name="next" value="<?= e($nextPage) ?>"><?php endif; ?>
       <div class="field<?= $errCode === 'invalid' ? ' has-error' : '' ?>">
         <label id="t-l-email" for="email">Email</label>
         <input type="email" id="email" name="email" required<?= $errCode === 'invalid' ? ' aria-invalid="true"' : '' ?>
@@ -142,7 +142,7 @@ html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var
       <span id="t-noacc">Don't have an account?</span>
       <a class="link" href="register.php" id="t-joinlink">Join Free</a>
     </div>
-    <div class="auth-foot ow-newlink">
+    <div class="auth-foot er-newlink">
       <span><span class="bi-en">Did not get the confirmation email?</span><span class="bi-ar">لم يصلك بريد التأكيد؟</span></span>
       <a class="btn btn-secondary btn-sm" href="verify.php?resend=1" data-no-prefetch><span class="bi-en">Send me a new link</span><span class="bi-ar">أرسل لي رابطا جديدا</span></a>
     </div>
@@ -202,7 +202,7 @@ apply(L);
 const v=document.getElementById('vid');
 if(v){{const on=()=>v.classList.add('on');if(v.readyState>=3)on();v.addEventListener('canplay',on,{once:true});v.addEventListener('playing',on,{once:true});}v.play().catch(()=>{});}
 </script>
-<?= owBadScript() ?>
+<?= erBadScript() ?>
 <?php include __DIR__ . '/footer.php'; ?>
 </body>
 </html>

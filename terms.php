@@ -6,14 +6,14 @@
  *  removal, liability, Saudi law. Layout: legal_lib.php. Tables: none
  * ===================================================================== */
 require_once 'config.php';
-require_once __DIR__ . '/page_cache.php'; owPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
+require_once __DIR__ . '/page_cache.php'; erPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
 require_once __DIR__ . '/legal_lib.php';
-require_once __DIR__ . '/platform_lib.php';   // owCommissionText: the commission from Admin → Settings
-$C = OW_LEGAL_CONTACT;
-$CO = OW_COMPANY_NAME; $CR = function_exists('owCompanyCr') ? owCompanyCr() : '';
-require_once __DIR__ . '/cert_lib.php';   // OW_CERT_RIGHTS: the rights line of the certificate
+require_once __DIR__ . '/platform_lib.php';   // erCommissionText: the commission from Admin → Settings
+$C = ER_LEGAL_CONTACT;
+$CO = ER_COMPANY_NAME; $CR = function_exists('erCompanyCr') ? erCompanyCr() : '';
+require_once __DIR__ . '/cert_lib.php';   // ER_CERT_RIGHTS: the rights line of the certificate
 
-owLegalPage([
+erLegalPage([
     'path' => 'terms.php',
     'title_en' => 'Terms of Use', 'title_ar' => 'شروط الاستخدام', 'centered_head' => true, 'photo' => 'pen-paper',
     'lead_en' => 'The simple rules that keep ERTSSAM a trusted home for real, handmade art.',
@@ -24,10 +24,10 @@ owLegalPage([
     'other' => ['privacy.php', 'Privacy Policy', 'سياسة الخصوصية'],
 ], [
     ['agree', 'Using ERTSSAM', 'استخدام ارتسام', [
-        "ERTSSAM (" . OW_SITE_HOST . ") is run by $CO, Saudi Arabia, Unified National Number " . OW_COMPANY_UNN . ($CR !== '' ? ", commercial registration $CR" : '') . ". You can reach us at $C. By using the site or opening an account, you agree to these terms and to our Privacy Policy.",
+        "ERTSSAM (" . ER_SITE_HOST . ") is run by $CO, Saudi Arabia, Unified National Number " . ER_COMPANY_UNN . ($CR !== '' ? ", commercial registration $CR" : '') . ". You can reach us at $C. By using the site or opening an account, you agree to these terms and to our Privacy Policy.",
         'If you do not agree, please do not use the site.',
     ], [
-        "يُدار ارتسام (" . OW_SITE_HOST . ") من قِبل " . str_replace(' ', "\u{00A0}", OW_COMPANY_NAME_AR) . " في المملكة العربية السعودية، الرقم الوطني الموحد " . OW_COMPANY_UNN . ($CR !== '' ? "، سجل تجاري رقم $CR" : '') . ". ويمكنك التواصل معنا على $C. باستخدامك الموقع أو فتح حساب، فإنك توافق على هذه الشروط وعلى سياسة الخصوصية.",
+        "يُدار ارتسام (" . ER_SITE_HOST . ") من قِبل " . str_replace(' ', "\u{00A0}", ER_COMPANY_NAME_AR) . " في المملكة العربية السعودية، الرقم الوطني الموحد " . ER_COMPANY_UNN . ($CR !== '' ? "، سجل تجاري رقم $CR" : '') . ". ويمكنك التواصل معنا على $C. باستخدامك الموقع أو فتح حساب، فإنك توافق على هذه الشروط وعلى سياسة الخصوصية.",
         'إن لم توافق، يرجى عدم استخدام الموقع.',
     ]],
     ['middle', 'ERTSSAM is the middle party', 'ارتسام هو الوسيط', [
@@ -67,23 +67,23 @@ owLegalPage([
         'You keep every right in your artwork. You give ERTSSAM permission to show its photos, title and story on the site and in ERTSSAM’s own posts and ads, only to present your work, for as long as it is on ERTSSAM.',
         'When you delete an artwork, we stop showing it. Posts already shared may stay where they are.',
         'Visitors may not copy, download or reuse artwork photos without the artist’s permission.',
-        'When an artwork is sold: ' . lcfirst(OW_CERT_RIGHTS[0]),
+        'When an artwork is sold: ' . lcfirst(ER_CERT_RIGHTS[0]),
         'Approved art institutes may also send articles (Art Events and Art Education). The institute must own the rights to every photo and all the text it sends. Each article is published only after the ERTSSAM team approves it.',
     ], [
         'تبقى لك كل الحقوق في عملك. وتمنح ارتسام الإذن بعرض صوره وعنوانه وقصته على الموقع وفي منشورات ارتسام وإعلاناته، لتقديم عملك فقط، ما دام على ارتسام.',
         'حين تحذف عملا نتوقف عن عرضه. وقد تبقى المنشورات التي سبق نشرها في أماكنها.',
         'لا يحق للزوار نسخ صور الأعمال أو تنزيلها أو إعادة استخدامها دون إذن الفنان.',
-        'عند بيع العمل: ' . OW_CERT_RIGHTS[1],
+        'عند بيع العمل: ' . ER_CERT_RIGHTS[1],
         'يمكن للمعاهد الفنية المعتمدة أيضا إرسال مقالات (الملتقيات الفنية والتثقيف الفني). ويجب أن يملك المعهد حقوق كل صورة وكل نص يرسله. ولا يُنشر أي مقال إلا بعد موافقة فريق ارتسام.',
     ]],
     ['price', 'Prices and commission', 'الأسعار والعمولة', [
         'Artists set their own prices in Saudi riyals (SAR).',
-        'When an artwork sells, ERTSSAM keeps ' . owCommissionText() . ' of the price, before VAT. This covers shipping and advertising. Joining and showing your work is free.',
+        'When an artwork sells, ERTSSAM keeps ' . erCommissionText() . ' of the price, before VAT. This covers shipping and advertising. Joining and showing your work is free.',
         'Packaging is the artist\'s responsibility and must protect the work during shipping',
         'Once online payments open, you are paid your share after the collector confirms receipt with a photo of the artwork (or 7 days after delivery with no complaint) and ERTSSAM approves the payment. If the collector reports a problem, the payment is held until it is solved. You are responsible for any tax that applies to your own income.',
     ], [
         'يحدد الفنان أسعار أعماله بالريال السعودي.',
-        'حين يُباع عمل، يحتفظ ارتسام بـ' . owCommissionText() . ' من السعر قبل ضريبة القيمة المضافة، وتغطي الشحن والإعلان. والانضمام وعرض أعمالك مجاني.',
+        'حين يُباع عمل، يحتفظ ارتسام بـ' . erCommissionText() . ' من السعر قبل ضريبة القيمة المضافة، وتغطي الشحن والإعلان. والانضمام وعرض أعمالك مجاني.',
         'التغليف على الفنان، ويجب أن يحمي العمل أثناء الشحن',
         'حين تُفتح المدفوعات الإلكترونية، تحصل على حصتك بعد أن يؤكد المقتني الاستلام مع صورة للعمل (أو بعد 7 أيام من التسليم دون شكوى) ويعتمد ارتسام الدفعة. وإن أبلغ المقتني عن مشكلة، تبقى الدفعة موقوفة حتى تُحل. وأنت مسؤول عن أي ضريبة تنطبق على دخلك.',
     ]],
@@ -107,10 +107,10 @@ owLegalPage([
         "- للأسئلة أو الشكاوى عن عملية شراء: راسلنا أولا على $C. ويمكنك أيضا التواصل مع وزارة التجارة.",
     ]],
     /* Courses and museum tickets: cancellation and refunds, each rule with its official source. Only the rules of what is switched on (booking_lib.php, 14 / 15 Nov 2026) */
-    ...((function () { require_once __DIR__ . '/booking_lib.php'; if (!owBookingsReady()) return []; $c = owCoursesOn(); $t = owBookingsOn();
+    ...((function () { require_once __DIR__ . '/booking_lib.php'; if (!erBookingsReady()) return []; $c = erCoursesOn(); $t = erBookingsOn();
         if (!$c && !$t) return [];
         return [['bookings', $c && $t ? 'Courses and museum tickets: cancelling and refunds' : ($c ? 'Courses: cancelling and refunds' : 'Museum tickets: cancelling and refunds'),
-                 $c && $t ? 'الدورات وتذاكر المتاحف: الإلغاء والاسترداد' : ($c ? 'الدورات: الإلغاء والاسترداد' : 'تذاكر المتاحف: الإلغاء والاسترداد'), [], [], owBookingTermsHtml()]]; })()),
+                 $c && $t ? 'الدورات وتذاكر المتاحف: الإلغاء والاسترداد' : ($c ? 'الدورات: الإلغاء والاسترداد' : 'تذاكر المتاحف: الإلغاء والاسترداد'), [], [], erBookingTermsHtml()]]; })()),
     ['site', 'ERTSSAM’s own content', 'محتوى ارتسام', [
         'The ERTSSAM name, logo, design and our own texts belong to ERTSSAM. Please do not copy them without our permission.',
         'Links to other websites are there to help you. We are not responsible for their content.',

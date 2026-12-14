@@ -1,12 +1,12 @@
-<?php require_once 'config.php'; require_once __DIR__ . '/page_cache.php'; owPublicPage(); ?>
+<?php require_once 'config.php'; require_once __DIR__ . '/page_cache.php'; erPublicPage(); ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(true); ?> id="html">
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(true); ?> id="html">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'Join ERTSSAM', 'ar' => 'انضم إلى ارتسام', 'desc_en' => 'Join free as an artist or a collector. Real art, made by real hands.', 'desc_ar' => 'انضم مجانا كفنان أو مقتن. فن أصيل بأيد حقيقية.', 'path' => 'register.php']); ?>
+<?php require_once __DIR__ . '/seo_lib.php'; erSeo(['en' => 'Join ERTSSAM', 'ar' => 'انضم إلى ارتسام', 'desc_en' => 'Join free as an artist or a collector. Real art, made by real hands.', 'desc_ar' => 'انضم مجانا كفنان أو مقتن. فن أصيل بأيد حقيقية.', 'path' => 'register.php']); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
 html,body{width:100%;min-height:100vh;background:var(--color-bg);font-family:var(--font-sans);overflow-x:hidden;}
@@ -31,14 +31,14 @@ html.dark-mode .choice:hover .go,html.dark-mode .choice:focus-visible .go{backgr
 .foot{margin-top:26px;font-size:13px;color:var(--color-body);}
 .foot a{color:var(--color-accent);text-decoration:none;font-weight:600;}
 /* on the photo: the same small frosted card as the heading, so the line is easy to read */
-.ow-backdrop ~ .wrap > .foot{width:fit-content;max-width:100%;padding:10px 18px;border-radius:var(--radius-card);background:var(--studio-glass);-webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);border:1px solid var(--studio-glass-edge);color:var(--color-dark);}
+.er-backdrop ~ .wrap > .foot{width:fit-content;max-width:100%;padding:10px 18px;border-radius:var(--radius-card);background:var(--studio-glass);-webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15);border:1px solid var(--studio-glass-edge);color:var(--color-dark);}
 @keyframes riseUp {from{opacity:1}to{opacity:1}}
 @media(max-width:1200px){.wrap > .choices.choices,.wrap > .choices.choices[data-n="3"]{grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px !important;}}
 @media(max-width:640px){.wrap > .choices.choices,.wrap > .choices.choices[data-n="3"]{grid-template-columns:1fr;max-width:460px !important;}}
 </style>
 </head>
-<body class="ow-short-hero">
-<?php require_once __DIR__ . '/studio_lib.php'; echo owStudioBackdrop('pink-palette');   /* the pink palette, whole (owner, 6 Nov 2026) */ ?>
+<body class="er-short-hero">
+<?php require_once __DIR__ . '/studio_lib.php'; echo erStudioBackdrop('pink-palette');   /* the pink palette, whole (owner, 6 Nov 2026) */ ?>
 <div class="bg-wrap"></div>
 <div class="overlay"></div>
 <?php include __DIR__ . "/nav.php"; ?>
@@ -62,7 +62,7 @@ html.dark-mode .choice:hover .go,html.dark-mode .choice:focus-visible .go{backgr
       ['Join as a collector', 'انضم كمقتن'],
       '<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="6.5" y="6.5" width="11" height="11" rx="1"/><path d="M6.5 15l3.2-3.2 2.6 2.6 1.7-1.7 3.5 3.5"/>'],
   ];
-  if (owPartOn('courses')) $joinCards[] = ['institute', 'register_institute.php', ['Art institute', 'معهد فني'],
+  if (erPartOn('courses')) $joinCards[] = ['institute', 'register_institute.php', ['Art institute', 'معهد فني'],
       ['List your art courses and receive bookings · Needed: Commercial Register or Freelance document and your training licence', 'اعرض دوراتك الفنية واستقبل الحجوزات · المطلوب: السجل التجاري أو وثيقة العمل الحر وترخيص التدريب'],
       ['Join as an art institute', 'انضم كمعهد فني'],
       '<path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M7 11.2V16c0 1.4 2.2 2.6 5 2.6s5-1.2 5-2.6v-4.8"/><path d="M21 9v5"/>'];
@@ -75,9 +75,9 @@ html.dark-mode .choice:hover .go,html.dark-mode .choice:focus-visible .go{backgr
     <?php foreach ($joinCards as [$k, $href, $t, $d, $go, $svg]): ?>
     <a class="choice c-<?= $k ?>" href="<?= $href ?>">
       <div class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><?= $svg ?></svg></div>
-      <h2><?= owBi($t[0], $t[1]) ?></h2>
-      <p><?= owBi($d[0], $d[1]) ?></p>
-      <span class="go"><?= owBi($go[0], $go[1]) ?></span>
+      <h2><?= erBi($t[0], $t[1]) ?></h2>
+      <p><?= erBi($d[0], $d[1]) ?></p>
+      <span class="go"><?= erBi($go[0], $go[1]) ?></span>
     </a>
     <?php endforeach; ?>
   </div>

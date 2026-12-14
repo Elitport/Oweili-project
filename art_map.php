@@ -15,29 +15,29 @@ require_once __DIR__ . '/studio_lib.php';   // the studio photo behind the page
  *  Tables: art_places, institutes, courses
  * ===================================================================== */
 require_once 'config.php';
-require_once __DIR__ . '/page_cache.php'; owPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
+require_once __DIR__ . '/page_cache.php'; erPublicPage();   // public page: Back opens at once, early load on touch (page_cache.php)
 require_once __DIR__ . '/article_lib.php';
 require_once __DIR__ . '/artmap_lib.php';
 
 $tab = (string) ($_GET['tab'] ?? 'all');
 if (!in_array($tab, ['all', 'museums', 'galleries', 'institutes'], true)) $tab = 'all';   // "All" opens by default (owner, 12 Nov 2026)
 $region = (string) ($_GET['region'] ?? '');
-if ($region === '' && isset($_GET['city'])) $region = owMapRegionKey((string) $_GET['city']) ?: ['abha' => 'asir', 'alula' => 'madinah', 'jeddah' => 'makkah'][(string) $_GET['city']] ?? '';   // links from before the regions
-if (!isset(OW_MAP_REGIONS[$region])) $region = '';
+if ($region === '' && isset($_GET['city'])) $region = erMapRegionKey((string) $_GET['city']) ?: ['abha' => 'asir', 'alula' => 'madinah', 'jeddah' => 'makkah'][(string) $_GET['city']] ?? '';   // links from before the regions
+if (!isset(ER_MAP_REGIONS[$region])) $region = '';
 $city = $region;   // the filter value, kept under its old name below
 $kind = ['galleries' => 'gallery', 'institutes' => 'institute'][$tab] ?? 'museum';
 
 $places = []; $institutes = []; $courses = [];
-try { $places = $tab === 'all' ? owArtPlacesAllPublished($region) : owArtPlacesPublished($kind, $region); } catch (Throwable $e) { $places = []; }
+try { $places = $tab === 'all' ? erArtPlacesAllPublished($region) : erArtPlacesPublished($kind, $region); } catch (Throwable $e) { $places = []; }
 if ($tab === 'institutes' || $tab === 'all') {
     try {
         $db = getDB();
-        $activeCourse = 'c.is_active = 1 AND (c.end_date IS NULL OR c.end_date >= CURDATE()) AND ' . owBookableCourseSql();   // bookable courses only when approved and switched on (14 Nov 2026)
+        $activeCourse = 'c.is_active = 1 AND (c.end_date IS NULL OR c.end_date >= CURDATE()) AND ' . erBookableCourseSql();   // bookable courses only when approved and switched on (14 Nov 2026)
         $institutes = $db->query("SELECT i.id, i.name_en, i.name_ar, i.city_en, i.city_ar, i.description_en, i.description_ar,
-                       i.logo_path, i.contact_email, i.contact_phone, i.website_url," . (owHasColumn('institutes', 'lat') ? ' i.lat, i.lng,' : '') . "
+                       i.logo_path, i.contact_email, i.contact_phone, i.website_url," . (erHasColumn('institutes', 'lat') ? ' i.lat, i.lng,' : '') . "
                        (SELECT COUNT(*) FROM courses c WHERE c.institute_id = i.id AND $activeCourse) AS course_count
-                FROM institutes i WHERE i.is_active = 1 AND " . owSignupInstSql('i.') . " ORDER BY course_count DESC, i.name_en")->fetchAll();
-        if ($city !== '') $institutes = array_values(array_filter($institutes, fn($i) => owMapRegionKey((string) ($i['city_en'] ?: $i['city_ar'])) === $city));
+                FROM institutes i WHERE i.is_active = 1 AND " . erSignupInstSql('i.') . " ORDER BY course_count DESC, i.name_en")->fetchAll();
+        if ($city !== '') $institutes = array_values(array_filter($institutes, fn($i) => erMapRegionKey((string) ($i['city_en'] ?: $i['city_ar'])) === $city));
         $ids = array_map('intval', array_column($institutes, 'id'));
         if ($ids) {
             $in = implode(',', array_fill(0, count($ids), '?'));
@@ -66,8 +66,8 @@ function instContact(array $i, string $courseTitle): string {
 /* Search by place name or city (owner, 13 Nov 2026): ?q=…, in English or Arabic, kept with the tabs and the region */
 $sq = trim(preg_replace('/\s+/u', ' ', mb_substr((string) ($_GET['q'] ?? ''), 0, 60)));
 /* "Free entry only" (owner, 27 Nov 2026): museums and galleries the team marked free; not on the Institutes tab */
-$free = !empty($_GET['free']) && $tab !== 'institutes' && owEntryReady();
-if ($free) { $places = array_values(array_filter($places, fn($p) => owPlaceEntry($p) === 'free')); $institutes = []; }
+$free = !empty($_GET['free']) && $tab !== 'institutes' && erEntryReady();
+if ($free) { $places = array_values(array_filter($places, fn($p) => erPlaceEntry($p) === 'free')); $institutes = []; }
 if ($sq !== '') {
     $fold = fn(string $t): string => mb_strtolower(strtr($t, ['أ' => 'ا', 'إ' => 'ا', 'آ' => 'ا', 'ة' => 'ه', 'ى' => 'ي', '-' => ' ', '’' => "'"]));
     $want = $fold($sq);
@@ -77,8 +77,8 @@ if ($sq !== '') {
 }
 /* the demo free museum (owner, 27 Nov 2026): demo_lib.php, never in the database, the sitemap or the map pins */
 require_once __DIR__ . '/demo_lib.php';
-if (owDemoOn() && in_array($tab, ['all', 'museums'], true) && ($region === '' || $region === 'riyadh')) {
-    $dp = owDemoPlace();
+if (erDemoOn() && in_array($tab, ['all', 'museums'], true) && ($region === '' || $region === 'riyadh')) {
+    $dp = erDemoPlace();
     if ($sq === '' || array_filter(['name_en', 'name_ar', 'city_en', 'city_ar'], fn($k) => mb_stripos((string) $dp[$k], $sq) !== false)) array_unshift($places, $dp);
 }
 $q = fn(string $t, string $c, ?string $s = null, ?bool $fr = null) => 'art_map.php' . (($qs = http_build_query(array_filter(['tab' => $t === 'all' ? '' : $t, 'region' => $c, 'q' => $s ?? $sq, 'free' => ($fr ?? $free) && $t !== 'institutes' ? '1' : '']))) !== '' ? '?' . $qs : '');
@@ -96,7 +96,7 @@ if ($tab === 'all' && $institutes) {
     $n = count($institutes) + count($places);
 }
 /* places with a real photo first, in every tab, then the others in their usual order (owner, 13 Nov 2026) */
-$hasPhoto = fn(array $p) => owPlacePhotoBase($p) !== '';
+$hasPhoto = fn(array $p) => erPlacePhotoBase($p) !== '';
 $placesPhoto = array_values(array_filter($tab === 'all' ? array_merge($placesFirst, $placesLast) : $places, $hasPhoto));
 $placesFirst = array_values(array_filter($placesFirst, fn($p) => !$hasPhoto($p)));
 $placesLast  = array_values(array_filter($placesLast, fn($p) => !$hasPhoto($p)));
@@ -107,60 +107,60 @@ $mapPins = [];
 $mapPin = function (array $r, string $src) use (&$mapPins): void {
     $la = $r['lat'] ?? null; $lo = $r['lng'] ?? null;
     if ($la === null || $lo === null || $la === '' || $lo === '' || (float) $la == 0.0) return;
-    $u = owMapPlaceUrl($src, (int) $r['id']);
+    $u = erMapPlaceUrl($src, (int) $r['id']);
     $mapPins[] = ['lat' => round((float) $la, 6), 'lng' => round((float) $lo, 6),
-                  'name' => owIsAr() ? (string) ($r['name_ar'] ?: $r['name_en']) : (string) $r['name_en'],
-                  'city' => owIsAr() ? (string) ($r['city_ar'] ?: $r['city_en']) : (string) $r['city_en'],
-                  'url' => $u !== '' ? owBase() . $u : ''];
+                  'name' => erIsAr() ? (string) ($r['name_ar'] ?: $r['name_en']) : (string) $r['name_en'],
+                  'city' => erIsAr() ? (string) ($r['city_ar'] ?: $r['city_en']) : (string) $r['city_en'],
+                  'url' => $u !== '' ? erBase() . $u : ''];
 };
 foreach ($places as $p) $mapPin($p, 'p');
 foreach ($institutes as $i) $mapPin($i, 'i');
 /* One place card (art_places row): photo or placeholder, name, city, kind, text, address, phone, buttons. Empty fields are left out */
 $placeCard = function (array $p) use ($PIN): string {
-    $K = OW_MAP_KINDS[$p['kind']] ?? OW_MAP_KINDS['museum'];
+    $K = ER_MAP_KINDS[$p['kind']] ?? ER_MAP_KINDS['museum'];
     $nEn = (string) $p['name_en']; $nAr = (string) ($p['name_ar'] ?: $nEn);
     $cEn = (string) $p['city_en']; $cAr = (string) ($p['city_ar'] ?: $cEn);
-    $ph = owPlacePhotoBase($p);
+    $ph = erPlacePhotoBase($p);
     $h = '<article class="card i-card m-card' . ($ph === '' ? ' m-nophoto' : '') . ' reveal">';
     if ($ph !== '') {
-        $h .= '<figure class="m-photo">' . owPlacePicture($ph, $nEn . ' · ' . $nAr)
-            . ((string) $p['photo_credit'] !== '' ? '<figcaption>' . owBi('Photo: ', 'الصورة: ') . ((string) $p['photo_page'] !== '' && owMapUrl((string) $p['photo_page']) !== '' ? '<a href="' . e((string) $p['photo_page']) . '" target="_blank" rel="noopener nofollow">' . owPhotoCreditBi((string) $p['photo_credit']) . '</a>' : owPhotoCreditBi((string) $p['photo_credit'])) . '</figcaption>' : '') . '</figure>';
+        $h .= '<figure class="m-photo">' . erPlacePicture($ph, $nEn . ' · ' . $nAr)
+            . ((string) $p['photo_credit'] !== '' ? '<figcaption>' . erBi('Photo: ', 'الصورة: ') . ((string) $p['photo_page'] !== '' && erMapUrl((string) $p['photo_page']) !== '' ? '<a href="' . e((string) $p['photo_page']) . '" target="_blank" rel="noopener nofollow">' . erPhotoCreditBi((string) $p['photo_credit']) . '</a>' : erPhotoCreditBi((string) $p['photo_credit'])) . '</figcaption>' : '') . '</figure>';
     } else {
         /* no real photo: a compact soft band in the region's own tint, with an outline icon of the kind and the city (owner, 13 Nov 2026) */
-        $rg = isset(OW_MAP_REGIONS[(string) $p['region']]) ? (string) $p['region'] : 'none';
-        $h .= '<div class="m-band r-' . e($rg) . '"><svg viewBox="0 0 24 24" aria-hidden="true">' . owMapKindIcon((string) $p['kind']) . '</svg>'
-            . ($cEn !== '' ? '<span>' . owBi($cEn, $cAr) . '</span>' : '') . '</div>';
+        $rg = isset(ER_MAP_REGIONS[(string) $p['region']]) ? (string) $p['region'] : 'none';
+        $h .= '<div class="m-band r-' . e($rg) . '"><svg viewBox="0 0 24 24" aria-hidden="true">' . erMapKindIcon((string) $p['kind']) . '</svg>'
+            . ($cEn !== '' ? '<span>' . erBi($cEn, $cAr) . '</span>' : '') . '</div>';
     }
-    $url = !empty($p['demo']) ? '' : owMapPlaceUrl('p', (int) $p['id']);   // the place's own page (owner, 13 Nov 2026); the demo place has none
-    $h .= '<div><h2 class="i-name">' . ($url !== '' ? '<a class="m-name" href="' . e(owBase() . $url) . '">' . owBi($nEn, $nAr) . '</a>' : owBi($nEn, $nAr)) . '</h2>' . ($cEn !== '' ? '<div class="i-city">' . $PIN . owBi($cEn, $cAr) . '</div>' : '') . '</div>';
+    $url = !empty($p['demo']) ? '' : erMapPlaceUrl('p', (int) $p['id']);   // the place's own page (owner, 13 Nov 2026); the demo place has none
+    $h .= '<div><h2 class="i-name">' . ($url !== '' ? '<a class="m-name" href="' . e(erBase() . $url) . '">' . erBi($nEn, $nAr) . '</a>' : erBi($nEn, $nAr)) . '</h2>' . ($cEn !== '' ? '<div class="i-city">' . $PIN . erBi($cEn, $cAr) . '</div>' : '') . '</div>';
     $isDemo = !empty($p['demo']);
-    $h .= '<div class="m-tagrow"><span class="m-kind">' . owBi($K[2], $K[3]) . '</span>' . (owPlaceEntry($p) === 'free' ? owFreeBadge() : '') . ($isDemo ? owDemoBadge() : '') . '</div>';
-    if (trim((string) $p['desc_en']) !== '' || trim((string) $p['desc_ar']) !== '') $h .= '<p class="i-desc">' . owBi((string) ($p['desc_en'] ?: $p['desc_ar']), (string) ($p['desc_ar'] ?: $p['desc_en'])) . '</p>';
+    $h .= '<div class="m-tagrow"><span class="m-kind">' . erBi($K[2], $K[3]) . '</span>' . (erPlaceEntry($p) === 'free' ? erFreeBadge() : '') . ($isDemo ? erDemoBadge() : '') . '</div>';
+    if (trim((string) $p['desc_en']) !== '' || trim((string) $p['desc_ar']) !== '') $h .= '<p class="i-desc">' . erBi((string) ($p['desc_en'] ?: $p['desc_ar']), (string) ($p['desc_ar'] ?: $p['desc_en'])) . '</p>';
     $info = '';
-    if (trim((string) $p['address']) !== '') $info .= '<li><span class="m-lbl">' . owBi('Address', 'العنوان') . '</span> <bdi>' . owBi((string) $p['address'], owPlaceAddressAr($p)) . '</bdi></li>';
-    if (($tel = owTelHref((string) $p['phone'])) !== '') $info .= '<li><span class="m-lbl">' . owBi('Phone', 'الهاتف') . '</span> <a href="' . e($tel) . '" dir="ltr">' . e((string) $p['phone']) . '</a></li>';
+    if (trim((string) $p['address']) !== '') $info .= '<li><span class="m-lbl">' . erBi('Address', 'العنوان') . '</span> <bdi>' . erBi((string) $p['address'], erPlaceAddressAr($p)) . '</bdi></li>';
+    if (($tel = erTelHref((string) $p['phone'])) !== '') $info .= '<li><span class="m-lbl">' . erBi('Phone', 'الهاتف') . '</span> <a href="' . e($tel) . '" dir="ltr">' . e((string) $p['phone']) . '</a></li>';
     if ($info !== '') $h .= '<ul class="m-info">' . $info . '</ul>';
     if ($isDemo) return $h . '</article>';   // the demo place: no buttons, no tickets, no "Is this your place?"
-    $h .= owMapActs(owMapUrl((string) $p['website']), owMapsLink($nEn, $cEn, (string) $p['maps_url']), $nEn, owInstaUrl((string) $p['instagram']), $p['kind'] === 'institute' ? owInstCoursesUrl('p', (int) $p['id']) : '');
-    if (is_file(__DIR__ . '/booking_lib.php')) { require_once __DIR__ . '/booking_lib.php'; $tb = owTicketButton($p); if ($tb !== '') $h .= '<div class="m-acts">' . $tb . '</div>'; }   // museums: Buy ticket / Official tickets, only once switched on (14 Nov 2026)
-    $h .= owMapClaimLink('p=' . (int) $p['id'], true);
+    $h .= erMapActs(erMapUrl((string) $p['website']), erMapsLink($nEn, $cEn, (string) $p['maps_url']), $nEn, erInstaUrl((string) $p['instagram']), $p['kind'] === 'institute' ? erInstCoursesUrl('p', (int) $p['id']) : '');
+    if (is_file(__DIR__ . '/booking_lib.php')) { require_once __DIR__ . '/booking_lib.php'; $tb = erTicketButton($p); if ($tb !== '') $h .= '<div class="m-acts">' . $tb . '</div>'; }   // museums: Buy ticket / Official tickets, only once switched on (14 Nov 2026)
+    $h .= erMapClaimLink('p=' . (int) $p['id'], true);
     return $h . '</article>';
 };
 ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?> data-title-en="Art Map · ERTSSAM" data-title-ar="وجهات الفن · ارتسام">
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(); ?> data-title-en="Art Map · ERTSSAM" data-title-ar="وجهات الفن · ارتسام">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'Art Map', 'ar' => 'وجهات الفن', 'desc_en' => 'Museums, art galleries and art institutes across Saudi Arabia, in one place', 'desc_ar' => 'المتاحف والمعارض الفنية والمعاهد الفنية في السعودية، في مكان واحد', 'path' => 'art_map.php']); ?>
+<?php require_once __DIR__ . '/seo_lib.php'; erSeo(['en' => 'Art Map', 'ar' => 'وجهات الفن', 'desc_en' => 'Museums, art galleries and art institutes across Saudi Arabia, in one place', 'desc_ar' => 'المتاحف والمعارض الفنية والمعاهد الفنية في السعودية، في مكان واحد', 'path' => 'art_map.php']); ?>
 <meta property="og:title" content="Art Map · وجهات الفن · ERTSSAM">
 <meta property="og:type" content="website">
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
-<link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
-<link rel="stylesheet" href="<?= owAsset('assets/css/discover.css') ?>">
-<script>document.documentElement.classList.add('js')</script><script defer src="<?= owAsset('assets/js/discover.js') ?>"></script>
-<?php if ($mapPins): /* the free OpenStreetMap map (owner, 14 Nov 2026) */ ?><link rel="stylesheet" href="<?= owAsset('assets/vendor/leaflet/leaflet.css') ?>"><script defer src="<?= owAsset('assets/vendor/leaflet/leaflet.js') ?>"></script><script defer src="<?= owAsset('assets/js/art_map_pins.js') ?>"></script><?php endif; ?>
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/nav.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/discover.css') ?>">
+<script>document.documentElement.classList.add('js')</script><script defer src="<?= erAsset('assets/js/discover.js') ?>"></script>
+<?php if ($mapPins): /* the free OpenStreetMap map (owner, 14 Nov 2026) */ ?><link rel="stylesheet" href="<?= erAsset('assets/vendor/leaflet/leaflet.css') ?>"><script defer src="<?= erAsset('assets/vendor/leaflet/leaflet.js') ?>"></script><script defer src="<?= erAsset('assets/js/art_map_pins.js') ?>"></script><?php endif; ?>
 <style>
 /* Art Map — layout only; type, colors, buttons and cards come from ertssam.css */
 .m-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-xs);margin:0 0 var(--space-md);}
@@ -267,7 +267,7 @@ details[open] .when-closed{display:none;}
 .m-grp > .i-card{flex:0 1 calc((100% - 2 * var(--space-md)) / 3);min-width:0;height:auto;}
 @media (max-width:1024px){.m-grp > .i-card{flex-basis:calc((100% - var(--space-md)) / 2);}}
 @media (max-width:640px){.m-grp > .i-card{flex-basis:100%;}}
-html.dark-mode .ow-backdrop ~ * .i-card{background:var(--color-card);}
+html.dark-mode .er-backdrop ~ * .i-card{background:var(--color-card);}
 @media (max-width:1024px){.i-grid{grid-template-columns:repeat(2,1fr);}}
 /* phones: one slim row (the tabs scroll sideways) + Filter; the filters open in a sheet (owner, 29 Nov 2026) */
 .m-fbtn,.m-sh,.m-bar .filter .m-shgo{display:none;}
@@ -321,8 +321,8 @@ html.dark-mode .m-map .leaflet-control-attribution a{color:#005f86;}
 @media (max-width:768px){.m-map{height:220px;margin-bottom:var(--space-md);}}
 </style>
 </head>
-<body class="ow bx">
-<?= owStudioBackdrop('easels-corridor') /* the owner's photo of paintings on easels in a bright corridor (12 Nov 2026) */ ?>
+<body class="er bx">
+<?= erStudioBackdrop('easels-corridor') /* the owner's photo of paintings on easels in a bright corridor (12 Nov 2026) */ ?>
 <div class="bg-wrap" aria-hidden="true"></div>
 <div class="veil" aria-hidden="true"></div>
 
@@ -331,117 +331,117 @@ html.dark-mode .m-map .leaflet-control-attribution a{color:#005f86;}
 <main>
   <div class="d-wrap">
     <header class="d-head reveal">
-      <h1><?= owBi('Art Map', 'وجهات الفن') ?></h1>
-      <p><?= owBi('Museums, art galleries and art institutes across Saudi Arabia, in one place', 'المتاحف والمعارض الفنية والمعاهد الفنية في السعودية، في مكان واحد') ?></p>
+      <h1><?= erBi('Art Map', 'وجهات الفن') ?></h1>
+      <p><?= erBi('Museums, art galleries and art institutes across Saudi Arabia, in one place', 'المتاحف والمعارض الفنية والمعاهد الفنية في السعودية، في مكان واحد') ?></p>
     </header>
 
     <div class="m-bar" id="results">
     <nav class="m-tabs" aria-label="Art Map · خريطة الفن"><?php /* #results: a tab keeps the visitor at the list (owner, 12 Dec 2026) */ ?>
-      <a class="m-tab" href="<?= e($q('all', $city)) ?>#results"<?= $tab === 'all' ? ' aria-current="page"' : '' ?>><?= owBi('All', 'الكل') ?></a>
-      <a class="m-tab" href="<?= e($q('museums', $city)) ?>#results"<?= $tab === 'museums' ? ' aria-current="page"' : '' ?>><?= owBi('Museums', 'المتاحف') ?></a>
-      <a class="m-tab" href="<?= e($q('galleries', $city)) ?>#results"<?= $tab === 'galleries' ? ' aria-current="page"' : '' ?>><?= owBi('Art Galleries', 'المعارض الفنية') ?></a>
-      <a class="m-tab" href="<?= e($q('institutes', $city)) ?>#results"<?= $tab === 'institutes' ? ' aria-current="page"' : '' ?>><?= owBi('Institutes', 'المعاهد') ?></a>
+      <a class="m-tab" href="<?= e($q('all', $city)) ?>#results"<?= $tab === 'all' ? ' aria-current="page"' : '' ?>><?= erBi('All', 'الكل') ?></a>
+      <a class="m-tab" href="<?= e($q('museums', $city)) ?>#results"<?= $tab === 'museums' ? ' aria-current="page"' : '' ?>><?= erBi('Museums', 'المتاحف') ?></a>
+      <a class="m-tab" href="<?= e($q('galleries', $city)) ?>#results"<?= $tab === 'galleries' ? ' aria-current="page"' : '' ?>><?= erBi('Art Galleries', 'المعارض الفنية') ?></a>
+      <a class="m-tab" href="<?= e($q('institutes', $city)) ?>#results"<?= $tab === 'institutes' ? ' aria-current="page"' : '' ?>><?= erBi('Institutes', 'المعاهد') ?></a>
     </nav>
 
     <?php /* back to top, phones and iPads (owner, 20 Nov 2026); since 29 Nov 2026 it sits in this bar, so it never covers a card */ ?>
-    <button type="button" class="m-top" id="m-top" hidden aria-label="<?= e(owIsAr() ? 'إلى الأعلى' : 'Back to top') ?>" title="<?= e(owIsAr() ? 'إلى الأعلى' : 'Back to top') ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+    <button type="button" class="m-top" id="m-top" hidden aria-label="<?= e(erIsAr() ? 'إلى الأعلى' : 'Back to top') ?>" title="<?= e(erIsAr() ? 'إلى الأعلى' : 'Back to top') ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
     <?php $mfOn = ($city !== '' ? 1 : 0) + ($sq !== '' ? 1 : 0) + ($free ? 1 : 0); /* phones: one slim row, the filters in a sheet (owner, 29 Nov 2026) */ ?>
-    <button type="button" class="m-fbtn" id="m-fbtn" aria-controls="m-filter" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><?= owBi('Filter', 'تصفية') ?><?php if ($mfOn): ?><span class="m-fn"><?= $mfOn ?></span><?php endif; ?></button>
+    <button type="button" class="m-fbtn" id="m-fbtn" aria-controls="m-filter" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><?= erBi('Filter', 'تصفية') ?><?php if ($mfOn): ?><span class="m-fn"><?= $mfOn ?></span><?php endif; ?></button>
     <form class="filter" id="m-filter" method="get" action="art_map.php#results">
-      <div class="m-sh"><strong><?= owBi('Filter', 'تصفية') ?></strong><button type="button" class="m-shx" id="m-shx" aria-label="<?= e(owIsAr() ? 'إغلاق' : 'Close') ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="m-sh"><strong><?= erBi('Filter', 'تصفية') ?></strong><button type="button" class="m-shx" id="m-shx" aria-label="<?= e(erIsAr() ? 'إغلاق' : 'Close') ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <?php if ($tab !== 'all'): ?><input type="hidden" name="tab" value="<?= e($tab) ?>"><?php endif; ?>
-      <label for="region"><?= owBi('Region', 'المنطقة') ?></label>
-      <select class="input" id="region" name="region" onchange="if(!window.owMapSheet)this.form.submit()">
+      <label for="region"><?= erBi('Region', 'المنطقة') ?></label>
+      <select class="input" id="region" name="region" onchange="if(!window.erMapSheet)this.form.submit()">
         <option value="" class="nav-i18n" data-en="All regions" data-ar="كل المناطق">All regions</option>
-        <?php foreach (OW_MAP_REGIONS as $k => $c): ?>
+        <?php foreach (ER_MAP_REGIONS as $k => $c): ?>
           <option value="<?= e($k) ?>" class="nav-i18n" data-en="<?= e($c[0]) ?>" data-ar="<?= e($c[1]) ?>"<?= $k === $city ? ' selected' : '' ?>><?= e($c[0]) ?></option>
         <?php endforeach; ?>
       </select>
-      <noscript><button class="btn btn-secondary" type="submit"><?= owBi('Show', 'عرض') ?></button></noscript>
+      <noscript><button class="btn btn-secondary" type="submit"><?= erBi('Show', 'عرض') ?></button></noscript>
       <span class="m-search">
-        <label class="sr-only" for="m-q"><?= owBi('Search a place or city', 'ابحث عن مكان أو مدينة') ?></label>
+        <label class="sr-only" for="m-q"><?= erBi('Search a place or city', 'ابحث عن مكان أو مدينة') ?></label>
         <input class="input" id="m-q" type="search" name="q" maxlength="60" value="<?= e($sq) ?>" autocomplete="off" enterkeyhint="search"
-               placeholder="<?= e(owIsAr() ? 'مكان أو مدينة' : 'Place or city') ?>">
-        <button type="submit" aria-label="<?= e(owIsAr() ? 'ابحث' : 'Search') ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+               placeholder="<?= e(erIsAr() ? 'مكان أو مدينة' : 'Place or city') ?>">
+        <button type="submit" aria-label="<?= e(erIsAr() ? 'ابحث' : 'Search') ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
       </span>
-      <?php if ($tab !== 'institutes' && owEntryReady()): ?><label class="m-free"><input type="checkbox" name="free" value="1"<?= $free ? ' checked' : '' ?> onchange="if(!window.owMapSheet)this.form.submit()"> <?= owBi('Free entry only', 'الدخول المجاني فقط') ?></label><?php endif; ?>
-      <button class="btn btn-primary m-shgo" type="submit"><?= owBi('Show results', 'اعرض النتائج') ?></button>
+      <?php if ($tab !== 'institutes' && erEntryReady()): ?><label class="m-free"><input type="checkbox" name="free" value="1"<?= $free ? ' checked' : '' ?> onchange="if(!window.erMapSheet)this.form.submit()"> <?= erBi('Free entry only', 'الدخول المجاني فقط') ?></label><?php endif; ?>
+      <button class="btn btn-primary m-shgo" type="submit"><?= erBi('Show results', 'اعرض النتائج') ?></button>
     </form>
     </div>
     <div class="m-scrim" id="m-scrim" hidden></div>
     <?php if ($mapPins): ?>
-    <div class="card m-map" id="m-map" role="region" aria-label="<?= e(owIsAr() ? 'خريطة الأماكن' : 'Map of the places') ?>" data-pins="<?= e(json_encode($mapPins, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>"></div>
+    <div class="card m-map" id="m-map" role="region" aria-label="<?= e(erIsAr() ? 'خريطة الأماكن' : 'Map of the places') ?>" data-pins="<?= e(json_encode($mapPins, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>"></div>
     <?php endif; ?>
 
 <?php if ($tab === 'institutes' || $tab === 'all'): ?>
     <?php /* Upcoming Workshops: hidden for now, to bring back later (owner, 6 Nov 2026): Admin → Settings → Upcoming workshops. */ ?>
-    <?php require_once __DIR__ . '/gallery_lib.php'; if ($tab === 'institutes' && owWorkshopsOn()): ?>
+    <?php require_once __DIR__ . '/gallery_lib.php'; if ($tab === 'institutes' && erWorkshopsOn()): ?>
     <section class="ws" aria-labelledby="ws-h">
       
       <div class="ws-head reveal">
-        <h2 id="ws-h"><?= owBi('Upcoming Workshops', 'ورش العمل القادمة') ?></h2>
-        <p><?= owBi('Hands-on workshops with Saudi art institutes are on their way. Be the first to know.', 'ورش عمل تطبيقية مع معاهد الفنون السعودية في الطريق. كن أول من يعرف.') ?></p>
+        <h2 id="ws-h"><?= erBi('Upcoming Workshops', 'ورش العمل القادمة') ?></h2>
+        <p><?= erBi('Hands-on workshops with Saudi art institutes are on their way. Be the first to know.', 'ورش عمل تطبيقية مع معاهد الفنون السعودية في الطريق. كن أول من يعرف.') ?></p>
       </div>
       <div class="i-grid ws-grid">
         <article class="card i-card ws-card reveal">
           <div class="i-top">
             <span class="i-logo ws-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3C8.5 7.5 6 10.6 6 14a6 6 0 0 0 12 0c0-3.4-2.5-6.5-6-11z"/></svg></span>
             <div>
-              <span class="ws-tag"><?= owBi('Watercolor', 'ألوان مائية') ?></span>
-              <h3 class="i-name"><?= owBi('Desert Light in Watercolor', 'ضوء الصحراء بالألوان المائية') ?></h3>
+              <span class="ws-tag"><?= erBi('Watercolor', 'ألوان مائية') ?></span>
+              <h3 class="i-name"><?= erBi('Desert Light in Watercolor', 'ضوء الصحراء بالألوان المائية') ?></h3>
             </div>
           </div>
-          <p class="i-desc"><?= owBi('Capture the warmth of Saudi desert light. Layer by layer, until the dunes glow.', 'التقط دفء ضوء الصحراء السعودية. طبقة بعد طبقة، حتى تتوهّج الكثبان.') ?></p>
-          <span class="ws-soon"><?= owBi('Coming Soon', 'قريبا') ?></span>
-          <a class="btn btn-dark" href="register.php"><?= owBi('Notify Me', 'أبلغني') ?></a>
+          <p class="i-desc"><?= erBi('Capture the warmth of Saudi desert light. Layer by layer, until the dunes glow.', 'التقط دفء ضوء الصحراء السعودية. طبقة بعد طبقة، حتى تتوهّج الكثبان.') ?></p>
+          <span class="ws-soon"><?= erBi('Coming Soon', 'قريبا') ?></span>
+          <a class="btn btn-dark" href="register.php"><?= erBi('Notify Me', 'أبلغني') ?></a>
         </article>
         <article class="card i-card ws-card reveal">
           <div class="i-top">
             <span class="i-logo ws-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="16" cy="8" r="3"/><path d="M3 18c4-4 8-4 18-1M3 21h18"/></svg></span>
             <div>
-              <span class="ws-tag"><?= owBi('Oil Painting', 'رسم زيتي') ?></span>
-              <h3 class="i-name"><?= owBi('Desert Landscapes in Oil', 'مناظر الصحراء بالرسم الزيتي') ?></h3>
+              <span class="ws-tag"><?= erBi('Oil Painting', 'رسم زيتي') ?></span>
+              <h3 class="i-name"><?= erBi('Desert Landscapes in Oil', 'مناظر الصحراء بالرسم الزيتي') ?></h3>
             </div>
           </div>
-          <p class="i-desc"><?= owBi('Paint wide horizons and golden sunset skies. Classic oil techniques, step by step.', 'ارسم الآفاق الواسعة وسماء الغروب الذهبية. تعلّم تقنيات الزيت الكلاسيكية خطوة بخطوة.') ?></p>
-          <span class="ws-soon"><?= owBi('Coming Soon', 'قريبا') ?></span>
-          <a class="btn btn-dark" href="register.php"><?= owBi('Notify Me', 'أبلغني') ?></a>
+          <p class="i-desc"><?= erBi('Paint wide horizons and golden sunset skies. Classic oil techniques, step by step.', 'ارسم الآفاق الواسعة وسماء الغروب الذهبية. تعلّم تقنيات الزيت الكلاسيكية خطوة بخطوة.') ?></p>
+          <span class="ws-soon"><?= erBi('Coming Soon', 'قريبا') ?></span>
+          <a class="btn btn-dark" href="register.php"><?= erBi('Notify Me', 'أبلغني') ?></a>
         </article>
         <article class="card i-card ws-card reveal">
           <div class="i-top">
             <span class="i-logo ws-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
             <div>
-              <span class="ws-tag"><?= owBi('Digital Art', 'فن رقمي') ?></span>
-              <h3 class="i-name"><?= owBi('Digital Arabic Calligraphy', 'الخط العربي الرقمي') ?></h3>
+              <span class="ws-tag"><?= erBi('Digital Art', 'فن رقمي') ?></span>
+              <h3 class="i-name"><?= erBi('Digital Arabic Calligraphy', 'الخط العربي الرقمي') ?></h3>
             </div>
           </div>
-          <p class="i-desc"><?= owBi('Love Arabic letters and geometric patterns. Then bring them to life on screen.', 'اعشق الحرف العربي والزخارف الهندسية. ثم امنحها الحياة على الشاشة.') ?></p>
-          <span class="ws-soon"><?= owBi('Coming Soon', 'قريبا') ?></span>
-          <a class="btn btn-dark" href="register.php"><?= owBi('Notify Me', 'أبلغني') ?></a>
+          <p class="i-desc"><?= erBi('Love Arabic letters and geometric patterns. Then bring them to life on screen.', 'اعشق الحرف العربي والزخارف الهندسية. ثم امنحها الحياة على الشاشة.') ?></p>
+          <span class="ws-soon"><?= erBi('Coming Soon', 'قريبا') ?></span>
+          <a class="btn btn-dark" href="register.php"><?= erBi('Notify Me', 'أبلغني') ?></a>
         </article>
         <article class="card i-card ws-card reveal">
           <div class="i-top">
             <span class="i-logo ws-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21V9l7-5 7 5v12"/><path d="M10 21v-6h4v6M9 11h1M14 11h1"/></svg></span>
             <div>
-              <span class="ws-tag"><?= owBi('Charcoal', 'فحم') ?></span>
-              <h3 class="i-name"><?= owBi('Saudi Heritage Drawing', 'رسم التراث السعودي') ?></h3>
+              <span class="ws-tag"><?= erBi('Charcoal', 'فحم') ?></span>
+              <h3 class="i-name"><?= erBi('Saudi Heritage Drawing', 'رسم التراث السعودي') ?></h3>
             </div>
           </div>
-          <p class="i-desc"><?= owBi('Draw carved doors and Najdi mud houses in charcoal and ink. Every line holds a story.', 'ارسم الأبواب المنقوشة والبيوت النجدية بالفحم والحبر. كل خط يحفظ حكاية.') ?></p>
-          <span class="ws-soon"><?= owBi('Coming Soon', 'قريبا') ?></span>
-          <a class="btn btn-dark" href="register.php"><?= owBi('Notify Me', 'أبلغني') ?></a>
+          <p class="i-desc"><?= erBi('Draw carved doors and Najdi mud houses in charcoal and ink. Every line holds a story.', 'ارسم الأبواب المنقوشة والبيوت النجدية بالفحم والحبر. كل خط يحفظ حكاية.') ?></p>
+          <span class="ws-soon"><?= erBi('Coming Soon', 'قريبا') ?></span>
+          <a class="btn btn-dark" href="register.php"><?= erBi('Notify Me', 'أبلغني') ?></a>
         </article>
         <article class="card i-card ws-card reveal">
           <div class="i-top">
             <span class="i-logo ws-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="11" height="9" rx="1"/><rect x="10" y="10" width="11" height="9" rx="1"/></svg></span>
             <div>
-              <span class="ws-tag"><?= owBi('Mixed Media', 'وسائط مختلطة') ?></span>
-              <h3 class="i-name"><?= owBi('Contemporary Saudi Expression', 'التعبير السعودي المعاصر') ?></h3>
+              <span class="ws-tag"><?= erBi('Mixed Media', 'وسائط مختلطة') ?></span>
+              <h3 class="i-name"><?= erBi('Contemporary Saudi Expression', 'التعبير السعودي المعاصر') ?></h3>
             </div>
           </div>
-          <p class="i-desc"><?= owBi('Mix collage, color and photography. Tell the story of Saudi Arabia today, in your own voice.', 'امزج الكولاج والألوان والتصوير. احكِ قصة السعودية اليوم بصوتك أنت.') ?></p>
-          <span class="ws-soon"><?= owBi('Coming Soon', 'قريبا') ?></span>
-          <a class="btn btn-dark" href="register.php"><?= owBi('Notify Me', 'أبلغني') ?></a>
+          <p class="i-desc"><?= erBi('Mix collage, color and photography. Tell the story of Saudi Arabia today, in your own voice.', 'امزج الكولاج والألوان والتصوير. احكِ قصة السعودية اليوم بصوتك أنت.') ?></p>
+          <span class="ws-soon"><?= erBi('Coming Soon', 'قريبا') ?></span>
+          <a class="btn btn-dark" href="register.php"><?= erBi('Notify Me', 'أبلغني') ?></a>
         </article>
       </div>
     </section>
@@ -450,41 +450,41 @@ html.dark-mode .m-map .leaflet-control-attribution a{color:#005f86;}
     <?php if (!$institutes && !$places && $free): ?>
       <div class="card empty-state d-empty reveal">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></svg>
-        <?= owBi('No places with free entry here yet. We add them once we check their official source.', 'لا توجد أماكن بدخول مجاني هنا بعد. نضيفها بعد التحقق من مصدرها الرسمي.') ?>
-        <div><a class="btn btn-secondary" href="<?= e($q($tab, $city, null, false)) ?>"><?= owBi('Show all places', 'اعرض كل الأماكن') ?></a></div>
+        <?= erBi('No places with free entry here yet. We add them once we check their official source.', 'لا توجد أماكن بدخول مجاني هنا بعد. نضيفها بعد التحقق من مصدرها الرسمي.') ?>
+        <div><a class="btn btn-secondary" href="<?= e($q($tab, $city, null, false)) ?>"><?= erBi('Show all places', 'اعرض كل الأماكن') ?></a></div>
       </div>
     <?php elseif (!$institutes && !$places): ?>
       <div class="card empty-state d-empty reveal">
         <?php if ($tab === 'all'): ?>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></svg>
         <?php if ($sq !== ''): ?>
-          <?= owBi('No places match “' . $sq . '”. Try another name or city.', 'لا توجد أماكن تطابق «' . $sq . '». جرّب اسما أو مدينة أخرى.') ?>
-          <div><a class="btn btn-secondary" href="<?= e($q($tab, $city, '')) ?>"><?= owBi('Clear the search', 'امسح البحث') ?></a></div>
+          <?= erBi('No places match “' . $sq . '”. Try another name or city.', 'لا توجد أماكن تطابق «' . $sq . '». جرّب اسما أو مدينة أخرى.') ?>
+          <div><a class="btn btn-secondary" href="<?= e($q($tab, $city, '')) ?>"><?= erBi('Clear the search', 'امسح البحث') ?></a></div>
         <?php elseif ($city !== ''): ?>
-          <?= owBi('No art places in this region on our map yet. Try another region.', 'لا وجهات فنية في هذه المنطقة على خريطتنا بعد. جرّب منطقة أخرى.') ?>
-          <div><a class="btn btn-secondary" href="<?= e($q('all', '')) ?>"><?= owBi('Show all regions', 'عرض كل المناطق') ?></a></div>
+          <?= erBi('No art places in this region on our map yet. Try another region.', 'لا وجهات فنية في هذه المنطقة على خريطتنا بعد. جرّب منطقة أخرى.') ?>
+          <div><a class="btn btn-secondary" href="<?= e($q('all', '')) ?>"><?= erBi('Show all regions', 'عرض كل المناطق') ?></a></div>
         <?php else: ?>
-          <?= owBi('We are gathering the best art places for you. Check back soon.', 'نجمع لك أجمل وجهات الفن. عد قريبا.') ?>
-          <div><a class="btn btn-primary" href="marketplace.php"><?= owBi('Explore the Gallery', 'تصفّح المعرض') ?></a></div>
+          <?= erBi('We are gathering the best art places for you. Check back soon.', 'نجمع لك أجمل وجهات الفن. عد قريبا.') ?>
+          <div><a class="btn btn-primary" href="marketplace.php"><?= erBi('Explore the Gallery', 'تصفّح المعرض') ?></a></div>
         <?php endif; ?>
         <?php else: ?>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1 2.7 3 6 3s6-2 6-3v-5"/></svg>
         <?php if ($sq !== ''): ?>
-          <?= owBi('No places match “' . $sq . '”. Try another name or city.', 'لا توجد أماكن تطابق «' . $sq . '». جرّب اسما أو مدينة أخرى.') ?>
-          <div><a class="btn btn-secondary" href="<?= e($q($tab, $city, '')) ?>"><?= owBi('Clear the search', 'امسح البحث') ?></a></div>
+          <?= erBi('No places match “' . $sq . '”. Try another name or city.', 'لا توجد أماكن تطابق «' . $sq . '». جرّب اسما أو مدينة أخرى.') ?>
+          <div><a class="btn btn-secondary" href="<?= e($q($tab, $city, '')) ?>"><?= erBi('Clear the search', 'امسح البحث') ?></a></div>
         <?php elseif ($city !== ''): ?>
-          <?= owBi('No institutes in this region yet. Try another region.', 'لا توجد معاهد في هذه المنطقة بعد. جرّب منطقة أخرى.') ?>
-          <div><a class="btn btn-secondary" href="<?= e($q('institutes', '')) ?>"><?= owBi('Show all regions', 'عرض كل المناطق') ?></a></div>
+          <?= erBi('No institutes in this region yet. Try another region.', 'لا توجد معاهد في هذه المنطقة بعد. جرّب منطقة أخرى.') ?>
+          <div><a class="btn btn-secondary" href="<?= e($q('institutes', '')) ?>"><?= erBi('Show all regions', 'عرض كل المناطق') ?></a></div>
         <?php else: ?>
-          <?= owBi('We are gathering the best art institutes for you. Check back soon.', 'نجمع لك أفضل المعاهد الفنية. عد قريبا.') ?>
-          <div><a class="btn btn-primary" href="articles_list.php?type=art_education"><?= owBi('Learn about art styles', 'تعرّف على الأساليب الفنية') ?></a></div>
+          <?= erBi('We are gathering the best art institutes for you. Check back soon.', 'نجمع لك أفضل المعاهد الفنية. عد قريبا.') ?>
+          <div><a class="btn btn-primary" href="articles_list.php?type=art_education"><?= erBi('Learn about art styles', 'تعرّف على الأساليب الفنية') ?></a></div>
         <?php endif; ?>
         <?php endif; ?>
       </div>
     <?php else: ?>
       <p class="result-count"><?= $tab === 'all'
-          ? owBi($n === 1 ? '1 place' : $n . ' places', $n === 1 ? 'وجهة واحدة' : ($n === 2 ? 'وجهتان' : $n . ($n <= 10 ? ' وجهات' : ' وجهة')))
-          : owBi($n === 1 ? '1 institute' : $n . ' institutes', $n === 1 ? 'معهد واحد' : ($n === 2 ? 'معهدان' : $n . ($n <= 10 ? ' معاهد' : ' معهدا'))) ?></p>
+          ? erBi($n === 1 ? '1 place' : $n . ' places', $n === 1 ? 'وجهة واحدة' : ($n === 2 ? 'وجهتان' : $n . ($n <= 10 ? ' وجهات' : ' وجهة')))
+          : erBi($n === 1 ? '1 institute' : $n . ' institutes', $n === 1 ? 'معهد واحد' : ($n === 2 ? 'معهدان' : $n . ($n <= 10 ? ' معاهد' : ' معهدا'))) ?></p>
       <?php /* cards with a photo and cards without one sit in separate even rows (owner, 13 Nov 2026) */ if ($placesPhoto): ?>
       <div class="i-grid m-grp">
         <?php foreach ($placesPhoto as $p) echo $placeCard($p); ?>
@@ -501,64 +501,64 @@ html.dark-mode .m-map .leaflet-control-attribution a{color:#005f86;}
           $nameAr = $i['name_ar'] ?: $i['name_en'];
           $cEn = $i['city_en'] ?: $i['city_ar']; $cAr = $i['city_ar'] ?: $i['city_en'];
           $logo = trim((string) $i['logo_path']);
-          [$nEn, $nAr] = owCourseCountBi((int) $i['course_count']);
+          [$nEn, $nAr] = erCourseCountBi((int) $i['course_count']);
           $list = $courses[$iid] ?? [];
         ?>
         <article class="card i-card reveal">
           <div class="i-top">
-            <?php if ($logo !== '' && owSafeLogo($logo)): ?>
+            <?php if ($logo !== '' && erSafeLogo($logo)): ?>
               <span class="i-logo"><img loading="lazy" src="<?= e($logo) ?>" alt="<?= e('Logo of ' . $nameEn . ' · شعار ' . $nameAr) ?>"></span>
             <?php else: ?>
               <span class="i-logo none" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></svg></span>
             <?php endif; ?>
             <div>
-              <h2 class="i-name"><?php $iurl = owMapPlaceUrl('i', $iid); ?><?= $iurl !== '' ? '<a class="m-name" href="' . e(owBase() . $iurl) . '">' . owBi($nameEn, $nameAr) . '</a>' : owBi($nameEn, $nameAr) ?></h2>
-              <?php if ($cEn !== ''): ?><div class="i-city"><?= $PIN ?><?= owBi($cEn, $cAr) ?></div><?php endif; ?>
+              <h2 class="i-name"><?php $iurl = erMapPlaceUrl('i', $iid); ?><?= $iurl !== '' ? '<a class="m-name" href="' . e(erBase() . $iurl) . '">' . erBi($nameEn, $nameAr) . '</a>' : erBi($nameEn, $nameAr) ?></h2>
+              <?php if ($cEn !== ''): ?><div class="i-city"><?= $PIN ?><?= erBi($cEn, $cAr) ?></div><?php endif; ?>
             </div>
           </div>
-          <?php $dEn = owExcerpt((string) ($i['description_en'] ?: $i['description_ar']), 170); $dAr = owExcerpt((string) ($i['description_ar'] ?: $i['description_en']), 170); ?>
-          <?php if ($dEn !== ''): ?><p class="i-desc"><?= owBi($dEn, $dAr) ?></p><?php endif; ?>
-          <?php if ((int) $i['course_count'] > 0): /* only when there is an active course (owner, 12 Nov 2026) */ ?><span class="i-count"><?= owBi($nEn, $nAr) ?></span><?php endif; ?>
-          <?php $cUrl = owInstCoursesUrl('i', $iid);   /* courses on: one "View courses" button instead of the website and the course list (owner, 15 Nov 2026) */ ?>
-          <?= owMapActs(owMapUrl((string) $i['website_url']), owMapsLink((string) $nameEn, (string) $cEn), (string) $nameEn, '', $cUrl) ?>
-          <?= owMapClaimLink('i=' . $iid, true) ?>
+          <?php $dEn = erExcerpt((string) ($i['description_en'] ?: $i['description_ar']), 170); $dAr = erExcerpt((string) ($i['description_ar'] ?: $i['description_en']), 170); ?>
+          <?php if ($dEn !== ''): ?><p class="i-desc"><?= erBi($dEn, $dAr) ?></p><?php endif; ?>
+          <?php if ((int) $i['course_count'] > 0): /* only when there is an active course (owner, 12 Nov 2026) */ ?><span class="i-count"><?= erBi($nEn, $nAr) ?></span><?php endif; ?>
+          <?php $cUrl = erInstCoursesUrl('i', $iid);   /* courses on: one "View courses" button instead of the website and the course list (owner, 15 Nov 2026) */ ?>
+          <?= erMapActs(erMapUrl((string) $i['website_url']), erMapsLink((string) $nameEn, (string) $cEn), (string) $nameEn, '', $cUrl) ?>
+          <?= erMapClaimLink('i=' . $iid, true) ?>
 
           <?php if ($cUrl === ''): ?>
           <details class="i-courses">
             <summary class="btn btn-dark">
-              <span class="when-closed"><?= owBi('View Courses', 'عرض الدورات') ?></span>
-              <span class="when-open"><?= owBi('Hide Courses', 'إخفاء الدورات') ?></span>
+              <span class="when-closed"><?= erBi('View Courses', 'عرض الدورات') ?></span>
+              <span class="when-open"><?= erBi('Hide Courses', 'إخفاء الدورات') ?></span>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </summary>
             <?php if (!$list): $link = instContact($i, $nameEn); ?>
-              <p class="c-none"><?= owBi('No open courses right now. Ask the institute when the next one starts.', 'لا توجد دورات متاحة الآن. اسأل المعهد عن موعد الدورة القادمة.') ?></p>
-              <?php if ($link !== ''): ?><a class="btn btn-secondary btn-sm c-btn" href="<?= e($link) ?>"<?= strpos($link, 'http') === 0 ? ' target="_blank" rel="noopener"' : '' ?>><?= owBi('Contact the institute', 'تواصل مع المعهد') ?></a><?php endif; ?>
+              <p class="c-none"><?= erBi('No open courses right now. Ask the institute when the next one starts.', 'لا توجد دورات متاحة الآن. اسأل المعهد عن موعد الدورة القادمة.') ?></p>
+              <?php if ($link !== ''): ?><a class="btn btn-secondary btn-sm c-btn" href="<?= e($link) ?>"<?= strpos($link, 'http') === 0 ? ' target="_blank" rel="noopener"' : '' ?>><?= erBi('Contact the institute', 'تواصل مع المعهد') ?></a><?php endif; ?>
             <?php else: ?>
               <div class="c-list">
                 <?php foreach ($list as $c):
                   $ctEn = $c['title_en'] ?: $c['title_ar'];
                   $ctAr = $c['title_ar'] ?: $c['title_en'];
-                  [$wEn, $wAr] = owDateRangeBi($c['start_date'], $c['end_date']);
+                  [$wEn, $wAr] = erDateRangeBi($c['start_date'], $c['end_date']);
                   $price = (float) $c['price'];
                   $total = (int) $c['seats_total'];
                   $left  = (int) $c['seats_remaining'];
                   $link  = instContact($i, $ctEn);
                 ?>
                 <div class="c-item">
-                  <div class="c-title"><?= owBi($ctEn, $ctAr) ?></div>
+                  <div class="c-title"><?= erBi($ctEn, $ctAr) ?></div>
                   <div class="c-meta">
-                    <span><?= owBi($wEn, $wAr) ?></span>
-                    <span><b><?= $price <= 0 ? owBi('Free', 'مجاني') : owBi(number_format($price, $price == floor($price) ? 0 : 2) . ' SAR', number_format($price, $price == floor($price) ? 0 : 2) . ' ر.س') ?></b></span>
+                    <span><?= erBi($wEn, $wAr) ?></span>
+                    <span><b><?= $price <= 0 ? erBi('Free', 'مجاني') : erBi(number_format($price, $price == floor($price) ? 0 : 2) . ' SAR', number_format($price, $price == floor($price) ? 0 : 2) . ' ر.س') ?></b></span>
                     <span><?php
-                      if ($total <= 0)     echo owBi('Ask the institute about seats', 'اسأل المعهد عن المقاعد');
-                      elseif ($left <= 0)  echo owBi('Fully booked', 'اكتمل العدد');
-                      else                 echo owBi($left . ' of ' . $total . ' seats left', 'متبق ' . $left . ' من ' . $total . ' مقعدا');
+                      if ($total <= 0)     echo erBi('Ask the institute about seats', 'اسأل المعهد عن المقاعد');
+                      elseif ($left <= 0)  echo erBi('Fully booked', 'اكتمل العدد');
+                      else                 echo erBi($left . ' of ' . $total . ' seats left', 'متبق ' . $left . ' من ' . $total . ' مقعدا');
                     ?></span>
                   </div>
                   <?php if ((int) ($c['bookable'] ?? 0) === 1): /* a course booked on ERTSSAM (14 Nov 2026; shown only once switched on) */ ?>
-                    <a class="btn btn-primary btn-sm c-btn" href="course.php?id=<?= (int) $c['id'] ?>"><?= owBi('See the course and register', 'تفاصيل الدورة والتسجيل') ?></a>
+                    <a class="btn btn-primary btn-sm c-btn" href="course.php?id=<?= (int) $c['id'] ?>"><?= erBi('See the course and register', 'تفاصيل الدورة والتسجيل') ?></a>
                   <?php elseif ($link !== ''): ?>
-                    <a class="btn btn-primary btn-sm c-btn" href="<?= e($link) ?>"<?= strpos($link, 'http') === 0 ? ' target="_blank" rel="noopener"' : '' ?>><?= owBi('Register Interest', 'سجّل اهتمامك') ?></a>
+                    <a class="btn btn-primary btn-sm c-btn" href="<?= e($link) ?>"<?= strpos($link, 'http') === 0 ? ' target="_blank" rel="noopener"' : '' ?>><?= erBi('Register Interest', 'سجّل اهتمامك') ?></a>
                   <?php endif; ?>
                 </div>
                 <?php endforeach; ?>
@@ -574,33 +574,33 @@ html.dark-mode .m-map .leaflet-control-attribution a{color:#005f86;}
       </div><?php endif; ?>
     <?php endif; ?>
 
-<?php else: $K = OW_MAP_KINDS[$kind]; ?>
+<?php else: $K = ER_MAP_KINDS[$kind]; ?>
     <?php if (!$places && $free): ?>
       <div class="card empty-state d-empty reveal">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></svg>
-        <?= owBi('No places with free entry here yet. We add them once we check their official source.', 'لا توجد أماكن بدخول مجاني هنا بعد. نضيفها بعد التحقق من مصدرها الرسمي.') ?>
-        <div><a class="btn btn-secondary" href="<?= e($q($tab, $city, null, false)) ?>"><?= owBi('Show all places', 'اعرض كل الأماكن') ?></a></div>
+        <?= erBi('No places with free entry here yet. We add them once we check their official source.', 'لا توجد أماكن بدخول مجاني هنا بعد. نضيفها بعد التحقق من مصدرها الرسمي.') ?>
+        <div><a class="btn btn-secondary" href="<?= e($q($tab, $city, null, false)) ?>"><?= erBi('Show all places', 'اعرض كل الأماكن') ?></a></div>
       </div>
     <?php elseif (!$places): ?>
       <div class="card empty-state d-empty reveal">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11"/><path d="M9 21v-6h6v6"/></svg>
         <?php if ($sq !== ''): ?>
-          <?= owBi('No places match “' . $sq . '”. Try another name or city.', 'لا توجد أماكن تطابق «' . $sq . '». جرّب اسما أو مدينة أخرى.') ?>
-          <div><a class="btn btn-secondary" href="<?= e($q($tab, $city, '')) ?>"><?= owBi('Clear the search', 'امسح البحث') ?></a></div>
+          <?= erBi('No places match “' . $sq . '”. Try another name or city.', 'لا توجد أماكن تطابق «' . $sq . '». جرّب اسما أو مدينة أخرى.') ?>
+          <div><a class="btn btn-secondary" href="<?= e($q($tab, $city, '')) ?>"><?= erBi('Clear the search', 'امسح البحث') ?></a></div>
         <?php elseif ($city !== ''): ?>
-          <?= $kind === 'museum' ? owBi('No museums in this region on our map yet. Try another region.', 'لا متاحف في هذه المنطقة على خريطتنا بعد. جرّب منطقة أخرى.')
-                                 : owBi('No art galleries in this region on our map yet. Try another region.', 'لا معارض فنية في هذه المنطقة على خريطتنا بعد. جرّب منطقة أخرى.') ?>
-          <div><a class="btn btn-secondary" href="<?= e($q($tab, '')) ?>"><?= owBi('Show all regions', 'عرض كل المناطق') ?></a></div>
+          <?= $kind === 'museum' ? erBi('No museums in this region on our map yet. Try another region.', 'لا متاحف في هذه المنطقة على خريطتنا بعد. جرّب منطقة أخرى.')
+                                 : erBi('No art galleries in this region on our map yet. Try another region.', 'لا معارض فنية في هذه المنطقة على خريطتنا بعد. جرّب منطقة أخرى.') ?>
+          <div><a class="btn btn-secondary" href="<?= e($q($tab, '')) ?>"><?= erBi('Show all regions', 'عرض كل المناطق') ?></a></div>
         <?php else: ?>
-          <?= $kind === 'museum' ? owBi('We are gathering the best museums for you. Check back soon.', 'نجمع لك أجمل المتاحف. عد قريبا.')
-                                 : owBi('We are gathering the best art galleries for you. Check back soon.', 'نجمع لك أجمل المعارض الفنية. عد قريبا.') ?>
-          <div><a class="btn btn-primary" href="marketplace.php"><?= owBi('Explore the Gallery', 'تصفّح المعرض') ?></a></div>
+          <?= $kind === 'museum' ? erBi('We are gathering the best museums for you. Check back soon.', 'نجمع لك أجمل المتاحف. عد قريبا.')
+                                 : erBi('We are gathering the best art galleries for you. Check back soon.', 'نجمع لك أجمل المعارض الفنية. عد قريبا.') ?>
+          <div><a class="btn btn-primary" href="marketplace.php"><?= erBi('Explore the Gallery', 'تصفّح المعرض') ?></a></div>
         <?php endif; ?>
       </div>
     <?php else: ?>
       <p class="result-count"><?= $kind === 'museum'
-          ? owBi($n === 1 ? '1 museum' : $n . ' museums', $n === 1 ? 'متحف واحد' : ($n === 2 ? 'متحفان' : $n . ($n <= 10 ? ' متاحف' : ' متحفا')))
-          : owBi($n === 1 ? '1 art gallery' : $n . ' art galleries', $n === 1 ? 'معرض فني واحد' : ($n === 2 ? 'معرضان فنيان' : $n . ($n <= 10 ? ' معارض فنية' : ' معرضا فنيا'))) ?></p>
+          ? erBi($n === 1 ? '1 museum' : $n . ' museums', $n === 1 ? 'متحف واحد' : ($n === 2 ? 'متحفان' : $n . ($n <= 10 ? ' متاحف' : ' متحفا')))
+          : erBi($n === 1 ? '1 art gallery' : $n . ' art galleries', $n === 1 ? 'معرض فني واحد' : ($n === 2 ? 'معرضان فنيان' : $n . ($n <= 10 ? ' معارض فنية' : ' معرضا فنيا'))) ?></p>
       <?php $withPh = array_values(array_filter($places, $hasPhoto)); $noPh = array_values(array_filter($places, fn($p) => !$hasPhoto($p))); ?>
       <?php if ($withPh): ?><div class="i-grid m-grid m-grp"><?php foreach ($withPh as $p) echo $placeCard($p); ?></div><?php endif; ?>
       <?php if ($noPh): ?><div class="i-grid m-grid m-grp"><?php foreach ($noPh as $p) echo $placeCard($p); ?></div><?php endif; ?>
@@ -620,9 +620,9 @@ html.dark-mode .m-map .leaflet-control-attribution a{color:#005f86;}
   /* phones: the filters open in a sheet (owner, 29 Nov 2026) */
   var fb = document.getElementById('m-fbtn'), bar = document.getElementById('results'), sc = document.getElementById('m-scrim'), fx = document.getElementById('m-shx');
   var phone = window.matchMedia('(max-width: 640px)');
-  function shut(){ if (!bar.classList.contains('m-open')) return; bar.classList.remove('m-open'); sc.hidden = true; window.owMapSheet = false; fb.setAttribute('aria-expanded', 'false'); document.documentElement.classList.remove('m-lock'); fb.focus(); }
+  function shut(){ if (!bar.classList.contains('m-open')) return; bar.classList.remove('m-open'); sc.hidden = true; window.erMapSheet = false; fb.setAttribute('aria-expanded', 'false'); document.documentElement.classList.remove('m-lock'); fb.focus(); }
   if (fb && bar && sc) {
-    fb.addEventListener('click', function(){ bar.classList.add('m-open'); sc.hidden = false; window.owMapSheet = true; fb.setAttribute('aria-expanded', 'true'); document.documentElement.classList.add('m-lock'); var r = document.getElementById('region'); if (r) r.focus(); });
+    fb.addEventListener('click', function(){ bar.classList.add('m-open'); sc.hidden = false; window.erMapSheet = true; fb.setAttribute('aria-expanded', 'true'); document.documentElement.classList.add('m-lock'); var r = document.getElementById('region'); if (r) r.focus(); });
     sc.addEventListener('click', shut); if (fx) fx.addEventListener('click', shut);
     document.addEventListener('keydown', function(e){ if (e.key === 'Escape') shut(); });
     phone.addEventListener && phone.addEventListener('change', function(){ if (!phone.matches) shut(); });

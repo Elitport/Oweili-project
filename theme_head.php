@@ -7,74 +7,74 @@
  *  - The visitor's choice is saved in localStorage ('theme' = dark / light)
  *  - Before they choose, the phone or computer setting decides
  *  - Dark mode = class "dark-mode" on <html>; the colors live in ertssam.css
- *  - owThemeButton() prints the sun / moon button (nav.php, staff headers)
+ *  - erThemeButton() prints the sun / moon button (nav.php, staff headers)
  *  - also the page transition script (fade out on link click; fade in is CSS)
  * ===================================================================== */
-require_once __DIR__ . '/er_paths.php';   // owAsset(): links to our CSS and JS files
+require_once __DIR__ . '/er_paths.php';   // erAsset(): links to our CSS and JS files
 /* Admin email alerts held back so they arrive grouped (alert_lib.php): when a waiting
    group is due, it is sent after this page has been delivered (costs one file check). */
-if (!function_exists('owAlertsAfterPage')) {
-    function owAlertsAfterPage(): void {
+if (!function_exists('erAlertsAfterPage')) {
+    function erAlertsAfterPage(): void {
         if (function_exists('litespeed_finish_request')) litespeed_finish_request();
         elseif (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
         ignore_user_abort(true);
         if (!function_exists('getDB')) return;
         require_once __DIR__ . '/alert_lib.php';
-        owAlertsTick();
+        erAlertsTick();
     }
-    $owDue = __DIR__ . '/.logs/admin_alerts_due';
-    if (is_file($owDue) && (int) @file_get_contents($owDue) <= time() && !defined('OW_PREVIEW')) register_shutdown_function('owAlertsAfterPage');
+    $erDue = __DIR__ . '/.logs/admin_alerts_due';
+    if (is_file($erDue) && (int) @file_get_contents($erDue) <= time() && !defined('ER_PREVIEW')) register_shutdown_function('erAlertsAfterPage');
 }
 /* Bashro: a message that got 429 / 503 is tried again after a page is delivered (bashro_send.php) */
-if (is_file(__DIR__ . '/.logs/bashro_queue.json') && !function_exists('owBashroRetryAfterPage')) {
-    function owBashroRetryAfterPage(): void {
+if (is_file(__DIR__ . '/.logs/bashro_queue.json') && !function_exists('erBashroRetryAfterPage')) {
+    function erBashroRetryAfterPage(): void {
         if (function_exists('litespeed_finish_request')) litespeed_finish_request();
         elseif (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
         ignore_user_abort(true);
         if (!function_exists('getDB')) return;
-        try { require_once __DIR__ . '/bashro_send.php'; owBashroRetryDue(); } catch (Throwable $e) { error_log('owBashroRetry: ' . $e->getMessage()); }
+        try { require_once __DIR__ . '/bashro_send.php'; erBashroRetryDue(); } catch (Throwable $e) { error_log('erBashroRetry: ' . $e->getMessage()); }
     }
-    if (!defined('OW_PREVIEW')) register_shutdown_function('owBashroRetryAfterPage');   // never during the owner's Preview pages
+    if (!defined('ER_PREVIEW')) register_shutdown_function('erBashroRetryAfterPage');   // never during the owner's Preview pages
 }
 /* Once a day, after a page is delivered: private commission reference photos
-   are deleted 30 days after delivery (commission_lib.php owCommCleanup), and
-   (only once payments are switched on) escrow: reminders to collectors and payout requests to the owner, never a payment by itself (order_lib.php owOrderPayoutChecks) */
-if (!function_exists('owCommAfterPage')) {
-    function owCommAfterPage(): void {
+   are deleted 30 days after delivery (commission_lib.php erCommCleanup), and
+   (only once payments are switched on) escrow: reminders to collectors and payout requests to the owner, never a payment by itself (order_lib.php erOrderPayoutChecks) */
+if (!function_exists('erCommAfterPage')) {
+    function erCommAfterPage(): void {
         if (function_exists('litespeed_finish_request')) litespeed_finish_request();
         elseif (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
         ignore_user_abort(true);
         if (!function_exists('getDB')) return;
-        try { require_once __DIR__ . '/commission_lib.php'; owCommCleanupTick(); } catch (Throwable $e) { error_log('owCommAfterPage: ' . $e->getMessage()); }
-        try { require_once __DIR__ . '/identity_lib.php'; owIdPurgeDue(); } catch (Throwable $e) { error_log('owIdPurgeDue: ' . $e->getMessage()); }   // identity documents past their keeping years (27 Nov 2026)
-        try { require_once __DIR__ . '/address_lib.php'; owAddrPurgeDue(); } catch (Throwable $e) { error_log('owAddrPurgeDue: ' . $e->getMessage()); }   // delivery addresses past their keeping years (29 Nov 2026)
-        try { require_once __DIR__ . '/order_lib.php'; owOrderAutoRelease(); } catch (Throwable $e) { error_log('owOrderAutoRelease: ' . $e->getMessage()); }   // escrow: does nothing while payments are off
+        try { require_once __DIR__ . '/commission_lib.php'; erCommCleanupTick(); } catch (Throwable $e) { error_log('erCommAfterPage: ' . $e->getMessage()); }
+        try { require_once __DIR__ . '/identity_lib.php'; erIdPurgeDue(); } catch (Throwable $e) { error_log('erIdPurgeDue: ' . $e->getMessage()); }   // identity documents past their keeping years (27 Nov 2026)
+        try { require_once __DIR__ . '/address_lib.php'; erAddrPurgeDue(); } catch (Throwable $e) { error_log('erAddrPurgeDue: ' . $e->getMessage()); }   // delivery addresses past their keeping years (29 Nov 2026)
+        try { require_once __DIR__ . '/order_lib.php'; erOrderAutoRelease(); } catch (Throwable $e) { error_log('erOrderAutoRelease: ' . $e->getMessage()); }   // escrow: does nothing while payments are off
     }
-    $owCommDay = __DIR__ . '/.logs/commission_cleanup_day';
-    if ((!is_file($owCommDay) || trim((string) @file_get_contents($owCommDay)) !== gmdate('Y-m-d')) && !defined('OW_PREVIEW')) register_shutdown_function('owCommAfterPage');
+    $erCommDay = __DIR__ . '/.logs/commission_cleanup_day';
+    if ((!is_file($erCommDay) || trim((string) @file_get_contents($erCommDay)) !== gmdate('Y-m-d')) && !defined('ER_PREVIEW')) register_shutdown_function('erCommAfterPage');
 }
-if (!function_exists('owThemeButton')) {
-    /* The light / dark button. One shared look on every page (.ow-ctl in ertssam.css);
+if (!function_exists('erThemeButton')) {
+    /* The light / dark button. One shared look on every page (.er-ctl in ertssam.css);
        the old $class argument is ignored on purpose, so pages can never drift apart. */
-    function owThemeButton(string $class = ''): void {
-        echo '<button type="button" class="ow-ctl theme-btn" onclick="owToggleTheme()" title="Dark mode" aria-label="Dark mode">'
+    function erThemeButton(string $class = ''): void {
+        echo '<button type="button" class="er-ctl theme-btn" onclick="erToggleTheme()" title="Dark mode" aria-label="Dark mode">'
            . '<svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>'
            . '<svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>'
            . '</button>';
     }
     /* The language button + the light / dark button, side by side, the same on every page.
        $onclick is the page's own language switch (tgl() on public pages, tglLang() on admin). */
-    function owCornerControls(string $onclick = 'tgl()'): void {
+    function erCornerControls(string $onclick = 'tgl()'): void {
         require_once __DIR__ . '/lang_lib.php';
-        echo '<span class="ow-ctls"><button type="button" class="ow-ctl lang-btn" id="lb" onclick="' . htmlspecialchars($onclick, ENT_QUOTES, 'UTF-8') . '" aria-label="' . (owIsAr() ? 'English' : 'العربية') . '">' . (owIsAr() ? 'E' : 'ع') . '</button>';   // one letter; screen readers hear the full name (owner, 10 Nov 2026)
-        owThemeButton();
+        echo '<span class="er-ctls"><button type="button" class="er-ctl lang-btn" id="lb" onclick="' . htmlspecialchars($onclick, ENT_QUOTES, 'UTF-8') . '" aria-label="' . (erIsAr() ? 'English' : 'العربية') . '">' . (erIsAr() ? 'E' : 'ع') . '</button>';   // one letter; screen readers hear the full name (owner, 10 Nov 2026)
+        erThemeButton();
         echo '</span>';
     }
 }
-if (!defined('OW_THEME_HEAD')):
-    define('OW_THEME_HEAD', true);
+if (!defined('ER_THEME_HEAD')):
+    define('ER_THEME_HEAD', true);
 ?>
-<style>html{background:#fff}html.dark-mode{background:#0F1520}html.ow-wait body{visibility:hidden;animation:owShow 0s 1.5s forwards}@keyframes owShow{to{visibility:visible}}</style>
+<style>html{background:#fff}html.dark-mode{background:#0F1520}html.er-wait body{visibility:hidden;animation:erShow 0s 1.5s forwards}@keyframes erShow{to{visibility:visible}}</style>
 <?php require_once __DIR__ . '/page_cache.php'; ?>
 <?php require_once __DIR__ . '/lang_lib.php'; ?>
 <script>
@@ -97,18 +97,18 @@ if (!defined('OW_THEME_HEAD')):
    pages' own scripts), and (2) reloads a kept copy made in the other language
    (Back button, early loading, a page prepared in the background). */
 (function(){
-  var d = document.documentElement, L = <?= json_encode(owLang()) ?>;
-  window.OW_LANG = L;
+  var d = document.documentElement, L = <?= json_encode(erLang()) ?>;
+  window.ER_LANG = L;
   var url = /[?&]lang=(ar|en)(&|#|$)/.test(location.search);
   function ck(){ var m = document.cookie.match(/(?:^|;\s*)er_lang=(ar|en)/); return m ? m[1] : null; }
   function setCk(l){ try { document.cookie = 'er_lang=' + l + ';path=/;max-age=31536000;samesite=lax' + (location.protocol === 'https:' ? ';secure' : ''); } catch (e) {} }
   function setLs(l){ try { localStorage.setItem('lang', l); } catch (e) {} }
-  function stale(){ var c = ck(); return !!c && c !== window.OW_LANG && !url; }
+  function stale(){ var c = ck(); return !!c && c !== window.ER_LANG && !url; }
   function again(){
     var k = 'er_lang_rl', now = Date.now(), last = 0;
     try { last = +sessionStorage.getItem(k) || 0; sessionStorage.setItem(k, String(now)); } catch (e) {}
     if (now - last < 5000) return false;   // never a reload loop
-    d.classList.add('ow-wait'); location.reload(); return true;
+    d.classList.add('er-wait'); location.reload(); return true;
   }
   var c = ck();
   if (!c) {
@@ -117,7 +117,7 @@ if (!defined('OW_THEME_HEAD')):
     if ((ls === 'ar' || ls === 'en') && ls !== L && !url) { setCk(ls); if (!document.prerendering && again()) return; }
     else setCk(L);
   } else if (stale() && !document.prerendering) { if (again()) return; }
-  setLs(window.OW_LANG);
+  setLs(window.ER_LANG);
   if (document.prerendering) document.addEventListener('prerenderingchange', function(){ if (stale()) again(); }, { once: true });
   window.addEventListener('pageshow', function(e){ if (e.persisted && stale()) again(); });
   /* after the language button the page is fetched again, so every word comes from the server
@@ -127,8 +127,8 @@ if (!defined('OW_THEME_HEAD')):
   document.addEventListener('input', function(){ typed = true; }, true);
   new MutationObserver(function(){
     var l = (d.getAttribute('lang') === 'ar' || d.getAttribute('dir') === 'rtl') ? 'ar' : 'en';
-    if (l !== window.OW_LANG) {
-      window.OW_LANG = l; setCk(l); setLs(l);
+    if (l !== window.ER_LANG) {
+      window.ER_LANG = l; setCk(l); setLs(l);
       /* a "lang=" left in the address would bring the old language back on the next reload
          (owner, 28 Nov 2026): the address now carries the new language */
       if (/[?&]lang=(ar|en)(&|#|$)/.test(location.search)) {
@@ -138,16 +138,16 @@ if (!defined('OW_THEME_HEAD')):
       } else if (!typed) location.reload();
     }
   }).observe(d, { attributes: true, attributeFilter: ['lang', 'dir'] });
-  document.addEventListener('DOMContentLoaded', function(){ d.classList.remove('ow-wait'); });
+  document.addEventListener('DOMContentLoaded', function(){ d.classList.remove('er-wait'); });
 })();
 </script>
-<script>window.OW_STATE = <?= json_encode(owStateCode()) ?>; window.OW_STATE_AT = <?= (int) round(microtime(true) * 1000) ?>; window.OW_PRIVATE = <?= defined('OW_PUBLIC_PAGE') ? 'false' : 'true' ?>;</script>
+<script>window.ER_STATE = <?= json_encode(erStateCode()) ?>; window.ER_STATE_AT = <?= (int) round(microtime(true) * 1000) ?>; window.ER_PRIVATE = <?= defined('ER_PUBLIC_PAGE') ? 'false' : 'true' ?>;</script>
 <script>/* Visitor city statistics (geo_lib.php): once per browser per day, after the page has loaded, a tiny signal to visit.php. The cookie holds only the date. Browsers run by test or robot software (navigator.webdriver) send nothing. */
-(function(){function go(){try{var t=new Date().toISOString().slice(0,10).replace(/-/g,''),c=document.cookie;if(/\/(admin|subadmin)[^\/]*$/.test(location.pathname)||/(^|; )er_nostat=/.test(c)||c.indexOf('er_seen='+t)>=0||!navigator.sendBeacon||navigator.webdriver)return;document.cookie='er_seen='+t+'; path=/; max-age=90000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');navigator.sendBeacon(<?= json_encode(owBase() . 'visit.php') ?>);}catch(e){}}
+(function(){function go(){try{var t=new Date().toISOString().slice(0,10).replace(/-/g,''),c=document.cookie;if(/\/(admin|subadmin)[^\/]*$/.test(location.pathname)||/(^|; )er_nostat=/.test(c)||c.indexOf('er_seen='+t)>=0||!navigator.sendBeacon||navigator.webdriver)return;document.cookie='er_seen='+t+'; path=/; max-age=90000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');navigator.sendBeacon(<?= json_encode(erBase() . 'visit.php') ?>);}catch(e){}}
 if(document.prerendering){document.addEventListener('prerenderingchange',go,{once:true});}else if(document.readyState==='complete'){setTimeout(go,0);}else{addEventListener('load',function(){setTimeout(go,0);});}})();</script>
 <?php /* The owner dashboard's anonymous counts (owner, 24 Nov 2026): page, item, language and device only; see assets/js/er_stat.js and stat.php */ ?>
-<script src="<?= owAsset('assets/js/er_stat.js') ?>" data-end="<?= owBase() ?>stat.php" defer></script>
-<link rel="preload" href="<?= owBase() ?>assets/fonts/dmsans-300-800-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="<?= erAsset('assets/js/er_stat.js') ?>" data-end="<?= erBase() ?>stat.php" defer></script>
+<link rel="preload" href="<?= erBase() ?>assets/fonts/dmsans-300-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <?php /* Instant page changes: Chrome, Edge and Android load a page in the background
    when the finger or mouse comes near its link (prefetch), and get it fully ready the
    moment it is pressed (prerender). Never for pages that change something when they
@@ -169,7 +169,7 @@ if(document.prerendering){document.addEventListener('prerenderingchange',go,{onc
   }
   function apply(mode){ d.classList.toggle('dark-mode', mode === 'dark'); sync(); }
   apply(saved() || (mq && mq.matches ? 'dark' : 'light'));
-  window.owToggleTheme = function(){
+  window.erToggleTheme = function(){
     var mode = isDark() ? 'light' : 'dark';
     try { localStorage.setItem(KEY, mode); } catch (e) {}
     apply(mode);
@@ -197,11 +197,11 @@ if(document.prerendering){document.addEventListener('prerenderingchange',go,{onc
   function pad(n){ return (n < 10 ? '0' : '') + n; }
   function show(iso){ var p = iso.split('-'); return +p[2] + '/' + +p[1] + '/' + p[0]; }
   function build(inp){
-    if (inp.dataset.owDate) return; inp.dataset.owDate = '1';
+    if (inp.dataset.erDate) return; inp.dataset.erDate = '1';
     var now = new Date().getFullYear(), min = inp.min || '', max = inp.max || '';
     var y0 = min ? +min.slice(0, 4) : now - 3, y1 = max ? +max.slice(0, 4) : now + 3;
     if (!min && max) y0 = Math.min(y0, y1 - 10);
-    var box = document.createElement('div'); box.className = 'ow-date';
+    var box = document.createElement('div'); box.className = 'er-date';
     var sd = document.createElement('select'), sm = document.createElement('select'), sy = document.createElement('select');
     [sd, sm, sy].forEach(function(s){ s.required = inp.required; box.appendChild(s); });
     if (inp.id) { sd.id = inp.id; inp.removeAttribute('id'); }
@@ -235,15 +235,15 @@ if(document.prerendering){document.addEventListener('prerenderingchange',go,{onc
      Our own button and line say it in the page language instead (the real box still does the work). */
   var FW = { en: ['Choose a file', 'Choose files', 'No file chosen', ' files chosen'], ar: ['اختر ملفا', 'اختر الملفات', 'لم يتم اختيار ملف', ' ملفات مختارة'] };
   function fileBox(inp){
-    if (inp.dataset.owFile || getComputedStyle(inp).display === 'none' || inp.offsetParent === null) return; inp.dataset.owFile = '1';
+    if (inp.dataset.erFile || getComputedStyle(inp).display === 'none' || inp.offsetParent === null) return; inp.dataset.erFile = '1';
     var box = document.createElement('span'), btn = document.createElement('button'), txt = document.createElement('span');
-    box.className = 'ow-file'; btn.type = 'button'; btn.className = 'btn btn-secondary btn-sm'; txt.className = 'ow-file-name';
+    box.className = 'er-file'; btn.type = 'button'; btn.className = 'btn btn-secondary btn-sm'; txt.className = 'er-file-name';
     function words(){ var w = FW[lang()], n = inp.files ? inp.files.length : 0;
       btn.textContent = inp.multiple ? w[1] : w[0];
       txt.textContent = n === 0 ? w[2] : (n === 1 ? inp.files[0].name : n + w[3]); }
     btn.addEventListener('click', function(){ inp.click(); });
     inp.addEventListener('change', words);
-    inp.classList.add('ow-file-input'); inp.tabIndex = -1;
+    inp.classList.add('er-file-input'); inp.tabIndex = -1;
     box.appendChild(btn); box.appendChild(txt); inp.parentNode.insertBefore(box, inp.nextSibling); words();
     new MutationObserver(words).observe(document.documentElement, { attributes: true, attributeFilter: ['dir'] });
   }
@@ -255,7 +255,7 @@ if(document.prerendering){document.addEventListener('prerenderingchange',go,{onc
    see @view-transition in ertssam.css). Browsers without the instant loading above
    (Safari on iPhone and Mac, Firefox) get their own early load: the moment a
    finger touches a link (or the mouse rests on it), that page is fetched with
-   X-Ow-Prefetch: 1. The server answers public pages with a 10-second copy
+   X-Er-Prefetch: 1. The server answers public pages with a 10-second copy
    (page_cache.php), so the tap a moment later opens it at once. Only PUBLIC
    pages are ever fetched early (the list below), never pages that change
    something when opened (Log out, email links, uploads, staff pages). */
@@ -274,18 +274,18 @@ if(document.prerendering){document.addEventListener('prerenderingchange',go,{onc
     if (u.pathname === '/artist_dashboard.php' && !/[?&]id=\d/.test(u.search)) return;   // only public profiles
     if (u.pathname === location.pathname && u.search === location.search) return;
     var k = u.pathname + u.search; if (done[k]) return; done[k] = 1; count++;
-    try { fetch(k, { credentials: 'same-origin', headers: { 'X-Ow-Prefetch': '1' } }).catch(function(){}); } catch (x) {}
+    try { fetch(k, { credentials: 'same-origin', headers: { 'X-Er-Prefetch': '1' } }).catch(function(){}); } catch (x) {}
   }
   /* Safety for kept copies (Back button, early loads): if the visitor signed in or
      out since this page was made, reload it, so nobody sees another sign-in state */
-  var made = window.OW_STATE_AT || 0;
+  var made = window.ER_STATE_AT || 0;
   function check(){
-    if (!window.OW_STATE || !window.fetch) return;
+    if (!window.ER_STATE || !window.fetch) return;
     fetch('/auth_state.php', { credentials: 'same-origin', cache: 'no-store' }).then(function(r){ return r.json(); })
-      .then(function(j){ if (j && j.s && j.s !== window.OW_STATE) location.reload(); }).catch(function(){});
+      .then(function(j){ if (j && j.s && j.s !== window.ER_STATE) location.reload(); }).catch(function(){});
   }
   /* private pages (dashboards, studio, admin, private links) are always made fresh, never shown from a kept copy */
-  window.addEventListener('pageshow', function(e){ if (!e.persisted) return; if (window.OW_PRIVATE) { location.reload(); return; } check(); });
+  window.addEventListener('pageshow', function(e){ if (!e.persisted) return; if (window.ER_PRIVATE) { location.reload(); return; } check(); });
   document.addEventListener('DOMContentLoaded', function(){ if (made && Date.now() - made > 3000) check(); });
   function link(e){ return e.target && e.target.closest ? e.target.closest('a[href]') : null; }
   /* photos: mark each one once it has loaded (or failed), so its soft placeholder tint goes away (ertssam.css) */
@@ -303,7 +303,7 @@ if(document.prerendering){document.addEventListener('prerenderingchange',go,{onc
     var nc = navigator.connection || {};
     lite = !!nc.saveData || /(^|-)(2g|3g)$/.test(nc.effectiveType || '') || matchMedia('(prefers-reduced-motion: reduce)').matches;
   } catch (e) {}
-  if (lite) d.classList.add('ow-lite');
+  if (lite) d.classList.add('er-lite');
   document.addEventListener('DOMContentLoaded', function(){
     if (lite) { document.querySelectorAll('video.bg-video, #vid').forEach(function(v){ if (v.getAttribute('src')) { v.removeAttribute('src'); v.load(); } }); return; }
   });

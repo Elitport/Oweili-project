@@ -2,7 +2,7 @@
 /* =====================================================================
  *  workshop_lib.php — artist workshops (owner, 25 Nov 2026), HIDDEN behind
  *  the switch "Artist workshops" (Admin → Settings → Hidden for now;
- *  site_settings artist_workshops_on, gallery_lib.php OW_HIDDEN_PARTS).
+ *  site_settings artist_workshops_on, gallery_lib.php ER_HIDDEN_PARTS).
  *
  *  1. An artist ASKS to offer workshops (artist_workshops.php). They can
  *     send the request only when the automatic conditions are met:
@@ -27,38 +27,38 @@ require_once __DIR__ . '/gallery_lib.php';
 require_once __DIR__ . '/request_lib.php';
 require_once __DIR__ . '/booking_lib.php';
 
-const OW_WS_MIN_MONTHS = 3;
-const OW_WS_MIN_WORKS  = 5;
-const OW_WS_BOOK_HOUR  = 5;   // bookings per visitor per hour
-const OW_WS_LEVELS = [
+const ER_WS_MIN_MONTHS = 3;
+const ER_WS_MIN_WORKS  = 5;
+const ER_WS_BOOK_HOUR  = 5;   // bookings per visitor per hour
+const ER_WS_LEVELS = [
     'beginner'     => ['Beginner', 'مبتدئ'],
     'intermediate' => ['Intermediate', 'متوسط'],
     'advanced'     => ['Advanced', 'متقدم'],
     'all'          => ['All levels', 'كل المستويات'],
 ];
-const OW_WS_MODES = ['in_person' => ['In person', 'حضوري'], 'online' => ['Online', 'عن بعد']];
-const OW_WS_REQ_MODES = ['in_person' => ['In person', 'حضوري'], 'online' => ['Online', 'عن بعد'], 'both' => ['In person and online', 'حضوري وعن بعد']];
-const OW_WS_STATUS = [
+const ER_WS_MODES = ['in_person' => ['In person', 'حضوري'], 'online' => ['Online', 'عن بعد']];
+const ER_WS_REQ_MODES = ['in_person' => ['In person', 'حضوري'], 'online' => ['Online', 'عن بعد'], 'both' => ['In person and online', 'حضوري وعن بعد']];
+const ER_WS_STATUS = [
     'pending'  => ['Waiting for approval', 'بانتظار الموافقة'],
     'approved' => ['Approved', 'معتمدة'],
     'refused'  => ['Not approved', 'لم تتم الموافقة'],
     'hidden'   => ['Hidden', 'مخفية'],
 ];
-const OW_WSB_STATUS = [
+const ER_WSB_STATUS = [
     'booked'    => ['Booked, waiting for payment', 'محجوز، بانتظار الدفع'],
     'paid'      => ['Paid', 'مدفوع'],
     'cancelled' => ['Cancelled', 'ملغى'],
 ];
 
-function owWsOn(): bool { return owPartOn('artist_workshops'); }
-function owWsReady(): bool { return owHasTable('artist_workshop_requests') && owHasTable('artist_workshops') && owHasTable('workshop_bookings'); }
-function owWsCommission(): float { return owCourseCommission(); }
+function erWsOn(): bool { return erPartOn('artist_workshops'); }
+function erWsReady(): bool { return erHasTable('artist_workshop_requests') && erHasTable('artist_workshops') && erHasTable('workshop_bookings'); }
+function erWsCommission(): float { return erCourseCommission(); }
 
 /* -------------------------------------------------------------------
  *  The conditions to qualify
  * ----------------------------------------------------------------- */
 /* When the account was approved: the first approval in the activity log; older accounts (approved before the log) count from sign-up */
-function owWsApprovedSince(array $u): ?string {
+function erWsApprovedSince(array $u): ?string {
     if ((int) ($u['is_approved'] ?? 0) !== 1) return null;
     try {
         $st = getDB()->prepare("SELECT MIN(created_at) FROM activity_log WHERE action = 'user_approve' AND target_type = 'user' AND target_id = :id");
@@ -68,20 +68,20 @@ function owWsApprovedSince(array $u): ?string {
     } catch (Throwable $e) {}
     return (string) ($u['created_at'] ?? '') ?: null;
 }
-function owWsApprovedWorks(int $uid): int {
+function erWsApprovedWorks(int $uid): int {
     try {
-        $st = getDB()->prepare('SELECT COUNT(*) FROM artworks a WHERE a.artist_id = :u AND ' . owArtworkStatusSql('a') . " IN ('approved','sold')");
+        $st = getDB()->prepare('SELECT COUNT(*) FROM artworks a WHERE a.artist_id = :u AND ' . erArtworkStatusSql('a') . " IN ('approved','sold')");
         $st->execute([':u' => $uid]); return (int) $st->fetchColumn();
     } catch (Throwable $e) { return 0; }
 }
-function owWsEverComplaint(int $uid): bool {
+function erWsEverComplaint(int $uid): bool {
     try {
-        if (!owHasTable('order_complaints') || !owHasTable('orders')) return false;
+        if (!erHasTable('order_complaints') || !erHasTable('orders')) return false;
         $st = getDB()->prepare('SELECT COUNT(*) FROM order_complaints c JOIN orders o ON o.id = c.order_id WHERE o.artist_id = :u');
         $st->execute([':u' => $uid]); return (int) $st->fetchColumn() > 0;
     } catch (Throwable $e) { return false; }
 }
-function owWsEverSuspended(array $u): bool {
+function erWsEverSuspended(array $u): bool {
     if (!empty($u['is_banned'])) return true;
     try {
         $st = getDB()->prepare("SELECT COUNT(*) FROM activity_log WHERE action = 'user_suspend' AND target_type = 'user' AND target_id = :id");
@@ -89,45 +89,45 @@ function owWsEverSuspended(array $u): bool {
     } catch (Throwable $e) { return false; }
 }
 /* Each automatic condition: [key, English, Arabic, met?, detail EN, detail AR] */
-function owWsChecks(array $u): array {
+function erWsChecks(array $u): array {
     require_once __DIR__ . '/sig_lib.php';
     $uid = (int) $u['id'];
-    $since = owWsApprovedSince($u);
+    $since = erWsApprovedSince($u);
     $months = $since ? (int) floor((time() - strtotime($since)) / (86400 * 30.44)) : 0;
-    $works = owWsApprovedWorks($uid);
+    $works = erWsApprovedWorks($uid);
     return [
-        ['months', 'Approved artist for at least ' . OW_WS_MIN_MONTHS . ' months', 'فنان معتمد منذ ' . OW_WS_MIN_MONTHS . ' أشهر على الأقل', $since !== null && $months >= OW_WS_MIN_MONTHS,
+        ['months', 'Approved artist for at least ' . ER_WS_MIN_MONTHS . ' months', 'فنان معتمد منذ ' . ER_WS_MIN_MONTHS . ' أشهر على الأقل', $since !== null && $months >= ER_WS_MIN_MONTHS,
             $since ? 'Now: ' . $months . ' month' . ($months === 1 ? '' : 's') : 'Your account is not approved yet', $since ? 'الآن: ' . $months . ' ' . ($months >= 3 && $months <= 10 ? 'أشهر' : 'شهر') : 'حسابك لم يُعتمد بعد'],
-        ['works', 'At least ' . OW_WS_MIN_WORKS . ' approved artworks', OW_WS_MIN_WORKS . ' أعمال معتمدة على الأقل', $works >= OW_WS_MIN_WORKS, 'Now: ' . $works, 'الآن: ' . $works],
-        ['complaint', 'No complaint about a sale, ever', 'لا شكوى على أي عملية بيع، أبدا', !owWsEverComplaint($uid), '', ''],
-        ['suspend', 'Never suspended', 'لم يُعلَّق الحساب أبدا', !owWsEverSuspended($u), '', ''],
+        ['works', 'At least ' . ER_WS_MIN_WORKS . ' approved artworks', ER_WS_MIN_WORKS . ' أعمال معتمدة على الأقل', $works >= ER_WS_MIN_WORKS, 'Now: ' . $works, 'الآن: ' . $works],
+        ['complaint', 'No complaint about a sale, ever', 'لا شكوى على أي عملية بيع، أبدا', !erWsEverComplaint($uid), '', ''],
+        ['suspend', 'Never suspended', 'لم يُعلَّق الحساب أبدا', !erWsEverSuspended($u), '', ''],
         ['email', 'Email confirmed', 'البريد الإلكتروني مؤكد', (int) ($u['is_verified'] ?? 0) === 1, '', ''],
-        ['sign', 'Signature on file', 'التوقيع محفوظ', owSigExists((string) $uid), '', ''],
+        ['sign', 'Signature on file', 'التوقيع محفوظ', erSigExists((string) $uid), '', ''],
     ];
 }
-function owWsQualifies(array $u): bool { foreach (owWsChecks($u) as $c) if (!$c[3]) return false; return true; }
+function erWsQualifies(array $u): bool { foreach (erWsChecks($u) as $c) if (!$c[3]) return false; return true; }
 
 /* -------------------------------------------------------------------
  *  Requests to offer workshops
  * ----------------------------------------------------------------- */
-function owWsLastRequest(int $uid): ?array {
-    if (!owWsReady()) return null;
+function erWsLastRequest(int $uid): ?array {
+    if (!erWsReady()) return null;
     $st = getDB()->prepare('SELECT * FROM artist_workshop_requests WHERE artist_id = :u ORDER BY id DESC LIMIT 1');
     $st->execute([':u' => $uid]); return $st->fetch() ?: null;
 }
-function owWsArtistApproved(int $uid): bool { $r = owWsLastRequest($uid); return $r !== null && $r['status'] === 'approved'; }
+function erWsArtistApproved(int $uid): bool { $r = erWsLastRequest($uid); return $r !== null && $r['status'] === 'approved'; }
 
 /* Returns '' when sent, else an error key */
-function owWsSendRequest(array $u, array &$errors): bool {
-    if (!owWsReady() || !owWsOn()) { $errors[] = ['Workshops are not open yet', 'ورش العمل غير متاحة بعد']; return false; }
-    $last = owWsLastRequest((int) $u['id']);
+function erWsSendRequest(array $u, array &$errors): bool {
+    if (!erWsReady() || !erWsOn()) { $errors[] = ['Workshops are not open yet', 'ورش العمل غير متاحة بعد']; return false; }
+    $last = erWsLastRequest((int) $u['id']);
     if ($last && in_array($last['status'], ['pending', 'approved'], true)) { $errors[] = ['You already sent a request', 'أرسلت طلبا من قبل']; return false; }
-    if (!owWsQualifies($u)) { $errors[] = ['Some conditions are not met yet', 'بعض الشروط لم تتحقق بعد']; return false; }
-    $subjects = owReqClean('ws_subjects', 500);
-    $exp = owReqClean('ws_experience', 3000, true);
-    $plan = owReqClean('ws_plan', 3000, true);
-    $mode = array_key_exists($_POST['ws_mode'] ?? '', OW_WS_REQ_MODES) ? (string) $_POST['ws_mode'] : '';
-    $city = owReqClean('ws_city', 80);
+    if (!erWsQualifies($u)) { $errors[] = ['Some conditions are not met yet', 'بعض الشروط لم تتحقق بعد']; return false; }
+    $subjects = erReqClean('ws_subjects', 500);
+    $exp = erReqClean('ws_experience', 3000, true);
+    $plan = erReqClean('ws_plan', 3000, true);
+    $mode = array_key_exists($_POST['ws_mode'] ?? '', ER_WS_REQ_MODES) ? (string) $_POST['ws_mode'] : '';
+    $city = erReqClean('ws_city', 80);
     if (mb_strlen($subjects) < 3) $errors[] = ['Please write what you would teach', 'يرجى كتابة ما ستعلّمه'];
     if (mb_strlen($exp) < 20) $errors[] = ['Please describe your teaching experience (at least a few lines)', 'يرجى وصف خبرتك في التدريس (بضعة أسطر على الأقل)'];
     if (mb_strlen($plan) < 20) $errors[] = ['Please write your first workshop plan: title, level, hours, materials, seats and price', 'يرجى كتابة خطة ورشتك الأولى: العنوان والمستوى والساعات والأدوات والمقاعد والسعر'];
@@ -137,25 +137,25 @@ function owWsSendRequest(array $u, array &$errors): bool {
     getDB()->prepare('INSERT INTO artist_workshop_requests (artist_id, subjects, experience, plan, mode, city) VALUES (:a, :s, :e, :p, :m, :c)')
            ->execute([':a' => (int) $u['id'], ':s' => $subjects, ':e' => $exp, ':p' => $plan, ':m' => $mode, ':c' => $mode === 'online' ? '' : $city]);
     $id = (int) getDB()->lastInsertId();
-    owLog('workshop_request', 'workshop_request', $id, '', ['type' => 'artist', 'id' => (int) $u['id']]);
+    erLog('workshop_request', 'workshop_request', $id, '', ['type' => 'artist', 'id' => (int) $u['id']]);
     require_once __DIR__ . '/alert_lib.php';
-    owAdminAlert('workshop', 'An artist asks to offer workshops', 'فنان يطلب تقديم ورش عمل', 'admin_workshops.php#requests');
+    erAdminAlert('workshop', 'An artist asks to offer workshops', 'فنان يطلب تقديم ورش عمل', 'admin_workshops.php#requests');
     return true;
 }
-function owWsDecideRequest(int $id, bool $approve, string $reason): bool {
-    if (!owWsReady()) return false;
+function erWsDecideRequest(int $id, bool $approve, string $reason): bool {
+    if (!erWsReady()) return false;
     $reason = mb_substr(trim($reason), 0, 500);
     if (!$approve && $reason === '') return false;
     $st = getDB()->prepare("SELECT * FROM artist_workshop_requests WHERE id = :id AND status = 'pending'"); $st->execute([':id' => $id]);
     $r = $st->fetch(); if (!$r) return false;
     getDB()->prepare('UPDATE artist_workshop_requests SET status = :s, reason = :r, decided_at = NOW() WHERE id = :id')
            ->execute([':s' => $approve ? 'approved' : 'refused', ':r' => $reason, ':id' => $id]);
-    owLog($approve ? 'workshop_request_approve' : 'workshop_request_refuse', 'workshop_request', $id, $reason, ['type' => 'admin', 'id' => null]);
+    erLog($approve ? 'workshop_request_approve' : 'workshop_request_refuse', 'workshop_request', $id, $reason, ['type' => 'admin', 'id' => null]);
     require_once __DIR__ . '/approval_lib.php';
-    if ($approve) owTellUser((int) $r['artist_id'], 'You can offer workshops on ERTSSAM · يمكنك تقديم ورش عمل في ارتسام',
+    if ($approve) erTellUser((int) $r['artist_id'], 'You can offer workshops on ERTSSAM · يمكنك تقديم ورش عمل في ارتسام',
         'Your request to offer workshops is approved. You can now add your first workshop. Each workshop is checked by the ERTSSAM team before visitors see it.',
         'تمت الموافقة على طلبك لتقديم ورش العمل. يمكنك الآن إضافة ورشتك الأولى. يراجع فريق ارتسام كل ورشة قبل أن يراها الزوار.', 'artist_workshops.php');
-    else owTellUser((int) $r['artist_id'], 'Your workshop request · طلب ورش العمل',
+    else erTellUser((int) $r['artist_id'], 'Your workshop request · طلب ورش العمل',
         'Your request to offer workshops was not approved this time. Reason: ' . $reason,
         'لم تتم الموافقة على طلبك لتقديم ورش العمل هذه المرة. السبب: ' . $reason, 'artist_workshops.php');
     return true;
@@ -164,36 +164,36 @@ function owWsDecideRequest(int $id, bool $approve, string $reason): bool {
 /* -------------------------------------------------------------------
  *  Workshops
  * ----------------------------------------------------------------- */
-function owWsGet(int $id): ?array {
-    if (!owWsReady()) return null;
+function erWsGet(int $id): ?array {
+    if (!erWsReady()) return null;
     $st = getDB()->prepare('SELECT * FROM artist_workshops WHERE id = :id'); $st->execute([':id' => $id]);
     return $st->fetch() ?: null;
 }
-function owWsOfArtist(int $uid): array {
-    if (!owWsReady()) return [];
+function erWsOfArtist(int $uid): array {
+    if (!erWsReady()) return [];
     $st = getDB()->prepare("SELECT w.*, (SELECT COUNT(*) FROM workshop_bookings b WHERE b.workshop_id = w.id AND b.status <> 'cancelled') AS booked
                             FROM artist_workshops w WHERE w.artist_id = :u ORDER BY w.start_date DESC, w.id DESC");
     $st->execute([':u' => $uid]); return $st->fetchAll();
 }
-function owWsBookedCount(int $wid): int {
+function erWsBookedCount(int $wid): int {
     $st = getDB()->prepare("SELECT COUNT(*) FROM workshop_bookings WHERE workshop_id = :w AND status <> 'cancelled'"); $st->execute([':w' => $wid]);
     return (int) $st->fetchColumn();
 }
-function owWsSeatsLeft(array $w): int { return max(0, (int) $w['seats'] - owWsBookedCount((int) $w['id'])); }
+function erWsSeatsLeft(array $w): int { return max(0, (int) $w['seats'] - erWsBookedCount((int) $w['id'])); }
 
 /* Checks the workshop form. Returns the clean row or null with $errors */
-function owWsClean(array &$errors): ?array {
+function erWsClean(array &$errors): ?array {
     $d = [
-        'title_en' => owReqClean('title_en', 200), 'title_ar' => owReqClean('title_ar', 200),
-        'desc_en' => owReqClean('desc_en', 3000, true), 'desc_ar' => owReqClean('desc_ar', 3000, true),
-        'level' => array_key_exists($_POST['level'] ?? '', OW_WS_LEVELS) ? (string) $_POST['level'] : '',
-        'mode' => array_key_exists($_POST['mode'] ?? '', OW_WS_MODES) ? (string) $_POST['mode'] : '',
-        'city' => owReqClean('city', 80),
+        'title_en' => erReqClean('title_en', 200), 'title_ar' => erReqClean('title_ar', 200),
+        'desc_en' => erReqClean('desc_en', 3000, true), 'desc_ar' => erReqClean('desc_ar', 3000, true),
+        'level' => array_key_exists($_POST['level'] ?? '', ER_WS_LEVELS) ? (string) $_POST['level'] : '',
+        'mode' => array_key_exists($_POST['mode'] ?? '', ER_WS_MODES) ? (string) $_POST['mode'] : '',
+        'city' => erReqClean('city', 80),
         'start_date' => (string) ($_POST['start_date'] ?? ''), 'end_date' => (string) ($_POST['end_date'] ?? ''),
-        'schedule_en' => owReqClean('schedule_en', 200), 'schedule_ar' => owReqClean('schedule_ar', 200),
-        'hours' => (float) str_replace(',', '.', owDigitsWestern((string) ($_POST['hours'] ?? '0'))),
-        'price' => (float) str_replace(',', '', owDigitsWestern((string) ($_POST['price'] ?? '0'))),
-        'seats' => (int) owDigitsWestern((string) ($_POST['seats'] ?? '0')),
+        'schedule_en' => erReqClean('schedule_en', 200), 'schedule_ar' => erReqClean('schedule_ar', 200),
+        'hours' => (float) str_replace(',', '.', erDigitsWestern((string) ($_POST['hours'] ?? '0'))),
+        'price' => (float) str_replace(',', '', erDigitsWestern((string) ($_POST['price'] ?? '0'))),
+        'seats' => (int) erDigitsWestern((string) ($_POST['seats'] ?? '0')),
         'materials' => isset($_POST['materials']) ? 1 : 0,
     ];
     if ($d['title_en'] === '' && $d['title_ar'] === '') $errors[] = ['Please write the workshop title (Arabic or English)', 'يرجى كتابة عنوان الورشة (بالعربية أو الإنجليزية)'];
@@ -214,17 +214,17 @@ function owWsClean(array &$errors): ?array {
     if ($d['seats'] < 1 || $d['seats'] > 200) $errors[] = ['Please write the number of seats (1 to 200)', 'يرجى كتابة عدد المقاعد (1 إلى 200)'];
     return $errors ? null : $d;
 }
-function owDigitsWestern(string $s): string { return strtr($s, ['٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9', '٫' => '.', '٬' => ',']); }
+function erDigitsWestern(string $s): string { return strtr($s, ['٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9', '٫' => '.', '٬' => ',']); }
 
 /* New ($id = 0) or changed workshop: always waits for the owner. Returns the id or 0 */
-function owWsSave(int $uid, int $id, array &$errors): int {
-    if (!owWsReady() || !owWsOn() || !owWsArtistApproved($uid)) { $errors[] = ['You cannot add workshops yet', 'لا يمكنك إضافة ورش بعد']; return 0; }
+function erWsSave(int $uid, int $id, array &$errors): int {
+    if (!erWsReady() || !erWsOn() || !erWsArtistApproved($uid)) { $errors[] = ['You cannot add workshops yet', 'لا يمكنك إضافة ورش بعد']; return 0; }
     if ($id > 0) {
-        $w = owWsGet($id);
+        $w = erWsGet($id);
         if (!$w || (int) $w['artist_id'] !== $uid) { $errors[] = ['Workshop not found', 'الورشة غير موجودة']; return 0; }
-        if (owWsBookedCount($id) > 0) { $errors[] = ['This workshop has bookings, so it cannot be changed here. Please write to ' . owContactEmail(), 'لهذه الورشة حجوزات، لذا لا يمكن تعديلها هنا. يرجى مراسلة ' . owContactEmail()]; return 0; }
+        if (erWsBookedCount($id) > 0) { $errors[] = ['This workshop has bookings, so it cannot be changed here. Please write to ' . erContactEmail(), 'لهذه الورشة حجوزات، لذا لا يمكن تعديلها هنا. يرجى مراسلة ' . erContactEmail()]; return 0; }
     }
-    $d = owWsClean($errors); if (!$d) return 0;
+    $d = erWsClean($errors); if (!$d) return 0;
     $cols = array_keys($d);
     if ($id > 0) {
         $set = implode(', ', array_map(fn($c) => "$c = :$c", $cols));
@@ -235,13 +235,13 @@ function owWsSave(int $uid, int $id, array &$errors): int {
         getDB()->prepare('INSERT INTO artist_workshops (artist_id, ' . implode(', ', $cols) . ') VALUES (:u, :' . implode(', :', $cols) . ')')->execute($p);
         $id = (int) getDB()->lastInsertId();
     }
-    owLog('workshop_submit', 'workshop', $id, '', ['type' => 'artist', 'id' => $uid]);
+    erLog('workshop_submit', 'workshop', $id, '', ['type' => 'artist', 'id' => $uid]);
     require_once __DIR__ . '/alert_lib.php';
-    owAdminAlert('workshop', 'Workshop waiting for approval: ' . $d['title_en'], 'ورشة بانتظار الموافقة: ' . $d['title_ar'], 'admin_workshops.php#workshops');
+    erAdminAlert('workshop', 'Workshop waiting for approval: ' . $d['title_en'], 'ورشة بانتظار الموافقة: ' . $d['title_ar'], 'admin_workshops.php#workshops');
     return $id;
 }
-function owWsDecide(int $id, string $do, string $reason): bool {
-    $w = owWsGet($id); if (!$w) return false;
+function erWsDecide(int $id, string $do, string $reason): bool {
+    $w = erWsGet($id); if (!$w) return false;
     $reason = mb_substr(trim($reason), 0, 500);
     $to = ['approve' => 'approved', 'refuse' => 'refused', 'hide' => 'hidden', 'show' => 'approved'][$do] ?? '';
     if ($to === '' || ($do === 'refuse' && $reason === '')) return false;
@@ -249,115 +249,115 @@ function owWsDecide(int $id, string $do, string $reason): bool {
     if ($do === 'hide' && $w['status'] !== 'approved') return false;
     if ($do === 'show' && $w['status'] !== 'hidden') return false;
     getDB()->prepare('UPDATE artist_workshops SET status = :s, reason = :r, decided_at = NOW() WHERE id = :id')->execute([':s' => $to, ':r' => $reason, ':id' => $id]);
-    owLog('workshop_' . $do, 'workshop', $id, $reason, ['type' => 'admin', 'id' => null]);
+    erLog('workshop_' . $do, 'workshop', $id, $reason, ['type' => 'admin', 'id' => null]);
     require_once __DIR__ . '/approval_lib.php';
-    if ($do === 'approve') owTellUser((int) $w['artist_id'], 'Your workshop is approved · تمت الموافقة على ورشتك',
+    if ($do === 'approve') erTellUser((int) $w['artist_id'], 'Your workshop is approved · تمت الموافقة على ورشتك',
         'Your workshop "' . $w['title_en'] . '" is approved. Visitors can now book a seat.', 'تمت الموافقة على ورشتك «' . $w['title_ar'] . '». يمكن للزوار الآن حجز مقعد.', 'artist_workshops.php');
-    if ($do === 'refuse') owTellUser((int) $w['artist_id'], 'Your workshop · ورشتك',
+    if ($do === 'refuse') erTellUser((int) $w['artist_id'], 'Your workshop · ورشتك',
         'Your workshop "' . $w['title_en'] . '" was not approved. Reason: ' . $reason, 'لم تتم الموافقة على ورشتك «' . $w['title_ar'] . '». السبب: ' . $reason, 'artist_workshops.php');
     return true;
 }
 
 /* What visitors may see: approved workshops of approved, not suspended artists, not started yet */
-function owWsPublicSql(string $w = 'w', string $u = 'u'): string {
+function erWsPublicSql(string $w = 'w', string $u = 'u'): string {
     return "$w.status = 'approved' AND $w.start_date > CURDATE() AND $u.role = 'artist' AND $u.is_approved = 1 AND COALESCE($u.is_banned, 0) = 0";
 }
-function owWsPublicList(int $artistId = 0): array {
-    if (!owWsReady()) return [];
+function erWsPublicList(int $artistId = 0): array {
+    if (!erWsReady()) return [];
     require_once __DIR__ . '/artwork_lib.php';
-    $sql = 'SELECT w.*, ' . owArtistNameSql('u') . "
-            FROM artist_workshops w JOIN users u ON u.id = w.artist_id WHERE " . owWsPublicSql() . ($artistId > 0 ? ' AND w.artist_id = :a' : '') . ' ORDER BY w.start_date, w.id';
+    $sql = 'SELECT w.*, ' . erArtistNameSql('u') . "
+            FROM artist_workshops w JOIN users u ON u.id = w.artist_id WHERE " . erWsPublicSql() . ($artistId > 0 ? ' AND w.artist_id = :a' : '') . ' ORDER BY w.start_date, w.id';
     $st = getDB()->prepare($sql); $st->execute($artistId > 0 ? [':a' => $artistId] : []);
     return $st->fetchAll();
 }
-function owWsPublicGet(int $id): ?array {
-    if (!owWsReady()) return null;
+function erWsPublicGet(int $id): ?array {
+    if (!erWsReady()) return null;
     require_once __DIR__ . '/artwork_lib.php';
-    $st = getDB()->prepare('SELECT w.*, ' . owArtistNameSql('u') . '
-                            FROM artist_workshops w JOIN users u ON u.id = w.artist_id WHERE w.id = :id AND ' . owWsPublicSql());
+    $st = getDB()->prepare('SELECT w.*, ' . erArtistNameSql('u') . '
+                            FROM artist_workshops w JOIN users u ON u.id = w.artist_id WHERE w.id = :id AND ' . erWsPublicSql());
     $st->execute([':id' => $id]); return $st->fetch() ?: null;
 }
 
 /* -------------------------------------------------------------------
  *  Bookings
  * ----------------------------------------------------------------- */
-function owWsFirstName(string $name): string {
+function erWsFirstName(string $name): string {
     $p = preg_split('/\s+/u', trim($name)) ?: [];
     return mb_substr((string) ($p[0] ?? ''), 0, 30);
 }
 /* "Book your seat". Returns the booking ref or '' with $errors */
-function owWsBook(array $w, array &$errors): string {
-    if (!owWsReady()) { $errors[] = ['Booking is not open yet', 'الحجز غير متاح بعد']; return ''; }
+function erWsBook(array $w, array &$errors): string {
+    if (!erWsReady()) { $errors[] = ['Booking is not open yet', 'الحجز غير متاح بعد']; return ''; }
     if (trim((string) ($_POST['website'] ?? '')) !== '') { $errors[] = ['We could not save your booking. Please try again.', 'تعذر حفظ حجزك. حاول مرة أخرى.']; return ''; }   // the hidden robot trap
-    $b = owReqBuyer($errors);
+    $b = erReqBuyer($errors);
     if (!isset($_POST['rules_ok'])) $errors[] = ['Please accept the booking and refund rules', 'يرجى الموافقة على قواعد الحجز والاسترداد'];
     if ($errors) return '';
-    if (owReqLimited('workshop_book', OW_WS_BOOK_HOUR)) { $errors[] = ['Too many bookings from this device. Please try again in an hour.', 'حجوزات كثيرة من هذا الجهاز. حاول مرة أخرى بعد ساعة.']; return ''; }
+    if (erReqLimited('workshop_book', ER_WS_BOOK_HOUR)) { $errors[] = ['Too many bookings from this device. Please try again in an hour.', 'حجوزات كثيرة من هذا الجهاز. حاول مرة أخرى بعد ساعة.']; return ''; }
     $db = getDB();
     try {
         $db->beginTransaction();
         $lock = $db->prepare('SELECT seats FROM artist_workshops WHERE id = :id FOR UPDATE'); $lock->execute([':id' => (int) $w['id']]);
-        if (owWsSeatsLeft($w) < 1) { $db->rollBack(); $errors[] = ['Sorry, this workshop is full', 'عذرا، اكتملت مقاعد هذه الورشة']; return ''; }
+        if (erWsSeatsLeft($w) < 1) { $db->rollBack(); $errors[] = ['Sorry, this workshop is full', 'عذرا، اكتملت مقاعد هذه الورشة']; return ''; }
         $dup = $db->prepare('SELECT id FROM workshop_bookings WHERE workshop_id = :w AND email = :e'); $dup->execute([':w' => (int) $w['id'], ':e' => $b['email']]);
         if ($dup->fetch()) { $db->rollBack(); $errors[] = ['This email has already booked this workshop', 'هذا البريد حجز هذه الورشة من قبل']; return ''; }
-        $price = (float) $w['price']; $rate = owWsCommission(); $sp = owSplit($price, $rate);
-        $ref = owBookRef('W', 'workshop_bookings');
+        $price = (float) $w['price']; $rate = erWsCommission(); $sp = erSplit($price, $rate);
+        $ref = erBookRef('W', 'workshop_bookings');
         $free = $price <= 0;
         $db->prepare('INSERT INTO workshop_bookings (workshop_id, ref_no, name, phone, email, lang, amount, commission_rate, commission_amount, artist_amount, status, paid_at)
                       VALUES (:w, :r, :n, :p, :e, :l, :a, :cr, :ca, :aa, :s, ' . ($free ? 'NOW()' : 'NULL') . ')')
-           ->execute([':w' => (int) $w['id'], ':r' => $ref, ':n' => $b['name'], ':p' => $b['phone'], ':e' => $b['email'], ':l' => owIsAr() ? 'ar' : 'en',
+           ->execute([':w' => (int) $w['id'], ':r' => $ref, ':n' => $b['name'], ':p' => $b['phone'], ':e' => $b['email'], ':l' => erIsAr() ? 'ar' : 'en',
                       ':a' => $sp['gross'], ':cr' => $rate, ':ca' => $sp['commission'], ':aa' => $sp['partner'], ':s' => $free ? 'paid' : 'booked']);
         $bookingId = (int) $db->lastInsertId();
         $db->commit();
     } catch (Throwable $e) {
         if ($db->inTransaction()) $db->rollBack();
-        error_log('owWsBook: ' . $e->getMessage());
+        error_log('erWsBook: ' . $e->getMessage());
         $errors[] = ['We could not save your booking. Please try again.', 'تعذر حفظ حجزك. حاول مرة أخرى.']; return '';
     }
-    owReqCounted('workshop_book');
-    owLog('workshop_book', 'workshop', (int) $w['id'], $ref);
-    owReqTellBuyer($b['email'], 'We received your booking · وصلنا حجزك',
+    erReqCounted('workshop_book');
+    erLog('workshop_book', 'workshop', (int) $w['id'], $ref);
+    erReqTellBuyer($b['email'], 'We received your booking · وصلنا حجزك',
         'Thank you. Your seat in "' . $w['title_en'] . '" is ' . ($free ? 'confirmed' : 'booked') . '. Booking number: ' . $ref . '.' . ($free ? '' : ' The ERTSSAM team will contact you to arrange the payment.'),
         'شكرا لك. مقعدك في «' . $w['title_ar'] . '» ' . ($free ? 'مؤكد' : 'محجوز') . '. رقم الحجز: ' . $ref . '.' . ($free ? '' : ' سيتواصل معك فريق ارتسام لترتيب الدفع.'),
         'workshop.php?id=' . (int) $w['id']);
     require_once __DIR__ . '/alert_lib.php';
-    owAdminAlert('workshop', 'New workshop booking: ' . $w['title_en'], 'حجز جديد في ورشة: ' . $w['title_ar'], 'admin_workshops.php#bookings');
-    if ($free) { require_once __DIR__ . '/invoice_lib.php'; owInvoiceSend('workshop', $bookingId); }   // a free seat gets its receipt too (27 Nov 2026)
+    erAdminAlert('workshop', 'New workshop booking: ' . $w['title_en'], 'حجز جديد في ورشة: ' . $w['title_ar'], 'admin_workshops.php#bookings');
+    if ($free) { require_once __DIR__ . '/invoice_lib.php'; erInvoiceSend('workshop', $bookingId); }   // a free seat gets its receipt too (27 Nov 2026)
     return $ref;
 }
 /* The admin marks a booking paid: the artist's payout row is made (price minus the course commission) */
-function owWsMarkPaid(int $bookingId, string $payRef): bool {
+function erWsMarkPaid(int $bookingId, string $payRef): bool {
     $db = getDB();
     $st = $db->prepare("SELECT b.*, w.artist_id, w.title_en FROM workshop_bookings b JOIN artist_workshops w ON w.id = b.workshop_id WHERE b.id = :id AND b.status = 'booked'");
     $st->execute([':id' => $bookingId]); $b = $st->fetch(); if (!$b) return false;
     $db->prepare("UPDATE workshop_bookings SET status = 'paid', paid_at = NOW(), pay_ref = :r WHERE id = :id AND status = 'booked'")->execute([':r' => mb_substr(trim($payRef), 0, 120), ':id' => $bookingId]);
-    if ((float) $b['artist_amount'] > 0 && owHasTable('payouts')) {
-        $hasNote = owHasColumn('payouts', 'note');
+    if ((float) $b['artist_amount'] > 0 && erHasTable('payouts')) {
+        $hasNote = erHasColumn('payouts', 'note');
         $db->prepare('INSERT INTO payouts (artist_id, amount, currency, status' . ($hasNote ? ', note' : '') . ") VALUES (:a, :m, 'SAR', 'pending'" . ($hasNote ? ', :n' : '') . ')')
            ->execute(array_merge([':a' => (int) $b['artist_id'], ':m' => (float) $b['artist_amount']], $hasNote ? [':n' => 'Workshop ' . $b['ref_no']] : []));
     }
-    owLog('workshop_book_paid', 'workshop_booking', $bookingId, $b['ref_no'], ['type' => 'admin', 'id' => null]);
-    owReqTellBuyer((string) $b['email'], 'Your seat is confirmed · تم تأكيد مقعدك',
+    erLog('workshop_book_paid', 'workshop_booking', $bookingId, $b['ref_no'], ['type' => 'admin', 'id' => null]);
+    erReqTellBuyer((string) $b['email'], 'Your seat is confirmed · تم تأكيد مقعدك',
         'Thank you. We received your payment. Your seat in "' . $b['title_en'] . '" is confirmed. Booking number: ' . $b['ref_no'] . '.',
         'شكرا لك. وصلنا دفعك. تم تأكيد مقعدك في الورشة. رقم الحجز: ' . $b['ref_no'] . '.');
     require_once __DIR__ . '/invoice_lib.php';
-    owInvoiceSend('workshop', $bookingId);   // the receipt or tax invoice, by email as a PDF (27 Nov 2026)
+    erInvoiceSend('workshop', $bookingId);   // the receipt or tax invoice, by email as a PDF (27 Nov 2026)
     return true;
 }
-function owWsCancelBooking(int $bookingId): bool {
+function erWsCancelBooking(int $bookingId): bool {
     $st = getDB()->prepare("UPDATE workshop_bookings SET status = 'cancelled', cancelled_at = NOW() WHERE id = :id AND status = 'booked'");
     $st->execute([':id' => $bookingId]);
     if ($st->rowCount() < 1) return false;
-    owLog('workshop_book_cancel', 'workshop_booking', $bookingId, '', ['type' => 'admin', 'id' => null]);
+    erLog('workshop_book_cancel', 'workshop_booking', $bookingId, '', ['type' => 'admin', 'id' => null]);
     return true;
 }
 /* For the artist: first names only, by workshop (never a full name, phone or email) */
-function owWsArtistBookings(int $uid): array {
-    if (!owWsReady()) return [];
+function erWsArtistBookings(int $uid): array {
+    if (!erWsReady()) return [];
     $st = getDB()->prepare("SELECT b.workshop_id, b.name, b.status FROM workshop_bookings b JOIN artist_workshops w ON w.id = b.workshop_id
                             WHERE w.artist_id = :u AND b.status <> 'cancelled' ORDER BY b.id");
     $st->execute([':u' => $uid]);
     $out = [];
-    foreach ($st->fetchAll() as $r) $out[(int) $r['workshop_id']][] = ['first' => owWsFirstName((string) $r['name']), 'paid' => $r['status'] === 'paid'];
+    foreach ($st->fetchAll() as $r) $out[(int) $r['workshop_id']][] = ['first' => erWsFirstName((string) $r['name']), 'paid' => $r['status'] === 'paid'];
     return $out;
 }

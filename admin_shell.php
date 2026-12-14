@@ -2,38 +2,38 @@
 /* =====================================================================
  *  admin_shell.php — the shared frame of the newer admin tools
  *  (admin_gallery.php, admin_requests.php, admin_orders.php):
- *    owIsAdmin()        the admin: signed in on admin.php with the admin
+ *    erIsAdmin()        the admin: signed in on admin.php with the admin
  *                       password, or an account with the admin role
- *    owAdminGate()      everyone else gets "Admin only" (403) and stops
- *    owAdminTop() / owAdminBottom()   page head, the staff bar (back link,
+ *    erAdminGate()      everyone else gets "Admin only" (403) and stops
+ *    erAdminTop() / erAdminBottom()   page head, the staff bar (back link,
  *                       language and dark mode) and the closing script
  *  Tables: none (users through currentUser)
  * ===================================================================== */
 require_once __DIR__ . '/platform_lib.php';
 
-function owIsAdmin(): bool {
+function erIsAdmin(): bool {
     $hash = defined('ADMIN_HASH') ? (string) ADMIN_HASH : '';
     if ($hash !== '' && !empty($_SESSION['is_admin']) && hash_equals(hash('sha256', $hash), (string) ($_SESSION['admin_sig'] ?? ''))) return true;
     if (function_exists('isLoggedIn') && isLoggedIn() && ($u = currentUser()) && ($u['role'] ?? '') === 'admin' && empty($u['is_banned'])) return true;
     return false;
 }
-function owAdminActor(): array {
+function erAdminActor(): array {
     if (!empty($_SESSION['user_id']) && ($u = currentUser()) && ($u['role'] ?? '') === 'admin') return ['type' => 'admin', 'id' => (int) $u['id']];
     return ['type' => 'admin', 'id' => null];
 }
-function owAdminGate(string $back = 'admin.php'): void {
-    if (owIsAdmin()) return;
+function erAdminGate(string $back = 'admin.php'): void {
+    if (erIsAdmin()) return;
     http_response_code(403); ?>
-<!DOCTYPE html><html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?>><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><?php include __DIR__ . '/theme_head.php'; ?>
-<title>Admin only · ERTSSAM</title><meta name="robots" content="noindex"><link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
+<!DOCTYPE html><html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(); ?>><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><?php include __DIR__ . '/theme_head.php'; ?>
+<title>Admin only · ERTSSAM</title><meta name="robots" content="noindex"><link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <script>try{if(localStorage.getItem('lang')==='ar'){document.documentElement.dir='rtl';document.documentElement.lang='ar';}}catch(e){}</script></head>
-<body><div style="max-width:480px;margin:15vh auto;padding:24px" class="card"><h1><?= owBi('Admin only', 'للإدارة فقط') ?></h1>
-<p><?= owBi('Please sign in on the admin page first', 'يرجى تسجيل الدخول في صفحة الإدارة أولا') ?></p><p><a class="btn btn-primary" href="<?= htmlspecialchars($back, ENT_QUOTES, 'UTF-8') ?>"><?= owBi('Admin sign-in', 'دخول الإدارة') ?></a></p></div></body></html>
+<body><div style="max-width:480px;margin:15vh auto;padding:24px" class="card"><h1><?= erBi('Admin only', 'للإدارة فقط') ?></h1>
+<p><?= erBi('Please sign in on the admin page first', 'يرجى تسجيل الدخول في صفحة الإدارة أولا') ?></p><p><a class="btn btn-primary" href="<?= htmlspecialchars($back, ENT_QUOTES, 'UTF-8') ?>"><?= erBi('Admin sign-in', 'دخول الإدارة') ?></a></p></div></body></html>
 <?php exit;
 }
-function owAdminTop(string $titleEn, string $titleAr, string $css = '', string $extraLink = '', string $back = 'admin.php'): void { ?>
+function erAdminTop(string $titleEn, string $titleAr, string $css = '', string $extraLink = '', string $back = 'admin.php'): void { ?>
 <!DOCTYPE html>
-<html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?>>
+<html <?php require_once __DIR__ . '/lang_lib.php'; erHtmlAttrs(); ?>>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -41,7 +41,7 @@ function owAdminTop(string $titleEn, string $titleAr, string $css = '', string $
 <title><?= htmlspecialchars($titleEn . ' · ' . $titleAr . ' · ERTSSAM Admin', ENT_QUOTES, 'UTF-8') ?></title>
 <script>try{if(localStorage.getItem('lang')==='ar'){document.documentElement.dir='rtl';document.documentElement.lang='ar';}}catch(e){}</script>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
 <style>
 .wrap{max-width:1100px;margin:0 auto;padding:var(--space-lg) var(--space-sm) var(--space-2xl);}
 .top{display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);flex-wrap:wrap;margin-bottom:var(--space-md);}
@@ -68,11 +68,11 @@ details > summary{cursor:pointer;font-weight:700;margin:var(--space-xs) 0;}
 <body>
 <div class="wrap dash role-admin">
   <div class="top">
-    <a class="btn btn-ghost btn-sm" href="<?= htmlspecialchars($back, ENT_QUOTES, 'UTF-8') ?>">← <?= $back === 'admin.php' ? owBi('Back to admin', 'العودة للإدارة') : owBi('Back to the dashboard', 'العودة إلى لوحة التحكم') ?></a>
-    <span><?= $extraLink ?> <?php owCornerControls('tgl()'); ?></span>
+    <a class="btn btn-ghost btn-sm" href="<?= htmlspecialchars($back, ENT_QUOTES, 'UTF-8') ?>">← <?= $back === 'admin.php' ? erBi('Back to admin', 'العودة للإدارة') : erBi('Back to the dashboard', 'العودة إلى لوحة التحكم') ?></a>
+    <span><?= $extraLink ?> <?php erCornerControls('tgl()'); ?></span>
   </div>
 <?php }
-function owAdminBottom(): void { ?>
+function erAdminBottom(): void { ?>
 </div>
 <script>
 function tgl(){ var ar = document.documentElement.getAttribute('dir') !== 'rtl'; document.documentElement.setAttribute('dir', ar ? 'rtl' : 'ltr'); document.documentElement.lang = ar ? 'ar' : 'en';

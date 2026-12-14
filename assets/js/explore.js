@@ -5,7 +5,7 @@
  *  - the style window (a <dialog>) with 10 parts: name, essence, story,
  *    techniques, signs of a real hand, tools, difficulty and time, famous
  *    artists, the collector's guide, and the latest artwork of this type
- *    from the Gallery (window.OW_LIVE, filled by explore.php from the database)
+ *    from the Gallery (window.ER_LIVE, filled by explore.php from the database)
  *  - every text is printed in both languages (bi-en / bi-ar); the page
  *    direction decides which one shows, so the language button needs no redraw
  *  - cover pictures come from art_covers.js (SVG in the brand colors, rule 31),
@@ -16,14 +16,14 @@
 (function () {
   'use strict';
   /* ERTSSAM is handmade art only (owner, 6 Nov 2026): the Digital and Photography styles stay in
-     art_styles.js but are hidden here (not deleted). OW_HIDDEN_CATS is the one list. */
-  var HIDDEN_CATS = window.OW_HIDDEN_CATS || ['digital', 'photography'];
-  /* Painting and drawing only for now (owner, 8 Nov 2026): the 15 other styles (art_types.php OW_MORE_STYLES,
+     art_styles.js but are hidden here (not deleted). ER_HIDDEN_CATS is the one list. */
+  var HIDDEN_CATS = window.ER_HIDDEN_CATS || ['digital', 'photography'];
+  /* Painting and drawing only for now (owner, 8 Nov 2026): the 15 other styles (art_types.php ER_MORE_STYLES,
      sent by explore.php while the Admin switch is off) are hidden too, never deleted */
-  var HIDDEN_IDS = window.OW_HIDDEN_STYLES || [];
+  var HIDDEN_IDS = window.ER_HIDDEN_STYLES || [];
   /* Colour painting styles first, then drawing (owner, 8 Nov 2026) */
   var DRAWING = ['pencil', 'charcoal', 'ink', 'chinese_ink'];
-  var STYLES = (window.OW_ART_STYLES || []).filter(function (s) { return HIDDEN_CATS.indexOf(s.cat) < 0 && HIDDEN_IDS.indexOf(s.id) < 0; });
+  var STYLES = (window.ER_ART_STYLES || []).filter(function (s) { return HIDDEN_CATS.indexOf(s.cat) < 0 && HIDDEN_IDS.indexOf(s.id) < 0; });
   /* While the 15 are hidden (owner, 8 Nov 2026): Al-Qatt Al-Asiri sits under Traditional and the
      Islamic & Arab Heritage filter is hidden; with the switch on, both go back */
   var MORE_OFF = HIDDEN_IDS.length > 0;
@@ -39,7 +39,7 @@
   var BY_ID = {};
   STYLES.forEach(function (s) { BY_ID[s.id] = s; });
 
-  var LIVE = window.OW_LIVE || {};
+  var LIVE = window.ER_LIVE || {};
   var CATS = [
     ['all', 'All', 'الكل'],
     ['traditional', 'Traditional', 'تقليدي'],
@@ -54,11 +54,11 @@
   /* Sculpture and Handmade jewellery (owner, 21 Nov 2026): on Art Styles only, never sold in the Gallery,
      so their window has no "From Our Gallery" part */
   var NOT_IN_GALLERY = ['sculpture', 'jewellery', 'pottery', 'textiles'];
-  /* + Pottery & ceramics and Textiles, and six painting styles that are on Art Styles only (owner, 21 and 22 Nov 2026; art_types.php OW_STYLES_ONLY) */
+  /* + Pottery & ceramics and Textiles, and six painting styles that are on Art Styles only (owner, 21 and 22 Nov 2026; art_types.php ER_STYLES_ONLY) */
   var STYLES_ONLY = ['glass_painting', 'fabric_painting', 'murals', 'miniature_painting', 'coffee_painting', 'gold_illumination'];
   /* Arabic Calligraphy, Islamic Geometric Art and Islamic Ornamental Art are shown while the other hidden styles stay hidden
-     (owner, 22 Nov 2026); they are not Gallery types then, so no "From Our Gallery" part (explore.php OW_MORE_SHOWN) */
-  STYLES_ONLY = STYLES_ONLY.concat(window.OW_MORE_SHOWN || []);
+     (owner, 22 Nov 2026); they are not Gallery types then, so no "From Our Gallery" part (explore.php ER_MORE_SHOWN) */
+  STYLES_ONLY = STYLES_ONLY.concat(window.ER_MORE_SHOWN || []);
   if (MORE_OFF) CATS = CATS.filter(function (c) { return c[0] !== 'heritage'; });
   var LEVELS = {
     beginner: ['Beginner', 'مبتدئ', 1],
@@ -77,22 +77,22 @@
 
   /* ---------- cover pictures: drawn in art_covers.js (shared with the upload form) ---------- */
   function cover(s, fit) {
-    return window.OW_ART_COVER ? window.OW_ART_COVER(s.id, s.en.name + ' · ' + s.ar.name, fit) : '';
+    return window.ER_ART_COVER ? window.ER_ART_COVER(s.id, s.en.name + ' · ' + s.ar.name, fit) : '';
   }
 
   /* ---------- real artworks (art_photos.js): one free, credited artwork per style; the drawing stays where there is none ---------- */
   var LIC_AR = { 'Public domain': 'ملكية عامة', 'CC0': 'CC0 (ملكية عامة)' };
   function photo(s, big) {
-    var p = window.OW_ART_PHOTO && window.OW_ART_PHOTO[s.id];
+    var p = window.ER_ART_PHOTO && window.ER_ART_PHOTO[s.id];
     if (!p) return '';
-    var b = window.OW_STYLE_IMG || '/assets/img/styles/';
+    var b = window.ER_STYLE_IMG || '/assets/img/styles/';
     var f = b + s.id + (big ? '' : '-s');   // cards get the small copy, the window the larger one
     var q = p.v ? '?v=' + encodeURIComponent(p.v) : '';   // a replaced picture carries a version, so cached copies are not reused
     return '<picture><source type="image/webp" srcset="' + f + '.webp' + q + '"><img class="' + (big ? 'm-photo' : 'sc-photo') + '" src="' + f + '.jpg' + q + '" width="' + p.w + '" height="' + p.h +
       '" alt="' + esc(p.en + ' · ' + p.ar) + '" loading="lazy" decoding="async"></picture>';
   }
   function credit(s) {
-    var p = window.OW_ART_PHOTO && window.OW_ART_PHOTO[s.id];
+    var p = window.ER_ART_PHOTO && window.ER_ART_PHOTO[s.id];
     if (!p) return '';
     var lic = p.licUrl ? '<a href="' + esc(p.licUrl) + '" target="_blank" rel="noopener license">' + esc(p.lic) + '</a>' : esc(p.lic);
     var src = '<a href="' + esc(p.page) + '" target="_blank" rel="noopener">Wikimedia Commons</a>';
@@ -210,7 +210,7 @@
       section('Difficulty & Time', 'الصعوبة والوقت', facts, 'm-facts') +
       (artists ? section('Famous Artists', 'فنانون صنعوا هذا الأسلوب', list(artists, 'ul'), 'm-artists') : '') +
       section('Collector’s Guide: How to recognize authentic ' + en.name + (/work$/i.test(en.name) ? '' : ' work'), 'دليل المقتني: كيف تتعرّف على عمل أصيل في ' + ar.name, list(guide, 'ol'), 'm-guide') +
-      (NOT_IN_GALLERY.indexOf(s.cat) < 0 && STYLES_ONLY.indexOf(s.id) < 0 ? liveHtml(s) : (window.OW_COURSES_ON && NOT_IN_GALLERY.indexOf(s.cat) >= 0 ? '<p class="m-courses"><a class="link" href="institutes.php?art=' + encodeURIComponent(s.cat) + '">' + bi('Courses in this art', 'دورات في هذا الفن') + '</a></p>' : '')) +
+      (NOT_IN_GALLERY.indexOf(s.cat) < 0 && STYLES_ONLY.indexOf(s.id) < 0 ? liveHtml(s) : (window.ER_COURSES_ON && NOT_IN_GALLERY.indexOf(s.cat) >= 0 ? '<p class="m-courses"><a class="link" href="institutes.php?art=' + encodeURIComponent(s.cat) + '">' + bi('Courses in this art', 'دورات في هذا الفن') + '</a></p>' : '')) +
       '</div>';
   }
   function openStyle(id, push) {
@@ -222,7 +222,7 @@
     if (typeof dlg.showModal === 'function') { if (!dlg.open) dlg.showModal(); } else { dlg.setAttribute('open', ''); }
     document.documentElement.classList.add('m-open');
     if (push !== false && history.replaceState) history.replaceState(null, '', '#' + s.id);
-    if (window.owStat) window.owStat('style', s.id);   // the owner dashboard's anonymous counts (er_stat.js)
+    if (window.erStat) window.erStat('style', s.id);   // the owner dashboard's anonymous counts (er_stat.js)
     var closeBtn = dlg.querySelector('.m-close'); if (closeBtn) closeBtn.focus();
   }
   function closeStyle() {

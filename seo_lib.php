@@ -2,7 +2,7 @@
 /* =====================================================================
  *  seo_lib.php — the page title, description and link preview for every
  *  public page, in English and Arabic.
- *  owSeo([...]) prints, inside <head>:
+ *  erSeo([...]) prints, inside <head>:
  *    <title>, description, canonical address, and the preview tags that
  *    WhatsApp, X, Facebook and LinkedIn read (og:*, twitter:*), so a shared
  *    link shows the picture, title and description.
@@ -13,30 +13,30 @@
  * ===================================================================== */
 require_once __DIR__ . '/er_paths.php';
 
-/* the site address OW_SITE_URL is one setting in er_paths.php */
+/* the site address ER_SITE_URL is one setting in er_paths.php */
 
 /* A full https://ertssam.com/... address for our own files */
-function owAbsUrl(string $path): string {
+function erAbsUrl(string $path): string {
     if (preg_match('#^https?://#i', $path)) return $path;
-    return OW_SITE_URL . '/' . ltrim($path, '/');
+    return ER_SITE_URL . '/' . ltrim($path, '/');
 }
 
-function owSeo(array $o): void {
+function erSeo(array $o): void {
     $h = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
     $en = trim((string) ($o['en'] ?? 'ERTSSAM'));
     $ar = trim((string) ($o['ar'] ?? 'ارتسام'));
     require_once __DIR__ . '/lang_lib.php';
-    $isAr = owIsAr();   // the page language is decided on the server (lang_lib.php)
+    $isAr = erIsAr();   // the page language is decided on the server (lang_lib.php)
     $title = $isAr ? $ar . ' | ارتسام' : $en . ' | ERTSSAM';   // one language per page (owner, 5 Nov 2026)
     $dEn = trim((string) ($o['desc_en'] ?? ''));
     $dAr = trim((string) ($o['desc_ar'] ?? ''));
     $desc = trim($dEn . ' ' . $dAr);
-    if (owIsAr() && $dAr !== '') $desc = trim($dAr . ' ' . $dEn);
+    if (erIsAr() && $dAr !== '') $desc = trim($dAr . ' ' . $dEn);
     $path = (string) ($o['path'] ?? '');
-    $url  = owAbsUrl($path);
+    $url  = erAbsUrl($path);
     $img  = (string) ($o['image'] ?? '');
     if ($img === '' || !preg_match('#^(/?uploads/|https://)#', $img)) $img = 'assets/img/share.jpg?v=2';   // v=2: the new picture of 11 Dec 2026, so apps load it fresh
-    $img  = owAbsUrl($img);
+    $img  = erAbsUrl($img);
     $type = (string) ($o['type'] ?? 'website');
     echo '<title>' . $h($title) . "</title>\n";
     if ($desc !== '') echo '<meta name="description" content="' . $h(mb_substr($desc, 0, 300)) . "\">\n";

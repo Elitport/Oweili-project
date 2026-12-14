@@ -15,17 +15,17 @@
  *  removed with one click: Owner settings → "Delete all test accounts".
  * ------------------------------------------------------------------- */
 
-const OW_TEST_ROLES = [
+const ER_TEST_ROLES = [
     'artist'    => ['TEST Artist', 'TEST فنان'],
     'collector' => ['TEST Collector', 'TEST مقتني'],
     'institute' => ['TEST Institute', 'TEST معهد'],
     'museum'    => ['TEST Museum', 'TEST متحف'],
 ];
 
-function owTestEmailOf(string $role): string { return 'test-' . $role . '@' . (defined('OW_SITE_HOST') ? OW_SITE_HOST : 'ertssam.com'); }
+function erTestEmailOf(string $role): string { return 'test-' . $role . '@' . (defined('ER_SITE_HOST') ? ER_SITE_HOST : 'ertssam.com'); }
 
 /* The list, read once per page */
-function owTestAccounts(bool $fresh = false): array {
+function erTestAccounts(bool $fresh = false): array {
     static $c = null;
     if ($c !== null && !$fresh) return $c;
     $c = ['users' => [], 'emails' => [], 'institutes' => [], 'places' => []];
@@ -41,31 +41,31 @@ function owTestAccounts(bool $fresh = false): array {
     } catch (Throwable $e) {}
     return $c;
 }
-function owTestUserIds(): array { return owTestAccounts()['users']; }
-function owIsTestUser($id): bool { return (int) $id > 0 && in_array((int) $id, owTestUserIds(), true); }
-function owIsTestInstitute($id): bool { return (int) $id > 0 && in_array((int) $id, owTestAccounts()['institutes'], true); }
-function owIsTestEmail(string $email): bool { $e = strtolower(trim($email)); return $e !== '' && in_array($e, owTestAccounts()['emails'], true); }
+function erTestUserIds(): array { return erTestAccounts()['users']; }
+function erIsTestUser($id): bool { return (int) $id > 0 && in_array((int) $id, erTestUserIds(), true); }
+function erIsTestInstitute($id): bool { return (int) $id > 0 && in_array((int) $id, erTestAccounts()['institutes'], true); }
+function erIsTestEmail(string $email): bool { $e = strtolower(trim($email)); return $e !== '' && in_array($e, erTestAccounts()['emails'], true); }
 /* SQL pieces: " AND col NOT IN (…)", or '' while there are no test accounts */
-function owNoTestSql(string $col): string { $ids = owTestUserIds(); return $ids ? ' AND ' . $col . ' NOT IN (' . implode(',', $ids) . ')' : ''; }
-function owNoTestInstSql(string $col): string { $ids = owTestAccounts()['institutes']; return $ids ? ' AND ' . $col . ' NOT IN (' . implode(',', $ids) . ')' : ''; }
+function erNoTestSql(string $col): string { $ids = erTestUserIds(); return $ids ? ' AND ' . $col . ' NOT IN (' . implode(',', $ids) . ')' : ''; }
+function erNoTestInstSql(string $col): string { $ids = erTestAccounts()['institutes']; return $ids ? ' AND ' . $col . ' NOT IN (' . implode(',', $ids) . ')' : ''; }
 /* Is the person signed in right now a test account? (then no admin alert, no Bashro message, no statistics) */
-function owActingAsTest(): bool {
+function erActingAsTest(): bool {
     $uid = (int) ($_SESSION['user_id'] ?? 0);
-    return $uid > 0 && owIsTestUser($uid);
+    return $uid > 0 && erIsTestUser($uid);
 }
 
 /* ---------------- make the four accounts (temporary locked page only) ---------------- */
-function owTestCreate(string $password): array {
+function erTestCreate(string $password): array {
     $db = getDB();
-    $have = owTestAccounts(true);
+    $have = erTestAccounts(true);
     if ($have['users']) return ['already' => true] + $have;
     $hash = function_exists('hashPassword') ? hashPassword($password) : password_hash($password, PASSWORD_DEFAULT);
-    $withLang = owHasColumn('users', 'preferred_lang');
+    $withLang = erHasColumn('users', 'preferred_lang');
     $out = ['users' => [], 'emails' => [], 'institutes' => [], 'places' => []];
     $db->beginTransaction();
     try {
-        foreach (OW_TEST_ROLES as $role => [$en, $ar]) {
-            $email = owTestEmailOf($role);
+        foreach (ER_TEST_ROLES as $role => [$en, $ar]) {
+            $email = erTestEmailOf($role);
             $chk = $db->prepare('SELECT id FROM users WHERE email = :e'); $chk->execute([':e' => $email]);
             if ($chk->fetchColumn()) throw new RuntimeException('email already used: ' . $email);
             $cols = ['email' => $email, 'password' => $hash, 'full_name_en' => $en, 'full_name_ar' => $ar, 'phone' => '', 'role' => $role,
@@ -80,20 +80,20 @@ function owTestCreate(string $password): array {
                 $ic = ['user_id' => $uid, 'name_en' => $en, 'name_ar' => $ar, 'city_en' => 'Riyadh', 'city_ar' => 'الرياض',
                        'description_en' => 'Test account for the owner. Never shown to visitors', 'description_ar' => 'حساب تجريبي للمالك، لا يظهر للزوار',
                        'contact_email' => $email, 'contact_phone' => '', 'website_url' => '', 'logo_path' => '', 'is_active' => 1];
-                if (owHasColumn('institutes', 'via_signup')) $ic['via_signup'] = 1;
-                if (owHasColumn('institutes', 'legal_name')) $ic['legal_name'] = $en;
+                if (erHasColumn('institutes', 'via_signup')) $ic['via_signup'] = 1;
+                if (erHasColumn('institutes', 'legal_name')) $ic['legal_name'] = $en;
                 $db->prepare('INSERT INTO institutes (' . implode(', ', array_keys($ic)) . ') VALUES (:' . implode(', :', array_keys($ic)) . ')')
                    ->execute(array_combine(array_map(fn($k) => ':' . $k, array_keys($ic)), array_values($ic)));
                 $out['institutes'][] = (int) $db->lastInsertId();
             }
-            if ($role === 'museum' && owHasColumn('art_places', 'user_id')) {
+            if ($role === 'museum' && erHasColumn('art_places', 'user_id')) {
                 /* a DRAFT place: visitors never see drafts */
                 $db->prepare("INSERT INTO art_places (kind, status, name_en, name_ar, city_en, city_ar, region, desc_en, desc_ar, phone, confidence, src_ref, user_id)
                               VALUES ('museum', 'draft', :ne, :na, 'Riyadh', 'الرياض', 'riyadh', 'Test account for the owner. Never shown to visitors', 'حساب تجريبي للمالك، لا يظهر للزوار', '', 'low', :src, :u)")
                    ->execute([':ne' => $en, ':na' => $ar, ':src' => 'test-museum-' . $uid, ':u' => $uid]);
                 $pid = (int) $db->lastInsertId();
                 $out['places'][] = $pid;
-                if (owHasTable('museum_signups')) {
+                if (erHasTable('museum_signups')) {
                     $db->prepare('DELETE FROM museum_signups WHERE user_id = :u')->execute([':u' => $uid]);   // only an old leftover row could have this new account's number
                     $db->prepare("INSERT INTO museum_signups (user_id, name_en, name_ar, legal_name, city_en, city_ar, contact_person, place_id, status, decided_at)
                                   VALUES (:u, :ne, :na, :ne2, 'Riyadh', 'الرياض', :ne3, :p, 'approved', NOW())")
@@ -108,25 +108,25 @@ function owTestCreate(string $password): array {
         if ($db->inTransaction()) $db->rollBack();
         throw $e;
     }
-    owTestAccounts(true);
-    if (function_exists('owLog')) owLog('test_accounts_made', null, null, implode(', ', $out['emails']), ['type' => 'admin', 'id' => null]);
+    erTestAccounts(true);
+    if (function_exists('erLog')) erLog('test_accounts_made', null, null, implode(', ', $out['emails']), ['type' => 'admin', 'id' => null]);
     return $out;
 }
 
 /* ---------------- "Delete all test accounts" (Owner settings, launch day) ---------------- */
-function owTestDeleteAll(): array {
-    $t = owTestAccounts(true);
+function erTestDeleteAll(): array {
+    $t = erTestAccounts(true);
     $db = getDB();
     $ids = $t['users'];
     $n = ['users' => 0, 'artworks' => 0];
-    $run = function (string $sql, array $p = []) use ($db): void { try { $db->prepare($sql)->execute($p); } catch (Throwable $e) { error_log('owTestDeleteAll: ' . $e->getMessage()); } };
-    $has = fn(string $tb, string $c = '') => owHasTable($tb) && ($c === '' || owHasColumn($tb, $c));
+    $run = function (string $sql, array $p = []) use ($db): void { try { $db->prepare($sql)->execute($p); } catch (Throwable $e) { error_log('erTestDeleteAll: ' . $e->getMessage()); } };
+    $has = fn(string $tb, string $c = '') => erHasTable($tb) && ($c === '' || erHasColumn($tb, $c));
     foreach ($ids as $uid) {
         /* their artworks, with every photo and line that belongs to them (test certificates are deleted too: they were never real) */
         $aw = $db->prepare('SELECT id, image_url FROM artworks WHERE artist_id = :u'); $aw->execute([':u' => $uid]);
         foreach ($aw->fetchAll() as $a) {
             $aid = (int) $a['id'];
-            foreach (owGetStages($aid) as $s) owDeleteStageFile((string) $s['photo_path']);
+            foreach (erGetStages($aid) as $s) erDeleteStageFile((string) $s['photo_path']);
             foreach (['artwork_stages', 'artwork_colors', 'favorites', 'certificates', 'artwork_inquiries'] as $tb) if ($has($tb, 'artwork_id')) $run("DELETE FROM `$tb` WHERE artwork_id = :a", [':a' => $aid]);
             $run("DELETE FROM pending_changes WHERE target_type = 'artwork' AND target_id = :a", [':a' => $aid]);
             $img = (string) $a['image_url'];
@@ -156,7 +156,7 @@ function owTestDeleteAll(): array {
             foreach ($ic->fetchAll(PDO::FETCH_COLUMN) as $cid) {
                 if ($has('identity_photos', 'check_id')) {
                     $ph = $db->prepare('SELECT file_name FROM identity_photos WHERE check_id = :c'); $ph->execute([':c' => (int) $cid]);
-                    foreach ($ph->fetchAll(PDO::FETCH_COLUMN) as $f) if (function_exists('owIdDeleteFile')) owIdDeleteFile((string) $f);
+                    foreach ($ph->fetchAll(PDO::FETCH_COLUMN) as $f) if (function_exists('erIdDeleteFile')) erIdDeleteFile((string) $f);
                     $run('DELETE FROM identity_photos WHERE check_id = :c', [':c' => (int) $cid]);
                 }
             }
@@ -187,8 +187,8 @@ function owTestDeleteAll(): array {
     foreach ($ids as $uid) { $run('DELETE FROM users WHERE id = :u', [':u' => $uid]); $n['users']++; }
     foreach ($t['emails'] as $e) if ($has('login_attempts', 'email')) $run('DELETE FROM login_attempts WHERE email = :e', [':e' => $e]);
     $run('DELETE FROM site_settings WHERE setting_key = :k', [':k' => 'test_accounts']);
-    $GLOBALS['OW_SETTINGS_CACHE'] = [];
-    owTestAccounts(true);
-    if (function_exists('owLog')) owLog('test_accounts_deleted', null, null, $n['users'] . ' accounts, ' . $n['artworks'] . ' artworks', ['type' => 'admin', 'id' => null]);
+    $GLOBALS['ER_SETTINGS_CACHE'] = [];
+    erTestAccounts(true);
+    if (function_exists('erLog')) erLog('test_accounts_deleted', null, null, $n['users'] . ' accounts, ' . $n['artworks'] . ' artworks', ['type' => 'admin', 'id' => null]);
     return $n;
 }

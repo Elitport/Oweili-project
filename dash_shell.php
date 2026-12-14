@@ -6,12 +6,12 @@
  *  and a name for every section, the current one marked, a menu button on
  *  phones and iPads, the section title in the top bar. The pages keep every
  *  feature they had; only the frame changed.
- *  owDashTop([...]) prints everything up to the content, owDashBottom() closes it.
+ *  erDashTop([...]) prints everything up to the content, erDashBottom() closes it.
  *  Tables: none
  * ===================================================================== */
 require_once __DIR__ . '/lang_lib.php';
 
-const OW_DASH_ICON = [
+const ER_DASH_ICON = [
  'home' => '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
  'course' => '<path d="M3 6l9-3 9 3-9 3z"/><path d="M7 8v5c0 1.7 2.2 3 5 3s5-1.3 5-3V8"/>',
  'users' => '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3 3 0 0 1 0 6M18 14c1.9.8 3 2.6 3 5"/>',
@@ -26,27 +26,27 @@ const OW_DASH_ICON = [
  'gallery' => '<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>',
  'out' => '<path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4M6 12h10"/>',
 ];
-function owDashIcon(string $k): string { return '<svg class="o-ic" viewBox="0 0 24 24" aria-hidden="true">' . (OW_DASH_ICON[$k] ?? '') . '</svg>'; }
+function erDashIcon(string $k): string { return '<svg class="o-ic" viewBox="0 0 24 24" aria-hidden="true">' . (ER_DASH_ICON[$k] ?? '') . '</svg>'; }
 
-/* $o: titleEn, titleAr (the browser tab), path (owSeo), menu = [[[groupEn, groupAr], [[tab, en, ar, icon], …]], …],
+/* $o: titleEn, titleAr (the browser tab), path (erSeo), menu = [[[groupEn, groupAr], [[tab, en, ar, icon], …]], …],
        tab (current), link (fn(tab) → href), heading = [en, ar] (top bar), role (body class),
        css (the page's own styles), notice (HTML right under the top bar, e.g. the preview line), extraFoot = [[href, en, ar, icon], …] */
-function owDashTop(array $o): void {
+function erDashTop(array $o): void {
     $link = $o['link']; $tab = (string) $o['tab'];
     $h = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); ?>
 <!DOCTYPE html>
-<html <?php owHtmlAttrs(); ?>>
+<html <?php erHtmlAttrs(); ?>>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => $o['titleEn'], 'ar' => $o['titleAr'], 'path' => $o['path'], 'noindex' => true]); ?>
+<?php require_once __DIR__ . '/seo_lib.php'; erSeo(['en' => $o['titleEn'], 'ar' => $o['titleAr'], 'path' => $o['path'], 'noindex' => true]); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
-<link rel="stylesheet" href="<?= owAsset('assets/css/owner.css') ?>">
-<link rel="stylesheet" href="<?= owAsset('assets/css/collector.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/ertssam.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/owner.css') ?>">
+<link rel="stylesheet" href="<?= erAsset('assets/css/collector.css') ?>">
 <script>try{if(localStorage.getItem('er_side')==='mini')document.documentElement.classList.add('o-mini');}catch(e){}</script>
 <style>
-/* the cards and forms the booking pages share (as in owBookTop, booking_lib.php) */
+/* the cards and forms the booking pages share (as in erBookTop, booking_lib.php) */
 .bk{max-width:1100px;margin:0;}
 .bk .card{padding:var(--space-md);margin-top:var(--space-sm);}
 .bk h1{font-size:var(--fs-section);margin:0 0 4px;}
@@ -77,42 +77,42 @@ function owDashTop(array $o): void {
 </head>
 <body class="o-body c-body <?= $h($o['role'] ?? 'role-institute') ?>">
 <div class="o-shell">
-  <aside class="o-side" id="o-side" aria-label="<?= owIsAr() ? 'قائمة لوحتي' : 'My dashboard menu' ?>">
+  <aside class="o-side" id="o-side" aria-label="<?= erIsAr() ? 'قائمة لوحتي' : 'My dashboard menu' ?>">
     <div class="o-side-top">
       <a class="o-brand" href="index.php"><span class="o-logo" aria-hidden="true"></span><b>ERTSSAM</b></a>
-      <button type="button" class="o-collapse" id="o-collapse" aria-label="<?= owIsAr() ? 'تصغير القائمة' : 'Collapse the menu' ?>" aria-pressed="false"><svg class="o-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button type="button" class="o-collapse" id="o-collapse" aria-label="<?= erIsAr() ? 'تصغير القائمة' : 'Collapse the menu' ?>" aria-pressed="false"><svg class="o-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
     </div>
     <nav class="o-nav">
       <?php foreach ($o['menu'] as [$g, $items]): if (!$items) continue; ?>
         <div class="o-group">
-          <p class="o-gname"><?= owBi($g[0], $g[1]) ?></p>
+          <p class="o-gname"><?= erBi($g[0], $g[1]) ?></p>
           <?php foreach ($items as $it): $on = $it[0] === $tab; ?>
-            <a class="o-link<?= $on ? ' on' : '' ?>" href="<?= $h($link($it[0])) ?>"<?= $on ? ' aria-current="page"' : '' ?> title="<?= $h(owIsAr() ? $it[2] : $it[1]) ?>"><?= owDashIcon($it[3]) ?><span class="o-lt"><?= owBi($it[1], $it[2]) ?></span></a>
+            <a class="o-link<?= $on ? ' on' : '' ?>" href="<?= $h($link($it[0])) ?>"<?= $on ? ' aria-current="page"' : '' ?> title="<?= $h(erIsAr() ? $it[2] : $it[1]) ?>"><?= erDashIcon($it[3]) ?><span class="o-lt"><?= erBi($it[1], $it[2]) ?></span></a>
           <?php endforeach; ?>
         </div>
       <?php endforeach; ?>
     </nav>
     <div class="o-side-foot">
-      <?php foreach (($o['extraFoot'] ?? []) as $f): ?><a class="o-link" href="<?= $h($f[0]) ?>" title="<?= $h(owIsAr() ? $f[2] : $f[1]) ?>"><?= owDashIcon($f[3]) ?><span class="o-lt"><?= owBi($f[1], $f[2]) ?></span></a><?php endforeach; ?>
-      <a class="o-link" href="logout.php" title="<?= owIsAr() ? 'تسجيل الخروج' : 'Sign out' ?>"><?= owDashIcon('out') ?><span class="o-lt"><?= owBi('Sign out', 'تسجيل الخروج') ?></span></a>
+      <?php foreach (($o['extraFoot'] ?? []) as $f): ?><a class="o-link" href="<?= $h($f[0]) ?>" title="<?= $h(erIsAr() ? $f[2] : $f[1]) ?>"><?= erDashIcon($f[3]) ?><span class="o-lt"><?= erBi($f[1], $f[2]) ?></span></a><?php endforeach; ?>
+      <a class="o-link" href="logout.php" title="<?= erIsAr() ? 'تسجيل الخروج' : 'Sign out' ?>"><?= erDashIcon('out') ?><span class="o-lt"><?= erBi('Sign out', 'تسجيل الخروج') ?></span></a>
     </div>
   </aside>
   <div class="o-scrim" id="o-scrim" hidden></div>
   <div class="o-main">
     <header class="o-top">
-      <button type="button" class="o-burger" id="o-burger" aria-controls="o-side" aria-expanded="false" aria-label="<?= owIsAr() ? 'القائمة' : 'Menu' ?>"><svg class="o-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-      <h1 class="o-title"><?= owBi($o['heading'][0], $o['heading'][1]) ?></h1>
-      <div class="o-top-r"><a class="o-site" href="index.php"><?= owBi('View the site', 'عرض الموقع') ?></a><?php owCornerControls('owLang()'); ?></div>
+      <button type="button" class="o-burger" id="o-burger" aria-controls="o-side" aria-expanded="false" aria-label="<?= erIsAr() ? 'القائمة' : 'Menu' ?>"><svg class="o-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <h1 class="o-title"><?= erBi($o['heading'][0], $o['heading'][1]) ?></h1>
+      <div class="o-top-r"><a class="o-site" href="index.php"><?= erBi('View the site', 'عرض الموقع') ?></a><?php erCornerControls('erLang()'); ?></div>
     </header>
     <main class="o-content c-content" id="o-content"><div class="bk">
 <?= $o['notice'] ?? '' ?>
 <?php }
 
-function owDashBottom(): void { ?>
+function erDashBottom(): void { ?>
     </div></main>
   </div>
 </div>
-<script src="<?= owAsset('assets/js/owner.js') ?>" defer></script>
+<script src="<?= erAsset('assets/js/owner.js') ?>" defer></script>
 </body>
 </html>
 <?php }
