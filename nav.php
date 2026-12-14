@@ -48,7 +48,7 @@ if (!function_exists('owLogoMark')) {
 ?>
 <?php /* the language is decided by the server (lang_lib.php); no early switch here any more */ ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
 <nav class="topnav" id="topnav">
   <a class="nav-logo" href="index.php" aria-label="ERTSSAM · ارتسام"><?php owLogoMark(); ?><span class="nav-word">ERTSSAM</span></a>

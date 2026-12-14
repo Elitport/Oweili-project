@@ -41,10 +41,10 @@ function owDashTop(array $o): void {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => $o['titleEn'], 'ar' => $o['titleAr'], 'path' => $o['path'], 'noindex' => true]); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/owner.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/collector.css') ?>">
-<script>try{if(localStorage.getItem('ow_side')==='mini')document.documentElement.classList.add('o-mini');}catch(e){}</script>
+<script>try{if(localStorage.getItem('er_side')==='mini')document.documentElement.classList.add('o-mini');}catch(e){}</script>
 <style>
 /* the cards and forms the booking pages share (as in owBookTop, booking_lib.php) */
 .bk{max-width:1100px;margin:0;}

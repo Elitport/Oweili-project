@@ -1,5 +1,5 @@
 -- =====================================================================
---  Oweili — identity checks at sign-up (owner, 27 Nov 2026)
+--  ERTSSAM — identity checks at sign-up (owner, 27 Nov 2026)
 --  Only adds. Safe to run more than once.
 --
 --  identity_checks   one row per artist or institute account: the identity

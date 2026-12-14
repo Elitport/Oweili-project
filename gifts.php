@@ -150,12 +150,12 @@ $v = fn(string $k) => e((string) $f[$k]);
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'ERTSSAM Gifts: give a gift that lasts', 'ar' => 'هدايا ارتسام: أهدِ ما يبقى', 'desc_en' => 'A handmade artwork stays for years. Choose an original piece for a wedding, graduation, new baby or Eid, and we wrap and deliver it.', 'desc_ar' => 'عمل فني مصنوع باليد يبقى سنوات. اختر عملا أصليا لزواج أو تخرّج أو مولود أو عيد، ونحن نغلّفه ونوصله.', 'path' => 'gifts.php']); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/discover.css') ?>">
 <script>document.documentElement.classList.add('js')</script><script defer src="<?= owAsset('assets/js/discover.js') ?>"></script>
 <style>
-/* ERTSSAM Gifts — layout only; colors, buttons, fields and cards come from oweili.css */
+/* ERTSSAM Gifts — layout only; colors, buttons, fields and cards come from ertssam.css */
 .g-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-sm);margin:0 0 var(--space-xl);}
 .g-step{padding:var(--space-md);}
 .g-step b{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--color-tint-pink);color:var(--color-dark);margin-bottom:var(--space-xs);}

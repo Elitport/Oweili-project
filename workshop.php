@@ -21,9 +21,9 @@ if (!$w) { http_response_code(404); require __DIR__ . '/404.php'; exit; }
 $errors = []; $booked = null;
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     if (!verifyCsrf($_POST['csrf_token'] ?? null)) $errors[] = ['This page was open for a long time. Please try again.', 'كانت هذه الصفحة مفتوحة لوقت طويل. حاول مرة أخرى.'];
-    else { $ref = owWsBook($w, $errors); if ($ref !== '') { $_SESSION['ow_ws_booked'] = [(int) $w['id'], $ref]; header('Location: workshop.php?id=' . (int) $w['id'] . '&booked=1#book'); exit; } }
+    else { $ref = owWsBook($w, $errors); if ($ref !== '') { $_SESSION['er_ws_booked'] = [(int) $w['id'], $ref]; header('Location: workshop.php?id=' . (int) $w['id'] . '&booked=1#book'); exit; } }
 }
-if (isset($_GET['booked'])) { $b = $_SESSION['ow_ws_booked'] ?? null; $booked = is_array($b) && (int) $b[0] === (int) $w['id'] ? (string) $b[1] : ''; }
+if (isset($_GET['booked'])) { $b = $_SESSION['er_ws_booked'] ?? null; $booked = is_array($b) && (int) $b[0] === (int) $w['id'] ? (string) $b[1] : ''; }
 $left = owWsSeatsLeft($w);
 $price = (float) $w['price'];
 [$dEn, $dAr] = owDateRangeBi($w['start_date'], $w['end_date']);

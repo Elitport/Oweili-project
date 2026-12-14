@@ -7,12 +7,12 @@
  *  ['id', 'Heading EN', 'العنوان', [English paragraphs], [Arabic paragraphs]].
  *  A paragraph that starts with "- " is shown as a list item.
  *  Both languages are in the page (good for search engines); the one that
- *  matches the page direction is shown (bi-en / bi-ar in oweili.css).
+ *  matches the page direction is shown (bi-en / bi-ar in ertssam.css).
  *  Tables: none
  * ===================================================================== */
 require_once __DIR__ . '/artwork_lib.php';
 
-define('OW_LEGAL_CONTACT', owContactEmail());   // one setting: ow_paths.php
+define('OW_LEGAL_CONTACT', owContactEmail());   // one setting: er_paths.php
 
 function owLegalBlock(array $paras): string {
     $out = ''; $inList = false;
@@ -41,7 +41,7 @@ function owLegalPage(array $meta, array $sections): void {
 <?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => $meta['title_en'], 'ar' => $meta['title_ar'], 'desc_en' => $meta['desc_en'], 'desc_ar' => $meta['desc_ar'], 'path' => $meta['path']]); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
 <?php if (isset($_GET['lang']) && in_array($_GET['lang'], ['en', 'ar'], true)): ?><script>try { localStorage.setItem('lang', <?= json_encode($_GET['lang']) ?>); } catch (e) {}</script><?php endif; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <style>
 .legal{position:relative;z-index:10;max-width:820px;margin:0 auto;padding:calc(var(--nav-h) + var(--space-xl)) var(--space-sm) var(--space-2xl);}
 .legal h1{font-size:var(--fs-section);margin:0 0 var(--space-xs);}

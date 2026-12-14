@@ -6,11 +6,11 @@
  *      <?php include __DIR__ . '/theme_head.php'; ?>
  *  - The visitor's choice is saved in localStorage ('theme' = dark / light)
  *  - Before they choose, the phone or computer setting decides
- *  - Dark mode = class "dark-mode" on <html>; the colors live in oweili.css
+ *  - Dark mode = class "dark-mode" on <html>; the colors live in ertssam.css
  *  - owThemeButton() prints the sun / moon button (nav.php, staff headers)
  *  - also the page transition script (fade out on link click; fade in is CSS)
  * ===================================================================== */
-require_once __DIR__ . '/ow_paths.php';   // owAsset(): links to our CSS and JS files
+require_once __DIR__ . '/er_paths.php';   // owAsset(): links to our CSS and JS files
 /* Admin email alerts held back so they arrive grouped (alert_lib.php): when a waiting
    group is due, it is sent after this page has been delivered (costs one file check). */
 if (!function_exists('owAlertsAfterPage')) {
@@ -54,7 +54,7 @@ if (!function_exists('owCommAfterPage')) {
     if ((!is_file($owCommDay) || trim((string) @file_get_contents($owCommDay)) !== gmdate('Y-m-d')) && !defined('OW_PREVIEW')) register_shutdown_function('owCommAfterPage');
 }
 if (!function_exists('owThemeButton')) {
-    /* The light / dark button. One shared look on every page (.ow-ctl in oweili.css);
+    /* The light / dark button. One shared look on every page (.ow-ctl in ertssam.css);
        the old $class argument is ignored on purpose, so pages can never drift apart. */
     function owThemeButton(string $class = ''): void {
         echo '<button type="button" class="ow-ctl theme-btn" onclick="owToggleTheme()" title="Dark mode" aria-label="Dark mode">'
@@ -93,19 +93,19 @@ if (!defined('OW_THEME_HEAD')):
 <script>
 /* The language (lang_lib.php): the server already sent this page in the saved
    language. Here the browser only (1) remembers a new choice when the language
-   button is pressed (cookie ow_lang, read by the server, + localStorage for the
+   button is pressed (cookie er_lang, read by the server, + localStorage for the
    pages' own scripts), and (2) reloads a kept copy made in the other language
    (Back button, early loading, a page prepared in the background). */
 (function(){
   var d = document.documentElement, L = <?= json_encode(owLang()) ?>;
   window.OW_LANG = L;
   var url = /[?&]lang=(ar|en)(&|#|$)/.test(location.search);
-  function ck(){ var m = document.cookie.match(/(?:^|;\s*)ow_lang=(ar|en)/); return m ? m[1] : null; }
-  function setCk(l){ try { document.cookie = 'ow_lang=' + l + ';path=/;max-age=31536000;samesite=lax' + (location.protocol === 'https:' ? ';secure' : ''); } catch (e) {} }
+  function ck(){ var m = document.cookie.match(/(?:^|;\s*)er_lang=(ar|en)/); return m ? m[1] : null; }
+  function setCk(l){ try { document.cookie = 'er_lang=' + l + ';path=/;max-age=31536000;samesite=lax' + (location.protocol === 'https:' ? ';secure' : ''); } catch (e) {} }
   function setLs(l){ try { localStorage.setItem('lang', l); } catch (e) {} }
   function stale(){ var c = ck(); return !!c && c !== window.OW_LANG && !url; }
   function again(){
-    var k = 'ow_lang_rl', now = Date.now(), last = 0;
+    var k = 'er_lang_rl', now = Date.now(), last = 0;
     try { last = +sessionStorage.getItem(k) || 0; sessionStorage.setItem(k, String(now)); } catch (e) {}
     if (now - last < 5000) return false;   // never a reload loop
     d.classList.add('ow-wait'); location.reload(); return true;
@@ -143,10 +143,10 @@ if (!defined('OW_THEME_HEAD')):
 </script>
 <script>window.OW_STATE = <?= json_encode(owStateCode()) ?>; window.OW_STATE_AT = <?= (int) round(microtime(true) * 1000) ?>; window.OW_PRIVATE = <?= defined('OW_PUBLIC_PAGE') ? 'false' : 'true' ?>;</script>
 <script>/* Visitor city statistics (geo_lib.php): once per browser per day, after the page has loaded, a tiny signal to visit.php. The cookie holds only the date. Browsers run by test or robot software (navigator.webdriver) send nothing. */
-(function(){function go(){try{var t=new Date().toISOString().slice(0,10).replace(/-/g,''),c=document.cookie;if(/\/(admin|subadmin)[^\/]*$/.test(location.pathname)||/(^|; )ow_nostat=/.test(c)||c.indexOf('ow_seen='+t)>=0||!navigator.sendBeacon||navigator.webdriver)return;document.cookie='ow_seen='+t+'; path=/; max-age=90000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');navigator.sendBeacon(<?= json_encode(owBase() . 'visit.php') ?>);}catch(e){}}
+(function(){function go(){try{var t=new Date().toISOString().slice(0,10).replace(/-/g,''),c=document.cookie;if(/\/(admin|subadmin)[^\/]*$/.test(location.pathname)||/(^|; )er_nostat=/.test(c)||c.indexOf('er_seen='+t)>=0||!navigator.sendBeacon||navigator.webdriver)return;document.cookie='er_seen='+t+'; path=/; max-age=90000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');navigator.sendBeacon(<?= json_encode(owBase() . 'visit.php') ?>);}catch(e){}}
 if(document.prerendering){document.addEventListener('prerenderingchange',go,{once:true});}else if(document.readyState==='complete'){setTimeout(go,0);}else{addEventListener('load',function(){setTimeout(go,0);});}})();</script>
-<?php /* The owner dashboard's anonymous counts (owner, 24 Nov 2026): page, item, language and device only; see assets/js/ow_stat.js and stat.php */ ?>
-<script src="<?= owAsset('assets/js/ow_stat.js') ?>" data-end="<?= owBase() ?>stat.php" defer></script>
+<?php /* The owner dashboard's anonymous counts (owner, 24 Nov 2026): page, item, language and device only; see assets/js/er_stat.js and stat.php */ ?>
+<script src="<?= owAsset('assets/js/er_stat.js') ?>" data-end="<?= owBase() ?>stat.php" defer></script>
 <link rel="preload" href="<?= owBase() ?>assets/fonts/dmsans-300-800-latin.woff2" as="font" type="font/woff2" crossorigin>
 <?php /* Instant page changes: Chrome, Edge and Android load a page in the background
    when the finger or mouse comes near its link (prefetch), and get it fully ready the
@@ -252,7 +252,7 @@ if(document.prerendering){document.addEventListener('prerenderingchange',go,{onc
 </script>
 <script>
 /* Page changes open straight away (no fade-out wait; the soft cross-fade is CSS,
-   see @view-transition in oweili.css). Browsers without the instant loading above
+   see @view-transition in ertssam.css). Browsers without the instant loading above
    (Safari on iPhone and Mac, Firefox) get their own early load: the moment a
    finger touches a link (or the mouse rests on it), that page is fetched with
    X-Ow-Prefetch: 1. The server answers public pages with a 10-second copy
@@ -288,7 +288,7 @@ if(document.prerendering){document.addEventListener('prerenderingchange',go,{onc
   window.addEventListener('pageshow', function(e){ if (!e.persisted) return; if (window.OW_PRIVATE) { location.reload(); return; } check(); });
   document.addEventListener('DOMContentLoaded', function(){ if (made && Date.now() - made > 3000) check(); });
   function link(e){ return e.target && e.target.closest ? e.target.closest('a[href]') : null; }
-  /* photos: mark each one once it has loaded (or failed), so its soft placeholder tint goes away (oweili.css) */
+  /* photos: mark each one once it has loaded (or failed), so its soft placeholder tint goes away (ertssam.css) */
   var mark = function(e){ var t = e.target; if (t && t.tagName === 'IMG') t.classList.add('ld'); };
   document.addEventListener('load', mark, true); document.addEventListener('error', mark, true);
   document.addEventListener('DOMContentLoaded', function(){ document.querySelectorAll('img').forEach(function(i){ if (i.complete && i.naturalWidth) i.classList.add('ld'); }); });

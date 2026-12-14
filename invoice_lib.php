@@ -8,7 +8,7 @@
  *    course    course booking or free course registration (course_registrations, confirmed)
  *    workshop  artist workshop booking (workshop_bookings, paid)
  *    ticket    museum ticket (museum_tickets, paid)
- *  Numbers run in order each year: OW-2026-00001, OW-2026-00002, … with no
+ *  Numbers run in order each year: ER-2026-00001, ER-2026-00002, … with no
  *  gap (taken from invoice_counters inside the same transaction as the row).
  *  The seller, the customer, the item and the money are frozen in the row
  *  when it is made, so the PDF never changes later.
@@ -123,7 +123,7 @@ function owInvGet(string $kind, int $id): ?array {
     return $st->fetch() ?: null;
 }
 function owInvByNo(string $no): ?array {
-    if (!owInvReady() || !preg_match('/^(' . implode('|', array_map('preg_quote', array_unique([owDocPrefix(), 'OW']))) . ')-\d{4}-\d{5,}$/', $no)) return null;
+    if (!owInvReady() || !preg_match('/^(' . preg_quote(owDocPrefix()) . ')-\d{4}-\d{5,}$/', $no)) return null;
     $st = getDB()->prepare('SELECT * FROM invoices WHERE invoice_no = :n'); $st->execute([':n' => $no]);
     return $st->fetch() ?: null;
 }

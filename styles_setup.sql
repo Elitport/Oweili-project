@@ -1,5 +1,5 @@
 -- =====================================================================
---  Oweili · art_styles table for the admin styles manager
+--  ERTSSAM · art_styles table for the admin styles manager
 --  Run once in phpMyAdmin (DB u405344949_contact).
 --  Seeds the 12 art styles; the admin can edit/add/delete afterwards.
 -- =====================================================================

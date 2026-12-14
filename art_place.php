@@ -78,11 +78,11 @@ $kindOrder = ['museum' => 0, 'gallery' => 1, 'institute' => 2];
 <script type="application/ld+json"><?= $json($ld) ?></script>
 <script type="application/ld+json"><?= $json($bc) ?></script>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/discover.css') ?>">
 <style>
-/* Art Map place and region pages — layout only; colours, buttons and cards come from oweili.css */
+/* Art Map place and region pages — layout only; colours, buttons and cards come from ertssam.css */
 .ap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:var(--space-sm);}
 .ap-crumbs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:var(--fs-caption);margin:0 auto var(--space-md);width:fit-content;max-width:100%;padding:6px 16px;border-radius:var(--radius-card);background:var(--studio-glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
 .ap-crumbs a{color:var(--color-dark);}

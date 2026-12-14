@@ -1,7 +1,7 @@
 /* =====================================================================
  *  art_covers.js — the drawn picture for each art style
  *  (simple SVG in the brand colors, rule 31; they follow light and dark
- *  mode through the .ill classes in oweili.css).
+ *  mode through the .ill classes in ertssam.css).
  *  Shared by explore.php (style cards and window) and upload_artwork.php
  *  (the guided art type picker), so every style looks the same everywhere.
  *  Use: window.OW_ART_COVER(id, label, fit) returns the <svg> as text.

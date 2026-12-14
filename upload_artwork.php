@@ -276,10 +276,10 @@ function cameraBlock(array $draft, int $stage, array $stages): string {
 <title>Start New Artwork · ERTSSAM</title>
 <meta name="robots" content="noindex">
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
 <style>
-/* 3-stage upload — layout only; buttons, cards, inputs and alerts come from oweili.css */
+/* 3-stage upload — layout only; buttons, cards, inputs and alerts come from ertssam.css */
 .wrap h1{font-size:var(--fs-section);margin:0 0 var(--space-xs);}
 .panel{margin-bottom:var(--space-md);}
 .panel h2{font-size:var(--fs-card);margin:0 0 var(--space-sm);}

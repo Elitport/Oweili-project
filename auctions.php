@@ -89,12 +89,12 @@ $v = fn(string $k) => e((string) $f[$k]);
   'desc_en' => 'Rare original artworks are coming to auction on ERTSSAM. Join the list and be the first to know.', 'desc_ar' => 'أعمال فنية أصلية ونادرة في طريقها إلى المزاد في ارتسام. انضم إلى القائمة وكن أول من يعرف.',
   'path' => 'auctions'] + ($leaveRow || $left ? ['noindex' => true] : [])); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/discover.css') ?>">
 <script>document.documentElement.classList.add('js')</script><script defer src="<?= owAsset('assets/js/discover.js') ?>"></script>
 <style>
-/* ERTSSAM Auctions (teaser) — layout only; every colour comes from oweili.css */
+/* ERTSSAM Auctions (teaser) — layout only; every colour comes from ertssam.css */
 .au-band{position:relative;z-index:2;margin-top:var(--nav-h);overflow:hidden;background:var(--color-accent);color:var(--color-on-dark);}
 html.dark-mode .au-band{background:var(--color-surface-2);color:var(--color-dark);border-bottom:1px solid var(--color-border);}
 .au-band::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 80% at 85% 10%,rgba(var(--rgb-primary),.35),transparent 60%),radial-gradient(50% 70% at 10% 100%,rgba(var(--rgb-primary),.18),transparent 60%);pointer-events:none;}

@@ -224,10 +224,10 @@ foreach ($demoArt as $d) {   // demo: the window opens, but nothing can be bough
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'The Gallery', 'ar' => 'المعرض', 'desc_en' => 'Original works by real artists, from Saudi Arabia and all over the world. Every piece has a story.', 'desc_ar' => 'أعمال أصلية لفنانين حقيقيين، من السعودية ومن كل العالم. لكل قطعة حكاية.', 'path' => 'marketplace.php' . ($ar ? '?lang=ar' : '')]); ?>
   <?php include __DIR__ . '/theme_head.php'; ?>
-  <link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+  <link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
   <link rel="stylesheet" href="<?= owAsset('assets/css/proof.css') ?>">
   <style>
-    /* Gallery (marketplace.php) layout only — colors, type sizes and buttons come from oweili.css */
+    /* Gallery (marketplace.php) layout only — colors, type sizes and buttons come from ertssam.css */
     .main-content { position: relative; z-index: 10; width:100%; max-width: 1200px; margin: 0 auto; padding: calc(var(--nav-h) + var(--space-xl)) var(--space-lg) var(--space-2xl); }
     .page-header{margin-bottom:var(--space-md);animation:mpRise .15s ease-out both;}
     .page-header h1{font-size:var(--fs-section);margin:0 0 var(--space-xs);}
@@ -933,7 +933,7 @@ function openModal(id){
   const mg = document.getElementById('m-gift'); if (mg) mg.href = 'gifts.php?artwork=' + id;
   /* one view for the artist's numbers (counted once a day per visitor) */
   try { const vf = new FormData(); vf.append('artwork_id', id); navigator.sendBeacon ? navigator.sendBeacon('view.php', vf) : fetch('view.php', {method:'POST', body:vf, credentials:'same-origin', keepalive:true}); } catch (e) {}
-  if (window.owStat) { owStat('artwork', id); owStat('step', 'artwork'); }   // the owner dashboard's anonymous counts (ow_stat.js)
+  if (window.owStat) { owStat('artwork', id); owStat('step', 'artwork'); }   // the owner dashboard's anonymous counts (er_stat.js)
   const mf = document.getElementById('m-fav');
   if (mf && window.owFavSync) { mf.dataset.fav = id; owFavSync(id, owFavHas(id)); }
   document.getElementById('modalBg').classList.add('open');

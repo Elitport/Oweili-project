@@ -74,7 +74,7 @@ $inqTable = function (array $rows, bool $showBuyer) use ($d): void {
 <meta name="robots" content="noindex">
 <title><?= $p ? e($p['full_name_en'] ?: $p['email']) . ' · ' : '' ?>Admin · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <style>
 .wrap{max-width:1100px;margin:0 auto;padding:var(--space-lg) var(--space-sm);}
 .top{display:flex;justify-content:space-between;align-items:center;gap:var(--space-sm);flex-wrap:wrap;margin-bottom:var(--space-md);}

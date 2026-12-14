@@ -41,7 +41,7 @@ if ($who && $isPost && ($_POST['do'] ?? '') === 'stop') {
 <meta name="robots" content="noindex">
 <title data-title-ar="إلغاء الاشتراك في أخبار ارتسام">Unsubscribe from ERTSSAM news</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <style>
 .un-card{text-align:center;}
 .un-card h1{font-size:clamp(26px,4vw,34px);margin:0 0 var(--space-sm);}

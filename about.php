@@ -20,7 +20,7 @@ $L = fn(string $en1, string $en2, string $ar1, string $ar2) => '<li><b>' . owBi(
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => 'About ERTSSAM', 'ar' => 'من نحن', 'desc_en' => 'ERTSSAM, the home of real art. A Saudi platform for original artworks by real artists.', 'desc_ar' => 'ارتسام بيت الفن الأصيل. منصة سعودية تجمع الأعمال الفنية الأصلية من فنانين حقيقيين.', 'path' => 'about.php']); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/discover.css') ?>">
 <script>document.documentElement.classList.add('js')</script><script defer src="<?= owAsset('assets/js/discover.js') ?>"></script>

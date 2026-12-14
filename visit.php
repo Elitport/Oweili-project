@@ -14,7 +14,7 @@ header('X-Robots-Tag: noindex');
 
 $ok = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
    && in_array($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin', ['same-origin', ''], true)   // only our own pages send it
-   && empty($_COOKIE['ow_nostat'])                                                        // a browser that opened Admin
+   && empty($_COOKIE['er_nostat'])                                                        // a browser that opened Admin
    && empty($_SESSION['is_admin'])                                                         // admin password session
    && !(function_exists('isLoggedIn') && isLoggedIn() && in_array((string) (currentUser()['role'] ?? ''), ['admin', 'sub_admin'], true))   // staff accounts
    && !owActingAsTest()                                                                    // the owner's TEST accounts (13 Dec 2026)

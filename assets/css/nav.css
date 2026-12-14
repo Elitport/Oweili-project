@@ -1,5 +1,5 @@
 /* nav.css — the shared menu (nav.php). nav.php links this file itself, so
-   pages never copy menu styles. Sizes and colors come from oweili.css. */
+   pages never copy menu styles. Sizes and colors come from ertssam.css. */
 .topnav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;gap:var(--space-sm);padding:0 var(--space-md);height:var(--nav-h);background:var(--nav-bg);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid var(--color-border);font-family:var(--font-sans);}
 .nav-logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--color-dark);flex-shrink:0;}
 .nav-logo .nav-word{font-size:18px;font-weight:800;letter-spacing:0.14em;color:var(--color-dark);}

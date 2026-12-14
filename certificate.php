@@ -52,7 +52,7 @@ $row = function (string $en, string $ar, string $valEn, ?string $valAr = null): 
 <meta name="robots" content="noindex, nofollow">
 <title><?= e($fileName) ?></title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <style>
 /* ---- the page around the certificate (screen only) ---- */
 body.cert-page{background:var(--color-surface-2);min-height:100vh;margin:0;}
@@ -121,7 +121,7 @@ body.cert-page{background:var(--color-surface-2);min-height:100vh;margin:0;}
 .c-qr .how{max-width:none;}
 .c-mid{display:flex;align-items:flex-end;justify-content:center;gap:14px;min-width:0;}
 .c-mid .c-issued{flex:1;min-width:0;font-size:10.5px;}
-.c-oweili{display:flex;align-items:flex-end;gap:12px;}
+.c-brand{display:flex;align-items:flex-end;gap:12px;}
 .c-sign{display:flex;flex-direction:column;align-items:center;gap:2px;width:132px;flex:0 0 132px;}
 .c-sign .sig-img{height:46px;width:100%;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid var(--cert-ink);}
 .c-sign .sig-img img{max-height:44px;max-width:100%;display:block;}
@@ -245,7 +245,7 @@ body.cert-page{background:var(--color-surface-2);min-height:100vh;margin:0;}
         <div class="c-issued">Issued by <b>ERTSSAM</b>, the home of real art, on <b><?= e($issEn) ?></b><br>
           <span lang="ar" dir="rtl">صادرة عن <b>ارتسام</b>، بيت الفن الأصيل، بتاريخ <b><?= e($issAr) ?></b></span></div>
       </div>
-      <div class="c-oweili">
+      <div class="c-brand">
         <div class="c-seal" aria-hidden="true"><?= $mark ?>ERTSSAM<br>AUTHENTIC<br>أصلي</div>
       </div>
     </footer>

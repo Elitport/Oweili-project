@@ -160,12 +160,12 @@ $titleAr = $inst ? 'دورات ' . $inst['name_ar'] : 'المعاهد الفني
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <?php require_once __DIR__ . '/seo_lib.php'; owSeo(['en' => $titleEn, 'ar' => $titleAr, 'desc_en' => 'Art courses from approved institutes. Book your seat on ERTSSAM.', 'desc_ar' => 'دورات فنية من معاهد معتمدة. احجز مقعدك عبر ارتسام.', 'path' => $inst ? $selfUrl : 'institutes.php', 'noindex' => $preview || $filtered]); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/discover.css') ?>">
 <script>document.documentElement.classList.add('js')</script><script defer src="<?= owAsset('assets/js/discover.js') ?>"></script>
 <style>
-/* Art Institutes — layout only; type, colors, buttons and cards come from oweili.css */
+/* Art Institutes — layout only; type, colors, buttons and cards come from ertssam.css */
 .ci-bar{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:var(--space-sm);margin:0 auto var(--space-md);padding:var(--space-sm) var(--space-md);max-width:860px;}
 .ci-bar .field{margin:0;min-width:180px;flex:1 1 180px;}
 .ci-bar label{font-size:var(--fs-label);font-weight:700;color:var(--color-dark);}

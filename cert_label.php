@@ -31,7 +31,7 @@ $mark = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><pat
 <meta name="robots" content="noindex, nofollow">
 <title>ERTSSAM-Label-<?= e($no) ?></title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <style>
 body.label-page{background:var(--color-surface-2);margin:0;min-height:100vh;}
 .lb-bar{display:flex;flex-wrap:wrap;gap:var(--space-xs);align-items:center;justify-content:space-between;padding:12px var(--space-sm);background:var(--color-surface);border-bottom:1px solid var(--color-border);}

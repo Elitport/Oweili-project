@@ -23,7 +23,7 @@
  *     the files and the number are deleted automatically (once a day)
  *   - a required tick at sign-up, and a line in the Privacy Policy
  *  The owner approves or refuses (with a reason) in Waiting for approval.
- *  Key: OWEILI_ID_KEY in config.php (64 hex characters) when set; otherwise
+ *  Key: ERTSSAM_ID_KEY in config.php (64 hex characters) when set; otherwise
  *  the key file id-docs/id.key in the private folder (OW_PRIVATE_DIR, one
  *  setting). The site NEVER makes a new key or folder: if they are missing it
  *  stops and warns the owner. Without the key the files cannot be read, so
@@ -42,24 +42,24 @@ const OW_ID_CONSENT = ['ERTSSAM keeps your identity document for 5 years after y
 function owIdReady(): bool { return owHasTable('identity_checks') && owHasTable('identity_photos'); }
 
 /* ---------------- where the files live, and the key ---------------- */
-/* The private folder comes from ONE setting: OWEILI_PRIVATE_DIR in config.php if set, else OW_PRIVATE_DIR in ow_paths.php
-   (the older OWEILI_ID_DIR in config.php still counts). NEVER makes a new folder or a new key (owner, 11 Dec 2026): if the
+/* The private folder comes from ONE setting: ERTSSAM_PRIVATE_DIR in config.php if set, else OW_PRIVATE_DIR in er_paths.php
+   (the older ERTSSAM_ID_DIR in config.php still counts). NEVER makes a new folder or a new key (owner, 11 Dec 2026): if the
    folder or the key is missing, everything that needs it stops and the owner sees a red warning (owIdKeyProblem) */
 function owIdBase(): string {
-    $b = defined('OWEILI_PRIVATE_DIR') && (string) OWEILI_PRIVATE_DIR !== '' ? (string) OWEILI_PRIVATE_DIR
-       : (defined('OWEILI_ID_DIR') && (string) OWEILI_ID_DIR !== '' ? (string) OWEILI_ID_DIR : (defined('OW_PRIVATE_DIR') ? (string) OW_PRIVATE_DIR : dirname(__DIR__) . '/oweili-private'));
+    $b = defined('ERTSSAM_PRIVATE_DIR') && (string) ERTSSAM_PRIVATE_DIR !== '' ? (string) ERTSSAM_PRIVATE_DIR
+       : (defined('ERTSSAM_ID_DIR') && (string) ERTSSAM_ID_DIR !== '' ? (string) ERTSSAM_ID_DIR : (defined('OW_PRIVATE_DIR') ? (string) OW_PRIVATE_DIR : dirname(__DIR__) . '/ertssam-private'));
     return rtrim($b, '/') . '/';
 }
 function owIdKeyProblem(): string {
     static $p = null;
     if ($p !== null) return $p;
     $dir = owIdBase() . 'id-docs/';
-    if (defined('OWEILI_ID_KEY') && preg_match('/^[a-f0-9]{64}$/i', (string) OWEILI_ID_KEY)) $p = is_dir($dir) ? '' : 'The private folder was not found: ' . $dir;
+    if (defined('ERTSSAM_ID_KEY') && preg_match('/^[a-f0-9]{64}$/i', (string) ERTSSAM_ID_KEY)) $p = is_dir($dir) ? '' : 'The private folder was not found: ' . $dir;
     elseif (!is_dir($dir)) $p = 'The private folder was not found: ' . $dir;
     elseif (!is_file($dir . 'id.key')) $p = 'The identity key was not found: ' . $dir . 'id.key';
     elseif (!preg_match('/^[a-f0-9]{64}$/', trim((string) @file_get_contents($dir . 'id.key')))) $p = 'The identity key could not be read: ' . $dir . 'id.key';
     else $p = '';
-    if ($p !== '') error_log('IDENTITY KEY: ' . $p . ' (nothing new was made; fix OW_PRIVATE_DIR / OWEILI_PRIVATE_DIR)');
+    if ($p !== '') error_log('IDENTITY KEY: ' . $p . ' (nothing new was made; fix OW_PRIVATE_DIR / ERTSSAM_PRIVATE_DIR)');
     return $p;
 }
 function owIdDir(): string {
@@ -70,7 +70,7 @@ function owIdDir(): string {
     return $dir;
 }
 function owIdKey(): string {
-    if (defined('OWEILI_ID_KEY') && preg_match('/^[a-f0-9]{64}$/i', (string) OWEILI_ID_KEY)) return hex2bin((string) OWEILI_ID_KEY);
+    if (defined('ERTSSAM_ID_KEY') && preg_match('/^[a-f0-9]{64}$/i', (string) ERTSSAM_ID_KEY)) return hex2bin((string) ERTSSAM_ID_KEY);
     $k = trim((string) @file_get_contents(owIdDir() . 'id.key'));   // owIdDir() stops first if the folder or the key is missing
     if (!preg_match('/^[a-f0-9]{64}$/', $k)) throw new RuntimeException('identity key missing');
     return hex2bin($k);
@@ -79,7 +79,7 @@ function owIdKey(): string {
 function owIdKeyAlertHtml(): string {
     if (!owIdReady() || ($p = owIdKeyProblem()) === '') return '';
     return '<div class="alert-error" role="alert" style="margin:12px 0"><strong>' . owBi('Identity key not found. Sign-ups that need identity documents are paused and nothing new was made.', 'لم يُعثر على مفتاح الهوية. أوقفنا التسجيلات التي تحتاج وثائق الهوية، ولم نُنشئ أي شيء جديد.')
-         . '</strong><br>' . e($p) . '<br>' . owBi('Fix the private folder path (one line: OW_PRIVATE_DIR in ow_paths.php, or OWEILI_PRIVATE_DIR in config.php).', 'صحّح مسار المجلد الخاص (سطر واحد: OW_PRIVATE_DIR في ow_paths.php أو OWEILI_PRIVATE_DIR في config.php).') . '</div>';
+         . '</strong><br>' . e($p) . '<br>' . owBi('Fix the private folder path (one line: OW_PRIVATE_DIR in er_paths.php, or ERTSSAM_PRIVATE_DIR in config.php).', 'صحّح مسار المجلد الخاص (سطر واحد: OW_PRIVATE_DIR في er_paths.php أو ERTSSAM_PRIVATE_DIR في config.php).') . '</div>';
 }
 function owIdEncrypt(string $plain): string {
     $iv = random_bytes(12); $tag = '';

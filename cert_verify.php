@@ -2,7 +2,7 @@
 /* =====================================================================
  *  cert_verify.php — the public verification page: ertssam.com/verify
  *  (.htaccess sends /verify here; the QR code on every certificate opens
- *  /verify?no=OW-…). Anyone can type a certificate number and see whether
+ *  /verify?no=ER-…). Anyone can type a certificate number and see whether
  *  it is real: the artwork photo and details, the artist, the issue date.
  *  A cancelled certificate shows "Cancelled". An unknown or fake number
  *  shows a clear "not found". Buyer details are never shown.
@@ -60,7 +60,7 @@ if (!headers_sent()) header('Cache-Control: no-store');
              'desc_en' => 'Type the number on an ERTSSAM certificate, or scan its QR code, to see if it is real',
              'desc_ar' => 'اكتب رقم شهادة ارتسام أو امسح رمزها لتعرف إن كانت حقيقية', 'path' => 'verify', 'noindex' => $asked]); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <style>
 .vf{position:relative;z-index:10;max-width:860px;margin:0 auto;padding:calc(var(--nav-h) + var(--space-xl)) var(--space-sm) var(--space-2xl);}
 .vf h1{font-size:var(--fs-section);margin:0 0 var(--space-xs);}

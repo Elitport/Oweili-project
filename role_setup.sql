@@ -1,5 +1,5 @@
 -- =====================================================================
---  Oweili · add the sub_admin role
+--  ERTSSAM · add the sub_admin role
 --  Run once in phpMyAdmin (DB u405344949_contact).
 --  A sub_admin can approve/reject artworks only — no financials, no bans.
 -- =====================================================================

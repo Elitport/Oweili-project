@@ -60,12 +60,12 @@ if ($a) owSeo(['en' => (string) $a['title_en'], 'ar' => (string) $a['title_ar'],
                'image' => (string) ($cover ?? ''), 'path' => 'article.php?slug=' . rawurlencode((string) $a['slug']), 'type' => 'article'] + ($preview || $isDemoArt ? ['noindex' => true] : []));
 else owSeo(['en' => 'Article not found', 'ar' => 'المقال غير موجود', 'path' => 'articles_list.php', 'noindex' => true]); ?>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/discover.css') ?>">
 <script>document.documentElement.classList.add('js')</script><script defer src="<?= owAsset('assets/js/discover.js') ?>"></script>
 <style>
-/* One article — reading layout only; type, colors, buttons and cards come from oweili.css */
+/* One article — reading layout only; type, colors, buttons and cards come from ertssam.css */
 .cover{position:relative;z-index:2;margin-top:var(--nav-h);height:clamp(220px,52vh,520px);background:var(--color-surface-2);overflow:hidden;}
 .cover img{width:100%;height:100%;object-fit:cover;display:block;}
 .art-wrap{max-width:820px;margin:0 auto;padding:var(--space-lg) var(--space-lg) var(--space-2xl);}

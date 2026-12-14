@@ -42,7 +42,7 @@ require_once __DIR__ . '/vat_lib.php';
 <html <?php require_once __DIR__ . '/lang_lib.php'; owHtmlAttrs(); ?>><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex">
 <title><?= owIsAr() ? 'عنوان التوصيل · ارتسام' : 'Delivery address · ERTSSAM' ?></title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/collector.css') ?>">
 <style>.page{position:relative;z-index:10;max-width:720px;margin:0 auto}.o-card{padding:var(--space-md);margin-top:var(--space-sm)}.ck-art{display:flex;gap:var(--space-sm);align-items:center}.ck-art img{width:72px;height:72px;object-fit:cover;border-radius:8px}.ck-steps{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--color-body);margin:0 0 4px}.ck-steps b{color:var(--color-dark)}</style>
 </head><body>

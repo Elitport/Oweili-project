@@ -72,12 +72,12 @@ $firstName = trim((string) ($me['full_name_en'] ?: $me['email']));
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sub-admin · ERTSSAM</title>
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <style>
 .rej-box{display:inline-block;}.rej-box summary{list-style:none;cursor:pointer;}.rej-box summary::-webkit-details-marker{display:none;}
 .rej-box[open]{display:block;width:100%;margin-top:var(--space-xs);padding:var(--space-sm);border:1px solid var(--color-border);border-radius:var(--radius-input);background:var(--color-surface);}
 .rej-box textarea{width:100%;}
-/* Sub-admin review panel — staff layout only; buttons, cards and stat cards come from oweili.css (role color: sub-admin green) */
+/* Sub-admin review panel — staff layout only; buttons, cards and stat cards come from ertssam.css (role color: sub-admin green) */
 .wrap{max-width:960px;margin:0 auto;padding:var(--space-lg);}
 .sub{font-size:var(--fs-body);color:var(--color-body);margin:4px 0 0;}
 .top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:var(--space-md);gap:var(--space-sm);flex-wrap:wrap;}

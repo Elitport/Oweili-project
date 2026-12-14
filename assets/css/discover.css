@@ -1,7 +1,7 @@
 /* =====================================================================
  *  discover.css — layout for the Discover pages: articles_list.php,
  *  article.php and training.php. Colors, type, buttons, cards, the
- *  background video and the footer come from oweili.css.
+ *  background video and the footer come from ertssam.css.
  * ===================================================================== */
 main { position: relative; z-index: 2; }
 .d-wrap { max-width: 1200px; margin: 0 auto; padding: calc(var(--nav-h) + var(--space-xl)) var(--space-lg) var(--space-2xl); }

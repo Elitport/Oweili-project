@@ -41,7 +41,7 @@ function owResolveMapsLink(string $u): ?array {
         $body = '';
         $ch = curl_init($u);
         curl_setopt_array($ch, [CURLOPT_FOLLOWLOCATION => false, CURLOPT_RETURNTRANSFER => false, CURLOPT_TIMEOUT => 8, CURLOPT_CONNECTTIMEOUT => 5,
-            CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; OweiliAdmin/1.0)', CURLOPT_HTTPHEADER => ['Accept-Language: en'],
+            CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; ErtssamAdmin/1.0)', CURLOPT_HTTPHEADER => ['Accept-Language: en'],
             CURLOPT_WRITEFUNCTION => function ($h, $chunk) use (&$body) { $body .= $chunk; return strlen($body) > 800000 ? 0 : strlen($chunk); }]);
         curl_exec($ch);
         $next = (string) curl_getinfo($ch, CURLINFO_REDIRECT_URL);

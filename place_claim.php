@@ -99,7 +99,7 @@ $badA = fn(string $k) => in_array($k, $bad, true) ? ' aria-invalid="true" class=
 <title><?= owLang() === 'ar' ? 'هل هذا مكانك؟ · ارتسام' : 'Is this your place? · ERTSSAM' ?></title>
 <meta name="robots" content="noindex">
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/nav.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/discover.css') ?>">
 <style>

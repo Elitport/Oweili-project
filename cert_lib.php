@@ -8,7 +8,7 @@
  *    - owCancelCertificate: admin only, with a reason (never deleted)
  *    - owSetCertificateOwner: ready for later (buyer's name after a sale)
  *    - lookups for the verify page, the artist's studio and the admin list
- *  Certificate numbers look like OW-2026-7KQ4-M9XD (no 0/O or 1/I, so they
+ *  Certificate numbers look like ER-2026-7KQ4-M9XD (no 0/O or 1/I, so they
  *  are easy to type) and are permanent.
  *  Until certificates_update.sql has run, owCertReady() is false and
  *  nothing here does anything.
@@ -31,10 +31,10 @@ function owCertVerifyUrl(string $certNo = ''): string {
     return 'https://' . $host . owBase() . 'verify' . ($certNo !== '' ? '?no=' . rawurlencode($certNo) : '');
 }
 
-/* Tidy what someone typed into a certificate number: OW-2026-7KQ4-M9XD */
+/* Tidy what someone typed into a certificate number: ER-2026-7KQ4-M9XD */
 function owCertNormalize(string $raw): string {
     $s = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $raw));
-    $pre = implode('|', array_map('preg_quote', array_unique([owDocPrefix(), 'OW'])));   // the number prefix (one setting) and the old "OW", always accepted
+    $pre = preg_quote(owDocPrefix());   // the number prefix (one setting: ER)
     if (!preg_match('/^(' . $pre . ')(\d{4})([A-Z0-9]{8})$/', $s, $m)) return '';
     return $m[1] . '-' . $m[2] . '-' . substr($m[3], 0, 4) . '-' . substr($m[3], 4, 4);
 }

@@ -1,5 +1,5 @@
 -- =====================================================================
---  Oweili · database_update.sql — new tables for the 5 pillars
+--  ERTSSAM · database_update.sql — new tables for the 5 pillars
 --
 --  HOW TO RUN (phpMyAdmin):
 --    1. Make a backup first: Export → Quick → Go.
@@ -151,7 +151,7 @@ CREATE TABLE IF NOT EXISTS `articles` (
   `body_en`            LONGTEXT NULL,
   `body_ar`            LONGTEXT NULL,
   `cover_image_path`   VARCHAR(500) NOT NULL DEFAULT '',
-  `author_user_id`     BIGINT UNSIGNED NULL DEFAULT NULL,  -- FK -> users.id (Oweili team member)
+  `author_user_id`     BIGINT UNSIGNED NULL DEFAULT NULL,  -- FK -> users.id (ERTSSAM team member)
   `status`             ENUM('draft','published') NOT NULL DEFAULT 'draft',
   `published_at`       DATETIME NULL DEFAULT NULL,
   `event_start_date`   DATE NULL DEFAULT NULL,

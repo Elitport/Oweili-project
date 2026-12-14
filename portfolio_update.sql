@@ -1,5 +1,5 @@
 -- =====================================================================
---  Oweili · live database fixes found by the end-to-end test (9 Nov 2026)
+--  ERTSSAM · live database fixes found by the end-to-end test (9 Nov 2026)
 --  Only adds; safe to run more than once. Run on the live database after a full backup.
 --  1. artworks.sold_at (from financial_setup.sql, which was never run on the live database)
 --  2. portfolio_images: the live table is an older version with user_id; the code uses artist_id

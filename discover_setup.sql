@@ -1,5 +1,5 @@
 -- =====================================================================
---  Oweili · Discover: art events + training institutes
+--  ERTSSAM · Discover: art events + training institutes
 --  Run once in phpMyAdmin (DB u405344949_contact).
 -- =====================================================================
 CREATE TABLE IF NOT EXISTS `events` (

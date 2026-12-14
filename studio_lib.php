@@ -32,7 +32,7 @@
  *  table → Support; pink palette → Sign in and the Join pages (and Gifts);
  *  paint-splattered cloth → the 404 page.
  * ===================================================================== */
-require_once __DIR__ . '/ow_paths.php';
+require_once __DIR__ . '/er_paths.php';
 
 const OW_STUDIO = [
     // key => [widths made, original width, original height, alt EN, alt AR, tiny copy (for the blurred fill)]
@@ -151,7 +151,7 @@ function owStudioPhoto(string $key, bool $eager = false, string $class = 'ow-stu
     return $h . '</picture>';
 }
 
-/* The blurred fill: the photo's tiny copy as a CSS value (--ow-tiny), blurred by oweili.css */
+/* The blurred fill: the photo's tiny copy as a CSS value (--ow-tiny), blurred by ertssam.css */
 function owStudioTinyVar(string $key): string {
     $t = OW_STUDIO[$key][5] ?? (OW_HERO_TINY[$key] ?? '');
     return $t === '' ? '' : '--ow-tiny:url(' . $t . ')';
@@ -161,7 +161,7 @@ function owStudioTinyVar(string $key): string {
    fixed (it never grows with a long page): the blurred fill, then the whole photo on top.
    The body becomes see-through so the layer shows behind every section. */
 /* Phones (owner, 7 Nov 2026): the whole photo sits at the top of the page at full width and fades into this colour,
-   the average of the photo's own bottom edge, which then fills the rest of the page (oweili.css, 768 px and narrower) */
+   the average of the photo's own bottom edge, which then fills the rest of the page (ertssam.css, 768 px and narrower) */
 const OW_STUDIO_UNDER = [
     'easels-class' => '#7c9ca7', 'gallery-arch' => '#020202', 'museum-walk' => '#633f1b', 'events-hall' => '#4b6b6c', 'gallery-hall' => '#404040', 'easels-corridor' => '#8b7f73', 'open-books' => '#4f4f4f', 'pink-palette' => '#827d73',
     'studio-table' => '#8c8572',

@@ -81,7 +81,7 @@ function owPreviewSeed(string $role): int {
         $me = $u('preview.collector@example.invalid', 'Layla Preview', 'ليلى (معاينة)', 'collector');
         owPv("UPDATE artworks SET status = 'sold', sold_at = NOW() - INTERVAL 12 DAY WHERE id = ?", [$art[0]]);
         owPv('INSERT INTO purchases (collector_id, artwork_id, price, purchased_at) VALUES (?, ?, 1800, NOW() - INTERVAL 12 DAY)', [$me, $art[0]]);
-        owPv("INSERT INTO certificates (cert_no, artwork_id, artist_id, snapshot, status, owner_user_id, owner_name, owner_added_at) VALUES ('OW-2026-PREV-0001', ?, ?, '{}', 'valid', ?, 'Layla Preview', NOW())", [$art[0], $a1, $me]);
+        owPv("INSERT INTO certificates (cert_no, artwork_id, artist_id, snapshot, status, owner_user_id, owner_name, owner_added_at) VALUES ('ER-2026-PREV-0001', ?, ?, '{}', 'valid', ?, 'Layla Preview', NOW())", [$art[0], $a1, $me]);
         foreach ([$art[1], $art[3], $art[4]] as $f) owPv('INSERT INTO favorites (user_id, artwork_id) VALUES (?, ?)', [$me, $f]);
         foreach ([$a1, $a2] as $f) owPv('INSERT INTO artist_follows (collector_id, artist_id) VALUES (?, ?)', [$me, $f]);
         owPv("INSERT INTO artwork_inquiries (artwork_id, artist_id, buyer_name, buyer_phone, buyer_email, buyer_id, status, created_at) VALUES (?, ?, 'Layla Preview', '+966500000000', 'preview.collector@example.invalid', ?, 'contacted', NOW() - INTERVAL 3 DAY)", [$art[2], $a1, $me]);
@@ -105,7 +105,7 @@ function owPreviewSeed(string $role): int {
         owPv('INSERT INTO favorites (user_id, artwork_id) VALUES (?, ?)', [$col, $art[0]]);
         owPv('INSERT INTO artist_follows (collector_id, artist_id) VALUES (?, ?)', [$col, $me]);
         owPv("INSERT INTO artwork_inquiries (artwork_id, artist_id, buyer_name, buyer_phone, buyer_email, status, created_at) VALUES (?, ?, 'Fictional collector', '+966500000001', 'preview.c2@example.invalid', 'new', NOW() - INTERVAL 1 DAY)", [$art[1], $me]);
-        owPv("INSERT INTO certificates (cert_no, artwork_id, artist_id, snapshot, status) VALUES ('OW-2026-PREV-0002', ?, ?, '{\"title_en\":\"Desert Light\",\"title_ar\":\"ضوء الصحراء\"}', 'valid')", [$art[0], $me]);
+        owPv("INSERT INTO certificates (cert_no, artwork_id, artist_id, snapshot, status) VALUES ('ER-2026-PREV-0002', ?, ?, '{\"title_en\":\"Desert Light\",\"title_ar\":\"ضوء الصحراء\"}', 'valid')", [$art[0], $me]);
         owPv("INSERT INTO payouts (artist_id, amount, currency, status, note, created_at) VALUES (?, 2635, 'SAR', 'paid', 'Fictional payout', NOW() - INTERVAL 10 DAY)", [$me]);
         return $me;
     }

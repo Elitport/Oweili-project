@@ -341,11 +341,11 @@ $thumb = function (string $raw, string $alt, string $cls = 'c-thumb'): string {
 <title><?= e(owIsAr() ? $TITLE[$tab][1] . ' · ارتسام' : $TITLE[$tab][0] . ' · ERTSSAM') ?></title>
 <meta name="description" content="Your artworks, sales and account on ERTSSAM. أعمالك ومبيعاتك وحسابك في ارتسام">
 <?php include __DIR__ . '/theme_head.php'; ?>
-<link rel="stylesheet" href="<?= owAsset('assets/css/oweili.css') ?>">
+<link rel="stylesheet" href="<?= owAsset('assets/css/ertssam.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/owner.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/collector.css') ?>">
 <link rel="stylesheet" href="<?= owAsset('assets/css/artist.css') ?>">
-<script>try{if(localStorage.getItem('ow_side')==='mini')document.documentElement.classList.add('o-mini');}catch(e){}</script>
+<script>try{if(localStorage.getItem('er_side')==='mini')document.documentElement.classList.add('o-mini');}catch(e){}</script>
 </head>
 <body class="o-body c-body a-body role-artist">
 <div class="o-shell">

@@ -1,5 +1,5 @@
 -- =====================================================================
---  Oweili · auctions_update.sql — "Oweili Auctions, Coming soon" waiting
+--  ERTSSAM · auctions_update.sql — "ERTSSAM Auctions, Coming soon" waiting
 --  list (3 Nov 2026). Approved by the owner ("any database change that
 --  only adds things is approved; make a full backup first").
 --  Only ADDS one table. Safe to run more than once. Until it is run the
